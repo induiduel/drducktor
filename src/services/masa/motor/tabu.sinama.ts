@@ -1,7 +1,7 @@
 /** Tabu motoru sınamaları: npx tsx src/services/masa/motor/tabu.sinama.ts */
 import assert from 'node:assert/strict';
-import { tabuMotor, tahminDogru, yasakBul, type TabuDurum } from './tabu';
-import { TABU_KARTLAR } from './tabuKelime';
+import { paketHavuzu, tabuMotor, tahminDogru, yasakBul, type TabuDurum } from './tabu';
+import { TABU_KARTLAR, TABU_PAKETLER } from './tabuKelime';
 import type { TabuGorunum } from '../tipler';
 
 let n = 0;
@@ -105,5 +105,19 @@ t('durum düz JSON (kalıcı yazılabilir) ve uygula girdiyi değiştirmez', () 
   uy(d, anlatan(d), { t: 'basla' }, 1000);
   assert.equal(JSON.stringify(d), once);
   assert.deepEqual(JSON.parse(JSON.stringify(d)), d);
+});
+t('paketler: aralıklar bitişik ve bütün kartları kapsar', () => {
+  assert.equal(TABU_PAKETLER[0].bas, 0);
+  for (let i = 1; i < TABU_PAKETLER.length; i++) assert.equal(TABU_PAKETLER[i].bas, TABU_PAKETLER[i - 1].son);
+  assert.equal(TABU_PAKETLER.at(-1)!.son, TABU_KARTLAR.length);
+});
+t('paket seçimi: yalnız seçili paketlerden kart gelir; boş/geçersiz seçim Genel olur', () => {
+  const cocuk = TABU_PAKETLER.find((p) => p.id === 'cocuk')!;
+  let d = yeni({ tabuPaketler: ['cocuk'] });
+  assert.equal(d.deste.length, cocuk.sayi);
+  d = uy(d, anlatan(d), { t: 'basla' }, 1000);
+  for (let i = 0; i < 40; i++) { assert.ok(d.kart! >= cocuk.bas && d.kart! < cocuk.son); d = uy(d, anlatan(d), { t: 'ipucu', metin: TABU_KARTLAR[d.kart!][0] }, 2000); }
+  assert.equal(paketHavuzu(['yok']).length, TABU_PAKETLER[0].sayi);
+  assert.equal(paketHavuzu(['spor', 'bilim']).length, TABU_PAKETLER.find((p) => p.id === 'spor')!.sayi + TABU_PAKETLER.find((p) => p.id === 'bilim')!.sayi);
 });
 console.log(`${n} sınama geçti.`);

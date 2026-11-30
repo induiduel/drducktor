@@ -613,6 +613,8 @@ export interface OdaAyar {
   tabuSure?: number;
   /** Tabu: takım başına anlatım sayısı 2–5 */
   tabuTur?: number;
+  /** Tabu: kart paketleri (en az biri; motor/tabuKelime.ts TABU_PAKETLER) */
+  tabuPaketler?: string[];
   /** Maç kaç el; 0 = sınırsız (kurucu "Oyunu bitir" diyene dek) */
   elSayisi: number;
   /** Normal mod (true): ipucu, otomatik işle/diz, en iyi plan açık. Zorlu mod (false): yardımcı yok, ıstaka/masa elle dizilemez; masa el bitince dizilir. */

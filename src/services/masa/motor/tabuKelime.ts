@@ -1,8 +1,9 @@
 /**
- * Tabu kartları: [kelime, ...5 yasak kelime]. Genel kültür, gündelik hayat, Türkiye. Yeni kart sona eklenir
- * (sıra değişirse oyundaki odaların kart numaraları kayar; ekleme güvenlidir, araya sokma değildir).
+ * Tabu kartları: [kelime, ...5 yasak kelime], paketlere ayrılmış.
+ * TABU_KARTLAR = bütün paketlerin sırayla birleşimi; kart numarası bu dizideki sıradır.
+ * Yeni paket ya da kart YALNIZ SONA eklenir (araya sokmak açık odalardaki kart numaralarını kaydırır).
  */
-export const TABU_KARTLAR: readonly (readonly string[])[] = [
+const GENEL: readonly (readonly string[])[] = [
   ['Çay', 'Demlik', 'Bardak', 'Şeker', 'Rize', 'İçmek'],
   ['Simit', 'Susam', 'Halka', 'Fırın', 'Kahvaltı', 'Çay'],
   ['Vapur', 'Deniz', 'İskele', 'Martı', 'Boğaz', 'Gemi'],
@@ -218,3 +219,154 @@ export const TABU_KARTLAR: readonly (readonly string[])[] = [
   ['Terzi', 'Dikiş', 'Makas', 'Ölçü', 'Kumaş', 'Elbise'],
   ['İğne', 'İplik', 'Dikiş', 'Batmak', 'Delik', 'Aşı'],
 ];
+
+const TURKIYE: readonly (readonly string[])[] = [
+  ['Kapadokya', 'Balon', 'Peri bacası', 'Nevşehir', 'Ürgüp', 'Göreme'],
+  ['Pamukkale', 'Travertin', 'Beyaz', 'Denizli', 'Termal', 'Hierapolis'],
+  ['Efes', 'Antik kent', 'İzmir', 'Selçuk', 'Kütüphane', 'Harabe'],
+  ['Kız Kulesi', 'Üsküdar', 'Deniz', 'Kule', 'Efsane', 'Ada'],
+  ['Galata Kulesi', 'Beyoğlu', 'Hezarfen', 'Kule', 'Manzara', 'Karaköy'],
+  ['Kapalıçarşı', 'Alışveriş', 'Çarşı', 'Dükkan', 'Beyazıt', 'Kuyumcu'],
+  ['Nemrut Dağı', 'Heykel', 'Adıyaman', 'Gün doğumu', 'Kommagene', 'Baş'],
+  ['Sümela Manastırı', 'Trabzon', 'Kaya', 'Maçka', 'Ortodoks', 'Uçurum'],
+  ['Uzungöl', 'Trabzon', 'Göl', 'Yayla', 'Cami', 'Karadeniz'],
+  ['Ölüdeniz', 'Fethiye', 'Yamaç paraşütü', 'Plaj', 'Lagün', 'Muğla'],
+  ['Anıtkabir', 'Ankara', 'Atatürk', 'Mozole', 'Tören', 'Ziyaret'],
+  ['Boğaziçi Köprüsü', 'İstanbul', 'Asya', 'Avrupa', 'Asma', 'Geçmek'],
+  ['Karagöz', 'Hacivat', 'Gölge', 'Perde', 'Tasvir', 'Oyun'],
+  ['Nasreddin Hoca', 'Fıkra', 'Eşek', 'Akşehir', 'Kavuk', 'Ters binmek'],
+  ['Keloğlan', 'Masal', 'Kel', 'Anne', 'Dev', 'Kurnaz'],
+  ['Ebru', 'Su', 'Boya', 'Kağıt', 'Desen', 'Sanat'],
+  ['Hat sanatı', 'Yazı', 'Kamış', 'Mürekkep', 'Osmanlı', 'Hattat'],
+  ['Mehter', 'Marş', 'Davul', 'Zurna', 'Osmanlı', 'Ordu'],
+  ['Sema', 'Mevlevi', 'Dönmek', 'Konya', 'Derviş', 'Ney'],
+  ['Hamam', 'Kese', 'Göbek taşı', 'Kurna', 'Peştamal', 'Buhar'],
+  ['Kına gecesi', 'Gelin', 'Düğün', 'Kırmızı', 'Ağıt', 'Avuç'],
+  ['Asker uğurlama', 'Davul', 'Bayrak', 'Otogar', 'Vatan', 'Gitmek'],
+  ['Çay bahçesi', 'Çay', 'Masa', 'Ağaç', 'Oturmak', 'Semaver'],
+  ['Dolmuş', 'Minibüs', 'Durak', 'Şoför', 'Para uzatmak', 'İnecek var'],
+  ['Kokoreç', 'Bağırsak', 'Ekmek', 'Izgara', 'Kuzu', 'Sokak'],
+  ['Midye dolma', 'Pirinç', 'Limon', 'Kabuk', 'Sokak', 'Deniz'],
+  ['İskender', 'Bursa', 'Döner', 'Tereyağı', 'Yoğurt', 'Pide'],
+  ['Künefe', 'Hatay', 'Peynir', 'Kadayıf', 'Şerbet', 'Tatlı'],
+  ['Lokum', 'Şeker', 'Pudra', 'Gül', 'Tatlı', 'Kutu'],
+  ['Kahvehane', 'Okey', 'Çay', 'Tavla', 'Erkek', 'Masa'],
+  ['Mangala', 'Kuyu', 'Taş', 'Hazine', 'Oyun', 'Tahta'],
+  ['Karadeniz', 'Hamsi', 'Yağmur', 'Horon', 'Kemençe', 'Yayla'],
+  ['Horon', 'Karadeniz', 'Dans', 'Kemençe', 'Titremek', 'Halka'],
+  ['Zeybek', 'Ege', 'Dans', 'Efe', 'Yavaş', 'Kollar'],
+  ['Hıdırellez', 'Bahar', 'Gül ağacı', 'Dilek', 'Mayıs', 'Ateş'],
+  ['Nevruz', 'Bahar', 'Ateş', 'Mart', 'Bayram', 'Atlamak'],
+  ['Pide', 'Ramazan', 'Fırın', 'Susam', 'Ekmek', 'İftar'],
+  ['İftar', 'Ramazan', 'Oruç', 'Akşam', 'Sofra', 'Ezan'],
+  ['Sahur', 'Davul', 'Gece', 'Oruç', 'Yemek', 'Uyanmak'],
+  ['Bakkal', 'Mahalle', 'Veresiye', 'Dükkan', 'Defter', 'Ekmek'],
+];
+
+const SPOR: readonly (readonly string[])[] = [
+  ['Ofsayt', 'Futbol', 'Bayrak', 'Yan hakem', 'Pozisyon', 'Defans'],
+  ['Korner', 'Köşe', 'Futbol', 'Bayrak', 'Atış', 'Kale'],
+  ['Serbest vuruş', 'Faul', 'Baraj', 'Futbol', 'Frikik', 'Kale'],
+  ['Kaleci', 'Eldiven', 'Kale', 'Kurtarış', 'Gol', 'Futbol'],
+  ['Forvet', 'Gol', 'Hücum', 'Futbol', 'Santrfor', 'Atak'],
+  ['Derbi', 'Maç', 'Rakip', 'Şehir', 'Taraftar', 'Büyük'],
+  ['Taraftar', 'Tribün', 'Takım', 'Tezahürat', 'Forma', 'Destek'],
+  ['Forma', 'Numara', 'Takım', 'Giymek', 'Renk', 'Oyuncu'],
+  ['Kupa', 'Şampiyon', 'Kazanmak', 'Altın', 'Final', 'Kaldırmak'],
+  ['Madalya', 'Olimpiyat', 'Altın', 'Gümüş', 'Bronz', 'Kürsü'],
+  ['Olimpiyat', 'Halka', 'Dört yıl', 'Meşale', 'Madalya', 'Oyunlar'],
+  ['Tenis', 'Raket', 'File', 'Kort', 'Servis', 'Top'],
+  ['Masa tenisi', 'Raket', 'Pinpon', 'File', 'Top', 'Masa'],
+  ['Yüzme', 'Havuz', 'Su', 'Kulaç', 'Mayo', 'Bone'],
+  ['Güreş', 'Minder', 'Tuş', 'Yağlı', 'Kırkpınar', 'Pehlivan'],
+  ['Okçuluk', 'Ok', 'Yay', 'Hedef', 'Nişan', 'Atmak'],
+  ['Kayak', 'Kar', 'Dağ', 'Pist', 'Baton', 'Kış'],
+  ['Boks', 'Eldiven', 'Ring', 'Yumruk', 'Raunt', 'Nakavt'],
+  ['Hentbol', 'El', 'Kale', 'Top', 'Atmak', 'Takım'],
+  ['Bilardo', 'Istaka', 'Top', 'Masa', 'Delik', 'Vurmak'],
+  ['Bowling', 'Lobut', 'Top', 'Yuvarlamak', 'Strike', 'Pist'],
+  ['Golf', 'Sopa', 'Delik', 'Top', 'Çim', 'Par'],
+  ['Dağcılık', 'Zirve', 'Tırmanmak', 'İp', 'Oksijen', 'Kamp'],
+  ['Satranç saati', 'Süre', 'Basmak', 'Hamle', 'Turnuva', 'Düğme'],
+  ['Antrenör', 'Takım', 'Çalıştırmak', 'Hoca', 'Teknik', 'Taktik'],
+  ['Devre arası', 'Maç', 'Yarı', 'Soyunma odası', 'Dinlenmek', 'Mola'],
+  ['Uzatma', 'Süre', 'Maç', 'Dakika', 'Berabere', 'Ek'],
+  ['Kırmızı kart', 'Hakem', 'Atılmak', 'Faul', 'Oyun dışı', 'Sarı'],
+  ['Smaç', 'Basketbol', 'Pota', 'Zıplamak', 'Basmak', 'Top'],
+  ['Maraton koşucusu', 'Koşu', 'Uzun', 'Kilometre', 'Ter', 'Bitiş çizgisi'],
+];
+
+const COCUK: readonly (readonly string[])[] = [
+  ['Muz', 'Sarı', 'Meyve', 'Maymun', 'Soymak', 'Kabuk'],
+  ['Elma', 'Kırmızı', 'Meyve', 'Ağaç', 'Isırmak', 'Yeşil'],
+  ['Karpuz', 'Yaz', 'Çekirdek', 'Kırmızı', 'Yeşil', 'Kavun'],
+  ['Tavşan', 'Havuç', 'Kulak', 'Zıplamak', 'Hayvan', 'Beyaz'],
+  ['Aslan', 'Kral', 'Yele', 'Kükremek', 'Orman', 'Kedi'],
+  ['Maymun', 'Muz', 'Ağaç', 'Kuyruk', 'Tırmanmak', 'Hayvan'],
+  ['Inek', 'Süt', 'Mö', 'Çiftlik', 'Boynuz', 'Hayvan'],
+  ['Tavuk', 'Yumurta', 'Gıdak', 'Kümes', 'Horoz', 'Civciv'],
+  ['Kelebek', 'Kanat', 'Renkli', 'Tırtıl', 'Uçmak', 'Çiçek'],
+  ['Top', 'Yuvarlak', 'Oynamak', 'Atmak', 'Futbol', 'Zıplamak'],
+  ['Oyuncak', 'Oynamak', 'Çocuk', 'Bebek', 'Araba', 'Kutu'],
+  ['Bebek', 'Ağlamak', 'Küçük', 'Biberon', 'Emzik', 'Uyumak'],
+  ['Kalem', 'Yazmak', 'Kağıt', 'Silgi', 'Kurşun', 'Uç'],
+  ['Boya kalemi', 'Renk', 'Boyamak', 'Resim', 'Kutu', 'Kağıt'],
+  ['Okul çantası', 'Okul', 'Kitap', 'Sırt', 'Taşımak', 'Defter'],
+  ['Pamuk şeker', 'Pembe', 'Şeker', 'Lunapark', 'Çubuk', 'Bulut'],
+  ['Kek', 'Fırın', 'Un', 'Yumurta', 'Tatlı', 'Dilim'],
+  ['Süt', 'İnek', 'Beyaz', 'İçmek', 'Bardak', 'Kahvaltı'],
+  ['Diş', 'Fırçalamak', 'Ağız', 'Beyaz', 'Isırmak', 'Dişçi'],
+  ['Güneş', 'Sıcak', 'Sarı', 'Gökyüzü', 'Gündüz', 'Işık'],
+  ['Yağmur', 'Su', 'Bulut', 'Islanmak', 'Şemsiye', 'Damla'],
+  ['Bulut', 'Gökyüzü', 'Beyaz', 'Yağmur', 'Pamuk', 'Gri'],
+  ['Kardan topu', 'Kar', 'Atmak', 'Kış', 'Soğuk', 'Yuvarlak'],
+  ['Bisiklet zili', 'Bisiklet', 'Ses', 'Çalmak', 'Gidon', 'Zır zır'],
+  ['Kum havuzu', 'Kum', 'Park', 'Kova', 'Kürek', 'Oynamak'],
+  ['Masal kitabı', 'Masal', 'Okumak', 'Uyku', 'Resim', 'Sayfa'],
+  ['Pijama', 'Uyku', 'Gece', 'Giymek', 'Yatak', 'Elbise'],
+  ['Diş perisi', 'Diş', 'Yastık', 'Para', 'Peri', 'Düşmek'],
+  ['Tren yolu', 'Tren', 'Ray', 'Oyuncak', 'Çuf çuf', 'Vagon'],
+  ['Robot oyuncak', 'Robot', 'Pil', 'Oyuncak', 'Metal', 'Yürümek'],
+];
+
+const BILIM: readonly (readonly string[])[] = [
+  ['Mikroskop', 'Büyütmek', 'Mercek', 'Hücre', 'Laboratuvar', 'Bakmak'],
+  ['Teleskop', 'Yıldız', 'Uzay', 'Bakmak', 'Mercek', 'Gözlemevi'],
+  ['Mıknatıs', 'Çekmek', 'Demir', 'Kutup', 'Manyetik', 'Pusula'],
+  ['Elektrik', 'Akım', 'Priz', 'Kablo', 'Volt', 'Çarpmak'],
+  ['Yerçekimi', 'Düşmek', 'Newton', 'Elma', 'Kuvvet', 'Dünya'],
+  ['Fotosentez', 'Bitki', 'Güneş', 'Yaprak', 'Oksijen', 'Klorofil'],
+  ['DNA', 'Gen', 'Sarmal', 'Kalıtım', 'Hücre', 'Kromozom'],
+  ['Atom', 'Proton', 'Elektron', 'Çekirdek', 'Küçük', 'Molekül'],
+  ['Kara delik', 'Uzay', 'Yutmak', 'Işık', 'Yıldız', 'Yerçekimi'],
+  ['Güneş tutulması', 'Ay', 'Güneş', 'Karanlık', 'Gölge', 'Gözlük'],
+  ['Deney', 'Laboratuvar', 'Bilim', 'Sonuç', 'Tüp', 'Gözlem'],
+  ['Pil', 'Enerji', 'Elektrik', 'Şarj', 'Kumanda', 'Artı eksi'],
+  ['Termometre', 'Ateş', 'Derece', 'Sıcaklık', 'Ölçmek', 'Cıva'],
+  ['Mevsim', 'Yaz', 'Kış', 'Bahar', 'Sonbahar', 'Dört'],
+  ['Virüs', 'Hastalık', 'Bulaşmak', 'Mikrop', 'Aşı', 'Grip'],
+  ['Aşı', 'İğne', 'Bağışıklık', 'Hastalık', 'Virüs', 'Doktor'],
+  ['Fosil', 'Taş', 'Dinozor', 'Kemik', 'Eski', 'Kazı'],
+  ['Volkan patlaması', 'Lav', 'Dağ', 'Kül', 'Yanardağ', 'Sıcak'],
+  ['Gezegen', 'Güneş', 'Dünya', 'Mars', 'Yörünge', 'Uzay'],
+  ['Uydu', 'Yörünge', 'Uzay', 'Dünya', 'Sinyal', 'Ay'],
+  ['Barometre', 'Basınç', 'Hava', 'Ölçmek', 'Fırtına', 'Cıva'],
+  ['Prizma', 'Işık', 'Gökkuşağı', 'Cam', 'Kırılma', 'Renk'],
+  ['Algoritma', 'Adım', 'Bilgisayar', 'Program', 'Çözüm', 'Sıra'],
+  ['Robotik', 'Robot', 'Kodlama', 'Motor', 'Sensör', 'Yapmak'],
+  ['Kuyruklu yıldız', 'Uzay', 'Kuyruk', 'Buz', 'Güneş', 'Halley'],
+];
+
+/** Paketler: kurucu birini ya da birkaçını seçer (lobi / kurulum). `bas`–`son`: TABU_KARTLAR içindeki aralık. */
+const PAKET_KAYNAK: { id: string; ad: string; alt: string; kartlar: readonly (readonly string[])[] }[] = [
+  { id: 'genel', ad: 'Genel', alt: 'Gündelik hayat, ev, şehir, doğa', kartlar: GENEL },
+  { id: 'turkiye', ad: 'Türkiye', alt: 'Yerler, gelenekler, sokak lezzetleri', kartlar: TURKIYE },
+  { id: 'spor', ad: 'Spor', alt: 'Futbol ve diğer sporlar', kartlar: SPOR },
+  { id: 'bilim', ad: 'Bilim', alt: 'Uzay, doğa bilimi, teknoloji', kartlar: BILIM },
+  { id: 'cocuk', ad: 'Çocuk', alt: 'Kolay kelimeler, küçükler için', kartlar: COCUK },
+];
+export const TABU_KARTLAR: readonly (readonly string[])[] = PAKET_KAYNAK.flatMap((p) => p.kartlar);
+export const TABU_PAKETLER = (() => {
+  let bas = 0;
+  return PAKET_KAYNAK.map(({ id, ad, alt, kartlar }) => { const p = { id, ad, alt, bas, son: bas + kartlar.length, sayi: kartlar.length }; bas += kartlar.length; return p; });
+})();

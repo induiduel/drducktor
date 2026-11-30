@@ -15,6 +15,7 @@ import { verifiedUid } from '../adminAuth';
 import { erisimJetonuDogrula } from '../kimlikDogrulama';
 import { bayrakAcik } from '../yonetim16/siteAyar';
 import { MOTORLAR } from './motorlar';
+import { TABU_PAKETLER } from './motor/tabuKelime';
 import {
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
@@ -385,6 +386,7 @@ class MasaSunucu {
       xoxBoyut: kilit ? kilit.xoxBoyut : ([3, 4, 5, 6] as const).find((n) => n === Number(a.xoxBoyut)) ?? 3,
       tabuKip: a.tabuKip === 'sesli' ? 'sesli' : 'yazili',
       tabuSure: [60, 90, 120].includes(Number(a.tabuSure)) ? Number(a.tabuSure) : 60,
+      tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
     };

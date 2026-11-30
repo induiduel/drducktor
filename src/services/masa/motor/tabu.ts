@@ -13,7 +13,13 @@
  * Botlar anlatamaz: bot anlatıcıya sıra gelirse turu atlar; bot tahmin etmez.
  */
 import type { ElSonuc, Motor, Olay, Rng, Takim, TabuGorunum, TabuHamle, TabuKip } from '../tipler';
-import { TABU_KARTLAR } from './tabuKelime';
+import { TABU_KARTLAR, TABU_PAKETLER } from './tabuKelime';
+
+/** Seçilen paketlerin kart numaraları (geçersiz seçimde Genel) */
+export function paketHavuzu(paketler?: string[]): number[] {
+  const secili = TABU_PAKETLER.filter((p) => paketler?.includes(p.id));
+  return (secili.length ? secili : TABU_PAKETLER.slice(0, 1)).flatMap((p) => Array.from({ length: p.son - p.bas }, (_, i) => p.bas + i));
+}
 
 const TAHMIN_MAKS = 12;
 const IPUCU_MAKS = 12;
@@ -33,6 +39,8 @@ export interface TabuDurum {
   tamam: number;
   asama: 'hazir' | 'anlat' | 'bitti';
   deste: number[];
+  /** Seçili paketlerin kart havuzu (deste bitince buradan yeniden karılır) */
+  havuz?: number[];
   kart: number | null;
   kartNo: number;
   pasKalan: number;
@@ -79,8 +87,8 @@ export function tahminDogru(tahmin: string, kelime: string): boolean {
 
 /* ------------------------------------------------------------------ yardımcılar ------------------------------------------------------------------ */
 
-const karistir = (n: number, rng: Rng) => {
-  const a = Array.from({ length: n }, (_, i) => i);
+const karistir = (havuz: number[], rng: Rng) => {
+  const a = [...havuz];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
@@ -89,7 +97,7 @@ const takimi = (d: TabuDurum, o: string): Takim | null => (d.takimlar.A.includes
 const kopya = (d: TabuDurum): TabuDurum => JSON.parse(JSON.stringify(d));
 
 function kartCek(d: TabuDurum, rng: Rng) {
-  if (!d.deste.length) d.deste = karistir(TABU_KARTLAR.length, rng);
+  if (!d.deste.length) d.deste = karistir(d.havuz || paketHavuzu(), rng);
   d.kart = d.deste.pop()!;
   d.kartNo++;
   d.ipuclari = [];
@@ -141,6 +149,7 @@ export const tabuMotor: Motor = {
   elBaslat({ oyuncular, elNo, rng, ayar }) {
     const A = oyuncular.filter((o) => o.takim === 'A').map((o) => o.id);
     const B = oyuncular.filter((o) => o.takim !== 'A').map((o) => o.id);
+    const havuz = paketHavuzu(ayar?.tabuPaketler);
     const d: TabuDurum = {
       tur: 'tabu', elNo,
       kip: ayar?.tabuKip === 'sesli' ? 'sesli' : 'yazili',
@@ -150,7 +159,7 @@ export const tabuMotor: Motor = {
       takimlar: { A, B },
       anlaticiSira: { A: Math.floor(rng() * Math.max(1, A.length)), B: Math.floor(rng() * Math.max(1, B.length)) },
       siraTakim: elNo % 2 === 1 ? 'A' : 'B',
-      tamam: 0, asama: 'hazir', deste: karistir(TABU_KARTLAR.length, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null,
+      tamam: 0, asama: 'hazir', havuz, deste: karistir(havuz, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null,
       puan: { A: 0, B: 0 }, turPuan: 0, ipuclari: [], tahminler: [], gecmis: [], tabuKart: -1, sonuc: null,
     };
     return d;

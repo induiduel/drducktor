@@ -90,3 +90,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .mk-mod { transition: none; } }
+
+/* ---------- Tabu kart paketleri (çoklu seçim) ---------- */
+.tb-paketler { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tb-paket { display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 8px 12px; border: 2px solid var(--mk-cizgi); border-radius: 14px; background: #fff; color: var(--mk-murekkep); font: inherit; text-align: left; cursor: pointer; }
+.tb-paket b { font-size: .95rem; }
+.tb-paket small { font-size: .76rem; color: var(--mk-murekkep-2); line-height: 1.3; }
+.tb-paket.is-on { border-color: #7c3aed; background: #f3edff; box-shadow: inset 0 0 0 1px #7c3aed; }
+.tb-paket:disabled { cursor: default; }
+.tb-paket:focus-visible { outline: 3px solid var(--mk-vurgu-koyu); outline-offset: 2px; }

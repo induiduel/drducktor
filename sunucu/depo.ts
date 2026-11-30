@@ -43,6 +43,18 @@ export interface OdaKayit { kod: string; asama: string; [k: string]: unknown }
 const json = (s: unknown, yedek: unknown) => { try { return JSON.parse(String(s)); } catch { return yedek; } };
 const GUN = 86_400_000;
 
+/**
+ * Hamlenin yalnız herkese açık alanları kaydedilir. Kart/taş kimliği gibi alanlar canlı oyunda başkalarına
+ * gösterilmeyebilir (ör. Yalancı modunda kapalı oynanan kart, rakibe verilen kartlar) → geçmişte de gösterilmez.
+ */
+const ACIK_ALAN = new Set(['t', 'i', 'metin', 'renk', 'hedef', 'beyan', 'yon', 'adet', 'kartNo', 'sayi']);
+function acikHamle(h: unknown): unknown {
+  if (!h || typeof h !== 'object') return null;
+  const o: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(h as Record<string, unknown>)) if (ACIK_ALAN.has(k) && (typeof v !== 'object' || v === null)) o[k] = v;
+  return o;
+}
+
 /** Hamleler sıralı numara alır; RAM'de sayaç (maç+el başına) */
 const sayac = new Map<string, number>();
 
@@ -88,7 +100,7 @@ export const depo = {
       for (const [k, v] of Object.entries(r)) if (['o', 'kelime', 'neden', 'adet', 'renk', 'takim', 'puan', 'hedef', 'sonuc'].includes(k)) kisa[k] = v;
       return kisa;
     });
-    const h = JSON.stringify(hamle ?? null);
+    const h = JSON.stringify(acikHamle(hamle));
     db.prepare('insert or replace into mac_hamle (mac_id, el_no, sira, kimlik, hamle, olaylar, z) values (?, ?, ?, ?, ?, ?, ?)')
       .run(macId, elNo, n, kimlik, h.length > 2000 ? h.slice(0, 2000) : h, JSON.stringify(ozet), Date.now());
   },
