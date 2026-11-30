@@ -93,7 +93,7 @@ export function RakipBaglanti({ oda }: { oda: OdaGorunum }) {
             initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.18 }}>
             <span className="mk-donen" />
             <div>
-              <b>{sadeAd(siradaki.o.ad)}’in bağlantısı bekleniyor</b>
+              <b>Bağlantı bekleniyor: {sadeAd(siradaki.o.ad)}</b>
               <small>Sıra onda ve bağlantısı {dkSn(siradaki.sn)} önce koptu. Geri gelince oyun kaldığı yerden sürer.</small>
             </div>
             {kurucu

@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -234,6 +234,15 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           <path d="M75 10V30" stroke="#2563eb" strokeWidth="5" strokeLinecap="round" fill="none" />
           <line x1="40" x2="92" y1="42" y2="42" stroke="#1d2b2a" strokeDasharray="4 3" opacity=".5" />
           <rect x="96" y="48" width="26" height="26" rx="6" fill="#fffaf0" stroke="#c9bfa6" strokeWidth="2" /><circle cx="103" cy="55" r="2.6" /><circle cx="115" cy="67" r="2.6" /><circle cx="109" cy="61" r="2.6" />
+        </g>
+      )}
+      {tur === 'zincir' && (
+        <g>
+          {[[18, 'K'], [52, '~'], [86, '?']].map(([x, s], i) => (
+            <g key={i}><rect x={x as number} y="22" width="30" height="40" rx="4" fill="#fff" stroke="#d9cba8" strokeWidth="2" transform={`rotate(${(i - 1) * 6} ${(x as number) + 15} 42)`} />
+              <text x={(x as number) + 15} y="48" textAnchor="middle" fontSize="16" fontWeight="900" fill={['#e63946', '#3a86ff', '#2a9d8f'][i]} fontFamily="inherit">{s as string}</text></g>
+          ))}
+          <path d="M48 42h4M82 42h4" stroke="#ffd166" strokeWidth="3" strokeLinecap="round" />
         </g>
       )}
       {tur === 'isimsehir' && (

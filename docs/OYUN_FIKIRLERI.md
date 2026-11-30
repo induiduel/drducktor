@@ -42,20 +42,28 @@ Yapılanlar: yazılı/sesli kip, yasak kelime kök eşleşmesiyle kendiliğinden
 
 ### Çiz Bil — ✅ oynanabilir (3–10)
 Yapılanlar: kelime seçimi (kolay/orta/zor, zor ×1,5), canlı çizim **akış kanalı** (yalnız diğer oyunculara küçük parçalar; kopup dönene tam çizim), renk/kalınlık/silgi/geri al/temizle, “çok yakın” uyarısı, Türkçe harfsiz tahmin, 179 kelime, 11 sınama + uçtan uca betik.
-Kalan: Telefon Zinciri ve Takım kipleri, zamanla açılan harf ipucu, çizim tekrarı (geçmişte).
+Telefon Zinciri ✅ ayrı oyun olarak: **Çiz Zinciri** (herkes aynı anda; çizimler akışta yalnız saklanır, iletilmez; sergi). Kalan: Çiz Bil takım kipi, zamanla açılan harf ipucu, çizim tekrarı (geçmişte).
 - Sırayla bir kişi çizer, diğerleri yazarak tahmin eder; erken bilen ve çizen puan alır. Kelime seçimi 3 seçenekten.
 - Teknik: çizim **vektör vuruş** olarak gönderilir (nokta dizisi, 30 ms'de bir paket, Douglas-Peucker sadeleştirme) → 2G'de bile akıcı; geç katılan tam çizimi tek pakette alır. Geri al / renk / kalınlık / silgi / doldur.
 - Kipler: Klasik · Takım · **Telefon Zinciri** (çiz → yaz → çiz… sonunda komik zincir gösterimi) · Hızlı (30 sn).
 - Hile önlemi: tahmin = kelime ise sohbet yerine tahmin kutusuna düşer, başkalarına gizlenir.
 - Erişilebilirlik: çizemeyen için "kelimeyi tarif et" alternatif hakkı (yazılı ipucu, puan yarı).
 
-### Aramızdaki Yabancı (4–10)
+### Aramızdaki Yabancı — ✅ oynanabilir (4–10)
+Yapılanlar: 4 kelime paketi, gizli kelime + 12 aday, ipucu turları (kelime yazılamaz), oy değiştirilebilir oylama, yakalanan yabancının tahmini, “kelimemi gizle” (basılı tut), 7 sınama.
+Kalan: sesli tartışma kipi (süreli serbest konuşma), 2 yabancılı kip (8+ kişi).
+
+#### İlk plan
 Herkes aynı yeri/kelimeyi görür, bir kişi görmez. Sırayla soru-cevap, süre sonunda oylama; yabancı yakalanırsa yeri tahmin ederek kurtulabilir. Paketler: Mekânlar, Meslekler, Yiyecekler.
 
 ### Kurt Gecesi (5–10)
 Gizli roller (kurt, köylü, gözcü, doktor, avcı). Gece eylemleri gizli seçim, gündüz tartışma + oylama. Sunucu anlatıcıdır; ölü oyuncular izleyici sohbetine geçer. Kısa kip: 7 dk.
 
-### İsim Şehir (2–10)
+### İsim Şehir — ✅ oynanabilir (2–10)
+Yapılanlar: 8 kategori (en az 3 seçilir), harf tekrarsız, “Bitti!” (+10 sn), 81 il (+yaygın adlar) ve ülke listesiyle kendiliğinden denetim, itiraz çoğunluğu, 20/10/5 puan, kategori kategori sonuç, 7 sınama.
+Kalan: hayvan/bitki/eşya için öneri sözlüğü, botlar.
+
+#### İlk plan
 Rastgele harf, kategoriler (kurucu seçer), süre. Aynı cevap yarım puan, geçersiz cevaba oyuncular itiraz oylaması. Türkçe sözlük ile ön denetim (şehir/ülke listesi).
 
 ### Emoji Bilmece · Kim Daha Yakın? · Blöf

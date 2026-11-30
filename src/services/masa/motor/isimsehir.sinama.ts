@@ -72,4 +72,9 @@ t('tur sayısı dolunca el biter; harf tekrar etmez', () => {
   assert.ok(isimsehirMotor.sonuc(d));
   assert.deepEqual(JSON.parse(JSON.stringify(d)), d);
 });
+t('güvenlik: miras alınan anahtarlar ("constructor", "__proto__") kategori sayılmaz', () => {
+  const d = isimsehirMotor.elBaslat({ oyuncular: O.map((id) => ({ id })), elNo: 1, baslayan: 0, rng, ayar: { isimKategori: ['constructor', 'toString', '__proto__', 'isim', 'sehir', 'hayvan'] } }) as IsimDurum;
+  assert.deepEqual(d.kategoriler, ['isim', 'sehir', 'hayvan']);
+  assert.equal(otoNeden('isim', undefined as unknown as string, 'K'), 'boş');
+});
 console.log(`${n} sınama geçti.`);

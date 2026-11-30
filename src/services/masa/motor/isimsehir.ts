@@ -18,7 +18,7 @@ export const VARSAYILAN_KAT = ['isim', 'sehir', 'ulke', 'hayvan', 'bitki', 'esya
 const HARFLER = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ'.split('');
 const SURE = { yaz: 90_000, bitti: 10_000, itiraz: 25_000, goster: 7_000 };
 
-const katlanmis = (s: string) => katla(s).replace(/[^a-z0-9]/g, '');
+const katlanmis = (s: unknown) => katla(String(s ?? '')).replace(/[^a-z0-9]/g, '');
 const IL_SET = new Set([...ILLER.map(katlanmis), ...Object.keys(IL_ES)]);
 const ULKE_SET = new Set(ULKELER.map(katlanmis));
 const ilk = (s: string) => s.trim().charAt(0).toLocaleUpperCase('tr-TR');
@@ -53,7 +53,7 @@ export function listeDenetim(kat: string, metin: string): boolean | null {
 }
 /** Kendiliğinden geçersizlik nedeni (boş, harf uymuyor, çok kısa, listede yok) */
 export function otoNeden(kat: string, metin: string, harf: string): string | null {
-  const m = metin.trim();
+  const m = String(metin ?? '').trim();
   if (!m) return 'boş';
   if (ilk(m) !== harf) return `“${harf}” ile başlamıyor`;
   if (katlanmis(m).length < 2) return 'çok kısa';
@@ -123,7 +123,7 @@ export const isimsehirMotor: Motor = {
 
   elBaslat({ oyuncular, elNo, rng, ayar }) {
     const ids = oyuncular.map((o) => o.id);
-    const kat = Array.isArray(ayar?.isimKategori) ? (ayar!.isimKategori as string[]).filter((k) => k in ISIM_KATEGORI) : [];
+    const kat = Array.isArray(ayar?.isimKategori) ? (ayar!.isimKategori as string[]).filter((k) => typeof k === 'string' && Object.hasOwn(ISIM_KATEGORI, k)) : [];
     const d: IsimDurum = {
       tur: 'isimsehir', elNo, oyuncular: ids, kategoriler: kat.length >= 3 ? kat : VARSAYILAN_KAT,
       turSayisi: [3, 5, 7].includes(Number(ayar?.isimTur)) ? Number(ayar!.isimTur) : 5,
@@ -158,7 +158,8 @@ export const isimsehirMotor: Motor = {
         return { durum: d, olaylar: [] };
       }
       case 'bitti': {
-        if (d.asama !== 'yaz' || d.bittiDiyen) return { hata: 'Şu an olmaz.' };
+        if (d.asama !== 'yaz') return { hata: 'Yazma süresi bitti.' };
+        if (d.bittiDiyen) return { hata: 'Biri zaten “Bitti!” dedi; kalan sürede yazmayı bitir.' };
         const c = d.cevaplar[oyuncu];
         if (!c || d.kategoriler.some((k) => !c[k])) return { hata: 'Önce bütün kutuları doldur.' };
         d.bittiDiyen = oyuncu; d.bitis = Math.min(d.bitis, simdi + SURE.bitti);

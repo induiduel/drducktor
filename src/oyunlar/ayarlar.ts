@@ -28,6 +28,11 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     ],
     kurallar: 'Tahta boyu (3×3 – 6×6) ve bot gücü kurulumda seçilir.',
   },
+  zincir: {
+    cihaz: ['ses', 'titresim'],
+    ozel: [{ id: 'otoGec', ad: 'Sergide kendiliğinden ilerle', alt: 'Kapalıyken zincirleri “Sonraki” ile sen geçersin', varsayilan: true }],
+    kurallar: 'Ayar yok: herkes aynı anda oynar, adım sayısı oyuncu sayısı kadardır.',
+  },
   isimsehir: {
     cihaz: ['ses', 'titresim'],
     ozel: [{ id: 'sonrakiKutu', ad: 'Enter ile sonraki kutu', alt: 'Bir kutuyu yazınca Enter imleci sonrakine taşır', varsayilan: true }],

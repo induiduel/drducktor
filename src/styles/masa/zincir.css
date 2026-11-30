@@ -1,0 +1,18 @@
+/* Çiz Zinciri */
+@import './isimsehir.css';
+.zc { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 900px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; }
+.zc-tuval-kap { display: flex; flex-direction: column; gap: 8px; }
+.zc-tuval { width: min(100%, calc((100dvh - 330px) * 4 / 3)); margin: 0 auto; }
+@media (min-width: 900px) { .zc-tuval-kap { flex-direction: row; align-items: flex-start; justify-content: center; } .zc-tuval-kap .cb-araclar { flex-direction: column; width: 108px; flex: none; } }
+.zc-bekle { display: flex; align-items: center; gap: 8px; margin: 0; padding: 16px; border-radius: 16px; background: rgba(0, 0, 0, .22); }
+.zc-sergi { display: flex; flex-direction: column; gap: 12px; }
+.zc-zincir { padding: 12px; border-radius: 18px; background: rgba(0, 0, 0, .22); }
+.zc-zincir h3 { margin: 0 0 8px; }
+.zc-zincir ol { display: flex; gap: 10px; margin: 0; padding: 0 0 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; }
+.zc-oge { flex: none; width: 220px; display: flex; flex-direction: column; gap: 4px; scroll-snap-align: start; animation: zc-gir .4s ease both; }
+.zc-oge b { display: grid; place-items: center; min-height: 165px; padding: 12px; border-radius: 12px; background: #fffaf0; color: #1d2b2a; font-size: 1.3rem; text-align: center; }
+.zc-oge.is-kelime b { background: #ffd166; }
+.zc-oge small { opacity: .8; font-size: .78rem; }
+.zc-goster { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff; }
+@keyframes zc-gir { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .zc-oge { animation: none; } }

@@ -93,7 +93,7 @@ export const bilgiMotor: Motor = {
 
   elBaslat({ oyuncular, elNo, rng, ayar }) {
     const ids = oyuncular.map((o) => o.id);
-    const kat = Array.isArray(ayar?.bilgiKategori) ? (ayar!.bilgiKategori as string[]).filter((k): k is Kategori => k in KATEGORI_AD) : [];
+    const kat = Array.isArray(ayar?.bilgiKategori) ? (ayar!.bilgiKategori as string[]).filter((k): k is Kategori => typeof k === 'string' && Object.hasOwn(KATEGORI_AD, k)) : [];
     const d: BilgiDurum = {
       tur: 'bilgi', elNo, oyuncular: ids,
       soruSayisi: [10, 15, 20].includes(Number(ayar?.bilgiSoru)) ? Number(ayar!.bilgiSoru) : 10,

@@ -60,7 +60,7 @@ interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir'];
+const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -197,7 +197,7 @@ class MasaSunucu {
     b.kod = oda.kod;
     this.kopZ.delete(`${oda.kod}:${this.sid(oda, b.id)}`);
     const akisTam = MOTORLAR[oda.tur].akisTam;
-    if (akisTam && oda.durum != null) this.yolla(b, { t: 'akisTam', v: akisTam(oda.durum) });
+    if (akisTam && oda.durum != null) this.yolla(b, { t: 'akisTam', v: akisTam(oda.durum, this.sid(oda, b.id)) });
   }
 
   /* ------------------------------------------------------------ mesajlar ------------------------------------------------------------ */
@@ -288,12 +288,12 @@ class MasaSunucu {
         try { r = motor.akis(oda.durum, id, m.v); } catch { return; }
         if ('hata' in r) return; // geçersiz akış sessizce düşer (gecikmiş parça olabilir)
         oda.durum = r.durum; oda.guncel = Date.now();
-        for (const [kid, ob] of this.baglar.get(oda.kod) || []) if (kid !== b.id) this.yolla(ob, { t: 'akis', o: id, v: r.ilet });
+        if (r.ilet !== null) for (const [kid, ob] of this.baglar.get(oda.kod) || []) if (kid !== b.id) this.yolla(ob, { t: 'akis', o: id, v: r.ilet });
         this.kaydetPlanla(oda);
         return;
       }
       case 'akisIste': {
-        if (oda.durum != null && motor.akisTam) this.yolla(b, { t: 'akisTam', v: motor.akisTam(oda.durum) });
+        if (oda.durum != null && motor.akisTam) this.yolla(b, { t: 'akisTam', v: motor.akisTam(oda.durum, this.sid(oda, b.id)) });
         return;
       }
       case 'hamle': {
@@ -418,11 +418,11 @@ class MasaSunucu {
       tabuTakim: kilit ? (kilit.tabuTakim === 3 ? 3 : 2) : Number(a.tabuTakim) === 3 ? 3 : 2,
       bilgiSoru: kilit ? (kilit.bilgiSoru ?? 10) : [10, 15, 20].includes(Number(a.bilgiSoru)) ? Number(a.bilgiSoru) : 10,
       bilgiSure: kilit ? (kilit.bilgiSure ?? 15) : [10, 15, 20].includes(Number(a.bilgiSure)) ? Number(a.bilgiSure) : 15,
-      bilgiKategori: kilit ? (kilit.bilgiKategori ?? []) : Array.isArray(a.bilgiKategori) ? [...new Set(a.bilgiKategori.map(String))].filter((k) => k in KATEGORI_AD) : [],
+      bilgiKategori: kilit ? (kilit.bilgiKategori ?? []) : Array.isArray(a.bilgiKategori) ? [...new Set(a.bilgiKategori.map(String))].filter((k) => Object.hasOwn(KATEGORI_AD, k)) : [],
       haritaTur: kilit ? (kilit.haritaTur ?? 3) : [2, 3, 4].includes(Number(a.haritaTur)) ? Number(a.haritaTur) : 3,
       yabanciPaket: YABANCI_PAKETLER.some((p) => p.id === a.yabanciPaket) ? a.yabanciPaket : 'mekan',
       yabanciTur: [1, 2, 3].includes(Number(a.yabanciTur)) ? Number(a.yabanciTur) : 2,
-      isimKategori: (() => { const l = Array.isArray(a.isimKategori) ? [...new Set(a.isimKategori.map(String))].filter((k) => k in ISIM_KATEGORI) : []; return l.length >= 3 ? l : [...VARSAYILAN_KAT]; })(),
+      isimKategori: (() => { const l = Array.isArray(a.isimKategori) ? [...new Set(a.isimKategori.map(String))].filter((k) => Object.hasOwn(ISIM_KATEGORI, k)) : []; return l.length >= 3 ? l : [...VARSAYILAN_KAT]; })(),
       isimTur: [3, 5, 7].includes(Number(a.isimTur)) ? Number(a.isimTur) : 5,
       tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
@@ -642,8 +642,10 @@ class MasaSunucu {
     this.sureZaman.set(oda.kod, setTimeout(() => {
       this.sureZaman.delete(oda.kod);
       if (this.odalar.get(oda.kod) !== oda || oda.asama !== 'oyun' || oda.durdu) return;
-      const sira = (motor.gorunum(oda.durum, null) as { sira?: string }).sira;
-      if (sira) this.hamle(oda, sira, { t: 'sureBitti' });
+      try {
+        const sira = (motor.gorunum(oda.durum, null) as { sira?: string }).sira;
+        if (sira) this.hamle(oda, sira, { t: 'sureBitti' });
+      } catch (e: any) { console.error('[Masa] süre zamanlayıcısı:', oda.tur, e?.stack || e); }
     }, Math.min(2 ** 31 - 1, Math.max(0, sonu - Date.now()) + 60)));
   }
 

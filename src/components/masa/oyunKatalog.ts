@@ -8,7 +8,7 @@ export const KATEGORILER: Kategori[] = [
   { id: 'okey', ad: 'Okey', alt: 'Istakalı klasikler: per aç, taş işle ya da çek-at.', turler: ['yedili', 'takim', 'duz', 'yuzbir'] },
   { id: 'acik', ad: 'Açık masa', alt: 'Taş atılmaz; okey taşları masada dizilir, yeniden kurulur.', turler: ['kastet', 'remi', 'domino'] },
   { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti'] },
-  { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'yabanci', 'isimsehir'] },
+  { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'isimsehir'] },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['go', 'cizgi', 'xox'] },
 ];
@@ -27,6 +27,7 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   pisti: 'Yerdeki kartı eşle, Vale ile topla, tek karta pişti yap: klasik Pişti 2 ya da 4 kişiyle.',
   go: 'Ahşap tahtada alan kapma: taşlarla çevir, grupları al. 9×9, 13×13, 19×19; handikap ve süre.',
   cizgi: 'Zar at, çizgini kare kare rakibin kalesine sür. Yüz yüze gelince iki zarla kapışma.',
+  zincir: 'Çiz, yaz, çiz, yaz… Herkes aynı anda; sonunda zincirler açılır ve kelimenin nereye vardığını görürsünüz. 3–10 kişi.',
   isimsehir: 'Harf açılır, süre başlar: isim, şehir, ülke, hayvan… Aynı cevabı yazanın puanı yarıya düşer. 2–10 kişi.',
   yabanci: 'Herkes kelimeyi bilir, biri bilmez. İpuçlarından yabancıyı bulun; yabancı da kelimeyi çaksın. 4–10 kişi.',
   harita: 'Bilgiyle toprak kap, komşuna saldır, kaleni koru: haritanın en değerli parçası kimin olacak? 2–4 kişi, botlarla da.',

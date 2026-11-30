@@ -159,7 +159,7 @@ export function hesapYollari(app: express.Express) {
     let uid = erisimJetonuDogrula(eskiJeton)?.uid || null;
     let h = uid ? hesapAl(uid) : undefined;
     if (!h) {
-      if (!hizSinir('kur:' + req.ip, 20, 3_600_000)) return res.status(429).json({ error: 'Çok fazla yeni hesap; biraz bekle.' });
+      if (!hizSinir('kur:' + req.ip, Number(process.env.HESAP_KUR_SINIR) || 20, 3_600_000)) return res.status(429).json({ error: 'Çok fazla yeni hesap; biraz bekle.' });
       uid = yeniUid();
       h = hesapKur(uid, adTemiz(req.body?.ad));
     }

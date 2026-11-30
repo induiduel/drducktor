@@ -34,7 +34,8 @@ const yakinda = (id: string, ad: string, kategori: KategoriId, renk: string, oyu
 export const OYUNLAR: OyunKarti[] = [
   /* ---- parti (3–10) ---- */
   oyna('tabu', 'parti', '#7c3aed', '15–30 dk', ['Yeni', 'Takım']),
-  oyna('cizbil', 'parti', '#ff6b9a', '10–25 dk', ['Yeni', 'Çizim']),
+  oyna('cizbil', 'parti', '#ff6b9a', '10–25 dk', ['Çizim']),
+  oyna('zincir', 'parti', '#3a86ff', '8–15 dk', ['Yeni', 'Çizim']),
   oyna('yabanci', 'parti', '#3d405b', '8–15 dk', ['Yeni', 'Blöf']),
   yakinda('kurtgecesi', 'Kurt Gecesi', 'parti', '#3d405b', '5–10 kişi', 'Köylüler gündüz oylar, kurtlar gece seçer. Gizli roller, sesli ya da yazılı tartışma.'),
   oyna('isimsehir', 'parti', '#e07a2e', '10–20 dk', ['Yeni', 'Klasik']),

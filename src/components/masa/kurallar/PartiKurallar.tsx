@@ -153,3 +153,21 @@ export function IsimKurallar() {
     </article>
   );
 }
+
+export function ZincirKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="zincir" malzeme="Her oyuncuya bir tuval ve bir başlangıç kelimesi" amac="kelimeyi zincir boyunca bozmadan taşımak (ve gülmek)" />
+      <p className="mk-kural-giris">3–10 kişi, herkes aynı anda oynar. Adım sayısı oyuncu sayısı kadardır.</p>
+      <Akis adimlar={[
+        { ikon: <Paintbrush size={18} />, ad: 'Çiz', metin: 'İlk adımda kendi kelimeni çiz (70 sn).' },
+        { ikon: <Pencil size={18} />, ad: 'Yaz', metin: 'Sonra önceki oyuncunun çizimine bakıp ne olduğunu yaz (35 sn); sonraki adımda ötekinin yazısını çiz…' },
+        { ikon: <Trophy size={18} />, ad: 'Sergi', metin: 'Bütün zincirler sırayla açılır: kelime nereye vardı?' },
+      ]} />
+      <ul>
+        <li>Başlangıç kelimesini doğru yazan <b>10</b>, ona götüren çizimi yapan <b>10</b> puan alır.</li>
+        <li>Herkes hazır olunca adım beklemeden geçer. Süre dolunca yarım çizim de olduğu gibi aktarılır.</li>
+      </ul>
+    </article>
+  );
+}
