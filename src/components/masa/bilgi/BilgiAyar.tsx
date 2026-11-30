@@ -1,6 +1,6 @@
 /** Bilgi Düellosu ayarları (kurulum ve lobi): soru sayısı, soru süresi, kategoriler (çoklu; boş = karışık) */
 import type { OdaAyar } from '../../../services/masa/tipler';
-import { KATEGORI_AD, type Kategori } from '../../../services/masa/motor/sorular';
+import { KATEGORI_AD, SORU_OZET, type Kategori } from '../../../services/masa/motor/soruKategori';
 
 export default function BilgiAyar({ ayar, degistir, kilitli }: { ayar: Partial<OdaAyar>; degistir: (a: Partial<OdaAyar>) => void; kilitli?: boolean }) {
   const soru = ayar.bilgiSoru || 10, sure = ayar.bilgiSure || 15, kat = (ayar.bilgiKategori || []) as Kategori[];
@@ -13,6 +13,13 @@ export default function BilgiAyar({ ayar, degistir, kilitli }: { ayar: Partial<O
           {[10, 15, 20].map((n) => <button key={n} type="button" role="radio" aria-checked={soru === n} disabled={kilitli} className={soru === n ? 'is-on' : ''} onClick={() => degistir({ bilgiSoru: n })}>{n}</button>)}
         </div>
         <small className="mk-alan-not">Her 5. soru sayısaldır: en yakın tahmin kazanır.</small>
+      </div>
+      <div className="mk-alan">
+        <span className="mk-alan-ad">Zorluk</span>
+        <div className="mk-dilim" role="radiogroup" aria-label="Zorluk">
+          {([['artan', 'Artan'], ['karisik', 'Karışık'], ['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']] as const).map(([v, ad]) => <button key={v} type="button" role="radio" aria-checked={(ayar.bilgiZorluk || 'artan') === v} disabled={kilitli} className={(ayar.bilgiZorluk || 'artan') === v ? 'is-on' : ''} onClick={() => degistir({ bilgiZorluk: v })}>{ad}</button>)}
+        </div>
+        <small className="mk-alan-not">{(ayar.bilgiZorluk || 'artan') === 'artan' ? 'Kolayla başlar, ortadan geçer, zorla biter.' : `Banka: ${SORU_OZET.zorluk.join(' kolay / ').replace(/ \/ (\d+)$/, ' / $1')} kolay–orta–zor çoktan seçmeli soru.`}</small>
       </div>
       <div className="mk-alan">
         <span className="mk-alan-ad">Soru süresi</span>

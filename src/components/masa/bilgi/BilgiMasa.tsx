@@ -10,6 +10,7 @@ import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { Avatar, sadeAd } from '../kabukOrtak';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import '../../../styles/masa/bilgi.css';
 
 const HARF = ['A', 'B', 'C', 'D'];
@@ -45,7 +46,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BilgiGorunum }) {
         const b = yeni.oyun as BilgiGorunum;
         const k = b.kazanc?.[oda.ben] || 0;
         sesCal(k > 0 ? 'kazan' : 'hata'); if (k > 0) titret(20);
-      } else if (o.t === 'yeniSoru') sesCal('dagit');
+        if (b.benim) void anlat(k > 0 ? 'bilgi.dogru' : 'bilgi.yanlis', 1000);
+      } else if (o.t === 'yeniSoru') { sesCal('dagit'); const b = yeni.oyun as BilgiGorunum; void anlat(b.no === b.soruSayisi ? 'bilgi.son_soru' : b.tip === 'n' ? 'bilgi.sayisal' : 'bilgi.yeni_soru', 1000); }
       else if (o.t === 'cevapladi' && o.o !== oda.ben) sesCal('tas');
     }
   }), [oda.ben]);

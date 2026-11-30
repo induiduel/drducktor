@@ -19,6 +19,8 @@ export interface BilgiDurum {
   sure: number;
   botGuc: BotGuc;
   kategoriler: Kategori[];
+  /** artan: ilk üçte biri kolay, sonra orta, son üçte biri zor · karisik: hepsi · kolay/orta/zor */
+  zorluk?: 'artan' | 'karisik' | 'kolay' | 'orta' | 'zor';
   no: number;
   asama: 'soru' | 'acik' | 'bitti';
   tip: 'c' | 'n';
@@ -35,9 +37,17 @@ export interface BilgiDurum {
 
 const kopya = (d: BilgiDurum): BilgiDurum => JSON.parse(JSON.stringify(d));
 
+function zorlukAraligi(d: BilgiDurum): number[] | undefined {
+  const z = d.zorluk || 'artan';
+  if (z === 'karisik') return undefined;
+  if (z === 'kolay') return [1]; if (z === 'orta') return [2]; if (z === 'zor') return [3];
+  const oran = d.no / Math.max(1, d.soruSayisi);
+  return [oran < 1 / 3 ? 1 : oran < 2 / 3 ? 2 : 3];
+}
+
 function soruAc(d: BilgiDurum, simdi: number, rng: Rng) {
   d.tip = d.no % 5 === 4 ? 'n' : 'c';
-  d.soru = soruSec(d.tip, rng, d.kullanilan, d.kategoriler);
+  d.soru = soruSec(d.tip, rng, d.kullanilan, d.kategoriler, zorlukAraligi(d));
   d.kullanilan.push(kullanimNo(d.tip, d.soru));
   d.asama = 'soru'; d.cevaplar = {}; d.kazanc = {}; d.basZ = simdi; d.bitis = simdi + d.sure;
 }
@@ -99,7 +109,7 @@ export const bilgiMotor: Motor = {
       soruSayisi: [10, 15, 20].includes(Number(ayar?.bilgiSoru)) ? Number(ayar!.bilgiSoru) : 10,
       sure: ([10, 15, 20].includes(Number(ayar?.bilgiSure)) ? Number(ayar!.bilgiSure) : 15) * 1000,
       botGuc: (['kolay', 'orta', 'zor'] as const).find((z) => z === ayar?.botZorluk) || 'orta',
-      kategoriler: kat, no: 0, asama: 'soru', tip: 'c', soru: 0, basZ: 0, bitis: 0, cevaplar: {}, kazanc: {},
+      kategoriler: kat, zorluk: (['karisik', 'kolay', 'orta', 'zor'] as const).find((z) => z === ayar?.bilgiZorluk) || 'artan', no: 0, asama: 'soru', tip: 'c', soru: 0, basZ: 0, bitis: 0, cevaplar: {}, kazanc: {},
       puan: Object.fromEntries(ids.map((o) => [o, 0])), dogruSayisi: {}, kullanilan: [], sonuc: null,
     };
     soruAc(d, Date.now(), rng);

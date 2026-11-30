@@ -510,7 +510,7 @@
    "s": "Sakarya Meydan Muharebesi'nden sonra Atatürk'e hangi unvan verildi?",
    "c": [
     "Paşa",
-    "Mareşal",
+    "Ata",
     "Gazi",
     "Başbuğ"
    ],
@@ -529,7 +529,7 @@
    "k": "tarih"
   },
   {
-   "s": "Osmanlı Devleti'nin ilk başkenti hangi şehirdir?",
+   "s": "Osmanlı Devleti'nin ilk büyük başkenti kabul edilen şehir hangisidir?",
    "c": [
     "Bursa",
     "İstanbul",
@@ -2275,7 +2275,7 @@
    "k": "genel"
   },
   {
-   "s": "Dünyada kaç kıta vardır?",
+   "s": "Genel kabule göre dünyada kaç kıta vardır?",
    "n": 7,
    "b": "kıta",
    "k": "cografya"

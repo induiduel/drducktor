@@ -418,6 +418,7 @@ class MasaSunucu {
       tabuTakim: kilit ? (kilit.tabuTakim === 3 ? 3 : 2) : Number(a.tabuTakim) === 3 ? 3 : 2,
       bilgiSoru: kilit ? (kilit.bilgiSoru ?? 10) : [10, 15, 20].includes(Number(a.bilgiSoru)) ? Number(a.bilgiSoru) : 10,
       bilgiSure: kilit ? (kilit.bilgiSure ?? 15) : [10, 15, 20].includes(Number(a.bilgiSure)) ? Number(a.bilgiSure) : 15,
+      bilgiZorluk: (['karisik', 'kolay', 'orta', 'zor'] as const).find((z) => z === a.bilgiZorluk) ?? 'artan',
       bilgiKategori: kilit ? (kilit.bilgiKategori ?? []) : Array.isArray(a.bilgiKategori) ? [...new Set(a.bilgiKategori.map(String))].filter((k) => Object.hasOwn(KATEGORI_AD, k)) : [],
       haritaTur: kilit ? (kilit.haritaTur ?? 3) : [2, 3, 4].includes(Number(a.haritaTur)) ? Number(a.haritaTur) : 3,
       yabanciPaket: YABANCI_PAKETLER.some((p) => p.id === a.yabanciPaket) ? a.yabanciPaket : 'mekan',

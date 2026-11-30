@@ -1,22 +1,19 @@
 /**
  * Soru bankası (Bilgi Düellosu; Harita Hâkimi de kullanır). Yalnız SONA ekle: soru numarası dizideki sıradır.
+ * Büyük bölüm veri/sorular/*.json'da; burada ilk el yazımı 161 soru durur.
  *  - Çoktan seçmeli: { s, c: [4 şık], d: doğru şık no, k: kategori, z: 1 kolay · 2 orta · 3 zor }
  *  - Sayısal: { s, n: doğru sayı, b: birim, k, z } — en yakın tahmin kazanır (kaynaklara göre değişebilen
  *    değerlerde yaygın kabul gören yuvarlak değer kullanıldı).
  * Kaynak ilkesi: ansiklopedik, zamanla değişmeyen bilgiler (güncel rekor, nüfus gibi oynak veriler yok).
  */
-export type Kategori = 'genel' | 'tarih' | 'cografya' | 'bilim' | 'spor' | 'sanat' | 'turkiye';
-export interface CoktanSoru { s: string; c: [string, string, string, string]; d: 0 | 1 | 2 | 3; k: Kategori; z: 1 | 2 | 3 }
-export interface SayiSoru { s: string; n: number; b: string; k: Kategori; z: 1 | 2 | 3 }
-
-export const KATEGORI_AD: Record<Kategori, string> = {
-  genel: 'Genel kültür', tarih: 'Tarih', cografya: 'Coğrafya', bilim: 'Bilim', spor: 'Spor', sanat: 'Sanat ve edebiyat', turkiye: 'Türkiye',
-};
+import { KATEGORI_AD, type CoktanSoru, type Kategori, type SayiSoru } from './soruKategori';
+import BANKA from './soruBankasi.json';
+export { KATEGORI_AD, type CoktanSoru, type Kategori, type SayiSoru };
 
 const C = (s: string, c: [string, string, string, string], d: 0 | 1 | 2 | 3, k: Kategori, z: 1 | 2 | 3 = 1): CoktanSoru => ({ s, c, d, k, z });
 const N = (s: string, n: number, b: string, k: Kategori, z: 1 | 2 | 3 = 2): SayiSoru => ({ s, n, b, k, z });
 
-export const COKTAN: readonly CoktanSoru[] = [
+const ESKI_COKTAN: readonly CoktanSoru[] = [
   // genel
   C('Bir yılda kaç hafta vardır (yaklaşık)?', ['48', '50', '52', '56'], 2, 'genel'),
   C('Gökkuşağında kaç renk sayılır?', ['5', '6', '7', '8'], 2, 'genel'),
@@ -147,7 +144,7 @@ export const COKTAN: readonly CoktanSoru[] = [
   C('Türk kahvesi UNESCO listesine hangi kategoride girdi?', ['Dünya Mirası', 'Somut Olmayan Kültürel Miras', 'Biyosfer Rezervi', 'Dünya Belleği'], 1, 'turkiye', 3),
 ];
 
-export const SAYISAL: readonly SayiSoru[] = [
+const ESKI_SAYISAL: readonly SayiSoru[] = [
   N('Galata Kulesi’nin yüksekliği yaklaşık kaç metredir?', 67, 'm', 'turkiye', 3),
   N('Ağrı Dağı’nın yüksekliği yaklaşık kaç metredir?', 5137, 'm', 'cografya'),
   N('Everest’in yüksekliği yaklaşık kaç metredir?', 8849, 'm', 'cografya'),
@@ -188,3 +185,10 @@ export const SAYISAL: readonly SayiSoru[] = [
   N('Bir futbol sahasında bir takımda kaç oyuncu vardır?', 11, 'oyuncu', 'spor', 1),
   N('Bir yılda kaç saat vardır (365 gün)?', 8760, 'saat', 'genel', 3),
 ];
+
+/**
+ * Bütün banka: eski el yazımı sorular + veri/sorular/{kolay,orta,zor}.json'dan birleştirilenler
+ * (scripts/soru-birlestir.mjs → soruBankasi.json; şıklar karıştırılmış, tekrarlar atılmış). Yalnız sona eklenir.
+ */
+export const COKTAN: readonly CoktanSoru[] = [...ESKI_COKTAN, ...(BANKA.coktan as CoktanSoru[])];
+export const SAYISAL: readonly SayiSoru[] = [...ESKI_SAYISAL, ...(BANKA.sayisal as SayiSoru[])];

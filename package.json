@@ -8,7 +8,10 @@
     "build": "vite build",
     "start": "NODE_ENV=production tsx sunucu/index.ts",
     "lint": "tsc --noEmit",
-    "test": "node scripts/sinamalar.mjs"
+    "test": "node scripts/sinamalar.mjs",
+    "ses:uret": "~/.local/share/meds-ema/venv/bin/python ses/ses_uret.py",
+    "ses:denetle": "${WHISPER_PY:-python3} ses/ses_denetle.py",
+    "soru:birlestir": "node scripts/soru-birlestir.mjs"
   },
   "dependencies": {
     "compression": "^1.8.2",

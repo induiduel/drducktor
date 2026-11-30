@@ -10,6 +10,7 @@ import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { sadeAd } from '../kabukOrtak';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import '../../../styles/masa/harita.css';
 
 const RENK = ['#e63946', '#3a86ff', '#f4b400', '#2a9d8f'];
@@ -39,6 +40,9 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HaritaGorunum }) {
 
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
+      const ANL: Record<string, string> = { fethetti: 'harita.fetih', kaleVuruldu: 'harita.kale', savundu: 'harita.savundu', elendi: 'harita.elendi', esitlik: 'harita.esitlik', yeniSoru: 'harita.yayilma' };
+      if (ANL[o.t]) void anlat(ANL[o.t], 1500);
+      if ((o.t === 'secSira' || o.t === 'siraSaldiri') && o.o === ben) void anlat(o.t === 'secSira' ? 'harita.bolge_sec' : 'harita.saldir', 6000);
       if (o.t === 'fethetti' || o.t === 'kaleVuruldu') { sesCal(o.o === ben ? 'kazan' : 'ceza'); if (o.o !== ben) titret([20, 40, 20]); }
       else if (o.t === 'savundu') sesCal(o.o === ben ? 'kazan' : 'hata');
       else if (o.t === 'elendi') sesCal(o.o === ben ? 'kaybet' : 'kazan');

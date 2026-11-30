@@ -1,0 +1,260 @@
+{
+  "_aciklama": "EMA sesli anlatıcı senaryoları: kimlik → okunacak cümle seçenekleri (her biri ayrı klip). Ünlemler, uzatılmış ünlüler ve soru tonlaması bilerek yazıldı. Yeni satır eklemek için: buraya ekle, `npm run ses:uret` çalıştır.",
+  "genel.hosgeldin": [
+    "Hoş geldiiin! Hadi bakalım, oyun zamanı!",
+    "Merhabaaa! Masaya hoş geldin!"
+  ],
+  "genel.basliyor": [
+    "Oyun başlıyor! Herkese bol şans!",
+    "Hazır mısınız? Başlıyoruuuz!",
+    "Ve... başladık!"
+  ],
+  "genel.sira_sende": [
+    "Sıra sende!",
+    "Hadi, senin sıran!",
+    "Sıra sende, göster kendini!"
+  ],
+  "genel.sure_az": [
+    "Acele et, süre azalıyor!",
+    "Son saniyeler!",
+    "Çabuk, çabuk!"
+  ],
+  "genel.sure_doldu": [
+    "Süre doldu!",
+    "Ve... süre bitti!"
+  ],
+  "genel.kazandin": [
+    "Tebrikleeer! Kazandın!",
+    "Muhteşem! Bu el senin!",
+    "Yaşasın, kazandın!"
+  ],
+  "genel.kaybettin": [
+    "Olsun, bir dahaki sefere!",
+    "Ah, az kalmıştı!",
+    "Bu sefer olmadı, rövanş?"
+  ],
+  "genel.berabere": [
+    "Berabere! Ne çekişme ama!",
+    "Eşitlik! Kimse pes etmiyor."
+  ],
+  "genel.mac_bitti": [
+    "Maç bitti! Harika bir oyundu.",
+    "Ve maç sona erdi! Bravo herkese."
+  ],
+  "genel.harika": [
+    "Harikaaa!",
+    "Süpersin!",
+    "Bravo!",
+    "Vay canına!"
+  ],
+  "genel.olamaz": [
+    "Olamaaaz!",
+    "Eyvah!",
+    "Hay aksi!"
+  ],
+  "genel.baglanti_koptu": [
+    "Bağlantı koptu, bekliyoruz.",
+    "Biri ayrıldı galiba, bekleyelim."
+  ],
+  "genel.geri_dondu": [
+    "Tekrar hoş geldin!",
+    "İşte geri döndün!"
+  ],
+  "tabu.tabu": [
+    "Tabuuu!",
+    "Yasak kelime! Tabu!",
+    "Aa aa, tabu!"
+  ],
+  "tabu.dogru": [
+    "Doğruuu!",
+    "Bildin! Bir puan!",
+    "Evet, işte bu!"
+  ],
+  "tabu.pas": [
+    "Pas!",
+    "Pas geçtik, sıradaki kart!"
+  ],
+  "tabu.anlatici": [
+    "Anlatıcı sensin! Yasak kelimelere dikkat!",
+    "Sıra sende, anlat bakalım!"
+  ],
+  "tabu.tur_basladi": [
+    "Süre başladı, anlat anlat!",
+    "Hadi bakalım, saat işliyor!"
+  ],
+  "tabu.tur_bitti": [
+    "Tur bitti! Sıra öteki takımda.",
+    "Süre doldu, takımlar yer değiştiriyor!"
+  ],
+  "cizbil.kelime_sec": [
+    "Bir kelime seç, sonra çiz!",
+    "Ne çizeceksin? Seç bakalım!"
+  ],
+  "cizbil.ciz": [
+    "Çiz bakalım, ressam!",
+    "Kalem senin, hadi çiz!"
+  ],
+  "cizbil.bildin": [
+    "Bildiiin!",
+    "Doğru tahmin! Süpersin!"
+  ],
+  "cizbil.biri_bildi": [
+    "Biri bildi!",
+    "Ooo, bilen biri var!"
+  ],
+  "cizbil.cok_yakin": [
+    "Çok yakın! Biraz daha!",
+    "Az kaldı, az kaldı!"
+  ],
+  "cizbil.herkes_bildi": [
+    "Herkes bildi! Ne güzel çizim!",
+    "Vay, herkes buldu!"
+  ],
+  "zincir.ciz": [
+    "Kelimeni çiz, zincir başlasın!",
+    "Hadi çiz, bakalım nereye varacak?"
+  ],
+  "zincir.yaz": [
+    "Bu çizim ne olabilir? Yaz bakalım!",
+    "Tahmin zamanı!"
+  ],
+  "zincir.sergi": [
+    "Sergi zamanı! Bakalım kelime nereye varmış?",
+    "Hazır mısınız? Zincirler açılıyor!"
+  ],
+  "bilgi.yeni_soru": [
+    "Sıradaki soru geliyor!",
+    "Dikkat, yeni soru!",
+    "Hazır mısın? Soru geliyor!"
+  ],
+  "bilgi.sayisal": [
+    "Şimdi sayısal soru! En yakın tahmin kazanır.",
+    "Tahmin sorusu! Yaklaşabilecek misin?"
+  ],
+  "bilgi.dogru": [
+    "Doğru cevap!",
+    "Tebrikler, doğru!",
+    "Bilgi küpü!"
+  ],
+  "bilgi.yanlis": [
+    "Maalesef yanlış!",
+    "Bu sefer olmadı!",
+    "Ah, doğru cevap başkaydı!"
+  ],
+  "bilgi.son_soru": [
+    "Son soru! Her şey buna bağlı!",
+    "Ve son soru geliyor!"
+  ],
+  "harita.yayilma": [
+    "Toprak kapma zamanı! En yakın tahmin en çok bölgeyi alır.",
+    "Haritaya yayılıyoruz!"
+  ],
+  "harita.bolge_sec": [
+    "Bir bölge seç!",
+    "Hangi toprağı alıyorsun?"
+  ],
+  "harita.savas": [
+    "Savaş başlıyor!",
+    "Kılıçlar çekildi, savaş zamanı!"
+  ],
+  "harita.saldir": [
+    "Saldıracağın bölgeyi seç!",
+    "Hedefini seç, komutan!"
+  ],
+  "harita.fetih": [
+    "Fetih! Bölge artık senin!",
+    "Toprak el değiştirdi!"
+  ],
+  "harita.savundu": [
+    "Savunma başarılı!",
+    "Kale gibi dayandı!"
+  ],
+  "harita.kale": [
+    "Kale vuruldu!",
+    "Kaleye darbe!"
+  ],
+  "harita.elendi": [
+    "Bir oyuncu elendi!",
+    "Kale düştü! Oyun dışı!"
+  ],
+  "harita.esitlik": [
+    "İkiniz de bildiniz! Eşitlik sorusu!",
+    "Berabere! Şimdi sayısal soru karar verecek."
+  ],
+  "yabanci.yabanci_sensin": [
+    "Sen yabancısın! Sakın belli etme.",
+    "Psst... yabancı sensin!"
+  ],
+  "yabanci.halk": [
+    "Kelimeyi biliyorsun. Yabancıyı bul!",
+    "Gözünü dört aç, yabancı aranızda!"
+  ],
+  "yabanci.oylama": [
+    "Oylama zamanı! Yabancı kim?",
+    "Herkes oyunu versin!"
+  ],
+  "yabanci.yakalandi": [
+    "Yakalandııın!",
+    "Yabancı yakalandı!"
+  ],
+  "yabanci.kacti": [
+    "Yabancı kaçtı!",
+    "Yabancı aramızdan sıvıştı!"
+  ],
+  "yabanci.yok": [
+    "Bu sefer yabancı yoktu!",
+    "Hiç yabancı yokmuş, şaşırttık mı?"
+  ],
+  "isim.bitti": [
+    "Biri bitti dedi! On saniye!",
+    "Bitti! Son on saniye!"
+  ],
+  "isim.itiraz": [
+    "İtiraz zamanı! Cevapları kontrol edin.",
+    "Bakalım hangi cevaplar geçerli?"
+  ],
+  "isim.puan": [
+    "Puanlar geliyor!",
+    "Bakalım kim kaç puan aldı!"
+  ],
+  "okey.okey": [
+    "Okeeey!",
+    "İşte okey!"
+  ],
+  "okey.per": [
+    "Per açıldı!",
+    "Güzel per!"
+  ],
+  "okey.ceza": [
+    "Ceza yazıldı!",
+    "Eyvah, ceza yazıldı!"
+  ],
+  "uno.uno": [
+    "Unooo!",
+    "Tek kart kaldı! Uno!"
+  ],
+  "uno.cek": [
+    "Çek bakalım!",
+    "Kart çek!"
+  ],
+  "uno.yon": [
+    "Yön değişti!",
+    "Ters yöne!"
+  ],
+  "uno.atla": [
+    "Sıran atlandı!",
+    "Pas geçtin!"
+  ],
+  "pisti.pisti": [
+    "Piştiii!",
+    "Pişti! On puan!"
+  ],
+  "tahta.hamle": [
+    "Güzel hamle!",
+    "Hmm, ilginç hamle!"
+  ],
+  "tahta.dizi": [
+    "Diziyi tamamladın!",
+    "Üçü bir arada!"
+  ]
+}

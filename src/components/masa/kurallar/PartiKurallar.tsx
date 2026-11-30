@@ -3,7 +3,7 @@ import { Check, Hand, Keyboard, Megaphone, Mic, Paintbrush, Pencil, SkipForward,
 import { Akis, Kunye } from './gorsel';
 import { TABU_PAKETLER } from '../../../services/masa/motor/tabuKelime';
 import { CIZ_KELIMELER } from '../../../services/masa/motor/cizKelime';
-import { COKTAN, SAYISAL } from '../../../services/masa/motor/sorular';
+import { SORU_OZET } from '../../../services/masa/motor/soruKategori';
 
 export function TabuKurallar() {
   return (
@@ -69,7 +69,7 @@ export function CizbilKurallar() {
 export function BilgiKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
-      <Kunye tur="bilgi" malzeme={`${COKTAN.length} çoktan seçmeli + ${SAYISAL.length} sayısal soru, 7 kategori`} amac="soruları herkesten hızlı ve doğru cevaplamak" />
+      <Kunye tur="bilgi" malzeme={`${SORU_OZET.coktan} çoktan seçmeli + ${SORU_OZET.sayisal} sayısal soru, 7 kategori, 3 zorluk`} amac="soruları herkesten hızlı ve doğru cevaplamak" />
       <p className="mk-kural-giris">2–10 kişi; eksik koltuklara bot oturabilir. Herkes aynı soruyu aynı anda görür.</p>
       <Akis adimlar={[
         { ikon: <Timer size={18} />, ad: 'Oku', metin: 'Soru gelir, süre işler (10–20 sn).' },

@@ -1,0 +1,1315 @@
+{
+ "surum": 1796079995,
+ "klipler": {
+  "genel.hosgeldin": [
+   {
+    "dosya": "genel.hosgeldin-0.mp3",
+    "metin": "Hoş geldiiin! Hadi bakalım, oyun zamanı!",
+    "sure": 2.13,
+    "ozet": "fcce28f8e1",
+    "canlilik": 5.16
+   },
+   {
+    "dosya": "genel.hosgeldin-1.mp3",
+    "metin": "Merhabaaa! Masaya hoş geldin!",
+    "sure": 1.46,
+    "ozet": "23612e9fca",
+    "canlilik": 6.05
+   }
+  ],
+  "genel.basliyor": [
+   {
+    "dosya": "genel.basliyor-0.mp3",
+    "metin": "Oyun başlıyor! Herkese bol şans!",
+    "sure": 1.68,
+    "ozet": "94e1b1396a",
+    "canlilik": 7.13
+   },
+   {
+    "dosya": "genel.basliyor-1.mp3",
+    "metin": "Hazır mısınız? Başlıyoruuuz!",
+    "sure": 1.46,
+    "ozet": "fca361287b",
+    "canlilik": 5.68
+   },
+   {
+    "dosya": "genel.basliyor-2.mp3",
+    "metin": "Ve... başladık!",
+    "sure": 0.79,
+    "ozet": "1c58629f24",
+    "canlilik": 8.85
+   }
+  ],
+  "genel.sira_sende": [
+   {
+    "dosya": "genel.sira_sende-0.mp3",
+    "metin": "Sıra sende!",
+    "sure": 0.64,
+    "ozet": "e8350b2457",
+    "canlilik": 5.91
+   },
+   {
+    "dosya": "genel.sira_sende-1.mp3",
+    "metin": "Hadi, senin sıran!",
+    "sure": 1.05,
+    "ozet": "1d001d3ede",
+    "canlilik": 4.62
+   },
+   {
+    "dosya": "genel.sira_sende-2.mp3",
+    "metin": "Sıra sende, göster kendini!",
+    "sure": 1.46,
+    "ozet": "60b1df16f1",
+    "canlilik": 5.66
+   }
+  ],
+  "genel.sure_az": [
+   {
+    "dosya": "genel.sure_az-0.mp3",
+    "metin": "Acele et, süre azalıyor!",
+    "sure": 1.35,
+    "ozet": "08d409f75f",
+    "canlilik": 6.68
+   },
+   {
+    "dosya": "genel.sure_az-1.mp3",
+    "metin": "Son saniyeler!",
+    "sure": 0.79,
+    "ozet": "f8c3076955",
+    "canlilik": 7.05
+   },
+   {
+    "dosya": "genel.sure_az-2.mp3",
+    "metin": "Çabuk, çabuk!",
+    "sure": 0.71,
+    "ozet": "b088e02b6f",
+    "canlilik": 4.02
+   }
+  ],
+  "genel.sure_doldu": [
+   {
+    "dosya": "genel.sure_doldu-0.mp3",
+    "metin": "Süre doldu!",
+    "sure": 0.64,
+    "ozet": "134b5be7f4",
+    "canlilik": 8.36
+   },
+   {
+    "dosya": "genel.sure_doldu-1.mp3",
+    "metin": "Ve... süre bitti!",
+    "sure": 0.9,
+    "ozet": "94412dcd5e",
+    "canlilik": 6.37
+   }
+  ],
+  "genel.kazandin": [
+   {
+    "dosya": "genel.kazandin-0.mp3",
+    "metin": "Tebrikleeer! Kazandın!",
+    "sure": 1.12,
+    "ozet": "39a1b6a201",
+    "canlilik": 4.22
+   },
+   {
+    "dosya": "genel.kazandin-1.mp3",
+    "metin": "Muhteşem! Bu el senin!",
+    "sure": 1.38,
+    "ozet": "9d64932711",
+    "canlilik": 7.29
+   },
+   {
+    "dosya": "genel.kazandin-2.mp3",
+    "metin": "Yaşasın, kazandın!",
+    "sure": 0.97,
+    "ozet": "6e5c612820",
+    "canlilik": 4.07
+   }
+  ],
+  "genel.kaybettin": [
+   {
+    "dosya": "genel.kaybettin-0.mp3",
+    "metin": "Olsun, bir dahaki sefere!",
+    "sure": 1.31,
+    "ozet": "8a10bfcde3",
+    "canlilik": 7.72
+   },
+   {
+    "dosya": "genel.kaybettin-1.mp3",
+    "metin": "Ah, az kalmıştı!",
+    "sure": 1.08,
+    "ozet": "fe26d21eeb",
+    "canlilik": 7.29
+   },
+   {
+    "dosya": "genel.kaybettin-2.mp3",
+    "metin": "Bu sefer olmadı, rövanş?",
+    "sure": 1.46,
+    "ozet": "7d857069ee",
+    "canlilik": 7.39
+   }
+  ],
+  "genel.berabere": [
+   {
+    "dosya": "genel.berabere-0.mp3",
+    "metin": "Berabere! Ne çekişme ama!",
+    "sure": 1.34,
+    "ozet": "cd5afae8e1",
+    "canlilik": 5.22
+   },
+   {
+    "dosya": "genel.berabere-1.mp3",
+    "metin": "Eşitlik! Kimse pes etmiyor.",
+    "sure": 1.49,
+    "ozet": "2f3f52514c",
+    "canlilik": 10.73
+   }
+  ],
+  "genel.mac_bitti": [
+   {
+    "dosya": "genel.mac_bitti-0.mp3",
+    "metin": "Maç bitti! Harika bir oyundu.",
+    "sure": 1.72,
+    "ozet": "15844af833",
+    "canlilik": 8.57
+   },
+   {
+    "dosya": "genel.mac_bitti-1.mp3",
+    "metin": "Ve maç sona erdi! Bravo herkese.",
+    "sure": 1.83,
+    "ozet": "5631c6c75e",
+    "canlilik": 5.24
+   }
+  ],
+  "genel.harika": [
+   {
+    "dosya": "genel.harika-0.mp3",
+    "metin": "Harikaaa!",
+    "sure": 0.52,
+    "ozet": "f3be5049c5",
+    "canlilik": 10.83
+   },
+   {
+    "dosya": "genel.harika-1.mp3",
+    "metin": "Süpersin!",
+    "sure": 0.52,
+    "ozet": "d682831fc8",
+    "canlilik": 6.2
+   },
+   {
+    "dosya": "genel.harika-2.mp3",
+    "metin": "Bravo!",
+    "sure": 0.41,
+    "ozet": "222a3714e7",
+    "canlilik": 8.77
+   },
+   {
+    "dosya": "genel.harika-3.mp3",
+    "metin": "Vay canına!",
+    "sure": 0.67,
+    "ozet": "c47231723a",
+    "canlilik": 7.18
+   }
+  ],
+  "genel.olamaz": [
+   {
+    "dosya": "genel.olamaz-0.mp3",
+    "metin": "Olamaaaz!",
+    "sure": 0.56,
+    "ozet": "31db60148b",
+    "canlilik": 5.57
+   },
+   {
+    "dosya": "genel.olamaz-1.mp3",
+    "metin": "Eyvah!",
+    "sure": 0.41,
+    "ozet": "24b69719f9",
+    "canlilik": 4.3
+   },
+   {
+    "dosya": "genel.olamaz-2.mp3",
+    "metin": "Hay aksi!",
+    "sure": 0.67,
+    "ozet": "7159668a1b",
+    "canlilik": 9.48
+   }
+  ],
+  "genel.baglanti_koptu": [
+   {
+    "dosya": "genel.baglanti_koptu-0.mp3",
+    "metin": "Bağlantı koptu, bekliyoruz.",
+    "sure": 1.46,
+    "ozet": "daafbedd6c",
+    "canlilik": 7.14
+   },
+   {
+    "dosya": "genel.baglanti_koptu-1.mp3",
+    "metin": "Biri ayrıldı galiba, bekleyelim.",
+    "sure": 1.61,
+    "ozet": "7bcff4d849",
+    "canlilik": 7.87
+   }
+  ],
+  "genel.geri_dondu": [
+   {
+    "dosya": "genel.geri_dondu-0.mp3",
+    "metin": "Tekrar hoş geldin!",
+    "sure": 1.01,
+    "ozet": "0ec8e9403f",
+    "canlilik": 8.4
+   },
+   {
+    "dosya": "genel.geri_dondu-1.mp3",
+    "metin": "İşte geri döndün!",
+    "sure": 0.9,
+    "ozet": "1384d56fbe",
+    "canlilik": 6.16
+   }
+  ],
+  "tabu.tabu": [
+   {
+    "dosya": "tabu.tabu-0.mp3",
+    "metin": "Tabuuu!",
+    "sure": 0.45,
+    "ozet": "5c60daced0",
+    "canlilik": 6.77
+   },
+   {
+    "dosya": "tabu.tabu-1.mp3",
+    "metin": "Yasak kelime! Tabu!",
+    "sure": 1.01,
+    "ozet": "2b9651e6ed",
+    "canlilik": 5.86
+   },
+   {
+    "dosya": "tabu.tabu-2.mp3",
+    "metin": "Aa aa, tabu!",
+    "sure": 0.86,
+    "ozet": "ffe3c08034",
+    "canlilik": 5.84
+   }
+  ],
+  "tabu.dogru": [
+   {
+    "dosya": "tabu.dogru-0.mp3",
+    "metin": "Doğruuu!",
+    "sure": 0.49,
+    "ozet": "535808f02a",
+    "canlilik": 6.09
+   },
+   {
+    "dosya": "tabu.dogru-1.mp3",
+    "metin": "Bildin! Bir puan!",
+    "sure": 0.86,
+    "ozet": "e38081210e",
+    "canlilik": 5.94
+   },
+   {
+    "dosya": "tabu.dogru-2.mp3",
+    "metin": "Evet, işte bu!",
+    "sure": 0.86,
+    "ozet": "a90f4eda23",
+    "canlilik": 3.75
+   }
+  ],
+  "tabu.pas": [
+   {
+    "dosya": "tabu.pas-0.mp3",
+    "metin": "Pas!",
+    "sure": 0.34,
+    "ozet": "a799f32abd",
+    "canlilik": 3.41
+   },
+   {
+    "dosya": "tabu.pas-1.mp3",
+    "metin": "Pas geçtik, sıradaki kart!",
+    "sure": 1.42,
+    "ozet": "c6d1bd25d3",
+    "canlilik": 5.28
+   }
+  ],
+  "tabu.anlatici": [
+   {
+    "dosya": "tabu.anlatici-0.mp3",
+    "metin": "Anlatıcı sensin! Yasak kelimelere dikkat!",
+    "sure": 2.02,
+    "ozet": "d8eab429fd",
+    "canlilik": 5.69
+   },
+   {
+    "dosya": "tabu.anlatici-1.mp3",
+    "metin": "Sıra sende, anlat bakalım!",
+    "sure": 1.35,
+    "ozet": "fb18757495",
+    "canlilik": 5.26
+   }
+  ],
+  "tabu.tur_basladi": [
+   {
+    "dosya": "tabu.tur_basladi-0.mp3",
+    "metin": "Süre başladı, anlat anlat!",
+    "sure": 1.42,
+    "ozet": "55c0540388",
+    "canlilik": 6.82
+   },
+   {
+    "dosya": "tabu.tur_basladi-1.mp3",
+    "metin": "Hadi bakalım, saat işliyor!",
+    "sure": 1.42,
+    "ozet": "53a5e776d3",
+    "canlilik": 7.93
+   }
+  ],
+  "tabu.tur_bitti": [
+   {
+    "dosya": "tabu.tur_bitti-0.mp3",
+    "metin": "Tur bitti! Sıra öteki takımda.",
+    "sure": 1.68,
+    "ozet": "1a396c0f9f",
+    "canlilik": 10.15
+   },
+   {
+    "dosya": "tabu.tur_bitti-1.mp3",
+    "metin": "Süre doldu, takımlar yer değiştiriyor!",
+    "sure": 1.83,
+    "ozet": "5874a93c89",
+    "canlilik": 8.36
+   }
+  ],
+  "cizbil.kelime_sec": [
+   {
+    "dosya": "cizbil.kelime_sec-0.mp3",
+    "metin": "Bir kelime seç, sonra çiz!",
+    "sure": 1.46,
+    "ozet": "d4ac125462",
+    "canlilik": 3.87
+   },
+   {
+    "dosya": "cizbil.kelime_sec-1.mp3",
+    "metin": "Ne çizeceksin? Seç bakalım!",
+    "sure": 1.42,
+    "ozet": "9626cfcbe1",
+    "canlilik": 5.98
+   }
+  ],
+  "cizbil.ciz": [
+   {
+    "dosya": "cizbil.ciz-0.mp3",
+    "metin": "Çiz bakalım, ressam!",
+    "sure": 1.08,
+    "ozet": "b88c4aaf83",
+    "canlilik": 9.41
+   },
+   {
+    "dosya": "cizbil.ciz-1.mp3",
+    "metin": "Kalem senin, hadi çiz!",
+    "sure": 1.31,
+    "ozet": "ffc6610379",
+    "canlilik": 4.79
+   }
+  ],
+  "cizbil.bildin": [
+   {
+    "dosya": "cizbil.bildin-0.mp3",
+    "metin": "Bildiiin!",
+    "sure": 0.49,
+    "ozet": "dd15586890",
+    "canlilik": 2.43
+   },
+   {
+    "dosya": "cizbil.bildin-1.mp3",
+    "metin": "Doğru tahmin! Süpersin!",
+    "sure": 1.23,
+    "ozet": "07057ba8bd",
+    "canlilik": 5.01
+   }
+  ],
+  "cizbil.biri_bildi": [
+   {
+    "dosya": "cizbil.biri_bildi-0.mp3",
+    "metin": "Biri bildi!",
+    "sure": 0.56,
+    "ozet": "cfd2ee0913",
+    "canlilik": 5.16
+   },
+   {
+    "dosya": "cizbil.biri_bildi-1.mp3",
+    "metin": "Ooo, bilen biri var!",
+    "sure": 1.27,
+    "ozet": "1c44a96ae1",
+    "canlilik": 4.15
+   }
+  ],
+  "cizbil.cok_yakin": [
+   {
+    "dosya": "cizbil.cok_yakin-0.mp3",
+    "metin": "Çok yakın! Biraz daha!",
+    "sure": 1.2,
+    "ozet": "8c93bf4cfb",
+    "canlilik": 7.46
+   },
+   {
+    "dosya": "cizbil.cok_yakin-1.mp3",
+    "metin": "Az kaldı, az kaldı!",
+    "sure": 1.27,
+    "ozet": "0496ab87e3",
+    "canlilik": 6.76
+   }
+  ],
+  "cizbil.herkes_bildi": [
+   {
+    "dosya": "cizbil.herkes_bildi-0.mp3",
+    "metin": "Herkes bildi! Ne güzel çizim!",
+    "sure": 1.53,
+    "ozet": "713948945a",
+    "canlilik": 5.41
+   },
+   {
+    "dosya": "cizbil.herkes_bildi-1.mp3",
+    "metin": "Vay, herkes buldu!",
+    "sure": 0.97,
+    "ozet": "ded9968f22",
+    "canlilik": 8.78
+   }
+  ],
+  "zincir.ciz": [
+   {
+    "dosya": "zincir.ciz-0.mp3",
+    "metin": "Kelimeni çiz, zincir başlasın!",
+    "sure": 1.53,
+    "ozet": "651b7c8f48",
+    "canlilik": 6.6
+   },
+   {
+    "dosya": "zincir.ciz-1.mp3",
+    "metin": "Hadi çiz, bakalım nereye varacak?",
+    "sure": 1.76,
+    "ozet": "4c206ddcd3",
+    "canlilik": 7.94
+   }
+  ],
+  "zincir.yaz": [
+   {
+    "dosya": "zincir.yaz-0.mp3",
+    "metin": "Bu çizim ne olabilir? Yaz bakalım!",
+    "sure": 1.79,
+    "ozet": "4fbba6c510",
+    "canlilik": 7.66
+   },
+   {
+    "dosya": "zincir.yaz-1.mp3",
+    "metin": "Tahmin zamanı!",
+    "sure": 0.82,
+    "ozet": "f1a9ce5764",
+    "canlilik": 6.64
+   }
+  ],
+  "zincir.sergi": [
+   {
+    "dosya": "zincir.sergi-0.mp3",
+    "metin": "Sergi zamanı! Bakalım kelime nereye varmış?",
+    "sure": 2.21,
+    "ozet": "906eae598b",
+    "canlilik": 5.76
+   },
+   {
+    "dosya": "zincir.sergi-1.mp3",
+    "metin": "Hazır mısınız? Zincirler açılıyor!",
+    "sure": 1.68,
+    "ozet": "211a63107e",
+    "canlilik": 6.52
+   }
+  ],
+  "bilgi.yeni_soru": [
+   {
+    "dosya": "bilgi.yeni_soru-0.mp3",
+    "metin": "Sıradaki soru geliyor!",
+    "sure": 1.05,
+    "ozet": "78ecda0faa",
+    "canlilik": 7.3
+   },
+   {
+    "dosya": "bilgi.yeni_soru-1.mp3",
+    "metin": "Dikkat, yeni soru!",
+    "sure": 1.01,
+    "ozet": "608c8cce0b",
+    "canlilik": 6.71
+   },
+   {
+    "dosya": "bilgi.yeni_soru-2.mp3",
+    "metin": "Hazır mısın? Soru geliyor!",
+    "sure": 1.35,
+    "ozet": "feee2ae984",
+    "canlilik": 6.44
+   }
+  ],
+  "bilgi.sayisal": [
+   {
+    "dosya": "bilgi.sayisal-0.mp3",
+    "metin": "Şimdi sayısal soru! En yakın tahmin kazanır.",
+    "sure": 2.24,
+    "ozet": "db56d3ab1e",
+    "canlilik": 7.97
+   },
+   {
+    "dosya": "bilgi.sayisal-1.mp3",
+    "metin": "Tahmin sorusu! Yaklaşabilecek misin?",
+    "sure": 1.87,
+    "ozet": "9e61def224",
+    "canlilik": 5.08
+   }
+  ],
+  "bilgi.dogru": [
+   {
+    "dosya": "bilgi.dogru-0.mp3",
+    "metin": "Doğru cevap!",
+    "sure": 0.64,
+    "ozet": "4ac8028bd0",
+    "canlilik": 5.79
+   },
+   {
+    "dosya": "bilgi.dogru-1.mp3",
+    "metin": "Tebrikler, doğru!",
+    "sure": 0.93,
+    "ozet": "5de1022ab8",
+    "canlilik": 6.58
+   },
+   {
+    "dosya": "bilgi.dogru-2.mp3",
+    "metin": "Bilgi küpü!",
+    "sure": 0.64,
+    "ozet": "3d74957175",
+    "canlilik": 7.87
+   }
+  ],
+  "bilgi.yanlis": [
+   {
+    "dosya": "bilgi.yanlis-0.mp3",
+    "metin": "Maalesef yanlış!",
+    "sure": 0.82,
+    "ozet": "f18558ee6e",
+    "canlilik": 5.58
+   },
+   {
+    "dosya": "bilgi.yanlis-1.mp3",
+    "metin": "Bu sefer olmadı!",
+    "sure": 0.9,
+    "ozet": "341f792a09",
+    "canlilik": 7.47
+   },
+   {
+    "dosya": "bilgi.yanlis-2.mp3",
+    "metin": "Ah, doğru cevap başkaydı!",
+    "sure": 1.35,
+    "ozet": "59758bf485",
+    "canlilik": 6.85
+   }
+  ],
+  "bilgi.son_soru": [
+   {
+    "dosya": "bilgi.son_soru-0.mp3",
+    "metin": "Son soru! Her şey buna bağlı!",
+    "sure": 1.68,
+    "ozet": "6f28353a4e",
+    "canlilik": 9.85
+   },
+   {
+    "dosya": "bilgi.son_soru-1.mp3",
+    "metin": "Ve son soru geliyor!",
+    "sure": 1.01,
+    "ozet": "02b58fdd3d",
+    "canlilik": 8.71
+   }
+  ],
+  "harita.yayilma": [
+   {
+    "dosya": "harita.yayilma-0.mp3",
+    "metin": "Toprak kapma zamanı! En yakın tahmin en çok bölgeyi alır.",
+    "sure": 3.07,
+    "ozet": "ec83a9f07f",
+    "canlilik": 7.7
+   },
+   {
+    "dosya": "harita.yayilma-1.mp3",
+    "metin": "Haritaya yayılıyoruz!",
+    "sure": 1.01,
+    "ozet": "ffd58a78f9",
+    "canlilik": 5.92
+   }
+  ],
+  "harita.bolge_sec": [
+   {
+    "dosya": "harita.bolge_sec-0.mp3",
+    "metin": "Bir bölge seç!",
+    "sure": 0.82,
+    "ozet": "596ce6e0f9",
+    "canlilik": 4.18
+   },
+   {
+    "dosya": "harita.bolge_sec-1.mp3",
+    "metin": "Hangi toprağı alıyorsun?",
+    "sure": 1.16,
+    "ozet": "4ecd524925",
+    "canlilik": 7.99
+   }
+  ],
+  "harita.savas": [
+   {
+    "dosya": "harita.savas-0.mp3",
+    "metin": "Savaş başlıyor!",
+    "sure": 0.79,
+    "ozet": "d82e94fe14",
+    "canlilik": 7.94
+   },
+   {
+    "dosya": "harita.savas-1.mp3",
+    "metin": "Kılıçlar çekildi, savaş zamanı!",
+    "sure": 1.72,
+    "ozet": "7e41d40115",
+    "canlilik": 6.96
+   }
+  ],
+  "harita.saldir": [
+   {
+    "dosya": "harita.saldir-0.mp3",
+    "metin": "Saldıracağın bölgeyi seç!",
+    "sure": 1.23,
+    "ozet": "306a909569",
+    "canlilik": 4.82
+   },
+   {
+    "dosya": "harita.saldir-1.mp3",
+    "metin": "Hedefini seç, komutan!",
+    "sure": 1.2,
+    "ozet": "271679ce9e",
+    "canlilik": 4.71
+   }
+  ],
+  "harita.fetih": [
+   {
+    "dosya": "harita.fetih-0.mp3",
+    "metin": "Fetih! Bölge artık senin!",
+    "sure": 1.35,
+    "ozet": "98e8ca3191",
+    "canlilik": 5.18
+   },
+   {
+    "dosya": "harita.fetih-1.mp3",
+    "metin": "Toprak el değiştirdi!",
+    "sure": 1.16,
+    "ozet": "ec048e5609",
+    "canlilik": 7.59
+   }
+  ],
+  "harita.savundu": [
+   {
+    "dosya": "harita.savundu-0.mp3",
+    "metin": "Savunma başarılı!",
+    "sure": 0.86,
+    "ozet": "8368df54bf",
+    "canlilik": 6.85
+   },
+   {
+    "dosya": "harita.savundu-1.mp3",
+    "metin": "Kale gibi dayandı!",
+    "sure": 0.97,
+    "ozet": "e34c758983",
+    "canlilik": 6.39
+   }
+  ],
+  "harita.kale": [
+   {
+    "dosya": "harita.kale-0.mp3",
+    "metin": "Kale vuruldu!",
+    "sure": 0.75,
+    "ozet": "c22976ba2a",
+    "canlilik": 5.0
+   },
+   {
+    "dosya": "harita.kale-1.mp3",
+    "metin": "Kaleye darbe!",
+    "sure": 0.71,
+    "ozet": "568416ae8f",
+    "canlilik": 4.66
+   }
+  ],
+  "harita.elendi": [
+   {
+    "dosya": "harita.elendi-0.mp3",
+    "metin": "Bir oyuncu elendi!",
+    "sure": 0.9,
+    "ozet": "084ba73059",
+    "canlilik": 6.58
+   },
+   {
+    "dosya": "harita.elendi-1.mp3",
+    "metin": "Kale düştü! Oyun dışı!",
+    "sure": 1.27,
+    "ozet": "a87f0d4b02",
+    "canlilik": 4.56
+   }
+  ],
+  "harita.esitlik": [
+   {
+    "dosya": "harita.esitlik-0.mp3",
+    "metin": "İkiniz de bildiniz! Eşitlik sorusu!",
+    "sure": 1.76,
+    "ozet": "959498c693",
+    "canlilik": 6.45
+   },
+   {
+    "dosya": "harita.esitlik-1.mp3",
+    "metin": "Berabere! Şimdi sayısal soru karar verecek.",
+    "sure": 2.24,
+    "ozet": "f8999c2315",
+    "canlilik": 7.43
+   }
+  ],
+  "yabanci.yabanci_sensin": [
+   {
+    "dosya": "yabanci.yabanci_sensin-0.mp3",
+    "metin": "Sen yabancısın! Sakın belli etme.",
+    "sure": 1.76,
+    "ozet": "1cf7d53603",
+    "canlilik": 6.63
+   },
+   {
+    "dosya": "yabanci.yabanci_sensin-1.mp3",
+    "metin": "Psst... yabancı sensin!",
+    "sure": 1.23,
+    "ozet": "bc6658ef1d",
+    "canlilik": 3.37
+   }
+  ],
+  "yabanci.halk": [
+   {
+    "dosya": "yabanci.halk-0.mp3",
+    "metin": "Kelimeyi biliyorsun. Yabancıyı bul!",
+    "sure": 1.64,
+    "ozet": "6131f0877a",
+    "canlilik": 4.53
+   },
+   {
+    "dosya": "yabanci.halk-1.mp3",
+    "metin": "Gözünü dört aç, yabancı aranızda!",
+    "sure": 1.76,
+    "ozet": "436167fcb0",
+    "canlilik": 5.95
+   }
+  ],
+  "yabanci.oylama": [
+   {
+    "dosya": "yabanci.oylama-0.mp3",
+    "metin": "Oylama zamanı! Yabancı kim?",
+    "sure": 1.5,
+    "ozet": "30ef79ad1e",
+    "canlilik": 4.9
+   },
+   {
+    "dosya": "yabanci.oylama-1.mp3",
+    "metin": "Herkes oyunu versin!",
+    "sure": 1.01,
+    "ozet": "116f251a4a",
+    "canlilik": 7.67
+   }
+  ],
+  "yabanci.yakalandi": [
+   {
+    "dosya": "yabanci.yakalandi-0.mp3",
+    "metin": "Yakalandııın!",
+    "sure": 0.71,
+    "ozet": "d0f6695e84",
+    "canlilik": 4.08
+   },
+   {
+    "dosya": "yabanci.yakalandi-1.mp3",
+    "metin": "Yabancı yakalandı!",
+    "sure": 0.93,
+    "ozet": "79ec85108d",
+    "canlilik": 6.5
+   }
+  ],
+  "yabanci.kacti": [
+   {
+    "dosya": "yabanci.kacti-0.mp3",
+    "metin": "Yabancı kaçtı!",
+    "sure": 0.82,
+    "ozet": "8dadb37f55",
+    "canlilik": 3.79
+   },
+   {
+    "dosya": "yabanci.kacti-1.mp3",
+    "metin": "Yabancı aramızdan sıvıştı!",
+    "sure": 1.27,
+    "ozet": "40885049ed",
+    "canlilik": 4.07
+   }
+  ],
+  "yabanci.yok": [
+   {
+    "dosya": "yabanci.yok-0.mp3",
+    "metin": "Bu sefer yabancı yoktu!",
+    "sure": 1.27,
+    "ozet": "0a94a6d9df",
+    "canlilik": 5.76
+   },
+   {
+    "dosya": "yabanci.yok-1.mp3",
+    "metin": "Hiç yabancı yokmuş, şaşırttık mı?",
+    "sure": 1.72,
+    "ozet": "a001057ed5",
+    "canlilik": 7.17
+   }
+  ],
+  "isim.bitti": [
+   {
+    "dosya": "isim.bitti-0.mp3",
+    "metin": "Biri bitti dedi! On saniye!",
+    "sure": 1.5,
+    "ozet": "26b1b6450d",
+    "canlilik": 9.54
+   },
+   {
+    "dosya": "isim.bitti-1.mp3",
+    "metin": "Bitti! Son on saniye!",
+    "sure": 1.23,
+    "ozet": "59acc9dc58",
+    "canlilik": 7.89
+   }
+  ],
+  "isim.itiraz": [
+   {
+    "dosya": "isim.itiraz-0.mp3",
+    "metin": "İtiraz zamanı! Cevapları kontrol edin.",
+    "sure": 1.94,
+    "ozet": "8770fb1287",
+    "canlilik": 5.19
+   },
+   {
+    "dosya": "isim.itiraz-1.mp3",
+    "metin": "Bakalım hangi cevaplar geçerli?",
+    "sure": 1.61,
+    "ozet": "743f2833d8",
+    "canlilik": 9.76
+   }
+  ],
+  "isim.puan": [
+   {
+    "dosya": "isim.puan-0.mp3",
+    "metin": "Puanlar geliyor!",
+    "sure": 0.82,
+    "ozet": "0dbb5901f1",
+    "canlilik": 7.4
+   },
+   {
+    "dosya": "isim.puan-1.mp3",
+    "metin": "Bakalım kim kaç puan aldı!",
+    "sure": 1.61,
+    "ozet": "d5956213b6",
+    "canlilik": 11.64
+   }
+  ],
+  "okey.okey": [
+   {
+    "dosya": "okey.okey-0.mp3",
+    "metin": "Okeeey!",
+    "sure": 0.41,
+    "ozet": "43e24fcbda",
+    "canlilik": 11.12
+   },
+   {
+    "dosya": "okey.okey-1.mp3",
+    "metin": "İşte okey!",
+    "sure": 0.64,
+    "ozet": "0f4bf7ab7e",
+    "canlilik": 7.4
+   }
+  ],
+  "okey.per": [
+   {
+    "dosya": "okey.per-0.mp3",
+    "metin": "Per açıldı!",
+    "sure": 0.67,
+    "ozet": "90ae323b7b",
+    "canlilik": 7.85
+   },
+   {
+    "dosya": "okey.per-1.mp3",
+    "metin": "Güzel per!",
+    "sure": 0.64,
+    "ozet": "aca527fd30",
+    "canlilik": 8.5
+   }
+  ],
+  "okey.ceza": [
+   {
+    "dosya": "okey.ceza-0.mp3",
+    "metin": "Ceza yazıldı!",
+    "sure": 0.75,
+    "ozet": "f84609a324",
+    "canlilik": 7.07
+   },
+   {
+    "dosya": "okey.ceza-1.mp3",
+    "metin": "Eyvah, ceza yazıldı!",
+    "sure": 1.12,
+    "ozet": "f048547b93",
+    "canlilik": 5.65
+   }
+  ],
+  "uno.uno": [
+   {
+    "dosya": "uno.uno-0.mp3",
+    "metin": "Unooo!",
+    "sure": 0.41,
+    "ozet": "a995fcfc00",
+    "canlilik": 6.4
+   },
+   {
+    "dosya": "uno.uno-1.mp3",
+    "metin": "Tek kart kaldı! Uno!",
+    "sure": 1.16,
+    "ozet": "325e8f79b6",
+    "canlilik": 7.36
+   }
+  ],
+  "uno.cek": [
+   {
+    "dosya": "uno.cek-0.mp3",
+    "metin": "Çek bakalım!",
+    "sure": 0.67,
+    "ozet": "bd95e7d577",
+    "canlilik": 8.5
+   },
+   {
+    "dosya": "uno.cek-1.mp3",
+    "metin": "Kart çek!",
+    "sure": 0.6,
+    "ozet": "06833921c8",
+    "canlilik": 3.56
+   }
+  ],
+  "uno.yon": [
+   {
+    "dosya": "uno.yon-0.mp3",
+    "metin": "Yön değişti!",
+    "sure": 0.67,
+    "ozet": "840531eb0f",
+    "canlilik": 4.46
+   },
+   {
+    "dosya": "uno.yon-1.mp3",
+    "metin": "Ters yöne!",
+    "sure": 0.64,
+    "ozet": "02549a09ce",
+    "canlilik": 9.73
+   }
+  ],
+  "uno.atla": [
+   {
+    "dosya": "uno.atla-0.mp3",
+    "metin": "Sıran atlandı!",
+    "sure": 0.79,
+    "ozet": "32ae8b26d2",
+    "canlilik": 7.15
+   },
+   {
+    "dosya": "uno.atla-1.mp3",
+    "metin": "Pas geçtin!",
+    "sure": 0.75,
+    "ozet": "19282dbb91",
+    "canlilik": 8.24
+   }
+  ],
+  "pisti.pisti": [
+   {
+    "dosya": "pisti.pisti-0.mp3",
+    "metin": "Piştiii!",
+    "sure": 0.49,
+    "ozet": "4e9b28400f",
+    "canlilik": 4.38
+   },
+   {
+    "dosya": "pisti.pisti-1.mp3",
+    "metin": "Pişti! On puan!",
+    "sure": 0.97,
+    "ozet": "97e19da746",
+    "canlilik": 9.85
+   }
+  ],
+  "tahta.hamle": [
+   {
+    "dosya": "tahta.hamle-0.mp3",
+    "metin": "Güzel hamle!",
+    "sure": 0.67,
+    "ozet": "6f105165fc",
+    "canlilik": 8.73
+   },
+   {
+    "dosya": "tahta.hamle-1.mp3",
+    "metin": "Hmm, ilginç hamle!",
+    "sure": 0.97,
+    "ozet": "42c6d8b973",
+    "canlilik": 8.45
+   }
+  ],
+  "tahta.dizi": [
+   {
+    "dosya": "tahta.dizi-0.mp3",
+    "metin": "Diziyi tamamladın!",
+    "sure": 0.82,
+    "ozet": "2c70db7ece",
+    "canlilik": 5.27
+   },
+   {
+    "dosya": "tahta.dizi-1.mp3",
+    "metin": "Üçü bir arada!",
+    "sure": 0.82,
+    "ozet": "1854f27774",
+    "canlilik": 8.08
+   }
+  ],
+  "isim.harf.A": [
+   {
+    "dosya": "isim.harf.A-0.mp3",
+    "metin": "A harfi geldi!",
+    "sure": 0.82,
+    "ozet": "085a633daf",
+    "canlilik": 5.76
+   }
+  ],
+  "isim.harf.B": [
+   {
+    "dosya": "isim.harf.B-0.mp3",
+    "metin": "Be harfi geldi!",
+    "sure": 0.82,
+    "ozet": "663439c44f",
+    "canlilik": 7.77
+   }
+  ],
+  "isim.harf.C": [
+   {
+    "dosya": "isim.harf.C-0.mp3",
+    "metin": "Ce harfi geldi!",
+    "sure": 0.82,
+    "ozet": "671f5af8e0",
+    "canlilik": 7.25
+   }
+  ],
+  "isim.harf.Ç": [
+   {
+    "dosya": "isim.harf.Ç-0.mp3",
+    "metin": "Çe harfi geldi!",
+    "sure": 0.86,
+    "ozet": "a14e5e5463",
+    "canlilik": 8.39
+   }
+  ],
+  "isim.harf.D": [
+   {
+    "dosya": "isim.harf.D-0.mp3",
+    "metin": "De harfi geldi!",
+    "sure": 0.82,
+    "ozet": "eec299a920",
+    "canlilik": 7.22
+   }
+  ],
+  "isim.harf.E": [
+   {
+    "dosya": "isim.harf.E-0.mp3",
+    "metin": "E harfi geldi!",
+    "sure": 0.79,
+    "ozet": "0ec2020ed0",
+    "canlilik": 7.53
+   }
+  ],
+  "isim.harf.F": [
+   {
+    "dosya": "isim.harf.F-0.mp3",
+    "metin": "Fe harfi geldi!",
+    "sure": 0.86,
+    "ozet": "6715ea2e0e",
+    "canlilik": 7.95
+   }
+  ],
+  "isim.harf.G": [
+   {
+    "dosya": "isim.harf.G-0.mp3",
+    "metin": "Ge harfi geldi!",
+    "sure": 0.86,
+    "ozet": "f062a44f52",
+    "canlilik": 7.31
+   }
+  ],
+  "isim.harf.H": [
+   {
+    "dosya": "isim.harf.H-0.mp3",
+    "metin": "He harfi geldi!",
+    "sure": 0.86,
+    "ozet": "c9902565c8",
+    "canlilik": 7.75
+   }
+  ],
+  "isim.harf.I": [
+   {
+    "dosya": "isim.harf.I-0.mp3",
+    "metin": "I harfi geldi!",
+    "sure": 0.79,
+    "ozet": "f14cac222b",
+    "canlilik": 7.06
+   }
+  ],
+  "isim.harf.İ": [
+   {
+    "dosya": "isim.harf.İ-0.mp3",
+    "metin": "İ harfi geldi!",
+    "sure": 0.79,
+    "ozet": "06e4f45e64",
+    "canlilik": 6.84
+   }
+  ],
+  "isim.harf.K": [
+   {
+    "dosya": "isim.harf.K-0.mp3",
+    "metin": "Ke harfi geldi!",
+    "sure": 0.86,
+    "ozet": "c3a5f70e7c",
+    "canlilik": 7.9
+   }
+  ],
+  "isim.harf.L": [
+   {
+    "dosya": "isim.harf.L-0.mp3",
+    "metin": "Le harfi geldi!",
+    "sure": 0.82,
+    "ozet": "dadc178e39",
+    "canlilik": 7.06
+   }
+  ],
+  "isim.harf.M": [
+   {
+    "dosya": "isim.harf.M-0.mp3",
+    "metin": "Me harfi geldi!",
+    "sure": 0.82,
+    "ozet": "dc386a31b6",
+    "canlilik": 8.15
+   }
+  ],
+  "isim.harf.N": [
+   {
+    "dosya": "isim.harf.N-0.mp3",
+    "metin": "Ne harfi geldi!",
+    "sure": 0.82,
+    "ozet": "506b3c0915",
+    "canlilik": 7.25
+   }
+  ],
+  "isim.harf.O": [
+   {
+    "dosya": "isim.harf.O-0.mp3",
+    "metin": "O harfi geldi!",
+    "sure": 0.79,
+    "ozet": "9a2fb74f5a",
+    "canlilik": 6.82
+   }
+  ],
+  "isim.harf.Ö": [
+   {
+    "dosya": "isim.harf.Ö-0.mp3",
+    "metin": "Ö harfi geldi!",
+    "sure": 0.79,
+    "ozet": "223428e63a",
+    "canlilik": 6.86
+   }
+  ],
+  "isim.harf.P": [
+   {
+    "dosya": "isim.harf.P-0.mp3",
+    "metin": "Pe harfi geldi!",
+    "sure": 0.9,
+    "ozet": "cdc0b504d3",
+    "canlilik": 8.67
+   }
+  ],
+  "isim.harf.R": [
+   {
+    "dosya": "isim.harf.R-0.mp3",
+    "metin": "Re harfi geldi!",
+    "sure": 0.82,
+    "ozet": "527ce3f6f6",
+    "canlilik": 7.65
+   }
+  ],
+  "isim.harf.S": [
+   {
+    "dosya": "isim.harf.S-0.mp3",
+    "metin": "Se harfi geldi!",
+    "sure": 0.82,
+    "ozet": "6e379c2e2b",
+    "canlilik": 7.58
+   }
+  ],
+  "isim.harf.Ş": [
+   {
+    "dosya": "isim.harf.Ş-0.mp3",
+    "metin": "Şe harfi geldi!",
+    "sure": 0.82,
+    "ozet": "0d44b44e9b",
+    "canlilik": 6.97
+   }
+  ],
+  "isim.harf.T": [
+   {
+    "dosya": "isim.harf.T-0.mp3",
+    "metin": "Te harfi geldi!",
+    "sure": 0.9,
+    "ozet": "4f8246c4af",
+    "canlilik": 8.25
+   }
+  ],
+  "isim.harf.U": [
+   {
+    "dosya": "isim.harf.U-0.mp3",
+    "metin": "U harfi geldi!",
+    "sure": 0.79,
+    "ozet": "4e29936984",
+    "canlilik": 7.33
+   }
+  ],
+  "isim.harf.Ü": [
+   {
+    "dosya": "isim.harf.Ü-0.mp3",
+    "metin": "Ü harfi geldi!",
+    "sure": 0.79,
+    "ozet": "678b59ca82",
+    "canlilik": 7.03
+   }
+  ],
+  "isim.harf.V": [
+   {
+    "dosya": "isim.harf.V-0.mp3",
+    "metin": "Ve harfi geldi!",
+    "sure": 0.82,
+    "ozet": "8328f9f799",
+    "canlilik": 6.68
+   }
+  ],
+  "isim.harf.Y": [
+   {
+    "dosya": "isim.harf.Y-0.mp3",
+    "metin": "Ye harfi geldi!",
+    "sure": 0.82,
+    "ozet": "dab72f3b1e",
+    "canlilik": 6.5
+   }
+  ],
+  "isim.harf.Z": [
+   {
+    "dosya": "isim.harf.Z-0.mp3",
+    "metin": "Ze harfi geldi!",
+    "sure": 0.82,
+    "ozet": "307c53fd4c",
+    "canlilik": 6.87
+   }
+  ]
+ }
+}

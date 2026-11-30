@@ -75,6 +75,7 @@ export function Anahtar({ ad, alt, acik, degis }: { ad: string; alt: string; aci
 
 const CIHAZ: Record<CihazAnahtar, { ad: string; alt: string }> = {
   ses: { ad: 'Ses', alt: 'Taş, kart, sıra ve süre sesleri' },
+  anlatici: { ad: 'Sesli anlatıcı (EMA)', alt: 'Neşeli bir ses oyundaki anları söyler: sıra sende, tabu!, fetih…' },
   titresim: { ad: 'Titreşim', alt: 'Sıra sende ve cezalarda kısa titreşim' },
   ipucu: { ad: 'İpuçları', alt: 'Oynanabilir taş ve kartları vurgula' },
   otoSira: { ad: 'Otomatik dizme', alt: 'Çekilen taş ıstakaya kendiliğinden yerleşir' },

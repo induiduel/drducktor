@@ -6,9 +6,9 @@ import { useSyncExternalStore } from 'react';
 import type { OdaGorunum } from '../../services/masa/tipler';
 
 /** otoSira: taş çekilince ıstaka son dizme biçimine göre kendiliğinden yeniden dizilir */
-export interface MasaTercih { boyut: '2b' | '3b'; ses: boolean; titresim: boolean; ipucu: boolean; otoSira: boolean }
+export interface MasaTercih { boyut: '2b' | '3b'; ses: boolean; titresim: boolean; ipucu: boolean; otoSira: boolean; anlatici: boolean }
 const KEY = 'medsoru_masa_tercih_v1';
-const VARSAYILAN: MasaTercih = { boyut: '2b', ses: true, titresim: true, ipucu: true, otoSira: true };
+const VARSAYILAN: MasaTercih = { boyut: '2b', ses: true, titresim: true, ipucu: true, otoSira: true, anlatici: true };
 let tercih: MasaTercih = (() => { try { return { ...VARSAYILAN, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return VARSAYILAN; } })();
 const aboneler = new Set<() => void>();
 export function tercihYaz(p: Partial<MasaTercih>) {
@@ -58,7 +58,13 @@ const CALGI: Record<SesAd, () => void> = {
   tepki: () => nota(988, 0, 0.1, 'sine', 0.06),
 };
 /** İlk kullanıcı dokunuşundan sonra çalışır (tarayıcı kuralı); tercih kapalıysa sessiz */
+/** Sentez sesine eşlik eden genel anlatım (oyunlar özel durumları kendisi söyler) */
+const ANLATIM: Partial<Record<SesAd, [string, number]>> = {
+  sira: ['genel.sira_sende', 9000], kazan: ['genel.harika', 6000], kaybet: ['genel.olamaz', 6000], uno: ['uno.uno', 3000], ceza: ['okey.ceza', 5000], dagit: ['genel.basliyor', 30000],
+};
 export function sesCal(ad: SesAd) {
+  const a = ANLATIM[ad];
+  if (a) void import('../../ses/anlatici').then((m) => m.anlat(a[0], a[1]));
   if (!tercih.ses) return;
   try {
     ctx ||= new (window.AudioContext || (window as any).webkitAudioContext)();

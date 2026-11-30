@@ -1,0 +1,4 @@
+{"sorunlu": [
+{"tip": "sayisal", "i": 17, "s": "Nil Nehri’nin uzunluğu yaklaşık kaç km’dir?", "neden": "Kaynaklar farklı değerler veriyor (6650, 6695, 6853, hatta 7088 km); tek kabul edilmiş bir değer yok.", "oneri": "Geniş tolerans ver ya da soruyu çıkar; en yaygın değer 6650 km."},
+{"tip": "sayisal", "i": 13, "s": "Mont Blanc’ın yüksekliği yaklaşık kaç metredir?", "neden": "Buzul tepesi nedeniyle yükseklik ölçümden ölçüme değişiyor (2007'de 4810,9 m, 2023'te 4805,6 m); değer zamana bağlı.", "oneri": "Tolerans ±5 m olmalı ya da 4806 m kullanılmalı."}
+]}

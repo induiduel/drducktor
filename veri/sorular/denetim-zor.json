@@ -1,0 +1,3 @@
+{"sorunlu": [
+ {"tip": "sayisal", "i": 6, "s": "Kilimanjaro’nun yüksekliği kaç metredir?", "neden": "Kaynaklar ayrışıyor: geleneksel değer 5895 m, 2008 GPS ölçümü 5892 m (bazı kaynaklar 5893). Soru 'yaklaşık' demiyor.", "oneri": "Soruyu 'yaklaşık kaç metredir?' yapın ve 5892–5895 aralığını kabul edin; ya da 5895 olarak bırakıp tolerans tanıyın."}
+]}

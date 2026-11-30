@@ -781,6 +781,7 @@ export interface OdaAyar {
   bilgiSoru?: number;
   bilgiSure?: number;
   bilgiKategori?: string[];
+  bilgiZorluk?: 'artan' | 'karisik' | 'kolay' | 'orta' | 'zor';
   /** Harita Hâkimi: savaş turu (her oyuncu bu kadar saldırır) 2–4 */
   haritaTur?: number;
   /** Aramızdaki Yabancı: kelime paketi ve ipucu turu sayısı 1–3 */

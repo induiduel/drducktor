@@ -1,0 +1,5 @@
+{"sorunlu": [
+ {"tip": "coktan", "i": 46, "s": "Sakarya Meydan Muharebesi'nden sonra Atatürk'e hangi unvan verildi?", "neden": "Sakarya zaferinden sonra TBMM (19 Eylül 1921) Atatürk'e hem 'Gazi' unvanını hem 'Mareşal' rütbesini verdi; seçeneklerde ikisi de var, iki doğru cevap oluşuyor.", "oneri": "'Mareşal' seçeneğini başka bir seçenekle (ör. 'Sultan') değiştirin ya da soruyu 'hangi unvan ve rütbe' biçiminde yeniden kurun."},
+ {"tip": "coktan", "i": 48, "s": "Osmanlı Devleti'nin ilk başkenti hangi şehirdir?", "neden": "Emin değilim: kaynakların bir kısmı ilk merkez olarak Söğüt'ü (veya Bilecik/İznik'i) gösterir; Bursa genellikle 'ilk büyük başkent' olarak öğretilir.", "oneri": "Soruyu 'Osmanlı'nın fethettiği ilk büyük başkent' biçiminde netleştirin; cevap Bursa."},
+ {"tip": "sayisal", "i": 12, "s": "Dünyada kaç kıta vardır?", "neden": "Emin değilim: kıta sayısı modele göre değişir (6 ya da 7; bazı modellerde 5). Türk müfredatında genellikle 7 kabul edilir.", "oneri": "7; soruya 'genel kabule göre' ifadesi eklenebilir."}
+]}

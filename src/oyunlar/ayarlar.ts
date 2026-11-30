@@ -7,21 +7,21 @@
 import { useSyncExternalStore } from 'react';
 import { profilAbone, profilOku } from '../services/auth';
 
-export type CihazAnahtar = 'ses' | 'titresim' | 'ipucu' | 'otoSira' | 'boyut';
+export type CihazAnahtar = 'ses' | 'anlatici' | 'titresim' | 'ipucu' | 'otoSira' | 'boyut';
 export interface OzelAyar { id: string; ad: string; alt: string; varsayilan: boolean }
 export interface OyunAyarTanim { cihaz: CihazAnahtar[]; ozel: OzelAyar[]; kurallar: string }
 
-const OKEY: OyunAyarTanim = { cihaz: ['ses', 'titresim', 'ipucu', 'otoSira', 'boyut'], ozel: [], kurallar: 'El sayısı, zorluk, taş renkleri ve tema lobide seçilir.' };
+const OKEY: OyunAyarTanim = { cihaz: ['ses', 'anlatici', 'titresim', 'ipucu', 'otoSira', 'boyut'], ozel: [], kurallar: 'El sayısı, zorluk, taş renkleri ve tema lobide seçilir.' };
 
 export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   yedili: OKEY, takim: OKEY, duz: OKEY, yuzbir: OKEY, kastet: OKEY, remi: OKEY,
-  domino: { cihaz: ['ses', 'titresim', 'boyut'], ozel: [], kurallar: 'El sayısı ve taş teması lobide seçilir.' },
-  uno: { cihaz: ['ses', 'titresim', 'ipucu', 'boyut'], ozel: [], kurallar: 'Uno modu (16 mod), el sayısı ve deste teması lobide seçilir.' },
-  pisti: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'El sayısı lobide seçilir.' },
-  go: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
-  cizgi: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
+  domino: { cihaz: ['ses', 'anlatici', 'titresim', 'boyut'], ozel: [], kurallar: 'El sayısı ve taş teması lobide seçilir.' },
+  uno: { cihaz: ['ses', 'anlatici', 'titresim', 'ipucu', 'boyut'], ozel: [], kurallar: 'Uno modu (16 mod), el sayısı ve deste teması lobide seçilir.' },
+  pisti: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'El sayısı lobide seçilir.' },
+  go: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
+  cizgi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
   xox: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [
       { id: 'cizim', ad: 'Çizim animasyonu', alt: 'X ve O kalemle çiziliyormuş gibi belirir', varsayilan: true },
       { id: 'sonHamle', ad: 'Son hamle işareti', alt: 'Son konan işaretin köşesinde küçük nokta', varsayilan: true },
@@ -29,22 +29,22 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     kurallar: 'Tahta boyu (3×3 – 6×6) ve bot gücü kurulumda seçilir.',
   },
   zincir: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [{ id: 'otoGec', ad: 'Sergide kendiliğinden ilerle', alt: 'Kapalıyken zincirleri “Sonraki” ile sen geçersin', varsayilan: true }],
     kurallar: 'Ayar yok: herkes aynı anda oynar, adım sayısı oyuncu sayısı kadardır.',
   },
   isimsehir: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [{ id: 'sonrakiKutu', ad: 'Enter ile sonraki kutu', alt: 'Bir kutuyu yazınca Enter imleci sonrakine taşır', varsayilan: true }],
     kurallar: 'Kategoriler ve tur sayısı kurulumda ve lobide seçilir.',
   },
   yabanci: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [{ id: 'gizle', ad: 'Kelimemi gizle', alt: 'Kelime basılı tutunca görünür (yanındakiler görmesin)', varsayilan: false }],
     kurallar: 'Kelime paketi ve ipucu turu sayısı kurulumda ve lobide seçilir.',
   },
   harita: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [
       { id: 'degerler', ad: 'Bölge değerlerini göster', alt: 'Her bölgenin puanı haritada yazar', varsayilan: true },
       { id: 'tikirti', ad: 'Son saniye tıkırtısı', alt: 'Sorunun son 3 saniyesinde kısa ses', varsayilan: true },
@@ -52,7 +52,7 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     kurallar: 'Savaş turu sayısı ve bot gücü kurulumda ve lobide seçilir.',
   },
   bilgi: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [
       { id: 'onayla', ad: 'Şıkkı onaylayarak gönder', alt: 'Yanlışlıkla dokunmaya karşı: önce seç, sonra Gönder', varsayilan: false },
       { id: 'tikirti', ad: 'Son saniye tıkırtısı', alt: 'Sorunun son 3 saniyesinde kısa ses', varsayilan: true },
@@ -60,7 +60,7 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     kurallar: 'Soru sayısı, süre, kategoriler ve bot gücü kurulumda ve lobide seçilir.',
   },
   cizbil: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [
       { id: 'tahminSesi', ad: 'Tahmin sesi', alt: 'Başkası tahmin yazınca kısa ses', varsayilan: false },
       { id: 'solak', ad: 'Solak düzen', alt: 'Çizim araçları tuvalin solunda', varsayilan: false },
@@ -68,7 +68,7 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     kurallar: 'Çizim süresi, herkesin kaç kez çizeceği ve kelime zorluğu kurulumda ve lobide seçilir.',
   },
   tabu: {
-    cihaz: ['ses', 'titresim'],
+    cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [
       { id: 'tikirti', ad: 'Son saniye tıkırtısı', alt: 'Turun son 5 saniyesinde her saniye kısa ses', varsayilan: true },
       { id: 'buyukKart', ad: 'Büyük kart yazısı', alt: 'Kelime ve yasaklar daha iri; uzaktan okumak için', varsayilan: false },
@@ -77,7 +77,7 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     kurallar: 'Anlatım biçimi (yazılı/sesli), tur süresi ve takım başına anlatım sayısı kurulumda ve lobide seçilir.',
   },
 };
-const BOS: OyunAyarTanim = { cihaz: ['ses', 'titresim'], ozel: [], kurallar: '' };
+const BOS: OyunAyarTanim = { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: '' };
 export const oyunAyarTanim = (oyun: string): OyunAyarTanim => OYUN_AYAR[oyun] || BOS;
 
 /** Oyuncunun o oyundaki özel ayarları (varsayılanlarla birleşik) */

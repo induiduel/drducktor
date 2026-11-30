@@ -3,13 +3,17 @@ import type { Rng } from '../tipler';
 import { COKTAN, SAYISAL, type Kategori } from './sorular';
 
 /** Kullanılmamış, istenen kategorideki rastgele soru numarası; hepsi kullanıldıysa yeniden başlar */
-export function soruSec(tip: 'c' | 'n', rng: Rng, kullanilan: number[], kategoriler?: Kategori[]): number {
-  const banka: readonly { k: Kategori }[] = tip === 'c' ? COKTAN : SAYISAL;
-  const uygun = (kullanVar: boolean) => banka.map((s, i) => [s, i] as const)
-    .filter(([s, i]) => (!kategoriler?.length || kategoriler.includes(s.k)) && (!kullanVar || !kullanilan.includes(tip === 'c' ? i : -1 - i)))
+export function soruSec(tip: 'c' | 'n', rng: Rng, kullanilan: number[], kategoriler?: Kategori[], zorluklar?: number[]): number {
+  const banka: readonly { k: Kategori; z: number }[] = tip === 'c' ? COKTAN : SAYISAL;
+  const uygun = (kullanVar: boolean, zorlukla: boolean) => banka.map((s, i) => [s, i] as const)
+    .filter(([s, i]) => (!kategoriler?.length || kategoriler.includes(s.k)) && (!zorlukla || !zorluklar?.length || zorluklar.includes(s.z))
+      && (!kullanVar || !kullanilan.includes(tip === 'c' ? i : -1 - i)))
     .map(([, i]) => i);
-  let l = uygun(true);
-  if (!l.length) l = uygun(false);
+  // Önce: kullanılmamış + istenen zorluk; yoksa zorluğu gevşet; o da yoksa kullanılmışlar da olur
+  let l = uygun(true, true);
+  if (!l.length) l = uygun(true, false);
+  if (!l.length) l = uygun(false, true);
+  if (!l.length) l = uygun(false, false);
   if (!l.length) l = banka.map((_, i) => i);
   return l[Math.floor(rng() * l.length)];
 }

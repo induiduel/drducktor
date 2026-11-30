@@ -11,6 +11,7 @@ import { azHareket, sesCal, titret } from '../ortak';
 import { sadeAd } from '../kabukOrtak';
 import { useOyunTema } from '../../../temalar/tema';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import '../../../styles/masa/tabu.css';
 import '../../../styles/temalar/tabu.css';
 
@@ -42,10 +43,11 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
     for (const o of olaylar) {
       if (o.t === 'dogru' || o.t === 'tabu' || o.t === 'pas') {
         setIsik({ t: o.t, kelime: String(o.kelime || ''), neden: o.neden as string | undefined, k: Date.now() });
+        void anlat(`tabu.${o.t}`, 700);
         sesCal(o.t === 'dogru' ? 'kazan' : o.t === 'tabu' ? 'ceza' : 'cek');
         if (o.t !== 'pas') titret(o.t === 'tabu' ? [30, 40, 30] : 15);
-      } else if (o.t === 'turBasladi') sesCal('dagit');
-      else if (o.t === 'turBitti') sesCal('sira');
+      } else if (o.t === 'turBasladi') { sesCal('dagit'); void anlat('tabu.tur_basladi'); }
+      else if (o.t === 'turBitti') { sesCal('sira'); void anlat('tabu.tur_bitti'); }
     }
   }), []);
   useEffect(() => { if (!isik) return; const t = setTimeout(() => setIsik(null), 1600); return () => clearTimeout(t); }, [isik]);

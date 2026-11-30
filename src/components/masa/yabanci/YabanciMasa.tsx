@@ -9,6 +9,7 @@ import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { Avatar, sadeAd } from '../kabukOrtak';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import '../../../styles/masa/yabanci.css';
 
 export default function YabanciMasa({ oda }: { oda: OdaGorunum }) {
@@ -34,12 +35,14 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
       if (o.t === 'sira' && o.o === ben) { sesCal('sira'); titret(15); }
-      else if (o.t === 'oylama') sesCal('dagit');
-      else if (o.t === 'yakalandi') sesCal(o.o === ben ? 'kaybet' : 'kazan');
+      else if (o.t === 'oylama') { sesCal('dagit'); void anlat('yabanci.oylama'); }
+      else if (o.t === 'yakalandi') { sesCal(o.o === ben ? 'kaybet' : 'kazan'); void anlat('yabanci.yakalandi'); }
       else if (o.t === 'elBitti') sesCal((o.kazanan === 'yabanci') === (g.rol === 'yabanci') ? 'kazan' : 'kaybet');
     }
   }), [ben, g.rol]);
 
+  // El başında rolünü söyle (bir kez)
+  useEffect(() => { if (g.asama === 'ipucu' && g.ipuclari.length === 0 && g.rol !== 'izleyici') void anlat(g.rol === 'yabanci' ? 'yabanci.yabanci_sensin' : 'yabanci.halk', 20000); }, [g.rol, g.asama, g.ipuclari.length]);
   const kelimeGorunur = !ayar.gizle || goster || g.asama === 'bitti';
   return (
     <div className="yb">

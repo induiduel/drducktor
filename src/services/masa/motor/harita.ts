@@ -69,8 +69,13 @@ export function hedefler(d: HaritaDurum, o: string): number[] {
 export const toprakPuani = (d: HaritaDurum, o: string) => d.hucreler.reduce((t, h) => t + (h.sahip === o ? h.deger : 0), 0);
 const saldiran = (d: HaritaDurum) => { const a = aktifler(d); return a[d.saldiranNo % a.length]; };
 
+/** Zorluk ilerler: yayılmada kolay–orta, savaşın ilk yarısında orta, son yarısında orta–zor */
+function zorluk(d: HaritaDurum): number[] {
+  if (d.asama === 'yayilma' || d.savasTur === 0 && !d.hedef) return [1, 2];
+  return d.savasTur < d.savasToplam / 2 ? [2] : [2, 3];
+}
 function soruAc(d: HaritaDurum, tip: 'c' | 'n', kimler: string[], simdi: number, rng: Rng) {
-  const i = soruSec(tip, rng, d.kullanilan);
+  const i = soruSec(tip, rng, d.kullanilan, undefined, zorluk(d));
   d.kullanilan.push(kullanimNo(tip, i));
   d.soru = { tip, i, kimler, bas: simdi, cevaplar: {} };
 }

@@ -11,6 +11,7 @@ import { CIZ_KALINLIK, CIZ_RENKLER } from '../../../services/masa/motor/cizbil';
 import { sesCal, titret } from '../ortak';
 import { sadeAd } from '../kabukOrtak';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import '../../../styles/masa/cizbil.css';
 
 const G = 1000, Y = 750; // mantıksal tuval
@@ -37,10 +38,10 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: CizbilGorunum }) {
 
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
-      if (o.t === 'bildi') { sesCal(o.o === oda.ben ? 'kazan' : 'isle'); if (o.o === oda.ben) titret(20); setDuyuru(`${ad[o.o as string] || 'Biri'} bildi!`); }
-      else if (o.t === 'yakin') { setYakin(true); setTimeout(() => setYakin(false), 1800); }
+      if (o.t === 'bildi') { void anlat(o.o === oda.ben ? 'cizbil.bildin' : 'cizbil.biri_bildi', 1500); sesCal(o.o === oda.ben ? 'kazan' : 'isle'); if (o.o === oda.ben) titret(20); setDuyuru(`${ad[o.o as string] || 'Biri'} bildi!`); }
+      else if (o.t === 'yakin') { void anlat('cizbil.cok_yakin'); setYakin(true); setTimeout(() => setYakin(false), 1800); }
       else if (o.t === 'turBitti') setDuyuru(`Kelime: ${String(o.kelime)}`);
-      else if (o.t === 'cizimBasladi') sesCal('dagit');
+      else if (o.t === 'cizimBasladi') { sesCal('dagit'); if (o.o === oda.ben) void anlat('cizbil.ciz'); }
       else if (o.t === 'tahmin' && ayar.tahminSesi && o.o !== oda.ben) sesCal('tas');
     }
   }), [oda.ben, ad, ayar.tahminSesi]);

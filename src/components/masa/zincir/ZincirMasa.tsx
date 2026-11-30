@@ -6,6 +6,7 @@ import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { sadeAd } from '../kabukOrtak';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import CizimTuval, { CizimGoster } from './CizimTuval';
 import '../../../styles/masa/cizbil.css';
 import '../../../styles/masa/zincir.css';
@@ -28,8 +29,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: ZincirGorunum }) {
   const ayar = useOyunAyar('zincir');
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
-      if (o.t === 'yeniAdim') { sesCal('dagit'); titret(15); }
-      else if (o.t === 'sergi' || o.t === 'sergiIleri') sesCal('kazan');
+      if (o.t === 'yeniAdim') { sesCal('dagit'); titret(15); void anlat(Number(o.adim) % 2 === 0 ? 'zincir.ciz' : 'zincir.yaz'); }
+      else if (o.t === 'sergi' || o.t === 'sergiIleri') { sesCal('kazan'); if (o.t === 'sergi') void anlat('zincir.sergi'); }
     }
   }), []);
   useEffect(() => { if (g.asama === 'adim' && !g.benTamam && kalan > 0 && kalan <= 5) sesCal('tas'); }, [kalan]); // eslint-disable-line react-hooks/exhaustive-deps

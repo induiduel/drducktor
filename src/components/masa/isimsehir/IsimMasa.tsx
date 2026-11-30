@@ -10,6 +10,7 @@ import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { sadeAd } from '../kabukOrtak';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { anlat } from '../../../ses/anlatici';
 import '../../../styles/masa/isimsehir.css';
 
 export default function IsimMasa({ oda }: { oda: OdaGorunum }) {
@@ -29,10 +30,10 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: IsimGorunum }) {
   const kalan = useKalan(g.bitis);
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
-      if (o.t === 'yeniHarf') { sesCal('dagit'); titret(15); }
-      else if (o.t === 'bittiDedi') sesCal('uno');
-      else if (o.t === 'itirazBasladi') sesCal('sira');
-      else if (o.t === 'puanlandi') sesCal('kazan');
+      if (o.t === 'yeniHarf') { sesCal('dagit'); titret(15); void anlat(`isim.harf.${String(o.harf)}`, 500); }
+      else if (o.t === 'bittiDedi') { sesCal('uno'); void anlat('isim.bitti'); }
+      else if (o.t === 'itirazBasladi') { sesCal('sira'); void anlat('isim.itiraz'); }
+      else if (o.t === 'puanlandi') { sesCal('kazan'); void anlat('isim.puan'); }
     }
   }), []);
   useEffect(() => { if (g.asama === 'yaz' && kalan > 0 && kalan <= 5) sesCal('tas'); }, [kalan, g.asama]);

@@ -1728,25 +1728,14 @@
    "k": "sanat"
   },
   {
-   "s": "“Carmen” operasının bestecisi kimdir?",
-   "c": [
-    "Giuseppe Verdi",
-    "Georges Bizet",
-    "Richard Wagner",
-    "Gioachino Rossini"
-   ],
-   "d": 1,
-   "k": "sanat"
-  },
-  {
    "s": "Shakespeare’in Hamlet’i hangi ülkenin prensidir?",
    "c": [
     "İsveç",
-    "Norveç",
     "Danimarka",
+    "Norveç",
     "İskoçya"
    ],
-   "d": 2,
+   "d": 1,
    "k": "sanat"
   },
   {
@@ -1754,43 +1743,43 @@
    "c": [
     "Lev Tolstoy",
     "İvan Turgenyev",
-    "Aleksandr Puşkin",
-    "Fyodor Dostoyevski"
+    "Fyodor Dostoyevski",
+    "Aleksandr Puşkin"
    ],
-   "d": 3,
+   "d": 2,
    "k": "sanat"
   },
   {
    "s": "Gregor Samsa’nın böceğe dönüştüğü “Dönüşüm”ün yazarı kimdir?",
    "c": [
-    "Franz Kafka",
     "Hermann Hesse",
     "Thomas Mann",
-    "Albert Camus"
+    "Albert Camus",
+    "Franz Kafka"
    ],
-   "d": 0,
+   "d": 3,
    "k": "sanat"
   },
   {
    "s": "“Yabancı” romanının yazarı kimdir?",
    "c": [
-    "Jean-Paul Sartre",
     "Albert Camus",
+    "Jean-Paul Sartre",
     "André Gide",
     "Marcel Proust"
    ],
-   "d": 1,
+   "d": 0,
    "k": "sanat"
   },
   {
    "s": "“İlahi Komedya”nın yazarı kimdir?",
    "c": [
     "Petrarca",
-    "Boccaccio",
     "Dante Alighieri",
+    "Boccaccio",
     "Machiavelli"
    ],
-   "d": 2,
+   "d": 1,
    "k": "sanat"
   },
   {
@@ -1798,43 +1787,43 @@
    "c": [
     "Aldous Huxley",
     "Ray Bradbury",
-    "H. G. Wells",
-    "George Orwell"
+    "George Orwell",
+    "H. G. Wells"
    ],
-   "d": 3,
+   "d": 2,
    "k": "sanat"
   },
   {
    "s": "“Yüzyıllık Yalnızlık” romanının yazarı kimdir?",
    "c": [
-    "Gabriel García Márquez",
     "Jorge Luis Borges",
     "Pablo Neruda",
-    "Mario Vargas Llosa"
+    "Mario Vargas Llosa",
+    "Gabriel García Márquez"
    ],
-   "d": 0,
+   "d": 3,
    "k": "sanat"
   },
   {
    "s": "“İlyada” ve “Odysseia” destanları kime atfedilir?",
    "c": [
-    "Sofokles",
     "Homeros",
+    "Sofokles",
     "Ovidius",
     "Vergilius"
    ],
-   "d": 1,
+   "d": 0,
    "k": "sanat"
   },
   {
    "s": "“Küçük Prens” kitabının yazarı kimdir?",
    "c": [
     "Jules Verne",
-    "Alexandre Dumas",
     "Antoine de Saint-Exupéry",
+    "Alexandre Dumas",
     "Victor Hugo"
    ],
-   "d": 2,
+   "d": 1,
    "k": "sanat"
   },
   {
@@ -1842,43 +1831,43 @@
    "c": [
     "H. G. Wells",
     "Mark Twain",
-    "Daniel Defoe",
-    "Jules Verne"
+    "Jules Verne",
+    "Daniel Defoe"
    ],
-   "d": 3,
+   "d": 2,
    "k": "sanat"
   },
   {
    "s": "“Saatleri Ayarlama Enstitüsü” romanının yazarı kimdir?",
    "c": [
-    "Ahmet Hamdi Tanpınar",
     "Peyami Safa",
     "Oğuz Atay",
-    "Halit Ziya Uşaklıgil"
+    "Halit Ziya Uşaklıgil",
+    "Ahmet Hamdi Tanpınar"
    ],
-   "d": 0,
+   "d": 3,
    "k": "sanat"
   },
   {
    "s": "“Aşk-ı Memnu” romanının yazarı kimdir?",
    "c": [
-    "Reşat Nuri Güntekin",
     "Halit Ziya Uşaklıgil",
+    "Reşat Nuri Güntekin",
     "Namık Kemal",
     "Ahmet Mithat Efendi"
    ],
-   "d": 1,
+   "d": 0,
    "k": "sanat"
   },
   {
    "s": "“Sapık (Psycho)” filminin yönetmeni kimdir?",
    "c": [
     "Stanley Kubrick",
-    "Orson Welles",
     "Alfred Hitchcock",
+    "Orson Welles",
     "Billy Wilder"
    ],
-   "d": 2,
+   "d": 1,
    "k": "sanat"
   },
   {
@@ -1886,43 +1875,43 @@
    "c": [
     "John Ford",
     "Frank Capra",
-    "Alfred Hitchcock",
-    "Orson Welles"
+    "Orson Welles",
+    "Alfred Hitchcock"
    ],
-   "d": 3,
+   "d": 2,
    "k": "sanat"
   },
   {
    "s": "“Sinekli Bakkal” romanının yazarı kimdir?",
    "c": [
-    "Halide Edib Adıvar",
     "Reşat Nuri Güntekin",
     "Yakup Kadri Karaosmanoğlu",
-    "Refik Halit Karay"
+    "Refik Halit Karay",
+    "Halide Edib Adıvar"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "“Memleketimden İnsan Manzaraları” kimin eseridir?",
    "c": [
-    "Orhan Veli Kanık",
     "Nazım Hikmet",
+    "Orhan Veli Kanık",
     "Ahmet Arif",
     "Attila İlhan"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "“Otuz Beş Yaş” şiirinin şairi kimdir?",
    "c": [
     "Orhan Veli Kanık",
-    "Necip Fazıl Kısakürek",
     "Cahit Sıtkı Tarancı",
+    "Necip Fazıl Kısakürek",
     "Ahmet Muhip Dıranas"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -1930,43 +1919,43 @@
    "c": [
     "Yahya Kemal Beyatlı",
     "Nazım Hikmet",
-    "Ümit Yaşar Oğuzcan",
-    "Orhan Veli Kanık"
+    "Orhan Veli Kanık",
+    "Ümit Yaşar Oğuzcan"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "“Kaşağı” öyküsünün yazarı kimdir?",
    "c": [
-    "Ömer Seyfettin",
     "Sait Faik Abasıyanık",
     "Refik Halit Karay",
-    "Memduh Şevket Esendal"
+    "Memduh Şevket Esendal",
+    "Ömer Seyfettin"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "Berlin’de Altın Ayı kazanan “Susuz Yaz” filminin yönetmeni kimdir?",
    "c": [
-    "Lütfi Ömer Akad",
     "Metin Erksan",
+    "Lütfi Ömer Akad",
     "Atıf Yılmaz",
     "Halit Refiğ"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "Misak-ı Millî hangi meclis tarafından kabul edildi?",
    "c": [
     "TBMM",
-    "Erzurum Kongresi",
     "Son Osmanlı Mebusan Meclisi",
+    "Erzurum Kongresi",
     "Sivas Kongresi"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -1974,43 +1963,43 @@
    "c": [
     "1926",
     "1928",
-    "1930",
-    "1934"
+    "1934",
+    "1930"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "1926’da kabul edilen Türk Medeni Kanunu hangi ülkenin kanunundan uyarlandı?",
    "c": [
-    "İsviçre",
     "Fransa",
     "İtalya",
-    "Almanya"
+    "Almanya",
+    "İsviçre"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "Türkiye Cumhuriyeti’nin ikinci cumhurbaşkanı kimdir?",
    "c": [
-    "Celal Bayar",
     "İsmet İnönü",
+    "Celal Bayar",
     "Fevzi Çakmak",
     "Cemal Gürsel"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "Sakarya Meydan Muharebesi’nden sonra Mustafa Kemal’e TBMM tarafından hangi unvan verildi?",
    "c": [
     "Başkomutan",
-    "Atatürk",
     "Gazi",
+    "Atatürk",
     "Paşa"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -2018,43 +2007,43 @@
    "c": [
     "Sakarya",
     "Yeşilırmak",
-    "Fırat",
-    "Kızılırmak"
+    "Kızılırmak",
+    "Fırat"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "Türkiye’nin en batı noktası hangi adadadır?",
    "c": [
-    "Gökçeada",
     "Bozcaada",
     "Marmara Adası",
-    "Büyükada"
+    "Büyükada",
+    "Gökçeada"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "Türkiye’nin en doğu noktası hangi ildedir?",
    "c": [
-    "Kars",
     "Iğdır",
+    "Kars",
     "Ağrı",
     "Van"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "Tarihî Safranbolu evleri hangi ildedir?",
    "c": [
     "Bartın",
-    "Kastamonu",
     "Karabük",
+    "Kastamonu",
     "Zonguldak"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -2062,43 +2051,43 @@
    "c": [
     "Balıkesir",
     "İzmir",
-    "Edirne",
-    "Çanakkale"
+    "Çanakkale",
+    "Edirne"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "Aspendos Antik Tiyatrosu hangi ildedir?",
    "c": [
-    "Antalya",
     "Muğla",
     "Mersin",
-    "Aydın"
+    "Aydın",
+    "Antalya"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "Ani Harabeleri hangi ildedir?",
    "c": [
-    "Ardahan",
     "Kars",
+    "Ardahan",
     "Erzurum",
     "Iğdır"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "Hitit başkenti Hattuşa hangi ildedir?",
    "c": [
     "Yozgat",
-    "Kırıkkale",
     "Çorum",
+    "Kırıkkale",
     "Amasya"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -2106,43 +2095,43 @@
    "c": [
     "Şanlıurfa",
     "Adıyaman",
-    "Hatay",
-    "Gaziantep"
+    "Gaziantep",
+    "Hatay"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "Selimiye Camii hangi ildedir?",
    "c": [
-    "Edirne",
     "İstanbul",
     "Bursa",
-    "Konya"
+    "Konya",
+    "Edirne"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "Divriği Ulu Camii ve Darüşşifası hangi ildedir?",
    "c": [
-    "Erzurum",
     "Sivas",
+    "Erzurum",
     "Kayseri",
     "Malatya"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "İshak Paşa Sarayı hangi ildedir?",
    "c": [
     "Van",
-    "Kars",
     "Ağrı",
+    "Kars",
     "Bitlis"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -2150,43 +2139,43 @@
    "c": [
     "I. Konstantin",
     "II. Theodosius",
-    "Herakleios",
-    "I. Justinianus"
+    "I. Justinianus",
+    "Herakleios"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "Sultanahmet Camii’nin mimarı kimdir?",
    "c": [
-    "Sedefkâr Mehmed Ağa",
     "Mimar Sinan",
     "Davud Ağa",
-    "Mimar Kemaleddin"
+    "Mimar Kemaleddin",
+    "Sedefkâr Mehmed Ağa"
    ],
-   "d": 0,
+   "d": 3,
    "k": "turkiye"
   },
   {
    "s": "Dolmabahçe Sarayı’nı yaptıran padişah kimdir?",
    "c": [
-    "II. Mahmud",
     "Abdülmecid",
+    "II. Mahmud",
     "Abdülaziz",
     "II. Abdülhamid"
    ],
-   "d": 1,
+   "d": 0,
    "k": "turkiye"
   },
   {
    "s": "İstiklal Marşı TBMM’de hangi yıl kabul edildi?",
    "c": [
     "1920",
-    "1923",
     "1921",
+    "1923",
     "1924"
    ],
-   "d": 2,
+   "d": 1,
    "k": "turkiye"
   },
   {
@@ -2194,22 +2183,132 @@
    "c": [
     "1949",
     "1955",
-    "1960",
-    "1952"
+    "1952",
+    "1960"
    ],
-   "d": 3,
+   "d": 2,
    "k": "turkiye"
   },
   {
    "s": "Nasreddin Hoca’nın türbesi hangi ilçededir?",
    "c": [
-    "Akşehir",
     "Sivrihisar",
     "Beypazarı",
-    "Kırşehir"
+    "Kırşehir",
+    "Akşehir"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "“Düşünen Adam” heykelinin heykeltıraşı kimdir?",
+   "c": [
+    "Auguste Rodin",
+    "Michelangelo",
+    "Donatello",
+    "Gian Lorenzo Bernini"
    ],
    "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Ümit Burnu’nu dolaşarak deniz yoluyla Hindistan’a ulaşan ilk Avrupalı denizci kimdir?",
+   "c": [
+    "Kristof Kolomb",
+    "Vasco da Gama",
+    "Macellan",
+    "Amerigo Vespucci"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "1903’te motorlu uçağı ilk kez başarıyla uçuran kardeşler kimlerdir?",
+   "c": [
+    "Montgolfier kardeşler",
+    "Lumière kardeşler",
+    "Wright kardeşler",
+    "Grimm kardeşler"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Kanarya Adaları hangi ülkeye aittir?",
+   "c": [
+    "Portekiz",
+    "Fas",
+    "Fransa",
+    "İspanya"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Rugby sporu adını hangi ülkedeki bir okuldan alır?",
+   "c": [
+    "İngiltere",
+    "Fransa",
+    "Yeni Zelanda",
+    "Avustralya"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Dünyanın ilk kadın savaş pilotu kabul edilen Türk havacı kimdir?",
+   "c": [
+    "Halide Edib Adıvar",
+    "Sabiha Gökçen",
+    "Bedriye Tahir Gökmen",
+    "Afet İnan"
+   ],
+   "d": 1,
    "k": "turkiye"
+  },
+  {
+   "s": "Efsaneye göre Roma’nın kurucuları Romulus ile Remus’u hangi hayvan emzirmiştir?",
+   "c": [
+    "Ayı",
+    "Keçi",
+    "Dişi kurt",
+    "Geyik"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Atom çekirdeğinde bulunan yüksüz parçacık hangisidir?",
+   "c": [
+    "Proton",
+    "Elektron",
+    "Foton",
+    "Nötron"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "İnka kenti Machu Picchu hangi ülkededir?",
+   "c": [
+    "Bolivya",
+    "Peru",
+    "Meksika",
+    "Şili"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Kleopatra hangi hanedanın son hükümdarıdır?",
+   "c": [
+    "Ahameniş Hanedanı",
+    "Seleukos Hanedanı",
+    "Ptolemaios Hanedanı",
+    "Julius-Claudius Hanedanı"
+   ],
+   "d": 2,
+   "k": "tarih"
   }
  ],
  "sayisal": [
@@ -2293,7 +2392,7 @@
   },
   {
    "s": "Mont Blanc’ın yüksekliği yaklaşık kaç metredir?",
-   "n": 4808,
+   "n": 4806,
    "b": "m",
    "k": "cografya"
   },
@@ -2313,12 +2412,6 @@
    "s": "Baykal Gölü’nün en derin noktası yaklaşık kaç metredir?",
    "n": 1642,
    "b": "m",
-   "k": "cografya"
-  },
-  {
-   "s": "Nil Nehri’nin uzunluğu yaklaşık kaç km’dir?",
-   "n": 6650,
-   "b": "km",
    "k": "cografya"
   },
   {
@@ -2452,6 +2545,12 @@
    "n": 1920,
    "b": "yıl",
    "k": "turkiye"
+  },
+  {
+   "s": "Erzurum Kongresi hangi yıl toplandı?",
+   "n": 1919,
+   "b": "yıl",
+   "k": "tarih"
   }
  ]
 }
