@@ -26,7 +26,7 @@ export interface VitrinOzellik {
 }
 
 /** Tek dokunuşla bota karşı: her oyunun en yaygın ayarı */
-export const hizliBot: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2 };
+export const hizliBot: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0 };
 
 export default function Vitrin(p: VitrinOzellik) {
   const yol = useYol();

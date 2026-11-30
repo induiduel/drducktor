@@ -28,6 +28,11 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     ],
     kurallar: 'Tahta boyu (3×3 – 6×6) ve bot gücü kurulumda seçilir.',
   },
+  yabanci: {
+    cihaz: ['ses', 'titresim'],
+    ozel: [{ id: 'gizle', ad: 'Kelimemi gizle', alt: 'Kelime basılı tutunca görünür (yanındakiler görmesin)', varsayilan: false }],
+    kurallar: 'Kelime paketi ve ipucu turu sayısı kurulumda ve lobide seçilir.',
+  },
   harita: {
     cihaz: ['ses', 'titresim'],
     ozel: [

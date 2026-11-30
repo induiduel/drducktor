@@ -35,7 +35,7 @@ export const OYUNLAR: OyunKarti[] = [
   /* ---- parti (3–10) ---- */
   oyna('tabu', 'parti', '#7c3aed', '15–30 dk', ['Yeni', 'Takım']),
   oyna('cizbil', 'parti', '#ff6b9a', '10–25 dk', ['Yeni', 'Çizim']),
-  yakinda('yabanci', 'Aramızdaki Yabancı', 'parti', '#e76f51', '4–10 kişi', 'Herkes aynı yeri bilir, biri bilmez. Soru sor, yabancıyı bul; yabancı da yeri tahmin etsin.'),
+  oyna('yabanci', 'parti', '#3d405b', '8–15 dk', ['Yeni', 'Blöf']),
   yakinda('kurtgecesi', 'Kurt Gecesi', 'parti', '#3d405b', '5–10 kişi', 'Köylüler gündüz oylar, kurtlar gece seçer. Gizli roller, sesli ya da yazılı tartışma.'),
   yakinda('isimsehir', 'İsim Şehir', 'parti', '#f4a261', '2–10 kişi', 'Harf gelir, süre başlar: isim, şehir, hayvan, eşya… Aynı cevabı yazanın puanı yarıya düşer.'),
   yakinda('emoji', 'Emoji Bilmece', 'parti', '#ffb703', '2–10 kişi', 'Film, şarkı ya da atasözünü yalnız emojiyle anlat; ilk bilen kazanır.'),

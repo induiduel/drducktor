@@ -112,3 +112,24 @@ export function HaritaKurallar() {
     </article>
   );
 }
+
+export function YabanciKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="yabanci" malzeme="Kelime paketleri (mekân, meslek, yiyecek, hayvan)" amac="halksan yabancıyı bulmak, yabancıysan belli etmemek ya da kelimeyi bilmek" />
+      <p className="mk-kural-giris">4–10 kişi. Her elde biri gizlice yabancı olur. Herkes 12 olası kelimeyi görür; halk hangisi olduğunu bilir, yabancı bilmez.</p>
+      <Akis adimlar={[
+        { ikon: <Megaphone size={18} />, ad: 'İpucu', metin: 'Sırayla tek satır ipucu yazın. Kelimenin kendisi yazılamaz.' },
+        { ikon: <Hand size={18} />, ad: 'Oyla', metin: 'Herkes yabancı sandığını oylar; süre bitene dek oy değişebilir.' },
+        { ikon: <Trophy size={18} />, ad: 'Sonuç', metin: 'En çok oyu alan tekse yakalanır; yabancı kelimeyi bilirse yine kazanır.' },
+      ]} />
+      <h3>Puan</h3>
+      <ul>
+        <li>Halk kazanırsa yabancı olmayan herkes <b>1</b>, yabancıyı oylayanlar <b>+1</b> alır.</li>
+        <li>Yabancı kazanırsa (yakalanmazsa ya da kelimeyi bilirse) <b>3</b> alır. Oylar eşitse kimse yakalanmaz.</li>
+      </ul>
+      <h3>İpucu</h3>
+      <ul><li>Çok açık ipucu yabancıya kelimeyi verir; çok kapalı ipucu seni şüpheli yapar. Yan yana oynuyorsanız ayarlardan “Kelimemi gizle”yi aç.</li></ul>
+    </article>
+  );
+}

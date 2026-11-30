@@ -1,0 +1,71 @@
+/** Aramızdaki Yabancı sınamaları: npx tsx src/services/masa/motor/yabanci.sinama.ts */
+import assert from 'node:assert/strict';
+import { yabanciMotor, type YabanciDurum } from './yabanci';
+import { YABANCI_PAKETLER } from './yabanciKelime';
+import type { YabanciGorunum } from '../tipler';
+
+let n = 0;
+const t = (ad: string, f: () => void) => { f(); n++; console.log('  ✓', ad); };
+let tohum = 3;
+const rng = () => ((tohum = (tohum * 16807) % 2147483647) / 2147483647);
+const O = ['a', 'b', 'c', 'd'];
+const yeni = (ayar = {}) => yabanciMotor.elBaslat({ oyuncular: O.map((id) => ({ id })), elNo: 1, baslayan: 0, rng, ayar }) as YabanciDurum;
+const uy = (d: YabanciDurum, o: string, h: object, z = Date.now()) => { const r = yabanciMotor.uygula(d, o, { ...h, z }, rng); if ('hata' in r) throw new Error(r.hata); return r.durum as YabanciDurum; };
+const gor = (d: YabanciDurum, b: string | null) => yabanciMotor.gorunum(d, b) as YabanciGorunum;
+const ipuclariBitir = (d: YabanciDurum) => { while (d.asama === 'ipucu') d = uy(d, gor(d, null).sira!, { t: 'ipucu', metin: 'bir ipucu' }); return d; };
+
+t('paketler: tekil kelimeler, en az 16', () => { for (const p of YABANCI_PAKETLER) { assert.ok(p.kelimeler.length >= 16); assert.equal(new Set(p.kelimeler).size, p.kelimeler.length, p.id); } });
+t('gizlilik: halk kelimeyi görür, yabancı görmez; adaylar herkese, kelime içinde', () => {
+  const d = yeni();
+  const halk = O.find((o) => o !== d.yabanci)!;
+  assert.equal(gor(d, d.yabanci).kelime, null); assert.equal(gor(d, d.yabanci).rol, 'yabanci');
+  assert.equal(gor(d, halk).kelime, d.kelime);
+  assert.equal(gor(d, halk).yabanci, null);
+  assert.ok(d.adaylar.includes(d.kelime)); assert.equal(d.adaylar.length, 12);
+});
+t('ipucu: yalnız sıradaki; halk kelimeyi yazamaz; turlar bitince oylama', () => {
+  let d = yeni({ yabanciTur: 1 });
+  const s = gor(d, null).sira!;
+  assert.throws(() => uy(d, O.find((o) => o !== s)!, { t: 'ipucu', metin: 'x' }));
+  if (s !== d.yabanci) assert.throws(() => uy(d, s, { t: 'ipucu', metin: `bu bir ${d.kelime.toLocaleUpperCase('tr-TR')} değil` }));
+  d = ipuclariBitir(d);
+  assert.equal(d.ipuclari.length, 4); assert.equal(d.asama, 'oy');
+});
+t('oylar açılana dek gizli; kendine oy yok; oy değiştirilebilir', () => {
+  let d = ipuclariBitir(yeni({ yabanciTur: 1 }));
+  assert.throws(() => uy(d, 'a', { t: 'oy', hedef: 'a' }));
+  d = uy(d, 'a', { t: 'oy', hedef: 'b' }); d = uy(d, 'a', { t: 'oy', hedef: 'c' });
+  assert.equal(d.oylar.a, 'c');
+  assert.equal(gor(d, 'b').oylar, null); assert.deepEqual(gor(d, 'b').oyVerenler, ['a']);
+});
+t('yabancı yakalanır, kelimeyi bilemez → halk kazanır; doğru oy verene 2 puan', () => {
+  let d = ipuclariBitir(yeni({ yabanciTur: 1 }));
+  const y = d.yabanci, halk = O.filter((o) => o !== y);
+  for (const o of halk) d = uy(d, o, { t: 'oy', hedef: y });
+  d = uy(d, y, { t: 'oy', hedef: halk[0] });
+  assert.equal(d.asama, 'tahmin');
+  d = uy(d, y, { t: 'tahmin', kelime: d.adaylar.find((k) => k !== d.kelime)! });
+  const s = yabanciMotor.sonuc(d)!;
+  assert.equal(d.kazanan, 'halk'); assert.deepEqual([...s.kazananlar].sort(), [...halk].sort());
+  assert.equal(s.satirlar.find((x) => x.id === halk[1])!.puan, 2);
+  assert.equal(s.satirlar.find((x) => x.id === y)!.puan, 0);
+});
+t('yakalanan yabancı kelimeyi bilirse kazanır (3 puan)', () => {
+  let d = ipuclariBitir(yeni({ yabanciTur: 1 }));
+  const y = d.yabanci;
+  for (const o of O) d = uy(d, o, { t: 'oy', hedef: o === y ? O.find((x) => x !== y)! : y });
+  d = uy(d, y, { t: 'tahmin', kelime: d.kelime });
+  assert.equal(d.kazanan, 'yabanci'); assert.equal(yabanciMotor.sonuc(d)!.satirlar.find((x) => x.id === y)!.puan, 3);
+});
+t('eşit oy ya da yanlış kişi → yabancı kazanır; süre dolarsa ipucu "(süre doldu)"', () => {
+  let d = ipuclariBitir(yeni({ yabanciTur: 1 }));
+  const [p, q] = O.filter((o) => o !== d.yabanci);
+  d = uy(d, 'a', { t: 'oy', hedef: 'a' === p ? q : p });
+  d = uy(d, d.yabanci, { t: 'sureBitti' }, d.bitis + 1);
+  assert.equal(d.kazanan, 'yabanci');
+  let e = yeni();
+  e = uy(e, 'a', { t: 'sureBitti' }, e.bitis + 1);
+  assert.equal(e.ipuclari[0].metin, '(süre doldu)');
+  assert.deepEqual(JSON.parse(JSON.stringify(e)), e);
+});
+console.log(`${n} sınama geçti.`);

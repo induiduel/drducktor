@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -234,6 +234,13 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           <path d="M75 10V30" stroke="#2563eb" strokeWidth="5" strokeLinecap="round" fill="none" />
           <line x1="40" x2="92" y1="42" y2="42" stroke="#1d2b2a" strokeDasharray="4 3" opacity=".5" />
           <rect x="96" y="48" width="26" height="26" rx="6" fill="#fffaf0" stroke="#c9bfa6" strokeWidth="2" /><circle cx="103" cy="55" r="2.6" /><circle cx="115" cy="67" r="2.6" /><circle cx="109" cy="61" r="2.6" />
+        </g>
+      )}
+      {tur === 'yabanci' && (
+        <g>
+          {[30, 52, 80, 102].map((x, i) => <g key={x}><circle cx={x} cy="34" r="10" fill={i === 2 ? '#3d405b' : '#f4d6a5'} stroke="#2a2226" strokeWidth="1.5" /><path d={`M${x - 15} 70 q15 -26 30 0z`} fill={i === 2 ? '#3d405b' : '#e76f51'} stroke="#2a2226" strokeWidth="1.5" /></g>)}
+          <text x="80" y="39" textAnchor="middle" fontSize="13" fontWeight="900" fill="#ffd166" fontFamily="inherit">?</text>
+          <circle cx="102" cy="18" r="9" fill="none" stroke="#fff" strokeWidth="3" /><path d="M108 25l8 8" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
         </g>
       )}
       {tur === 'harita' && (

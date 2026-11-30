@@ -1,0 +1,8 @@
+/** Aramızdaki Yabancı kelime paketleri. Yalnız SONA ekle. Her pakette en az 16 kelime (12 aday seçilir). */
+export const YABANCI_PAKETLER = [
+  { id: 'mekan', ad: 'Mekânlar', kelimeler: ['Hastane', 'Okul', 'Havaalanı', 'Sinema', 'Plaj', 'Kütüphane', 'Restoran', 'Market', 'Otel', 'Müze', 'Stadyum', 'Kamp alanı', 'Berber', 'Banka', 'Tren garı', 'Lunapark', 'Hayvanat bahçesi', 'Spor salonu', 'Kuaför', 'Eczane', 'Düğün salonu', 'Hamam', 'Çay bahçesi', 'Uçak', 'Gemi', 'Denizaltı', 'Uzay istasyonu', 'İtfaiye istasyonu', 'Postane', 'Pazar yeri'] },
+  { id: 'meslek', ad: 'Meslekler', kelimeler: ['Doktor', 'Öğretmen', 'Aşçı', 'Pilot', 'Polis', 'İtfaiyeci', 'Berber', 'Garson', 'Avukat', 'Mimar', 'Çiftçi', 'Balıkçı', 'Kaptan', 'Astronot', 'Ressam', 'Müzisyen', 'Gazeteci', 'Fotoğrafçı', 'Terzi', 'Fırıncı', 'Eczacı', 'Veteriner', 'Diş hekimi', 'Hakem', 'Sihirbaz', 'Kasap', 'Marangoz', 'Bahçıvan'] },
+  { id: 'yemek', ad: 'Yiyecekler', kelimeler: ['Pizza', 'Lahmacun', 'Mantı', 'Baklava', 'Döner', 'Simit', 'Menemen', 'Dondurma', 'Çorba', 'Pilav', 'Köfte', 'Börek', 'Hamburger', 'Makarna', 'Salata', 'Kebap', 'Sushi', 'Waffle', 'Kokoreç', 'Midye dolma', 'Künefe', 'Sütlaç', 'Gözleme', 'Patlıcan kebabı', 'İçli köfte', 'Kumpir', 'Pankek', 'Karnıyarık'] },
+  { id: 'hayvan', ad: 'Hayvanlar', kelimeler: ['Kedi', 'Köpek', 'Aslan', 'Fil', 'Zürafa', 'Penguen', 'Yunus', 'Kartal', 'Baykuş', 'Kaplumbağa', 'Tavşan', 'Kanguru', 'Timsah', 'Ahtapot', 'Arı', 'Kelebek', 'At', 'İnek', 'Deve', 'Maymun', 'Ayı', 'Kurt', 'Tilki', 'Sincap', 'Papağan', 'Köpekbalığı', 'Flamingo', 'Kirpi'] },
+] as const;
+export type YabanciPaket = (typeof YABANCI_PAKETLER)[number]['id'];
