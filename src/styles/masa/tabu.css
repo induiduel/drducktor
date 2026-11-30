@@ -70,3 +70,7 @@
 .tb-gecmis li.is-dogru { background: rgba(22, 163, 74, .35); }
 .tb-gecmis li.is-tabu { background: rgba(220, 38, 38, .35); }
 @media (prefers-reduced-motion: reduce) { .tb * { animation: none !important; transition: none !important; } }
+/* "Büyük kart yazısı" ayarı */
+.tb.is-buyuk .tb-kart { width: min(380px, 92vw); }
+.tb.is-buyuk .tb-kart-bas { font-size: clamp(2rem, 9vw, 2.8rem); }
+.tb.is-buyuk .tb-kart li { font-size: 1.35rem; padding: 8px 0; }

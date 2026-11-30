@@ -10,6 +10,7 @@ import { masa } from '../../../services/masa/istemci';
 import { azHareket, sesCal, titret } from '../ortak';
 import { sadeAd } from '../kabukOrtak';
 import { useOyunTema } from '../../../temalar/tema';
+import { useOyunAyar } from '../../../oyunlar/ayarlar';
 import '../../../styles/masa/tabu.css';
 import '../../../styles/temalar/tabu.css';
 
@@ -34,6 +35,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
   const kalan = useKalan(g.asama === 'anlat' ? g.bitis : null);
   const [isik, setIsik] = useState<{ t: 'dogru' | 'tabu' | 'pas'; kelime: string; neden?: string; k: number } | null>(null);
   const tema = useOyunTema('tabu');
+  const ayar = useOyunAyar('tabu');
   const benimTakim: Takim | null = g.takimlar.A.includes(oda.ben) ? 'A' : g.takimlar.B.includes(oda.ben) ? 'B' : null;
 
   useEffect(() => masa.olayDinle((olaylar) => {
@@ -48,10 +50,10 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
   }), []);
   useEffect(() => { if (!isik) return; const t = setTimeout(() => setIsik(null), 1600); return () => clearTimeout(t); }, [isik]);
   // son 5 saniye tıkırtısı
-  useEffect(() => { if (kalan != null && kalan > 0 && kalan <= 5) sesCal('tas'); }, [kalan]);
+  useEffect(() => { if (ayar.tikirti && kalan != null && kalan > 0 && kalan <= 5) sesCal('tas'); }, [kalan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`tb tb-rol-${g.rol}`} data-takim={g.siraTakim} data-tema={tema}>
+    <div className={`tb tb-rol-${g.rol}${ayar.buyukKart ? ' is-buyuk' : ''}`} data-takim={g.siraTakim} data-tema={tema}>
       <header className="tb-skor">
         <TakimKutu t="A" g={g} ad={ad} ben={benimTakim === 'A'} />
         <div className="tb-orta">
@@ -78,7 +80,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
         )}
       </main>
 
-      {g.asama === 'anlat' && <Eylemler g={g} />}
+      {g.asama === 'anlat' && <Eylemler g={g} otoOdak={ayar.otoOdak} />}
       <Gecmis g={g} ad={ad} />
     </div>
   );
@@ -148,10 +150,10 @@ function Akis({ g, ad }: { g: TabuGorunum; ad: Record<string, string> }) {
   );
 }
 
-function Eylemler({ g }: { g: TabuGorunum }) {
+function Eylemler({ g, otoOdak }: { g: TabuGorunum; otoOdak: boolean }) {
   const [metin, setMetin] = useState('');
   const giris = useRef<HTMLInputElement>(null);
-  useEffect(() => { setMetin(''); }, [g.kartNo]);
+  useEffect(() => { setMetin(''); if (otoOdak) giris.current?.focus(); }, [g.kartNo]); // eslint-disable-line react-hooks/exhaustive-deps
   const yazar = (g.rol === 'anlatici' && g.kip === 'yazili') || g.rol === 'tahminci';
   const gonder = (e: React.FormEvent) => {
     e.preventDefault();

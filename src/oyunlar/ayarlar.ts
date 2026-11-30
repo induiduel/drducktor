@@ -1,0 +1,61 @@
+/**
+ * Oyuna özel ayarlar. Her oyunun özelleştirilebilir yeri farklıdır:
+ *  - `cihaz`: ortak cihaz tercihlerinden (components/masa/ortak.ts) o oyunda GERÇEKTEN etkisi olanlar
+ *  - `ozel`: yalnız o oyuna ait kişisel tercihler (hesapta `ayarlar.oyunAyar[oyun][id]`)
+ * Masa kuralları (el sayısı, mod, süre, tahta boyu…) ayrı yerdedir: kurulum ekranı ve lobi (herkes için aynı).
+ */
+import { useSyncExternalStore } from 'react';
+import { profilAbone, profilOku } from '../services/auth';
+
+export type CihazAnahtar = 'ses' | 'titresim' | 'ipucu' | 'otoSira' | 'boyut';
+export interface OzelAyar { id: string; ad: string; alt: string; varsayilan: boolean }
+export interface OyunAyarTanim { cihaz: CihazAnahtar[]; ozel: OzelAyar[]; kurallar: string }
+
+const OKEY: OyunAyarTanim = { cihaz: ['ses', 'titresim', 'ipucu', 'otoSira', 'boyut'], ozel: [], kurallar: 'El sayısı, zorluk, taş renkleri ve tema lobide seçilir.' };
+
+export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
+  yedili: OKEY, takim: OKEY, duz: OKEY, yuzbir: OKEY, kastet: OKEY, remi: OKEY,
+  domino: { cihaz: ['ses', 'titresim', 'boyut'], ozel: [], kurallar: 'El sayısı ve taş teması lobide seçilir.' },
+  uno: { cihaz: ['ses', 'titresim', 'ipucu', 'boyut'], ozel: [], kurallar: 'Uno modu (16 mod), el sayısı ve deste teması lobide seçilir.' },
+  pisti: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'El sayısı lobide seçilir.' },
+  go: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
+  cizgi: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
+  xox: {
+    cihaz: ['ses', 'titresim'],
+    ozel: [
+      { id: 'cizim', ad: 'Çizim animasyonu', alt: 'X ve O kalemle çiziliyormuş gibi belirir', varsayilan: true },
+      { id: 'sonHamle', ad: 'Son hamle işareti', alt: 'Son konan işaretin köşesinde küçük nokta', varsayilan: true },
+    ],
+    kurallar: 'Tahta boyu (3×3 – 6×6) ve bot gücü kurulumda seçilir.',
+  },
+  tabu: {
+    cihaz: ['ses', 'titresim'],
+    ozel: [
+      { id: 'tikirti', ad: 'Son saniye tıkırtısı', alt: 'Turun son 5 saniyesinde her saniye kısa ses', varsayilan: true },
+      { id: 'buyukKart', ad: 'Büyük kart yazısı', alt: 'Kelime ve yasaklar daha iri; uzaktan okumak için', varsayilan: false },
+      { id: 'otoOdak', ad: 'Yazı kutusuna otomatik geç', alt: 'Tur başlayınca klavye açılır (telefonda ekranı kaplayabilir)', varsayilan: false },
+    ],
+    kurallar: 'Anlatım biçimi (yazılı/sesli), tur süresi ve takım başına anlatım sayısı kurulumda ve lobide seçilir.',
+  },
+};
+const BOS: OyunAyarTanim = { cihaz: ['ses', 'titresim'], ozel: [], kurallar: '' };
+export const oyunAyarTanim = (oyun: string): OyunAyarTanim => OYUN_AYAR[oyun] || BOS;
+
+/** Oyuncunun o oyundaki özel ayarları (varsayılanlarla birleşik) */
+export function oyunAyarOku(oyun: string): Record<string, boolean> {
+  const kayit = ((profilOku()?.ayarlar?.oyunAyar as Record<string, Record<string, boolean>> | undefined)?.[oyun]) || {};
+  return Object.fromEntries(oyunAyarTanim(oyun).ozel.map((a) => [a.id, typeof kayit[a.id] === 'boolean' ? kayit[a.id] : a.varsayilan]));
+}
+let onbellek = new Map<string, { ham: unknown; deger: Record<string, boolean> }>();
+export function useOyunAyar(oyun: string): Record<string, boolean> {
+  const oku = () => {
+    const ham = profilOku()?.ayarlar?.oyunAyar;
+    const o = onbellek.get(oyun);
+    if (o && o.ham === ham) return o.deger;
+    const deger = oyunAyarOku(oyun);
+    onbellek.set(oyun, { ham, deger });
+    if (onbellek.size > 50) onbellek = new Map();
+    return deger;
+  };
+  return useSyncExternalStore(profilAbone, oku, oku);
+}

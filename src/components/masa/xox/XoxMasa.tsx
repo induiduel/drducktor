@@ -10,6 +10,7 @@ import { masa } from '../../../services/masa/istemci';
 import { azHareket, sesCal, titret } from '../ortak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
 import { useOyunTema } from '../../../temalar/tema';
+import { useOyunAyar } from '../../../oyunlar/ayarlar';
 import '../../../styles/masa/tahta.css';
 import '../../../styles/temalar/xox.css';
 
@@ -21,8 +22,8 @@ export default function XoxMasa({ oda }: { oda: OdaGorunum }) {
   return <Tahta oda={oda} x={x} />;
 }
 
-function Isaret({ t, cx, cy, s }: { t: 'X' | 'O'; cx: number; cy: number; s: number }) {
-  const az = azHareket();
+function Isaret({ t, cx, cy, s, cizim = true }: { t: 'X' | 'O'; cx: number; cy: number; s: number; cizim?: boolean }) {
+  const az = azHareket() || !cizim;
   const anim = (gec = 0) => ({ initial: az ? false as const : { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.22, delay: gec, ease: 'easeOut' as const } });
   const r = s * 0.3;
   return t === 'X' ? (
@@ -40,6 +41,7 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
   const etkin = oyuncu && oda.asama === 'oyun' && !oda.durdu && !x.bitti;
   const siraBende = etkin && x.sira === ben;
   const S = 100, W = n * S;
+  const ayar = useOyunAyar('xox');
   const kont = useAnimationControls();
   const dolu = x.tahta.filter(Boolean).length;
   const onceki = useRef(dolu);
@@ -69,8 +71,8 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
             const m = merkez(i);
             return (
               <g key={i}>
-                {t && <Isaret t={t} cx={m.x} cy={m.y} s={S} />}
-                {x.son === i && t && <circle cx={m.x + S * 0.36} cy={m.y - S * 0.36} r="5" fill={RENK[t]} />}
+                {t && <Isaret t={t} cx={m.x} cy={m.y} s={S} cizim={ayar.cizim} />}
+                {ayar.sonHamle && x.son === i && t && <circle cx={m.x + S * 0.36} cy={m.y - S * 0.36} r="5" fill={RENK[t]} />}
                 <rect x={m.x - S / 2} y={m.y - S / 2} width={S} height={S} fill="transparent" role="gridcell"
                   aria-label={`${Math.floor(i / n) + 1}. satır ${(i % n) + 1}. sütun${t ? ` ${t}` : ' boş'}`}
                   style={{ cursor: siraBende && !t ? 'pointer' : 'default' }}

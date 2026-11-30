@@ -41,7 +41,7 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
           </div>
           <div className="vt-panel">
             {sekme === 'oyna' ? <OyunKurulum key={oyun.id} tur={oyun.tur} kur={kur} kurallarAc={kurallarAc} bekle={bekle} /> : (
-              <><h3 className="vt-panel-baslik">Tema</h3><TemaSecici oyun={oyun.id} /><h3 className="vt-panel-baslik">Oyun ayarları</h3><CihazAyarlari /></>
+              <><h3 className="vt-panel-baslik">Tema</h3><TemaSecici oyun={oyun.id} /><h3 className="vt-panel-baslik">Bu oyunun ayarları</h3><CihazAyarlari oyun={oyun.id} /></>
             )}
           </div>
         </div>

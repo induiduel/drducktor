@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, KeyRound, LogIn } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
+import { oyunAyarTanim, useOyunAyar, type CihazAnahtar } from '../oyunlar/ayarlar';
+import { profilOku } from '../services/auth';
 import { oturumUygula, type Profil } from '../services/auth';
 import { masa } from '../services/masa/istemci';
 import { tercihYaz, useTercih } from '../components/masa/ortak';
@@ -71,18 +73,40 @@ export function Anahtar({ ad, alt, acik, degis }: { ad: string; alt: string; aci
   );
 }
 
-/** Cihaz/oyun tercihleri: değişiklik hemen uygulanır ve hesaba yazılır */
-export function CihazAyarlari() {
+const CIHAZ: Record<CihazAnahtar, { ad: string; alt: string }> = {
+  ses: { ad: 'Ses', alt: 'Taş, kart, sıra ve süre sesleri' },
+  titresim: { ad: 'Titreşim', alt: 'Sıra sende ve cezalarda kısa titreşim' },
+  ipucu: { ad: 'İpuçları', alt: 'Oynanabilir taş ve kartları vurgula' },
+  otoSira: { ad: 'Otomatik dizme', alt: 'Çekilen taş ıstakaya kendiliğinden yerleşir' },
+  boyut: { ad: '3B masa', alt: 'Derinlikli görünüm (yavaş cihazlarda kapalı tut)' },
+};
+
+/**
+ * Tercihler. `oyun` verilirse yalnız o oyunda etkisi olan cihaz tercihleri + o oyuna özel ayarlar gösterilir;
+ * verilmezse bütün cihaz tercihleri (genel Ayarlar sayfası). Değişiklik hemen uygulanır ve hesaba yazılır.
+ */
+export function CihazAyarlari({ oyun }: { oyun?: string }) {
   const t = useTercih();
+  const tanim = oyun ? oyunAyarTanim(oyun) : null;
+  const ozel = useOyunAyar(oyun || '');
   const degis = (p: Parameters<typeof tercihYaz>[0]) => { tercihYaz(p); ayarKaydet(); };
+  const ozelDegis = (id: string, v: boolean) => {
+    const p = profilOku(); if (!p) return;
+    const hepsi = { ...((p.ayarlar.oyunAyar as Record<string, Record<string, boolean>>) || {}) };
+    hepsi[oyun!] = { ...(hepsi[oyun!] || {}), [id]: v };
+    oturumUygula({ profil: { ...p, ayarlar: { ...p.ayarlar, oyunAyar: hepsi } } });
+    ayarKaydet({ oyunAyar: hepsi });
+  };
+  const anahtarlar = (tanim ? tanim.cihaz : (Object.keys(CIHAZ) as CihazAnahtar[]));
+  const acik = (k: CihazAnahtar) => (k === 'boyut' ? t.boyut === '3b' : !!t[k]);
+  const cevir = (k: CihazAnahtar) => degis(k === 'boyut' ? { boyut: t.boyut === '3b' ? '2b' : '3b' } : { [k]: !t[k] } as Parameters<typeof tercihYaz>[0]);
   return (
     <div className="vt-ayarlar">
-      <Anahtar ad="Ses" alt="Taş, kart ve sıra sesleri" acik={t.ses} degis={() => degis({ ses: !t.ses })} />
-      <Anahtar ad="Titreşim" alt="Sıra sende ve cezalarda kısa titreşim" acik={t.titresim} degis={() => degis({ titresim: !t.titresim })} />
-      <Anahtar ad="İpuçları" alt="Oynanabilir taş ve kartları vurgula" acik={t.ipucu} degis={() => degis({ ipucu: !t.ipucu })} />
-      <Anahtar ad="Otomatik dizme" alt="Çekilen taş ıstakaya kendiliğinden yerleşir" acik={t.otoSira} degis={() => degis({ otoSira: !t.otoSira })} />
-      <Anahtar ad="3B masa" alt="Derinlikli görünüm (yavaş cihazlarda kapalı tut)" acik={t.boyut === '3b'} degis={() => degis({ boyut: t.boyut === '3b' ? '2b' : '3b' })} />
-      <small className="vt-ayar-not">Her oyunda son seçtiğin bot sayısı, el ve mod da hatırlanır. Masa teması ve deste lobiden seçilir.</small>
+      {anahtarlar.map((k) => <Anahtar key={k} ad={CIHAZ[k].ad} alt={CIHAZ[k].alt} acik={acik(k)} degis={() => cevir(k)} />)}
+      {tanim?.ozel.map((a) => <Anahtar key={a.id} ad={a.ad} alt={a.alt} acik={ozel[a.id]} degis={() => ozelDegis(a.id, !ozel[a.id])} />)}
+      <small className="vt-ayar-not">{tanim
+        ? <>Ses, titreşim gibi cihaz tercihleri her oyunda ortaktır. {tanim.kurallar} Son seçtiklerin bu oyun için hatırlanır.</>
+        : <>Hangi tercihin hangi oyunda etkili olduğu ve oyuna özel ayarlar oyun sayfasındaki <b>Ayarlar</b> sekmesindedir.</>}</small>
     </div>
   );
 }
