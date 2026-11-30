@@ -14,6 +14,7 @@ import OyunGorsel from './OyunGorsel';
 import OyunSayfa from './OyunSayfa';
 import Arkadaslar from '../hesap/Arkadaslar';
 import AyarlarSayfa from '../hesap/AyarlarSayfa';
+import Gecmis from '../hesap/Gecmis';
 import { useNabiz, useProfil } from '../hesap/depo';
 import { bagTikla, git, useYol } from './yol';
 import { useYukle, yukle } from './yukle';
@@ -48,7 +49,7 @@ export default function Vitrin(p: VitrinOzellik) {
         </div>
       )}
       {!p.kalici && p.baglanti === 'koptu' && <div className="vt-uyari" role="status"><WifiOff size={16} /> Oyun sunucusuna yeniden bağlanılıyor…</div>}
-      {yol.startsWith('/arkadaslar') ? <Arkadaslar /> : yol.startsWith('/ayarlar') ? <AyarlarSayfa />
+      {yol.startsWith('/arkadaslar') ? <Arkadaslar /> : yol.startsWith('/ayarlar') ? <AyarlarSayfa /> : yol.startsWith('/gecmis') ? <Gecmis />
         : oyun ? <OyunSayfa oyun={oyun} kur={kur} kurallarAc={p.kurallarAc} bekle={bekle} /> : <Ana {...p} kur={kur} katil={katil} bekle={bekle} />}
     </div>
   );
@@ -79,7 +80,7 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
           <Profil />
           <KodKatil katil={katil} bekle={bekle} />
           <div className="vt-yan-dugmeler">
-            <button type="button" className="vt-dugme is-ince" onClick={istatAc}><BarChart3 size={16} /> İstatistik</button>
+            <a href="/gecmis" onClick={bagTikla} className="vt-dugme is-ince"><BarChart3 size={16} /> Geçmiş</a>
             <button type="button" className="vt-dugme is-ince" onClick={() => kurallarAc()}><BookOpen size={16} /> Kurallar</button>
           </div>
         </aside>

@@ -3,16 +3,14 @@
  *
  * - Kimlik: ilk mesaj `gir {jeton}` (site erişim jetonu, yerelde HMAC ile doğrulanır). Oyuncu kimliği = açık profil kimliği (uid dışarı çıkmaz).
  * - Her değişiklikte her oyuncuya KENDİ görünümü (`durum`) + o hamlenin olayları gider; istemci ekranı yalnız son görünümden çizer.
- * - Odalar RAM'dedir, 1 sn gecikmeli meds-pg `masa_oda`'ya yazılır; sunucu yeniden başlayınca (dağıtım) oyunlar kaldığı yerden sürer.
- * - El sonuçları `masa_el` / `masa_el_oyuncu` (genel ve rakibe göre istatistik).
+ * - Odalar RAM'dedir, 1 sn gecikmeli depoya (SQLite) yazılır; sunucu yeniden başlayınca oyunlar kaldığı yerden sürer.
+ * - Her maç `mac`, her el `mac_el`/`mac_el_oyuncu` (istatistik), her hamle `mac_hamle` (geçmiş, adım adım inceleme).
  * - Botlar sunucuda oynar (motor.botHamle); odada bağlı insan yokken bot yürümez. LLM, zamanlanmış iş yok.
  */
 import { createRequire } from 'module';
 import crypto from 'crypto';
-import fs from 'fs';
-import path from 'path';
 import type express from 'express';
-import { pgDb } from '../pgDb';
+import type { Depo } from '../../../sunucu/depo';
 import { verifiedUid } from '../adminAuth';
 import { erisimJetonuDogrula } from '../kimlikDogrulama';
 import { bayrakAcik } from '../yonetim16/siteAyar';
@@ -38,11 +36,14 @@ interface Oda {
   durduZ?: number;
   /** Koltuk devri: izleyicinin bağlantı kimliği → oturduğu (eski bot) koltuk kimliği */
   devir?: Record<string, string>;
+  /** Geçerli maçın kimliği (Başlat'ta üretilir; geçmiş ve hamle kaydı buna bağlanır) */
+  macId?: string;
 }
 interface Bag { ws: any; uid: string; id: string; ad: string; kod: string | null; son: number; sayac: number; pencere: number }
 interface Deps {
   rootDir: string;
-  isPgOnline: () => boolean;
+  /** Kalıcı kayıt (SQLite): odalar, maçlar, el sonuçları, hamle kaydı, istatistik */
+  depo: Depo;
   kisiKimlik: (uid: string) => string;
   kisiAd: (uid: string) => string;
   foto?: (uid: string) => string | undefined;
@@ -78,8 +79,6 @@ class MasaSunucu {
   private kopZ = new Map<string, number>();
   private kayitZaman = new Map<string, any>();
   private d!: Deps;
-  private sema = false;
-  private yuklendi = false;
 
   /* ------------------------------------------------------------ kurulum ------------------------------------------------------------ */
 
@@ -92,50 +91,27 @@ class MasaSunucu {
       if (url.pathname !== '/api/masa/ws') return;
       this.wss.handleUpgrade(request, socket, head, (ws: any) => this.baglan(ws));
     });
-    void this.yukle();
+    this.yukle();
     // Süpürge: sessiz bağlantılar, terk edilmiş odalar (LLM değil; yalnız RAM temizliği)
     setInterval(() => this.supur(), 60_000).unref?.();
     console.log('🀄 [Masa] WebSocket sunucusu /api/masa/ws üzerinde aktif.');
   }
 
-  private async semaKur(): Promise<boolean> {
-    if (this.sema || !this.d.isPgOnline()) return this.sema;
-    try { await pgDb.query(fs.readFileSync(path.join(this.d.rootDir, 'sunucu', 'masa.sql'), 'utf8')); this.sema = true; }
-    catch (e: any) { console.warn('[Masa] şema:', e?.message); }
-    return this.sema;
-  }
-
-  private async yukle() {
-    // Veritabanı yapılandırılmamışsa bekleme yok: odalar yalnız RAM'de
-    if (!process.env.DATABASE_URL) { this.yuklendi = true; return; }
-    for (let i = 0; i < 30 && !(await this.semaKur()); i++) await new Promise((r) => setTimeout(r, 2000));
-    if (!this.sema) { this.yuklendi = true; return; }
+  private yukle() {
     try {
-      await pgDb.query(`delete from masa_oda where guncel < now() - interval '14 days' or (asama in ('bitti','lobi') and guncel < now() - interval '1 day')`);
-      const { rows } = await pgDb.query(`select veri from masa_oda`);
-      for (const r of rows as any[]) {
-        const o = r.veri as Oda;
-        if (o?.kod && TURLER.includes(o.tur) && !this.odalar.has(o.kod)) this.odalar.set(o.kod, o);
-      }
-      if (rows.length) console.log(`[Masa] ${rows.length} oda geri yüklendi.`);
+      const odalar = this.d.depo.odalariOku() as Oda[];
+      for (const o of odalar) if (o?.kod && TURLER.includes(o.tur) && !this.odalar.has(o.kod)) this.odalar.set(o.kod, o);
+      if (odalar.length) console.log(`[Masa] ${odalar.length} oda geri yüklendi.`);
     } catch (e: any) { console.warn('[Masa] yükleme:', e?.message); }
-    this.yuklendi = true;
   }
 
   private kaydetPlanla(oda: Oda) {
     if (this.kayitZaman.has(oda.kod)) return;
-    this.kayitZaman.set(oda.kod, setTimeout(() => { this.kayitZaman.delete(oda.kod); void this.kaydet(oda.kod); }, 1000));
+    this.kayitZaman.set(oda.kod, setTimeout(() => { this.kayitZaman.delete(oda.kod); this.kaydet(oda.kod); }, 1000));
   }
-  private async kaydet(kod: string) {
-    const oda = this.odalar.get(kod);
-    if (!(await this.semaKur())) return;
-    try {
-      if (!oda) { await pgDb.query(`delete from masa_oda where kod = $1`, [kod]); return; }
-      await pgDb.query(
-        `insert into masa_oda (kod, veri, asama, uidler, guncel) values ($1, $2::jsonb, $3, $4, now())
-         on conflict (kod) do update set veri = excluded.veri, asama = excluded.asama, uidler = excluded.uidler, guncel = now()`,
-        [kod, JSON.stringify({ ...oda, geri: undefined }), oda.asama, oda.oyuncular.map((k) => k.uid).filter(Boolean)]);
-    } catch (e: any) { console.warn('[Masa] kayıt:', e?.message); }
+  private kaydet(kod: string) {
+    try { this.d.depo.odaYaz(kod, (this.odalar.get(kod) as unknown as Parameters<Depo['odaYaz']>[1]) || null); }
+    catch (e: any) { console.warn('[Masa] kayıt:', e?.message); }
   }
 
   /* ------------------------------------------------------------ bağlantı ------------------------------------------------------------ */
@@ -147,13 +123,18 @@ class MasaSunucu {
 
   private baglan(ws: any) {
     let b: Bag | null = null;
-    const ilk = { sayac: 0 };
+    const ilk = { sayac: 0, ileti: 0 };
+    // Doğrulanmamış soket 15 sn içinde `gir` yapmazsa kapatılır (boşta bekleyen bağlantı yığılmasın)
+    const girSure = setTimeout(() => { if (!b) { try { ws.terminate(); } catch { /* kapalı */ } } }, 15_000);
+    ws.on('close', () => clearTimeout(girSure));
     ws.on('message', (ham: any) => {
       let m: IstemciMesaj;
       try { m = JSON.parse(ham.toString()); } catch { return; }
       if (!m || typeof m !== 'object' || typeof (m as any).t !== 'string') return;
       const simdi = Date.now();
       if (!b) {
+        // Doğrulama öncesi ileti sınırı (ping dahil): 20 ileti, aşılırsa soket kapanır
+        if (++ilk.ileti > 20) { try { ws.terminate(); } catch { /* kapalı */ } return; }
         if (m.t === 'ping') return this.yolla({ ws }, { t: 'pong', z: Number(m.z) || 0, s: simdi });
         if (m.t !== 'gir') return this.hata({ ws }, 'Bağlantı henüz doğrulanmadı; birazdan yeniden dene.', 'kimlik-bekle');
         if (++ilk.sayac > 5) return ws.close();
@@ -162,6 +143,7 @@ class MasaSunucu {
         if (!uid) return this.hata({ ws }, 'Oturumun doğrulanamadı. Sayfayı yenileyip yeniden dene.', 'kimlik');
         const ad = temiz(m.ad, 24) || this.d.kisiAd(uid) || 'Oyuncu';
         b = { ws, uid, id: this.d.kisiKimlik(uid), ad, kod: null, son: simdi, sayac: 0, pencere: simdi };
+        clearTimeout(girSure);
         this.tum.add(b);
         this.d.gorundu?.(uid);
         return this.yolla(b, { t: 'girdi', ben: b.id, ad });
@@ -279,6 +261,8 @@ class MasaSunucu {
         }
         oda.skor = Object.fromEntries(oda.oyuncular.map((k) => [k.id, 0]));
         oda.eller = []; oda.elNo = 0; oda.baslayan = crypto.randomInt(oda.oyuncular.length) - 1;
+        oda.macId = `${oda.kod}-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
+        try { this.d.depo.macBasla(oda.macId, oda.kod, oda.tur, oda.ayar, oda.oyuncular); } catch (e: any) { console.warn('[Masa] maç kaydı:', e?.message); }
         return this.elBaslat(oda);
       }
       case 'sonrakiEl': {
@@ -310,7 +294,7 @@ class MasaSunucu {
       }
       case 'bitir': {
         if (!yalnizKurucu() || oda.asama === 'lobi' || oda.asama === 'bitti') return;
-        oda.asama = 'bitti'; oda.durdu = false;
+        oda.asama = 'bitti'; oda.durdu = false; this.macBitti(oda);
         if (!motor.sonuc(oda.durum)) oda.elSonuc = undefined; // yarım el puanlanmaz
         return this.yayin(oda, [{ t: 'macBitti', o: id }]);
       }
@@ -339,6 +323,7 @@ class MasaSunucu {
         for (const [k, v] of Object.entries(oda.devir || {})) if (v === hedef.id) delete oda.devir![k];
         oda.devir = { ...(oda.devir || {}), [m.kime]: hedef.id };
         hedef.bot = false; hedef.ad = ib.ad; hedef.uid = ib.uid; hedef.foto = this.d.foto?.(ib.uid);
+        if (oda.macId) { try { this.d.depo.macUye(oda.macId, ib.uid); } catch { /* kayıt dışı */ } }
         iz!.delete(m.kime);
         return this.yayin(oda, [{ t: 'katildi', o: hedef.id }, { t: 'koltukAldi', o: hedef.id }]);
       }
@@ -436,23 +421,7 @@ class MasaSunucu {
     if (!KOD.test(kod)) return this.hata(b, 'Masa kodu 5 karakterdir (harf ve rakam). Bağlantıyla geldiysen bağlantıyı yeniden aç.', 'oda-yok');
     kod = this.kodBenzer(kod);
     let oda = this.odalar.get(kod);
-    if (!oda && !this.yuklendi) {
-      // Sunucu yeni açıldı, odalar henüz geri yüklenmedi: istemcinin kendiliğinden geri oturması boşa düşmesin
-      void this.tekYukle(kod).then(() => { if (b.ws.readyState === 1 && !b.kod) this.katilHazir(b, kod); });
-      return;
-    }
     this.katilHazir(b, kod);
-  }
-
-  private async tekYukle(kod: string) {
-    if (!process.env.DATABASE_URL) return;
-    for (let i = 0; i < 15 && !(await this.semaKur()); i++) await new Promise((r) => setTimeout(r, 1000));
-    if (!this.sema || this.odalar.has(kod)) return;
-    try {
-      const { rows } = await pgDb.query(`select veri from masa_oda where kod = $1`, [kod]);
-      const o = (rows as any[])[0]?.veri as Oda | undefined;
-      if (o?.kod === kod && TURLER.includes(o.tur) && !this.odalar.has(kod)) this.odalar.set(kod, o);
-    } catch (e: any) { console.warn('[Masa] tek yükleme:', e?.message); }
   }
 
   private katilHazir(b: Bag, kod: string) {
@@ -519,7 +488,7 @@ class MasaSunucu {
 
   private elBaslat(oda: Oda) {
     const motor = MOTORLAR[oda.tur];
-    if (oda.ayar.elSayisi > 0 && oda.elNo >= oda.ayar.elSayisi) { oda.asama = 'bitti'; return this.yayin(oda, [{ t: 'macBitti' }]); }
+    if (oda.ayar.elSayisi > 0 && oda.elNo >= oda.ayar.elSayisi) { oda.asama = 'bitti'; this.macBitti(oda); return this.yayin(oda, [{ t: 'macBitti' }]); }
     oda.elNo += 1;
     oda.baslayan = (oda.baslayan + 1) % oda.oyuncular.length;
     oda.durum = motor.elBaslat({ oyuncular: oda.oyuncular.map((k) => ({ id: k.id, takim: k.takim })), elNo: oda.elNo, baslayan: oda.baslayan, rng, ayar: oda.ayar });
@@ -539,6 +508,7 @@ class MasaSunucu {
     const onceki = oda.durum;
     oda.durum = r.durum;
     const olaylar = [...r.olaylar];
+    if (oda.macId) { try { this.d.depo.hamleYaz(oda.macId, oda.elNo, oyuncu, h, olaylar); } catch (e: any) { console.warn('[Masa] hamle kaydı:', e?.message); } }
     // Geri al yalnız gizli bilgi açmayan, turu bitirmeyen per açma / işleme hamlelerinde (çekme, devretme, atma, hediye geri alınmaz)
     const hm = (h as any)?.t;
     const geriAlinir = oda.tur !== 'uno' && (hm === 'ac' || hm === 'ac101' || hm === 'isle' || hm === 'duzenle')
@@ -559,11 +529,11 @@ class MasaSunucu {
       for (const satir of s.satirlar) { puanlar[satir.id] = satir.puan; oda.skor[satir.id] = (oda.skor[satir.id] || 0) + satir.puan; }
       oda.eller.push({ no: oda.elNo, neden: s.neden, kazananlar: s.kazananlar, puanlar });
       if (oda.eller.length > 200) oda.eller.shift();
-      void this.elYaz(oda, s);
+      this.elYaz(oda, s);
       // Uno kutu modları: resmî puan hedefine (500 / 250 / 1000) ulaşılınca da maç biter
       const hedef = oda.tur === 'uno' ? unoModTanim(oda.ayar.unoMod).hedef : 0;
       const hedefte = hedef > 0 && Object.values(oda.skor).some((p) => p >= hedef);
-      if ((oda.ayar.elSayisi > 0 && oda.elNo >= oda.ayar.elSayisi) || hedefte) { oda.asama = 'bitti'; olaylar.push({ t: 'macBitti', ...(hedefte ? { hedef } : {}) }); }
+      if ((oda.ayar.elSayisi > 0 && oda.elNo >= oda.ayar.elSayisi) || hedefte) { oda.asama = 'bitti'; this.macBitti(oda); olaylar.push({ t: 'macBitti', ...(hedefte ? { hedef } : {}) }); }
     }
     this.yayin(oda, olaylar);
     return true;
@@ -672,52 +642,14 @@ class MasaSunucu {
 
   /* ------------------------------------------------------------ istatistik ------------------------------------------------------------ */
 
-  private async elYaz(oda: Oda, s: ElSonuc) {
-    if (!(await this.semaKur())) return;
-    try {
-      const { rows } = await pgDb.query(`insert into masa_el (kod, tur, el_no, neden) values ($1, $2, $3, $4) returning id`, [oda.kod, oda.tur, oda.elNo, s.neden]);
-      const elId = (rows as any[])[0]?.id;
-      if (!elId) return;
-      for (const satir of s.satirlar) {
-        const k = oda.oyuncular.find((x) => x.id === satir.id);
-        if (!k) continue;
-        await pgDb.query(
-          `insert into masa_el_oyuncu (el_id, uid, kimlik, ad, bot, takim, puan, kalan, ceza, kazandi) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-          [elId, k.bot ? null : k.uid, k.id, k.ad, k.bot, k.takim || null, satir.puan, satir.kalan, satir.cezalar.length, satir.kazandi]);
-      }
-    } catch (e: any) { console.warn('[Masa] el kaydı:', e?.message); }
+  private elYaz(oda: Oda, s: ElSonuc) {
+    if (!oda.macId) return;
+    try { this.d.depo.elYaz(oda.macId, oda.kod, oda.tur, oda.elNo, s, oda.oyuncular, oda.skor); }
+    catch (e: any) { console.warn('[Masa] el kaydı:', e?.message); }
   }
-
-  private async istatistik(uid: string): Promise<Istatistik> {
-    const bos: Istatistik = { genel: [], rakipler: [], son: [] };
-    if (!(await this.semaKur())) return bos;
-    const [g, r, s] = await Promise.all([
-      pgDb.query(
-        `select e.tur, count(*)::int el, count(*) filter (where o.kazandi)::int kazanma, coalesce(sum(o.puan),0)::int puan, coalesce(sum(o.ceza),0)::int ceza,
-                max(o.puan)::int en_iyi, min(o.puan)::int en_kotu
-         from masa_el_oyuncu o join masa_el e on e.id = o.el_id where o.uid = $1 group by e.tur order by el desc`, [uid]),
-      pgDb.query(
-        `select r.kimlik, (array_agg(r.ad order by e.at desc))[1] ad, count(*)::int el,
-                count(*) filter (where b.kazandi and not r.kazandi)::int ben_kazandim, count(*) filter (where r.kazandi and not b.kazandi)::int o_kazandi,
-                coalesce(sum(b.puan),0)::int ben_puan, coalesce(sum(r.puan),0)::int o_puan, jsonb_object_agg(e.tur, 0) turler_ham,
-                array_agg(e.tur) turler
-         from masa_el_oyuncu b join masa_el e on e.id = b.el_id
-         join masa_el_oyuncu r on r.el_id = b.el_id and r.kimlik <> b.kimlik and not r.bot
-         where b.uid = $1 group by r.kimlik order by el desc limit 100`, [uid]),
-      pgDb.query(
-        `select e.kod, e.tur, e.el_no, extract(epoch from e.at)::bigint * 1000 at, b.puan, b.kalan, b.ceza, b.kazandi,
-                (select coalesce(array_agg(x.ad order by x.ad), '{}') from masa_el_oyuncu x where x.el_id = e.id and x.kimlik <> b.kimlik) rakipler
-         from masa_el_oyuncu b join masa_el e on e.id = b.el_id where b.uid = $1 order by e.at desc limit 40`, [uid]),
-    ]);
-    return {
-      genel: (g.rows as any[]).map((x) => ({ tur: x.tur, el: x.el, kazanma: x.kazanma, puan: x.puan, ceza: x.ceza, enIyi: x.en_iyi, enKotu: x.en_kotu })),
-      rakipler: (r.rows as any[]).map((x) => {
-        const turler: Partial<Record<OyunTur, number>> = {};
-        for (const t of (x.turler || []) as OyunTur[]) turler[t] = (turler[t] || 0) + 1;
-        return { kimlik: x.kimlik, ad: x.ad, el: x.el, benKazandim: x.ben_kazandim, oKazandi: x.o_kazandi, benPuan: x.ben_puan, oPuan: x.o_puan, turler };
-      }),
-      son: (s.rows as any[]).map((x) => ({ kod: x.kod, tur: x.tur, elNo: x.el_no, at: Number(x.at), puan: x.puan, kalan: x.kalan, ceza: x.ceza, kazandi: x.kazandi, rakipler: x.rakipler || [] })),
-    };
+  private macBitti(oda: Oda) {
+    if (!oda.macId) return;
+    try { this.d.depo.macBitti(oda.macId, oda.skor); } catch (e: any) { console.warn('[Masa] maç sonu:', e?.message); }
   }
 
   /* ------------------------------------------------------------ REST ------------------------------------------------------------ */
@@ -740,9 +672,25 @@ class MasaSunucu {
       res.json({ ogeler });
     });
 
-    app.get('/api/masa/istatistik', async (req, res) => {
+    app.get('/api/masa/gecmis', (req, res) => {
       const uid = kim(req, res); if (!uid) return;
-      try { res.json(await this.istatistik(uid)); }
+      res.json({ maclar: this.d.depo.gecmis(uid, Math.max(0, Number(req.query.sayfa) || 0)), ben: this.d.kisiKimlik(uid) });
+    });
+    app.get('/api/masa/gecmis/:id', (req, res) => {
+      const uid = kim(req, res); if (!uid) return;
+      const m = this.d.depo.macDetay(uid, String(req.params.id));
+      if (!m) return res.status(404).json({ error: 'Maç bulunamadı.' });
+      res.json({ ...m, ben: this.d.kisiKimlik(uid) });
+    });
+    app.get('/api/masa/gecmis/:id/el/:no', (req, res) => {
+      const uid = kim(req, res); if (!uid) return;
+      const a = this.d.depo.elAdimlari(uid, String(req.params.id), Number(req.params.no));
+      if (!a) return res.status(404).json({ error: 'El bulunamadı.' });
+      res.json({ adimlar: a });
+    });
+    app.get('/api/masa/istatistik', (req, res) => {
+      const uid = kim(req, res); if (!uid) return;
+      try { res.json(this.d.depo.istatistik(uid)); }
       catch (e: any) { console.warn('[Masa] istatistik:', e?.message); res.status(500).json({ error: 'İstatistik okunamadı.' }); }
     });
 

@@ -1,6 +1,6 @@
 /** Site üst çubuğu: marka, gezinme (Oyunlar · Arkadaşlar · Ayarlar), bildirim zili; yeni davetler köşede kart olarak çıkar. */
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Gamepad2, Settings, Users, X } from 'lucide-react';
+import { Bell, Gamepad2, History, Settings, Users, X } from 'lucide-react';
 import { masa } from '../services/masa/istemci';
 import { bagTikla, git, useYol } from '../vitrin/yol';
 import { bildirimOkundu, useNabiz, useProfil, type Bildirim } from './depo';
@@ -44,6 +44,7 @@ export default function UstCubuk() {
       <nav className="su-gez" aria-label="Ana gezinme">
         {sekme('/', 'Oyunlar', <Gamepad2 size={18} />)}
         {sekme('/arkadaslar', 'Arkadaşlar', <Users size={18} />, istek)}
+        {sekme('/gecmis', 'Geçmiş', <History size={18} />)}
         {sekme('/ayarlar', 'Ayarlar', <Settings size={18} />)}
       </nav>
       <div className="su-sag" ref={panel}>

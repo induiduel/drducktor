@@ -15,7 +15,7 @@ import { erisimJetonuDogrula, jetonUret, yeniUid } from '../src/services/kimlikD
 
 const VERI = path.resolve(process.cwd(), 'data');
 fs.mkdirSync(VERI, { recursive: true });
-const db = new DatabaseSync(path.join(VERI, 'oyun.db'));
+export const db = new DatabaseSync(path.join(VERI, 'oyun.db'));
 db.exec(`
   pragma journal_mode = wal;
   pragma foreign_keys = on;

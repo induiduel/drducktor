@@ -8,8 +8,8 @@ import http from 'http';
 import express from 'express';
 import compression from 'compression';
 import { masaSunucu } from '../src/services/masa/sunucu';
+import { depo } from './depo';
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
-import { pgBaslat, pgHazir } from '../src/services/pgDb';
 
 const KOK = process.cwd();
 const PORT = Number(process.env.PORT || 5180);
@@ -23,7 +23,7 @@ app.use(express.json({ limit: '32kb' }));
 
 /* ---------- hesap, arkadaş, bildirim (sunucu/hesap.ts) ---------- */
 hesapYollari(app);
-app.get('/api/saglik', (_req, res) => { res.json({ ok: true, pg: pgHazir, surum: process.env.npm_package_version || 'dev' }); });
+app.get('/api/saglik', (_req, res) => { res.json({ ok: true, vt: 'sqlite', surum: process.env.npm_package_version || 'dev' }); });
 
 masaSunucu.registerRoutes(app);
 
@@ -31,7 +31,6 @@ masaSunucu.registerRoutes(app);
 const sunucu = http.createServer(app);
 
 async function basla() {
-  await pgBaslat();
   if (uretim) {
     const dist = path.join(KOK, 'dist');
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
@@ -44,7 +43,7 @@ async function basla() {
   }
   masaSunucu.initialize(sunucu, {
     rootDir: KOK,
-    isPgOnline: () => pgHazir,
+    depo,
     kisiKimlik: kimlikUret,
     kisiAd: adAl,
     uidBul,
