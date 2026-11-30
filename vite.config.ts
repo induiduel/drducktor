@@ -1,8 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { copyFileSync } from 'node:fs';
 
 export default defineConfig({
-  plugins: [react()],
+  // GitHub Pages alt yolu (ör. /drducktor/); yerelde /
+  base: process.env.VITE_BASE || '/',
+  plugins: [react(), {
+    // Pages SPA: bilinmeyen yollar 404.html'e düşer → aynı uygulama açılsın
+    name: 'spa-404', apply: 'build', closeBundle() { try { copyFileSync('dist/index.html', 'dist/404.html'); } catch { /* yok */ } },
+  }],
   build: {
     target: 'es2020',
     cssCodeSplit: true,

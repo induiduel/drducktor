@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Gamepad2, History, Settings, Users, X } from 'lucide-react';
 import { masa } from '../services/masa/istemci';
-import { bagTikla, git, useYol } from '../vitrin/yol';
+import { adr, bagTikla, git, useYol } from '../vitrin/yol';
 import { bildirimOkundu, useNabiz, useProfil, type Bildirim } from './depo';
 
 const masaKodu = (b: Bildirim) => b.baglanti?.match(/masa=([A-Z0-9]{5})/)?.[1] || null;
@@ -40,7 +40,7 @@ export default function UstCubuk() {
 
   return (
     <header className="site-ust">
-      <a className="site-marka" href="/" onClick={bagTikla}><img src="/ikon/ikon.svg" alt="" width={28} height={28} /> <span>Oyun Masası</span></a>
+      <a className="site-marka" href={adr('/')} onClick={bagTikla}><img src={adr('/ikon/ikon.svg')} alt="" width={28} height={28} /> <span>Oyun Masası</span></a>
       <nav className="su-gez" aria-label="Ana gezinme">
         {sekme('/', 'Oyunlar', <Gamepad2 size={18} />)}
         {sekme('/arkadaslar', 'Arkadaşlar', <Users size={18} />, istek)}
@@ -51,7 +51,7 @@ export default function UstCubuk() {
         <button type="button" className="su-zil" aria-label={`Bildirimler${bildirimler.length ? ` (${bildirimler.length} yeni)` : ''}`} aria-expanded={ac} onClick={() => setAc((x) => !x)}>
           <Bell size={20} />{!!bildirimler.length && <i className="su-rozet">{bildirimler.length > 9 ? '9+' : bildirimler.length}</i>}
         </button>
-        {profil && <a href="/ayarlar" onClick={bagTikla} className="su-avatar" style={{ background: profil.renk }} aria-label={`Profil: ${profil.ad}`}>{profil.ad.slice(0, 1).toLocaleUpperCase('tr-TR')}</a>}
+        {profil && <a href={adr('/ayarlar')} onClick={bagTikla} className="su-avatar" style={{ background: profil.renk }} aria-label={`Profil: ${profil.ad}`}>{profil.ad.slice(0, 1).toLocaleUpperCase('tr-TR')}</a>}
         {ac && (
           <div className="su-panel" role="dialog" aria-label="Bildirimler">
             <div className="su-panel-bas"><b>Bildirimler</b>{!!bildirimler.length && <button type="button" onClick={() => void bildirimOkundu()}>Tümünü okundu say</button>}</div>

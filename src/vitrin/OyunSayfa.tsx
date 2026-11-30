@@ -8,7 +8,7 @@ import TemaSecici from '../temalar/TemaSecici';
 import { temalar } from '../temalar/tema';
 import { KATEGORILER, OYUNLAR, type OyunKarti } from './katalog';
 import OyunGorsel from './OyunGorsel';
-import { bagTikla, geri } from './yol';
+import { adr, bagTikla, geri } from './yol';
 
 export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: OyunKarti; kur: KurFn; kurallarAc: (s?: KuralSekme) => void; bekle: boolean }) {
   const [sekme, setSekme] = useState<'oyna' | 'ayar'>('oyna');
@@ -58,7 +58,7 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
           <h2 className="vt-baslik">Benzer oyunlar</h2>
           <div className="vt-benzer">
             {benzer.map((o) => (
-              <a key={o.id} href={`/oyun/${o.id}`} onClick={bagTikla} className={`vt-benzer-kart${o.tur ? '' : ' is-yakinda'}`} style={{ '--r': o.renk } as React.CSSProperties}>
+              <a key={o.id} href={adr(`/oyun/${o.id}`)} onClick={bagTikla} className={`vt-benzer-kart${o.tur ? '' : ' is-yakinda'}`} style={{ '--r': o.renk } as React.CSSProperties}>
                 <span><OyunGorsel oyun={o} /></span><b>{o.ad}</b>
               </a>
             ))}

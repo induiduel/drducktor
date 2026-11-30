@@ -17,7 +17,7 @@ import Arkadaslar from '../hesap/Arkadaslar';
 import AyarlarSayfa from '../hesap/AyarlarSayfa';
 import Gecmis from '../hesap/Gecmis';
 import { useNabiz, useProfil } from '../hesap/depo';
-import { bagTikla, git, useYol } from './yol';
+import { adr, bagTikla, git, useYol } from './yol';
 import { useYukle, yukle } from './yukle';
 import '../styles/vitrin.css';
 
@@ -86,7 +86,7 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
           <Profil />
           <KodKatil katil={katil} bekle={bekle} />
           <div className="vt-yan-dugmeler">
-            <a href="/gecmis" onClick={bagTikla} className="vt-dugme is-ince"><BarChart3 size={16} /> Geçmiş</a>
+            <a href={adr('/gecmis')} onClick={bagTikla} className="vt-dugme is-ince"><BarChart3 size={16} /> Geçmiş</a>
             <button type="button" className="vt-dugme is-ince" onClick={() => kurallarAc()}><BookOpen size={16} /> Kurallar</button>
           </div>
         </aside>
@@ -162,7 +162,7 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
 function Kart({ oyun }: { oyun: OyunKarti }) {
   const acik = !!oyun.tur;
   return (
-    <a href={`/oyun/${oyun.id}`} onClick={bagTikla} className={`vt-kart${acik ? '' : ' is-yakinda'}`} style={{ '--r': oyun.renk } as React.CSSProperties}>
+    <a href={adr(`/oyun/${oyun.id}`)} onClick={bagTikla} className={`vt-kart${acik ? '' : ' is-yakinda'}`} style={{ '--r': oyun.renk } as React.CSSProperties}>
       <span className="vt-kart-sahne"><OyunGorsel oyun={oyun} />{!acik && <em className="vt-rozet">Yakında</em>}{acik && oyun.etiket?.[0] && <em className="vt-rozet is-acik">{oyun.etiket[0]}</em>}</span>
       <span className="vt-kart-metin">
         <b>{oyun.ad}</b>
@@ -194,7 +194,7 @@ function OneCikan({ kur, bekle }: { kur: KurFn; bekle: boolean }) {
           <button type="button" className="vt-dugme is-ana" disabled={bekle} onClick={() => kur(tur, hizliBot[tur], { elSayisi: 3, asistan: true, unoMod: 'klasik', tasSayisi: 7 })}>
             <Play size={18} fill="currentColor" /> Hızlı oyna
           </button>
-          <a className="vt-dugme" href={`/oyun/${o.id}`} onClick={bagTikla}>Arkadaşla / ayarlar <ArrowRight size={16} /></a>
+          <a className="vt-dugme" href={adr(`/oyun/${o.id}`)} onClick={bagTikla}>Arkadaşla / ayarlar <ArrowRight size={16} /></a>
         </div>
       </div>
       <div className="vt-one-noktalar" role="tablist" aria-label="Öne çıkan oyun">
@@ -210,7 +210,7 @@ function Profil() {
   const profil = useProfil();
   const { cevrimiciArkadas } = useNabiz();
   return (
-    <a href="/ayarlar" onClick={bagTikla} className="vt-kutu vt-profil">
+    <a href={adr('/ayarlar')} onClick={bagTikla} className="vt-kutu vt-profil">
       <span className="vt-avatar" style={{ background: profil?.renk }} aria-hidden="true">{(profil?.ad || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}</span>
       <span className="vt-profil-ad"><small>Masadaki adın</small><b>{profil?.ad || '…'}</b></span>
       <Pencil size={16} aria-hidden="true" />

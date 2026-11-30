@@ -2,6 +2,8 @@
  * İstemci kimliği: sunucudaki kalıcı hesap (sunucu/hesap.ts). Oturum httpOnly çerezde + jeton localStorage'da
  * (WebSocket `gir` mesajı ve mobil paket için). Masa modülü Firebase benzeri küçük yüzeyi bekler; o korunur.
  */
+import { BULUT_ANAHTAR, bulutApi, bulutMu } from './bulut';
+
 const JETON_KEY = 'oyun_jeton';
 const AD_KEY = 'medsoru_masa_ad';
 
@@ -48,8 +50,8 @@ export function oturumUygula(d: { jeton?: string; profil?: Profil }) {
 async function oturumAc(): Promise<void> {
   const eski = oku(JETON_KEY);
   try {
-    const r = await fetch('/api/hesap/oturum', {
-      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+    const r = await fetch(bulutMu() ? bulutApi('/api/hesap/oturum') : '/api/hesap/oturum', {
+      method: 'POST', credentials: bulutMu() ? 'omit' : 'include', headers: { 'Content-Type': 'application/json', ...(bulutMu() ? { apikey: BULUT_ANAHTAR } : {}) },
       body: JSON.stringify({ jeton: eski || undefined, ad: oku(AD_KEY) || undefined }),
     });
     const d = await r.json();

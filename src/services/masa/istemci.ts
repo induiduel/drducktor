@@ -9,7 +9,9 @@
 import { useSyncExternalStore } from 'react';
 import { getCustomApiUrl } from '../api';
 import { auth, getRememberedStudentInfo } from '../auth';
+import { bulutMu } from '../bulut';
 import { hamleTahmini } from './tahmin';
+import { UzakSoket } from './uzak';
 import type { Hamle, IstemciMesaj, OdaAyar, OdaGorunum, Olay, OyunTur, SunucuMesaj, Takim } from './tipler';
 
 export interface MasaDurum {
@@ -109,7 +111,7 @@ class MasaIstemci {
     if (Date.now() < this.testEngel) return this.tekrarPlanla();
     this.yaz({ baglanti: this.deneme ? 'koptu' : 'baglaniyor' });
     let ws: WebSocket;
-    try { ws = new WebSocket(this.adres()); } catch { return this.tekrarPlanla(); }
+    try { ws = bulutMu() && !this.testAd ? (new UzakSoket() as unknown as WebSocket) : new WebSocket(this.adres()); } catch { return this.tekrarPlanla(); }
     this.ws = ws;
     ws.onopen = async () => {
       let jeton = '';
@@ -178,7 +180,7 @@ class MasaIstemci {
         this.deneme = 0;
         this.yaz({ baglanti: 'hazir', ben: m.ben, ad: m.ad, deneme: 0, sonrakiDeneme: 0 });
         clearInterval(this.nabiz);
-        this.nabiz = setInterval(() => this.yolla({ t: 'ping', z: Date.now() }), 8_000);
+        this.nabiz = setInterval(() => this.yolla({ t: 'ping', z: Date.now() }), bulutMu() ? 25_000 : 8_000);
         this.yolla({ t: 'ping', z: Date.now() });
         const kuyruk = this.bekleyen.length ? this.bekleyen : this.sonKod ? [{ t: 'katil', kod: this.sonKod } as IstemciMesaj] : [];
         this.bekleyen = [];

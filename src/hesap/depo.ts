@@ -61,3 +61,4 @@ export function hesapBaslat() {
   setInterval(() => void nabizAt(), 45_000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void nabizAt(); });
 }
+try { window.addEventListener('bildirim-yenile', () => { void nabizAt(); }); } catch { /* SSR yok */ }
