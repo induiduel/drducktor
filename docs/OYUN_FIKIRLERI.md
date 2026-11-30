@@ -70,7 +70,11 @@ Kısa turlu, sunucu tek soru yayınlar; cevaplar gizli toplanır, aynı anda aç
 
 ## 3. Bilgi ve strateji
 
-### Harita Hâkimi — "bil ve fethet" tarzı (2–6 kişi, takım kipi 2v2 / 3v3)
+### Harita Hâkimi — ✅ oynanabilir (v1: 2–4 kişi, botlarla da)
+Yapılanlar: 24 bölgelik altıgen harita, köşede 3 canlı kale, sayısal yayılma sorusu + sıralı bölge seçimi, komşuya saldırı, çoktan seçmeli düello + sayısal eşitlik, kale düşünce eleme, bölge değeri (200→500), düşünen botlar, renk+şekil (renk körlüğü), 10 sınama + uçtan uca betik.
+Kalan (v2): 5–6 kişi ve takım kipi, kategori seçme, yardım kartları (50:50, Seyirciye sor, Kalkan), tema haritaları (Anadolu, Takımada, Galaksi).
+
+#### Özgün tasarım notları (ilk plan)
 Özgün ad, özgün harita ve kurallar; tanınmış bir ürünün kopyası değildir.
 
 **Akış**
@@ -93,7 +97,10 @@ Kısa turlu, sunucu tek soru yayınlar; cevaplar gizli toplanır, aynı anda aç
 - Mobil: harita yakınlaştırma (çimdik), soru alt sayfa olarak açılır; harita arkada bulanık, kimin kime saldırdığı ok ile.
 - Erişilebilirlik: bölgeler liste görünümüyle de seçilebilir (ekran okuyucu); renkler + desen (çizgili/noktalı).
 
-### Bilgi Düellosu (2–10) · Kelime Avı · Kelime Zinciri · Sayı Bulmaca
+### Bilgi Düellosu — ✅ oynanabilir (2–10, botlarla da)
+161 soru (122 çoktan seçmeli + 39 sayısal, 7 kategori), eşzamanlı gizli cevap, hız bonusu, her 5. soru sayısal, kategori seçimi, düşünme süreli botlar (`Motor.botZamani`), 9 sınama + uçtan uca betik.
+
+### Kelime Avı · Kelime Zinciri · Sayı Bulmaca
 Harita Hâkimi'nin soru bankası ve "aynı anda cevap" altyapısı Bilgi Düellosu'nda da kullanılır (önce bu çıkarsa altyapı hazır olur).
 
 ## 4. Mevcut oyunlar için çok oyunculu geliştirmeler

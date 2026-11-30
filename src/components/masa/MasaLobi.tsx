@@ -10,6 +10,7 @@ import { OyunModu, UnoModu } from './ModSecici';
 import TabuAyar from './tabu/TabuAyar';
 import CizbilAyar from './cizbil/CizbilAyar';
 import BilgiAyar from './bilgi/BilgiAyar';
+import HaritaAyar from './harita/HaritaAyar';
 import { kategoriAdi, oyuncuYazi } from './oyunKatalog';
 import '../../styles/masa/lobi.css';
 import type { KuralSekme } from './MasaKurallar';
@@ -33,6 +34,7 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  harita: ['Herkes köşedeki kalesiyle (3 can) başlar.', 'Yayılma: herkese aynı sayısal soru; en yakın 2, sonrakiler 1 bölge seçer. Harita dolunca savaş başlar.', 'Savaş: sırayla komşu düşman bölgesine saldır; ikiniz de aynı soruyu cevaplarsınız, ikiniz de bilirseniz sayısal eşitlik sorusu.', 'Kalesinin canı biten elenir, toprakları saldırana geçer. Turlar bitince en değerli toprak kazanır.'],
   bilgi: ['Herkes aynı soruyu aynı anda cevaplar; cevaplar süre bitince açılır.', 'Doğru cevaba 100 puan, hızlı olana en çok 50 ek puan.', 'Her 5. soru sayısaldır: en yakın tahmin 100 (tam isabet +50), ikinci 50 puan.', 'Sorular bitince en çok puanı alan kazanır. Botlarla da oynanır.'],
   cizbil: ['Sırayla herkes çizer: çizer 3 kelimeden birini seçer, diğerleri yazarak tahmin eder.', 'Erken bilen çok puan alır; çizer, bilen her kişi için puan kazanır.', 'Yanlış tahminler herkese görünür, doğru tahmin gizlenir; bir harf yakınsan “çok yakın” uyarısı gelir.', 'Herkes ayarlanan sayıda çizince en çok puanı alan kazanır.'],
   tabu: ['İki takım sırayla anlatır; anlatıcı kartı görür, takım arkadaşları görmez.', 'Kelimeyi yasak kelimeleri kullanmadan anlat. Doğru tahmin +1, Tabu −1, pas 0 (tur başına 3 pas).', 'Karşı takım kartı izler; yasak kelime geçerse TABU basar. Yazılı kipte yasak ipucu kendiliğinden yakalanır.', 'Her takım ayarlanan sayıda anlatınca çok puanlı takım kazanır.'],
@@ -202,11 +204,12 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
 
           {oda.tur === 'uno' && <UnoModu mod={oda.ayar.unoMod ?? 'klasik'} sec={(m) => masa.ayar({ unoMod: m })} kilitli={!kurucu} oyuncuSayisi={oda.oyuncular.length} kurallarAc={(m) => kurallarAc(`uno:${m}`)} tema={oda.ayar.tema} />}
 
+          {oda.tur === 'harita' && <HaritaAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'bilgi' && <BilgiAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'cizbil' && <CizbilAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'tabu' && <TabuAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
-          {((!tahta && !botsuz(oda.tur) && oda.tur !== 'bilgi') || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
+          {((!tahta && !botsuz(oda.tur) && oda.tur !== 'bilgi' && oda.tur !== 'harita') || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
 
           {oda.tur === 'takim' && (
             <div className="mk-alan">

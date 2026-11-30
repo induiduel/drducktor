@@ -9,7 +9,7 @@ export const KATEGORILER: Kategori[] = [
   { id: 'acik', ad: 'Açık masa', alt: 'Taş atılmaz; okey taşları masada dizilir, yeniden kurulur.', turler: ['kastet', 'remi', 'domino'] },
   { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti'] },
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil'] },
-  { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['bilgi'] },
+  { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['go', 'cizgi', 'xox'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
@@ -27,6 +27,7 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   pisti: 'Yerdeki kartı eşle, Vale ile topla, tek karta pişti yap: klasik Pişti 2 ya da 4 kişiyle.',
   go: 'Ahşap tahtada alan kapma: taşlarla çevir, grupları al. 9×9, 13×13, 19×19; handikap ve süre.',
   cizgi: 'Zar at, çizgini kare kare rakibin kalesine sür. Yüz yüze gelince iki zarla kapışma.',
+  harita: 'Bilgiyle toprak kap, komşuna saldır, kaleni koru: haritanın en değerli parçası kimin olacak? 2–4 kişi, botlarla da.',
   bilgi: 'Herkes aynı soruyu aynı anda cevaplar; hızlı ve doğru olan kazanır. Botlarla ya da 10 kişiye kadar arkadaşla.',
   cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 3–10 kişi.',
   tabu: 'Takımına kelimeyi anlat ama yasak kelimeleri söyleme! Yazılı ya da sesli, 4–10 kişi.',

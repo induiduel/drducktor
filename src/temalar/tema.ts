@@ -61,7 +61,7 @@ export const OYUN_TEMALARI: Record<string, Tema[]> = {
     T('kagit', 'Beyaz Kâğıt', 'Tükenmez kalem paleti', ['#fff', '#111', '#2563eb']),
     T('duvar', 'Grafiti Duvarı', 'Tuğla duvar, sprey boya fırçaları', ['#7f1d1d', '#facc15', '#22d3ee']),
   ],
-  haritahakimi: [
+  harita: [
     T('anadolu', 'Anadolu', 'Bölge haritası, kale ve bayrak taşları', ['#e9d8a6', '#9b2226', '#005f73']),
     T('ada', 'Takımada', 'Adalar, köprüler, deniz savaşı', ['#90e0ef', '#0077b6', '#ffb703']),
     T('uzay', 'Galaksi', 'Gezegen sistemleri, uzay üsleri', ['#03045e', '#f72585', '#4cc9f0']),

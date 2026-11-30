@@ -1,0 +1,40 @@
+// Uçtan uca Harita Hâkimi: 1 sınayıcı + 2 bot, 2 savaş turu; yayılma, savaş, bitiş, istatistik. node scripts/harita-uctan.mjs [port]
+import WebSocket from 'ws';
+const PORT = process.argv[2] || 5180, KOK = `http://localhost:${PORT}`;
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+const hata = (m) => { console.error('✗', m); process.exit(1); };
+const { jeton } = await (await fetch(`${KOK}/api/hesap/oturum`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"ad":"Fatih"}' })).json();
+const ws = new WebSocket(`ws://localhost:${PORT}/api/masa/ws`);
+const y = (x) => ws.send(JSON.stringify(x));
+let ben = '', oda = null, bitti = false, son = '';
+const asamalar = new Set(); const olaylar = []; const hatalar = [];
+ws.on('message', (m) => {
+  const v = JSON.parse(m);
+  if (v.t === 'girdi') ben = v.ben;
+  if (v.t === 'hata') hatalar.push(v.mesaj);
+  if (v.t !== 'durum') return;
+  oda = v.oda; olaylar.push(...v.olaylar.map((o) => o.t));
+  if (oda.asama === 'bitti' || oda.asama === 'elSonu') { bitti = true; return; }
+  const g = oda.oyun; if (!g) return; asamalar.add(g.asama);
+  const anahtar = `${g.asama}:${g.soru?.metin}:${g.kuyruk?.join()}:${g.savasTur}:${g.sira}`;
+  if (anahtar === son) return; son = anahtar;
+  if (g.soru && g.soru.kimler.includes(ben) && !g.soru.benim) setTimeout(() => y({ t: 'hamle', h: g.soru.tip === 'c' ? { t: 'cevap', i: 0 } : { t: 'cevap', n: 50 } }), 200);
+  if (g.secilebilir.length) setTimeout(() => y({ t: 'hamle', h: { t: 'sec', hucre: g.secilebilir[0] } }), 200);
+  if (g.hedefler.length) setTimeout(() => y({ t: 'hamle', h: { t: 'saldir', hucre: g.hedefler[0] } }), 200);
+});
+await new Promise((r) => ws.on('open', r));
+y({ t: 'gir', jeton, ad: 'Fatih' }); await bekle(150);
+y({ t: 'kur', tur: 'harita', ayar: { elSayisi: 1, haritaTur: 2, botZorluk: 'kolay' } }); await bekle(200);
+y({ t: 'botEkle' }); y({ t: 'botEkle' }); await bekle(150); y({ t: 'baslat' });
+const t0 = Date.now();
+for (let i = 0; i < 6000 && !bitti; i++) await bekle(100);
+if (!bitti) hata('maç bitmedi; aşamalar: ' + [...asamalar]);
+console.log(`✓ maç bitti (${Math.round((Date.now() - t0) / 1000)} sn); görülen aşamalar: ${[...asamalar].join(', ')}`);
+for (const a of ['yayilma', 'sec', 'hedef', 'duello', 'sonuc']) if (!asamalar.has(a)) hata('aşama görülmedi: ' + a);
+const say = (t) => olaylar.filter((x) => x === t).length;
+console.log(`✓ olaylar: bölge ${say('bolgeAldi')}, saldırı ${say('saldiri')}, fetih ${say('fethetti')}, savunma ${say('savundu')}, eşitlik ${say('esitlik')}, kale vuruşu ${say('kaleVuruldu')}`);
+const ist = await (await fetch(`${KOK}/api/masa/istatistik`, { headers: { authorization: `Bearer ${jeton}` } })).json();
+if (!ist.genel.some((g) => g.tur === 'harita')) hata('istatistikte harita yok');
+console.log('✓ istatistiğe yazıldı:', ist.genel.find((g) => g.tur === 'harita'));
+console.log('beklenmeyen hatalar:', hatalar.length ? hatalar : 'yok');
+ws.close(); process.exit(hatalar.length ? 1 : 0);

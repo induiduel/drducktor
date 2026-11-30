@@ -7,13 +7,14 @@ import { OyunModu, UnoModu } from './ModSecici';
 import TabuAyar from './tabu/TabuAyar';
 import CizbilAyar from './cizbil/CizbilAyar';
 import BilgiAyar from './bilgi/BilgiAyar';
+import HaritaAyar from './harita/HaritaAyar';
 import type { KuralSekme } from './MasaKurallar';
 import { profilOku } from '../../services/auth';
 import { ayarKaydet } from '../../hesap/depo';
 import '../../styles/masa/lobi.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
 interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14 }
@@ -46,8 +47,8 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
 
   const baslat = () => {
     const eski = (profilOku()?.ayarlar?.oyun as Record<string, unknown>) || {};
-    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' ? tabu : tahtaAyar, asistan, unoMod, tasN } satisfies Secim } });
-    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' ? tabu : {};
+    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' ? tabu : tahtaAyar, asistan, unoMod, tasN } satisfies Secim } });
+    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' ? tabu : {};
     if (botYok) { kur(tur, 0, t); return; }
     kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN } : tahtaMi(tur) ? t : undefined);
   };
@@ -92,12 +93,13 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
               {([7, 14] as const).map((n) => <button key={n} type="button" role="radio" aria-checked={tasN === n} className={tasN === n ? 'is-on' : ''} onClick={() => setTasN(n)}>{n} taş</button>)}
             </div>
           </div>}
-          {((!tahtaMi(tur) && tur !== 'bilgi') || tur === 'go') && <OyunModu tur={tur} asistan={asistan} sec={setAsistan} />}
+          {((!tahtaMi(tur) && tur !== 'bilgi' && tur !== 'harita') || tur === 'go') && <OyunModu tur={tur} asistan={asistan} sec={setAsistan} />}
         </>
       ) : (
         <p className="mk-alan-not">{tahtaMi(tur) ? 'Arkadaşın kodla katılır; ayarları lobide de değiştirebilirsin.' : <>El sayısını, {tur === 'uno' ? 'Uno modunu, ' : ''}zorluğu ve temayı lobide ayarlarsın.</>}</p>
       )}
       </>}
+      {tur === 'harita' && <HaritaAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
       {tur === 'bilgi' && <BilgiAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
       {tahtaMi(tur) && <TahtaAyar tur={tur} ayar={tahtaAyar} degistir={(a) => setTahtaAyar((x) => ({ ...x, ...a }))} />}
       <div className="vt-kurulum-alt">

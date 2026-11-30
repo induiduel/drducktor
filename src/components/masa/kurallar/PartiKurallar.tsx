@@ -87,3 +87,28 @@ export function BilgiKurallar() {
     </article>
   );
 }
+
+export function HaritaKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="harita" malzeme="24 bölgelik altıgen harita, kaleler, soru bankası" amac="turlar bitince haritanın en değerli parçasına sahip olmak" />
+      <p className="mk-kural-giris">2–4 kişi; eksik koltuklara bot oturabilir. Her oyuncunun rengi ve şekli (●▲■◆) vardır.</p>
+      <Akis adimlar={[
+        { ikon: <Check size={18} />, ad: 'Yayıl', metin: 'Herkese aynı sayısal soru: en yakın 2, sonrakiler 1 bölge seçer (3+ kişide sonuncu seçemez).' },
+        { ikon: <Megaphone size={18} />, ad: 'Saldır', metin: 'Harita dolunca sırayla komşu düşman bölgesine saldır; ikiniz aynı soruyu cevaplarsınız.' },
+        { ikon: <Trophy size={18} />, ad: 'Hükmet', metin: 'Savaş turları bitince en değerli toprak kazanır.' },
+      ]} />
+      <h3>Düello</h3>
+      <ul>
+        <li>Yalnız saldıran bilirse bölge saldırana geçer. Yalnız savunan bilirse ya da ikisi de bilemezse saldırı püskürtülür.</li>
+        <li>İkisi de bilirse <b>sayısal eşitlik sorusu</b> gelir: yakın olan kazanır, eşit uzaklıkta savunan.</li>
+      </ul>
+      <h3>Kale ve değer</h3>
+      <ul>
+        <li>Kale 1000 puandır ve 3 canı vardır. Kaleye kazanılan her saldırı 1 can götürür; can bitince sahibi elenir, bütün toprakları saldırana geçer.</li>
+        <li>Yayılmada alınan bölge 200 puandır. Fethedilen ya da başarıyla savunulan bölgenin değeri 100 artar (en çok 500).</li>
+        <li>Süre dolarsa: yayılmada cevap vermeyen sona düşer; seçim ve saldırıda rastgele geçerli bir bölge seçilir.</li>
+      </ul>
+    </article>
+  );
+}
