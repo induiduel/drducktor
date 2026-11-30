@@ -36,6 +36,8 @@ export class UzakSoket {
   private akisTampon: unknown[] = [];
   private akisZaman: ReturnType<typeof setTimeout> | null = null;
   private saatFark = 0;
+  /** Yalnız Çiz Bil'de, çizen için doğrudan akış: diğer oyunlarda akış gizli olabilir (Çiz Zinciri: ilet null) → yalnız sunucuya gider */
+  private cizer: string | null = null;
 
   constructor() {
     queueMicrotask(() => { this.readyState = 1; this.onopen?.(); });
@@ -62,7 +64,7 @@ export class UzakSoket {
 
   private ilet(m: SunucuMesaj) {
     if (this.readyState !== 1) return;
-    if (m.t === 'durum') this.kod = m.oda.kod;
+    if (m.t === 'durum') { this.kod = m.oda.kod; const o = m.oda.oyun as { tur?: string; asama?: string; cizer?: string } | undefined; this.cizer = o?.tur === 'cizbil' && o.asama === 'ciz' ? o.cizer || null : null; }
     if (m.t === 'cikti') { this.kod = null; void this.odaKanal(null); }
     this.onmessage?.({ data: JSON.stringify(m) });
   }
@@ -119,13 +121,14 @@ export class UzakSoket {
     this.oda = c.channel(ad, { config: { broadcast: { self: false } } })
       .on('broadcast', { event: 'a' }, ({ payload }) => {
         const p = payload as { o?: string; v?: unknown };
-        if (typeof p?.o === 'string' && p.o !== this.ben) this.ilet({ t: 'akis', o: p.o, v: p.v } as SunucuMesaj);
+        // Yalnız şu anki çizerden gelen parça kabul edilir (sunucu kaydı ve akisTam her zaman son sözdür)
+        if (typeof p?.o === 'string' && p.o !== this.ben && p.o === this.cizer) this.ilet({ t: 'akis', o: p.o, v: p.v } as SunucuMesaj);
       })
       .subscribe();
   }
 
   private akisGonder(v: unknown) {
-    void this.oda?.send({ type: 'broadcast', event: 'a', payload: { o: this.ben, v } });
+    if (this.cizer && this.cizer === this.ben) void this.oda?.send({ type: 'broadcast', event: 'a', payload: { o: this.ben, v } });
     this.akisTampon.push(v);
     if (!this.akisZaman) this.akisZaman = setTimeout(() => {
       this.akisZaman = null;
