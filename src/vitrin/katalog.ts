@@ -17,11 +17,11 @@ export interface OyunKarti {
 /** Sıra: kalabalık ve ortak oynanan oyunlar önde (en çok 10 kişi) */
 export const KATEGORILER: Kategori[] = [
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar: takımlar, anlatma, blöf', renk: '#ff8fab' },
-  { id: 'birlikte', ad: 'Birlikte', alt: 'Herkes aynı takımda; birlikte kazan', renk: '#7fb069' },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bil, fethet, kelime ve sayı düelloları', renk: '#5cc8f2' },
   { id: 'okey', ad: 'Okey ve taş', alt: 'Istakalı klasikler ve açık masa oyunları', renk: '#e8b04a' },
   { id: 'kart', ad: 'Kart', alt: 'Uno destesi ve 52’lik iskambil', renk: '#e4572e' },
   { id: 'tahta', ad: 'Tahta', alt: 'İki kişilik strateji', renk: '#c9a27a' },
+  { id: 'birlikte', ad: 'Birlikte', alt: 'Herkes aynı takımda; birlikte kazan', renk: '#7fb069' },
 ];
 
 const oyuncuYazi = ([a, b]: readonly [number, number]) => (a === b ? `${a} kişi` : `${a}–${b} kişi`);

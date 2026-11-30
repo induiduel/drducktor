@@ -3,13 +3,14 @@
  * Yollar: `/` ana sayfa, `/oyun/:id` tanıtım + kurulum + ayarlar.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BarChart3, BookOpen, Download, LogIn, Pause, Pencil, Play, RefreshCw, Search, Share, Users, WifiOff, X } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, Download, Sparkles, LogIn, Pause, Pencil, Play, RefreshCw, Search, Share, Users, WifiOff, X } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
 import { OYUN_ADI, type OdaOzet, type OyunTur } from '../services/masa/tipler';
 import { sadeAd } from '../components/masa/kabukOrtak';
 import type { KuralSekme } from '../components/masa/MasaKurallar';
 import type { KurFn } from '../components/masa/OyunKurulum';
 import { KATEGORILER, ONE_CIKAN, OYUNLAR, oyunBul, type KategoriId, type OyunKarti } from './katalog';
+import KategoriSerit, { HIZLI, type HizliSecim } from './KategoriSerit';
 import OyunGorsel from './OyunGorsel';
 import OyunSayfa from './OyunSayfa';
 import Arkadaslar from '../hesap/Arkadaslar';
@@ -59,7 +60,12 @@ export default function Vitrin(p: VitrinOzellik) {
 
 function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: VitrinOzellik & { bekle: boolean }) {
   const [kat, setKat] = useState<KategoriId | 'hepsi'>('hepsi');
+  const [secim, setSecim] = useState<HizliSecim | null>(null);
   const [ara, setAra] = useState('');
+  const kategoriAc = (k: KategoriId) => {
+    setKat(k); setSecim(null);
+    requestAnimationFrame(() => document.getElementById('vt-oyunlar')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+  };
   const [odalar, setOdalar] = useState<OdaOzet[] | null>(null);
 
   useEffect(() => {
@@ -69,7 +75,7 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
   }, []);
 
   const sorgu = ara.trim().toLocaleLowerCase('tr-TR');
-  const liste = useMemo(() => OYUNLAR.filter((o) => (kat === 'hepsi' || o.kategori === kat) && (!sorgu || `${o.ad} ${o.cumle}`.toLocaleLowerCase('tr-TR').includes(sorgu))), [kat, sorgu]);
+  const liste = useMemo(() => OYUNLAR.filter((o) => (kat === 'hepsi' || o.kategori === kat) && (!secim || HIZLI[secim].suz(o)) && (!sorgu || `${o.ad} ${o.cumle}`.toLocaleLowerCase('tr-TR').includes(sorgu))), [kat, secim, sorgu]);
   const gruplar = KATEGORILER.map((k) => ({ k, oyunlar: liste.filter((o) => o.kategori === k.id) })).filter((g) => g.oyunlar.length);
 
   return (
@@ -104,7 +110,24 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
         </section>
       )}
 
-      <nav className="vt-suzgec" aria-label="Kategoriler">
+      <KategoriSerit sec={kategoriAc} />
+
+      <section className="vt-bolum" aria-labelledby="vt-ne">
+        <h2 id="vt-ne" className="vt-baslik"><Sparkles size={18} /> Ne oynasak?</h2>
+        <div className="vt-hizli" role="group" aria-label="Hızlı seçim">
+          {(Object.keys(HIZLI) as HizliSecim[]).map((h) => {
+            const H = HIZLI[h];
+            return (
+              <button key={h} type="button" aria-pressed={secim === h} className={`vt-hizli-kart${secim === h ? ' is-on' : ''}`} style={{ '--k': H.renk } as React.CSSProperties}
+                onClick={() => { setSecim(secim === h ? null : h); setKat('hepsi'); requestAnimationFrame(() => document.getElementById('vt-oyunlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>
+                <H.ikon size={22} aria-hidden="true" /><b>{H.ad}</b><small>{OYUNLAR.filter((o) => o.tur && H.suz(o)).length} oyun</small>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <nav className="vt-suzgec" id="vt-oyunlar" aria-label="Kategoriler">
         <div className="vt-sekmeler" role="tablist">
           <button type="button" role="tab" aria-selected={kat === 'hepsi'} className={kat === 'hepsi' ? 'is-on' : ''} onClick={() => setKat('hepsi')}>Tümü</button>
           {KATEGORILER.map((k) => (
@@ -129,7 +152,8 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
           <div className="vt-izgara">{oyunlar.map((o) => <Kart key={o.id} oyun={o} />)}</div>
         </section>
       ))}
-      {!gruplar.length && <p className="vt-bos">“{ara}” için oyun bulunamadı.</p>}
+      {secim && <p className="vt-secim-not">“{HIZLI[secim].ad}” seçimine uyan oyunlar gösteriliyor. <button type="button" className="mk-baglanti" onClick={() => setSecim(null)}>Hepsini göster</button></p>}
+      {!gruplar.length && <p className="vt-bos">{ara ? `“${ara}” için oyun bulunamadı.` : 'Bu seçime uyan oyun yok.'}</p>}
       <YukleSerit />
     </>
   );

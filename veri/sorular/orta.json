@@ -1,0 +1,2457 @@
+{
+ "coktan": [
+  {
+   "s": "Yunan mitolojisinde Olimpos tanrılarının başı kimdir?",
+   "c": [
+    "Zeus",
+    "Hades",
+    "Apollon",
+    "Poseidon"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Roma mitolojisinde savaş tanrısı kimdir?",
+   "c": [
+    "Jüpiter",
+    "Mars",
+    "Merkür",
+    "Neptün"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Telefonun mucidi olarak kabul edilen kişi kimdir?",
+   "c": [
+    "Thomas Edison",
+    "Guglielmo Marconi",
+    "Alexander Graham Bell",
+    "Nikola Tesla"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Avrupa’da hareketli harfli matbaayı geliştiren kişi kimdir?",
+   "c": [
+    "Leonardo da Vinci",
+    "Johannes Kepler",
+    "Galileo Galilei",
+    "Johannes Gutenberg"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Buhar makinesini geliştirmesiyle tanınan İskoç mühendis kimdir?",
+   "c": [
+    "James Watt",
+    "Michael Faraday",
+    "Charles Darwin",
+    "Isaac Newton"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Truva’ya tahta atın içine saklanarak giren askerler hangi halktandı?",
+   "c": [
+    "Persler",
+    "Akhalar (Yunanlılar)",
+    "Romalılar",
+    "Fenikeliler"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Herkül’ün Yunan mitolojisindeki adı nedir?",
+   "c": [
+    "Perseus",
+    "Akhilleus",
+    "Herakles",
+    "Theseus"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Mitolojide Akhilleus’un tek zayıf noktası neresiydi?",
+   "c": [
+    "Dizi",
+    "Omzu",
+    "Boynu",
+    "Topuğu"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Esperanto nedir?",
+   "c": [
+    "Yapay bir dil",
+    "Bir dans türü",
+    "Bir müzik aleti",
+    "Bir İtalyan yemeği"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Yen hangi ülkenin para birimidir?",
+   "c": [
+    "Çin",
+    "Japonya",
+    "Güney Kore",
+    "Tayland"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Kâğıt katlama sanatı origami hangi ülkeyle özdeşleşmiştir?",
+   "c": [
+    "Hindistan",
+    "Kore",
+    "Japonya",
+    "Vietnam"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Paella hangi ülkenin mutfağına aittir?",
+   "c": [
+    "İtalya",
+    "Portekiz",
+    "Meksika",
+    "İspanya"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Bir yılda 31 gün çeken kaç ay vardır?",
+   "c": [
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Roma rakamlarında “L” kaçı gösterir?",
+   "c": [
+    "5",
+    "50",
+    "100",
+    "500"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Roma rakamlarında “D” kaçı gösterir?",
+   "c": [
+    "50",
+    "100",
+    "500",
+    "1000"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Mors alfabesi hangi işaretlerden oluşur?",
+   "c": [
+    "Daire ve kare",
+    "Harf ve rakam",
+    "Renk ve ses",
+    "Nokta ve çizgi"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "“Altın yıl dönümü” evliliğin kaçıncı yılıdır?",
+   "c": [
+    "50",
+    "25",
+    "40",
+    "60"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Alfred Nobel hangi buluşuyla tanınır?",
+   "c": [
+    "Barut",
+    "Dinamit",
+    "Telgraf",
+    "Radyo"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Alfred Nobel hangi ülkenin vatandaşıydı?",
+   "c": [
+    "Norveç",
+    "Danimarka",
+    "İsveç",
+    "Finlandiya"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Antik Mısır mitolojisinde güneş tanrısı kimdir?",
+   "c": [
+    "Anubis",
+    "Osiris",
+    "İsis",
+    "Ra"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "İskandinav mitolojisinde gök gürültüsü tanrısı kimdir?",
+   "c": [
+    "Thor",
+    "Odin",
+    "Loki",
+    "Freyr"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Mitolojide Medusa’nın yüzüne bakan kişiye ne olur?",
+   "c": [
+    "Kör olur",
+    "Taşa dönüşür",
+    "Uykuya dalar",
+    "Ölümsüz olur"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Antik Dünyanın Yedi Harikası’ndan günümüze ulaşan tek yapı hangisidir?",
+   "c": [
+    "İskenderiye Feneri",
+    "Babil’in Asma Bahçeleri",
+    "Giza Büyük Piramidi",
+    "Rodos Heykeli"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Braille alfabesi kimler için geliştirilmiştir?",
+   "c": [
+    "İşitme engelliler",
+    "Denizciler",
+    "Telgrafçılar",
+    "Görme engelliler"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Pinokyo’nun burnu ne zaman uzar?",
+   "c": [
+    "Yalan söylediğinde",
+    "Uyuduğunda",
+    "Korktuğunda",
+    "Acıktığında"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Bir iskambil destesinde kaç farklı renk (takım) vardır?",
+   "c": [
+    "2",
+    "4",
+    "3",
+    "5"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Mitolojide Prometheus insanlara ne getirdiği için cezalandırılmıştır?",
+   "c": [
+    "Su",
+    "Yazı",
+    "Ateş",
+    "Buğday"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "“Sherlock Holmes” karakterinin yaratıcısı kimdir?",
+   "c": [
+    "Agatha Christie",
+    "Edgar Allan Poe",
+    "Charles Dickens",
+    "Arthur Conan Doyle"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Lale Devri hangi padişahın döneminde yaşanmıştır?",
+   "c": [
+    "III. Ahmed",
+    "IV. Murad",
+    "II. Mahmud",
+    "III. Selim"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Yeniçeri Ocağı’nı kaldıran padişah kimdir?",
+   "c": [
+    "III. Selim",
+    "II. Mahmud",
+    "Abdülmecid",
+    "II. Abdülhamid"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Tanzimat Fermanı hangi padişah döneminde ilan edildi?",
+   "c": [
+    "II. Mahmud",
+    "Abdülaziz",
+    "Abdülmecid",
+    "II. Abdülhamid"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "I. Meşrutiyet hangi yıl ilan edildi?",
+   "c": [
+    "1839",
+    "1856",
+    "1908",
+    "1876"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "1402 Ankara Savaşı’nda Yıldırım Bayezid’i yenen hükümdar kimdir?",
+   "c": [
+    "Timur",
+    "Cengiz Han",
+    "Uzun Hasan",
+    "Hülagü"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "1526 Mohaç Meydan Muharebesi’nde Osmanlı hangi krallığı yendi?",
+   "c": [
+    "Avusturya",
+    "Macaristan",
+    "Lehistan",
+    "Venedik"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Mısır’ı Osmanlı topraklarına katan padişah kimdir?",
+   "c": [
+    "Fatih Sultan Mehmed",
+    "Kanuni Sultan Süleyman",
+    "Yavuz Sultan Selim",
+    "II. Bayezid"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "1538 Preveze Deniz Savaşı’nda Osmanlı donanmasının komutanı kimdir?",
+   "c": [
+    "Piri Reis",
+    "Turgut Reis",
+    "Kılıç Ali Paşa",
+    "Barbaros Hayreddin Paşa"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "“Kitab-ı Bahriye” adlı denizcilik eserinin yazarı kimdir?",
+   "c": [
+    "Piri Reis",
+    "Seydi Ali Reis",
+    "Kâtip Çelebi",
+    "Evliya Çelebi"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Magna Carta hangi ülkede imzalanmıştır?",
+   "c": [
+    "Fransa",
+    "İngiltere",
+    "İspanya",
+    "Portekiz"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "ABD Bağımsızlık Bildirgesi hangi yıl ilan edildi?",
+   "c": [
+    "1754",
+    "1783",
+    "1776",
+    "1789"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Napolyon’un son kez yenildiği savaş hangisidir?",
+   "c": [
+    "Austerlitz",
+    "Jena",
+    "Borodino",
+    "Waterloo"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Roma İmparatorluğu’nun ilk imparatoru kimdir?",
+   "c": [
+    "Augustus",
+    "Jül Sezar",
+    "Neron",
+    "Konstantin"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Büyük İskender hangi krallığın kralıydı?",
+   "c": [
+    "Sparta",
+    "Makedonya",
+    "Pers",
+    "Atina"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Moğol İmparatorluğu’nun kurucusu kimdir?",
+   "c": [
+    "Kubilay Han",
+    "Timur",
+    "Cengiz Han",
+    "Batu Han"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "“Tanrının kırbacı” olarak anılan Avrupa Hun hükümdarı kimdir?",
+   "c": [
+    "Mete Han",
+    "Bumin Kağan",
+    "Alarik",
+    "Attila"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Göktürk Devleti’nin kurucusu kimdir?",
+   "c": [
+    "Bumin Kağan",
+    "Bilge Kağan",
+    "Mete Han",
+    "Kutluk Kağan"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Orduda onlu sistemi kurduğu kabul edilen Asya Hun hükümdarı kimdir?",
+   "c": [
+    "Attila",
+    "Mete Han",
+    "Bumin Kağan",
+    "Alp Arslan"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Haçlı Seferleri’nde ele geçirilmek istenen kutsal şehir hangisidir?",
+   "c": [
+    "Roma",
+    "İskenderiye",
+    "Kudüs",
+    "Antakya"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Rönesans ilk olarak hangi ülkede başladı?",
+   "c": [
+    "Fransa",
+    "İngiltere",
+    "Almanya",
+    "İtalya"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Martin Luther’in başlattığı dinî hareket hangisidir?",
+   "c": [
+    "Reform",
+    "Rönesans",
+    "Aydınlanma",
+    "Skolastik"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Sanayi Devrimi ilk olarak hangi ülkede başladı?",
+   "c": [
+    "Fransa",
+    "İngiltere",
+    "Almanya",
+    "ABD"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Titanik hangi yıl battı?",
+   "c": [
+    "1905",
+    "1915",
+    "1912",
+    "1921"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Sovyetler Birliği hangi yıl dağıldı?",
+   "c": [
+    "1985",
+    "1989",
+    "1993",
+    "1991"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Sevr Antlaşması hangi yıl imzalandı?",
+   "c": [
+    "1920",
+    "1918",
+    "1919",
+    "1923"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Mondros Ateşkes Antlaşması hangi yıl imzalandı?",
+   "c": [
+    "1914",
+    "1918",
+    "1919",
+    "1920"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Hammurabi Kanunları hangi uygarlığa aittir?",
+   "c": [
+    "Sümer",
+    "Hitit",
+    "Babil",
+    "Asur"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Bilinen en eski yazılı antlaşma sayılan Kadeş Antlaşması Hititler ile hangi devlet arasında yapıldı?",
+   "c": [
+    "Asur",
+    "Babil",
+    "Pers",
+    "Mısır"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Lozan Antlaşması hangi yıl imzalandı?",
+   "c": [
+    "1923",
+    "1920",
+    "1922",
+    "1924"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Dünyanın en derin gölü hangisidir?",
+   "c": [
+    "Tanganika Gölü",
+    "Baykal Gölü",
+    "Victoria Gölü",
+    "Hazar Denizi"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Yüzölçümü bakımından dünyanın en büyük ülkesi hangisidir?",
+   "c": [
+    "Kanada",
+    "Çin",
+    "Rusya",
+    "ABD"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Yüzölçümü bakımından dünyanın en küçük ülkesi hangisidir?",
+   "c": [
+    "Monako",
+    "San Marino",
+    "Lihtenştayn",
+    "Vatikan"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Dünyanın en büyük adası hangisidir?",
+   "c": [
+    "Grönland",
+    "Yeni Gine",
+    "Borneo",
+    "Madagaskar"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Brezilya’nın başkenti neresidir?",
+   "c": [
+    "Rio de Janeiro",
+    "Brasilia",
+    "São Paulo",
+    "Salvador"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Arjantin’in başkenti neresidir?",
+   "c": [
+    "Santiago",
+    "Montevideo",
+    "Buenos Aires",
+    "Lima"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Fas’ın başkenti neresidir?",
+   "c": [
+    "Kazablanka",
+    "Marakeş",
+    "Fes",
+    "Rabat"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Yeni Zelanda’nın başkenti neresidir?",
+   "c": [
+    "Wellington",
+    "Auckland",
+    "Christchurch",
+    "Hamilton"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "İsviçre’nin başkenti neresidir?",
+   "c": [
+    "Zürih",
+    "Bern",
+    "Cenevre",
+    "Basel"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Pakistan’ın başkenti neresidir?",
+   "c": [
+    "Karaçi",
+    "Lahor",
+    "İslamabad",
+    "Peşaver"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Ekvador’un başkenti neresidir?",
+   "c": [
+    "Lima",
+    "Bogota",
+    "Karakas",
+    "Quito"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Tuna Nehri hangi denize dökülür?",
+   "c": [
+    "Karadeniz",
+    "Adriyatik Denizi",
+    "Baltık Denizi",
+    "Kuzey Denizi"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Sen (Seine) Nehri hangi başkentten geçer?",
+   "c": [
+    "Brüksel",
+    "Paris",
+    "Londra",
+    "Bern"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Avrupa’nın en uzun nehri hangisidir?",
+   "c": [
+    "Tuna",
+    "Ren",
+    "Volga",
+    "Dinyeper"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Kilimanjaro Dağı hangi ülkededir?",
+   "c": [
+    "Kenya",
+    "Uganda",
+    "Etiyopya",
+    "Tanzanya"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "And Dağları hangi kıtadadır?",
+   "c": [
+    "Güney Amerika",
+    "Kuzey Amerika",
+    "Afrika",
+    "Asya"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Alpler’in en yüksek dağı hangisidir?",
+   "c": [
+    "Matterhorn",
+    "Mont Blanc",
+    "Eiger",
+    "Jungfrau"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "“Bin göller ülkesi” olarak anılan ülke hangisidir?",
+   "c": [
+    "İsveç",
+    "Norveç",
+    "Finlandiya",
+    "İzlanda"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Panama Kanalı hangi iki okyanusu birbirine bağlar?",
+   "c": [
+    "Atlas ve Hint",
+    "Hint ve Büyük Okyanus",
+    "Arktik ve Atlas",
+    "Atlas ve Büyük Okyanus"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Süveyş Kanalı hangi ülkededir?",
+   "c": [
+    "Mısır",
+    "Suudi Arabistan",
+    "İsrail",
+    "Sudan"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Yüzölçümü bakımından dünyanın en büyük gölü hangisidir?",
+   "c": [
+    "Superior Gölü",
+    "Hazar Denizi",
+    "Victoria Gölü",
+    "Baykal Gölü"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Madagaskar hangi okyanusta yer alır?",
+   "c": [
+    "Atlas Okyanusu",
+    "Büyük Okyanus",
+    "Hint Okyanusu",
+    "Güney Buz Denizi"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Karadaki en alçak nokta hangisinin kıyısındadır?",
+   "c": [
+    "Hazar Denizi",
+    "Ölüm Vadisi",
+    "Aral Gölü",
+    "Ölü Deniz"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Fiyortlarıyla ünlü ülke hangisidir?",
+   "c": [
+    "Norveç",
+    "Danimarka",
+    "Hollanda",
+    "Polonya"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Niagara Şelalesi hangi iki ülke arasındadır?",
+   "c": [
+    "ABD ve Meksika",
+    "ABD ve Kanada",
+    "Brezilya ve Arjantin",
+    "Zambiya ve Zimbabve"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Hindular tarafından kutsal sayılan nehir hangisidir?",
+   "c": [
+    "İndus",
+    "Mekong",
+    "Ganj",
+    "Brahmaputra"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Dünyanın en yüksek şelalesi hangisidir?",
+   "c": [
+    "Niagara Şelalesi",
+    "Victoria Şelalesi",
+    "İguazu Şelalesi",
+    "Angel (Melek) Şelalesi"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Sri Lanka’nın eski adı nedir?",
+   "c": [
+    "Seylan",
+    "Siyam",
+    "Birmanya",
+    "Formoza"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Hangisinin denize kıyısı yoktur?",
+   "c": [
+    "Peru",
+    "Bolivya",
+    "Şili",
+    "Ekvador"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Havada en çok bulunan gaz hangisidir?",
+   "c": [
+    "Oksijen",
+    "Argon",
+    "Azot",
+    "Karbondioksit"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "En hafif element hangisidir?",
+   "c": [
+    "Helyum",
+    "Lityum",
+    "Oksijen",
+    "Hidrojen"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Sofra tuzunun kimyasal adı nedir?",
+   "c": [
+    "Sodyum klorür",
+    "Kalsiyum karbonat",
+    "Potasyum nitrat",
+    "Sodyum bikarbonat"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Periyodik tabloda “Ag” simgesi hangi elementi gösterir?",
+   "c": [
+    "Argon",
+    "Gümüş",
+    "Alüminyum",
+    "Arsenik"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Periyodik tabloda “Na” simgesi hangi elementi gösterir?",
+   "c": [
+    "Azot",
+    "Nikel",
+    "Sodyum",
+    "Neon"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Oda sıcaklığında sıvı hâlde bulunan metal hangisidir?",
+   "c": [
+    "Kurşun",
+    "Kalay",
+    "Çinko",
+    "Cıva"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Elektriksel direncin birimi nedir?",
+   "c": [
+    "Ohm",
+    "Volt",
+    "Amper",
+    "Watt"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Kuvvetin SI birimi nedir?",
+   "c": [
+    "Joule",
+    "Newton",
+    "Pascal",
+    "Watt"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Doğada bilinen en sert mineral hangisidir?",
+   "c": [
+    "Kuvars",
+    "Korindon",
+    "Elmas",
+    "Topaz"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Kana kırmızı rengini veren protein hangisidir?",
+   "c": [
+    "İnsülin",
+    "Keratin",
+    "Melanin",
+    "Hemoglobin"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "İnsülin hormonunu salgılayan organ hangisidir?",
+   "c": [
+    "Pankreas",
+    "Karaciğer",
+    "Böbrek",
+    "Dalak"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "İnsan vücudunun en uzun kemiği hangisidir?",
+   "c": [
+    "Kaval kemiği",
+    "Uyluk kemiği (femur)",
+    "Pazu kemiği",
+    "Köprücük kemiği"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "İnsan hücresinde kaç çift kromozom bulunur?",
+   "c": [
+    "21",
+    "22",
+    "23",
+    "24"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "“Türlerin Kökeni” kitabının yazarı kimdir?",
+   "c": [
+    "Jean-Baptiste Lamarck",
+    "Gregor Mendel",
+    "Alfred Wallace",
+    "Charles Darwin"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Kalıtım yasalarını bezelyelerle yaptığı deneylerle ortaya koyan bilim insanı kimdir?",
+   "c": [
+    "Gregor Mendel",
+    "Charles Darwin",
+    "Louis Pasteur",
+    "Robert Hooke"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "İki farklı dalda Nobel Ödülü kazanan ilk bilim insanı kimdir?",
+   "c": [
+    "Albert Einstein",
+    "Marie Curie",
+    "Niels Bohr",
+    "Linus Pauling"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Kuduz aşısını geliştiren bilim insanı kimdir?",
+   "c": [
+    "Alexander Fleming",
+    "Robert Koch",
+    "Louis Pasteur",
+    "Edward Jenner"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Çiçek hastalığı aşısını geliştiren hekim kimdir?",
+   "c": [
+    "Louis Pasteur",
+    "Robert Koch",
+    "Joseph Lister",
+    "Edward Jenner"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Güneş Sistemi’nde yüzeyi en sıcak gezegen hangisidir?",
+   "c": [
+    "Venüs",
+    "Merkür",
+    "Mars",
+    "Jüpiter"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "“Büyük Kırmızı Leke” hangi gezegendedir?",
+   "c": [
+    "Mars",
+    "Jüpiter",
+    "Satürn",
+    "Neptün"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Plüton 2006’da hangi sınıfa alındı?",
+   "c": [
+    "Uydu",
+    "Kuyruklu yıldız",
+    "Cüce gezegen",
+    "Asteroit kuşağı"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Güneş’ten sonra Dünya’ya en yakın yıldız sistemi hangisidir?",
+   "c": [
+    "Sirius",
+    "Vega",
+    "Kutup Yıldızı",
+    "Alfa Centauri"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Gece gökyüzünün en parlak yıldızı hangisidir?",
+   "c": [
+    "Sirius",
+    "Vega",
+    "Kutup Yıldızı",
+    "Betelgeuse"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "“Işık yılı” neyin birimidir?",
+   "c": [
+    "Zaman",
+    "Uzaklık",
+    "Hız",
+    "Parlaklık"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Pisagor teoremi hangi üçgen türü için geçerlidir?",
+   "c": [
+    "Eşkenar üçgen",
+    "İkizkenar üçgen",
+    "Dik üçgen",
+    "Geniş açılı üçgen"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "En küçük asal sayı hangisidir?",
+   "c": [
+    "1",
+    "3",
+    "5",
+    "2"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Vücudun güneş ışığı yardımıyla ürettiği vitamin hangisidir?",
+   "c": [
+    "D vitamini",
+    "A vitamini",
+    "C vitamini",
+    "K vitamini"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "C vitamini eksikliğinin yol açtığı hastalık hangisidir?",
+   "c": [
+    "Raşitizm",
+    "İskorbüt",
+    "Beriberi",
+    "Pellegra"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "World Wide Web’i (WWW) geliştiren bilim insanı kimdir?",
+   "c": [
+    "Bill Gates",
+    "Steve Jobs",
+    "Tim Berners-Lee",
+    "Alan Turing"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Wimbledon Tenis Turnuvası hangi zeminde oynanır?",
+   "c": [
+    "Toprak",
+    "Sert kort",
+    "Halı",
+    "Çim"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Roland Garros Tenis Turnuvası hangi zeminde oynanır?",
+   "c": [
+    "Toprak",
+    "Çim",
+    "Sert kort",
+    "Halı"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "İlk modern Olimpiyat Oyunları 1896’da hangi şehirde yapıldı?",
+   "c": [
+    "Paris",
+    "Atina",
+    "Londra",
+    "Roma"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Modern Olimpiyat Oyunları’nın kurucusu kimdir?",
+   "c": [
+    "Jules Rimet",
+    "Avery Brundage",
+    "Pierre de Coubertin",
+    "Juan Antonio Samaranch"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "İlk FIFA Dünya Kupası 1930’da hangi ülkede düzenlendi?",
+   "c": [
+    "Brezilya",
+    "İtalya",
+    "Arjantin",
+    "Uruguay"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Basketbolu icat eden kişi kimdir?",
+   "c": [
+    "James Naismith",
+    "William Morgan",
+    "Walter Camp",
+    "Abner Doubleday"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Teniste rakibin dokunamadığı servisle kazanılan sayıya ne denir?",
+   "c": [
+    "Smaç",
+    "As",
+    "Let",
+    "Voleybol"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Futbolda bir oyuncunun bir maçta üç gol atmasına ne denir?",
+   "c": [
+    "Frikik",
+    "Korner",
+    "Hat-trick",
+    "Ofsayt"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Sumo güreşi hangi ülkenin geleneksel sporudur?",
+   "c": [
+    "Çin",
+    "Kore",
+    "Moğolistan",
+    "Japonya"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Tekvando hangi ülke kökenli bir dövüş sanatıdır?",
+   "c": [
+    "Kore",
+    "Japonya",
+    "Çin",
+    "Tayland"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Muay Thai hangi ülkenin dövüş sporudur?",
+   "c": [
+    "Vietnam",
+    "Tayland",
+    "Kamboçya",
+    "Malezya"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Satrançta oyun başında her oyuncunun kaç piyonu vardır?",
+   "c": [
+    "6",
+    "10",
+    "8",
+    "16"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Satrançta yalnızca çapraz hareket eden taş hangisidir?",
+   "c": [
+    "Kale",
+    "At",
+    "Şah",
+    "Fil"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Bowlingde ilk atışta tüm lobutları devirmeye ne denir?",
+   "c": [
+    "Strike",
+    "Spare",
+    "Split",
+    "Gutter"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Golfte bir deliği par değerinin bir vuruş altında bitirmeye ne denir?",
+   "c": [
+    "Eagle",
+    "Birdie",
+    "Bogey",
+    "Albatros"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Basketbol çemberinin yerden yüksekliği ne kadardır?",
+   "c": [
+    "2,75 m",
+    "3,25 m",
+    "3,05 m",
+    "3,50 m"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Voleybolda (beşinci set hariç) bir set kaç sayıda biter?",
+   "c": [
+    "15",
+    "21",
+    "30",
+    "25"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Masa tenisinde bir oyun kaç sayıda biter?",
+   "c": [
+    "11",
+    "15",
+    "21",
+    "25"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Futbolda penaltı noktası kale çizgisinden kaç metre uzaktadır?",
+   "c": [
+    "9",
+    "11",
+    "12",
+    "16,5"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Formula 1’de yarışın bittiğini gösteren bayrak hangisidir?",
+   "c": [
+    "Kırmızı bayrak",
+    "Sarı bayrak",
+    "Damalı bayrak",
+    "Mavi bayrak"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Tour de France hangi spor dalında düzenlenir?",
+   "c": [
+    "Atletizm",
+    "Otomobil yarışı",
+    "Yelken",
+    "Bisiklet"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Hentbolda bir takım sahada kaç oyuncuyla (kaleci dahil) oynar?",
+   "c": [
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Buz hokeyinde top yerine ne kullanılır?",
+   "c": [
+    "Lastik top",
+    "Disk (puck)",
+    "Tüy top",
+    "Halka"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Dekatlon kaç atletizm branşından oluşur?",
+   "c": [
+    "5",
+    "7",
+    "10",
+    "12"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Maraton koşusu adını hangi ülkedeki bir yerden alır?",
+   "c": [
+    "İtalya",
+    "Türkiye",
+    "Mısır",
+    "Yunanistan"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "“Cep Herkülü” lakaplı Naim Süleymanoğlu hangi sporda olimpiyat şampiyonu oldu?",
+   "c": [
+    "Halter",
+    "Güreş",
+    "Boks",
+    "Judo"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Badmintonda oynanan nesneye ne ad verilir?",
+   "c": [
+    "Disk",
+    "Tüy top (raket topu)",
+    "Halka",
+    "Pinpon topu"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Olimpik okçuluk hedefinin tam merkezindeki renk hangisidir?",
+   "c": [
+    "Kırmızı",
+    "Siyah",
+    "Sarı",
+    "Mavi"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "“Son Akşam Yemeği” freskini kim yaptı?",
+   "c": [
+    "Michelangelo",
+    "Rafael",
+    "Botticelli",
+    "Leonardo da Vinci"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Sistina Şapeli’nin tavan fresklerini kim yaptı?",
+   "c": [
+    "Michelangelo",
+    "Leonardo da Vinci",
+    "Rafael",
+    "Donatello"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“Venüs’ün Doğuşu” tablosunun ressamı kimdir?",
+   "c": [
+    "Tiziano",
+    "Sandro Botticelli",
+    "Caravaggio",
+    "Rafael"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“Guernica” tablosunun ressamı kimdir?",
+   "c": [
+    "Salvador Dalí",
+    "Joan Miró",
+    "Pablo Picasso",
+    "Francisco Goya"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "Eriyen saatleriyle ünlü “Belleğin Azmi” tablosunun ressamı kimdir?",
+   "c": [
+    "René Magritte",
+    "Pablo Picasso",
+    "Max Ernst",
+    "Salvador Dalí"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Çığlık” tablosunun ressamı kimdir?",
+   "c": [
+    "Edvard Munch",
+    "Gustav Klimt",
+    "Egon Schiele",
+    "Paul Gauguin"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“İnci Küpeli Kız” tablosunun ressamı kimdir?",
+   "c": [
+    "Rembrandt",
+    "Johannes Vermeer",
+    "Rubens",
+    "Jan van Eyck"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Empresyonizme adını veren “İzlenim, Gün Doğumu” tablosu kimindir?",
+   "c": [
+    "Édouard Manet",
+    "Auguste Renoir",
+    "Claude Monet",
+    "Edgar Degas"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Kaplumbağa Terbiyecisi” tablosunun ressamı kimdir?",
+   "c": [
+    "Şeker Ahmed Paşa",
+    "İbrahim Çallı",
+    "Hoca Ali Rıza",
+    "Osman Hamdi Bey"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Ay Işığı Sonatı”nın bestecisi kimdir?",
+   "c": [
+    "Ludwig van Beethoven",
+    "Wolfgang Amadeus Mozart",
+    "Frédéric Chopin",
+    "Johann Sebastian Bach"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“Sihirli Flüt” operasının bestecisi kimdir?",
+   "c": [
+    "Giuseppe Verdi",
+    "Wolfgang Amadeus Mozart",
+    "Richard Wagner",
+    "Giacomo Puccini"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“Dört Mevsim” adlı keman konçertolarının bestecisi kimdir?",
+   "c": [
+    "Johann Sebastian Bach",
+    "Georg Friedrich Händel",
+    "Antonio Vivaldi",
+    "Joseph Haydn"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Kuğu Gölü” balesinin bestecisi kimdir?",
+   "c": [
+    "İgor Stravinski",
+    "Sergey Prokofyev",
+    "Sergey Rahmaninov",
+    "Pyotr İlyiç Çaykovski"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Aida” operasının bestecisi kimdir?",
+   "c": [
+    "Giuseppe Verdi",
+    "Giacomo Puccini",
+    "Gioachino Rossini",
+    "Georges Bizet"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“Carmen” operasının bestecisi kimdir?",
+   "c": [
+    "Giuseppe Verdi",
+    "Georges Bizet",
+    "Richard Wagner",
+    "Gioachino Rossini"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Shakespeare’in Hamlet’i hangi ülkenin prensidir?",
+   "c": [
+    "İsveç",
+    "Norveç",
+    "Danimarka",
+    "İskoçya"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Suç ve Ceza” romanının yazarı kimdir?",
+   "c": [
+    "Lev Tolstoy",
+    "İvan Turgenyev",
+    "Aleksandr Puşkin",
+    "Fyodor Dostoyevski"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Gregor Samsa’nın böceğe dönüştüğü “Dönüşüm”ün yazarı kimdir?",
+   "c": [
+    "Franz Kafka",
+    "Hermann Hesse",
+    "Thomas Mann",
+    "Albert Camus"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“Yabancı” romanının yazarı kimdir?",
+   "c": [
+    "Jean-Paul Sartre",
+    "Albert Camus",
+    "André Gide",
+    "Marcel Proust"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“İlahi Komedya”nın yazarı kimdir?",
+   "c": [
+    "Petrarca",
+    "Boccaccio",
+    "Dante Alighieri",
+    "Machiavelli"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“1984” romanının yazarı kimdir?",
+   "c": [
+    "Aldous Huxley",
+    "Ray Bradbury",
+    "H. G. Wells",
+    "George Orwell"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Yüzyıllık Yalnızlık” romanının yazarı kimdir?",
+   "c": [
+    "Gabriel García Márquez",
+    "Jorge Luis Borges",
+    "Pablo Neruda",
+    "Mario Vargas Llosa"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“İlyada” ve “Odysseia” destanları kime atfedilir?",
+   "c": [
+    "Sofokles",
+    "Homeros",
+    "Ovidius",
+    "Vergilius"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“Küçük Prens” kitabının yazarı kimdir?",
+   "c": [
+    "Jules Verne",
+    "Alexandre Dumas",
+    "Antoine de Saint-Exupéry",
+    "Victor Hugo"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Seksen Günde Devriâlem” romanının yazarı kimdir?",
+   "c": [
+    "H. G. Wells",
+    "Mark Twain",
+    "Daniel Defoe",
+    "Jules Verne"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Saatleri Ayarlama Enstitüsü” romanının yazarı kimdir?",
+   "c": [
+    "Ahmet Hamdi Tanpınar",
+    "Peyami Safa",
+    "Oğuz Atay",
+    "Halit Ziya Uşaklıgil"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“Aşk-ı Memnu” romanının yazarı kimdir?",
+   "c": [
+    "Reşat Nuri Güntekin",
+    "Halit Ziya Uşaklıgil",
+    "Namık Kemal",
+    "Ahmet Mithat Efendi"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“Sapık (Psycho)” filminin yönetmeni kimdir?",
+   "c": [
+    "Stanley Kubrick",
+    "Orson Welles",
+    "Alfred Hitchcock",
+    "Billy Wilder"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Yurttaş Kane” filminin yönetmeni kimdir?",
+   "c": [
+    "John Ford",
+    "Frank Capra",
+    "Alfred Hitchcock",
+    "Orson Welles"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Sinekli Bakkal” romanının yazarı kimdir?",
+   "c": [
+    "Halide Edib Adıvar",
+    "Reşat Nuri Güntekin",
+    "Yakup Kadri Karaosmanoğlu",
+    "Refik Halit Karay"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "“Memleketimden İnsan Manzaraları” kimin eseridir?",
+   "c": [
+    "Orhan Veli Kanık",
+    "Nazım Hikmet",
+    "Ahmet Arif",
+    "Attila İlhan"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "“Otuz Beş Yaş” şiirinin şairi kimdir?",
+   "c": [
+    "Orhan Veli Kanık",
+    "Necip Fazıl Kısakürek",
+    "Cahit Sıtkı Tarancı",
+    "Ahmet Muhip Dıranas"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "“İstanbul’u Dinliyorum” şiirinin şairi kimdir?",
+   "c": [
+    "Yahya Kemal Beyatlı",
+    "Nazım Hikmet",
+    "Ümit Yaşar Oğuzcan",
+    "Orhan Veli Kanık"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "“Kaşağı” öyküsünün yazarı kimdir?",
+   "c": [
+    "Ömer Seyfettin",
+    "Sait Faik Abasıyanık",
+    "Refik Halit Karay",
+    "Memduh Şevket Esendal"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Berlin’de Altın Ayı kazanan “Susuz Yaz” filminin yönetmeni kimdir?",
+   "c": [
+    "Lütfi Ömer Akad",
+    "Metin Erksan",
+    "Atıf Yılmaz",
+    "Halit Refiğ"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Misak-ı Millî hangi meclis tarafından kabul edildi?",
+   "c": [
+    "TBMM",
+    "Erzurum Kongresi",
+    "Son Osmanlı Mebusan Meclisi",
+    "Sivas Kongresi"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Soyadı Kanunu hangi yıl kabul edildi?",
+   "c": [
+    "1926",
+    "1928",
+    "1930",
+    "1934"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "1926’da kabul edilen Türk Medeni Kanunu hangi ülkenin kanunundan uyarlandı?",
+   "c": [
+    "İsviçre",
+    "Fransa",
+    "İtalya",
+    "Almanya"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye Cumhuriyeti’nin ikinci cumhurbaşkanı kimdir?",
+   "c": [
+    "Celal Bayar",
+    "İsmet İnönü",
+    "Fevzi Çakmak",
+    "Cemal Gürsel"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Sakarya Meydan Muharebesi’nden sonra Mustafa Kemal’e TBMM tarafından hangi unvan verildi?",
+   "c": [
+    "Başkomutan",
+    "Atatürk",
+    "Gazi",
+    "Paşa"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Tamamı Türkiye topraklarında akan en uzun nehir hangisidir?",
+   "c": [
+    "Sakarya",
+    "Yeşilırmak",
+    "Fırat",
+    "Kızılırmak"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye’nin en batı noktası hangi adadadır?",
+   "c": [
+    "Gökçeada",
+    "Bozcaada",
+    "Marmara Adası",
+    "Büyükada"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye’nin en doğu noktası hangi ildedir?",
+   "c": [
+    "Kars",
+    "Iğdır",
+    "Ağrı",
+    "Van"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Tarihî Safranbolu evleri hangi ildedir?",
+   "c": [
+    "Bartın",
+    "Kastamonu",
+    "Karabük",
+    "Zonguldak"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Truva Antik Kenti hangi ildedir?",
+   "c": [
+    "Balıkesir",
+    "İzmir",
+    "Edirne",
+    "Çanakkale"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Aspendos Antik Tiyatrosu hangi ildedir?",
+   "c": [
+    "Antalya",
+    "Muğla",
+    "Mersin",
+    "Aydın"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Ani Harabeleri hangi ildedir?",
+   "c": [
+    "Ardahan",
+    "Kars",
+    "Erzurum",
+    "Iğdır"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Hitit başkenti Hattuşa hangi ildedir?",
+   "c": [
+    "Yozgat",
+    "Kırıkkale",
+    "Çorum",
+    "Amasya"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Zeugma Mozaik Müzesi hangi ildedir?",
+   "c": [
+    "Şanlıurfa",
+    "Adıyaman",
+    "Hatay",
+    "Gaziantep"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Selimiye Camii hangi ildedir?",
+   "c": [
+    "Edirne",
+    "İstanbul",
+    "Bursa",
+    "Konya"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Divriği Ulu Camii ve Darüşşifası hangi ildedir?",
+   "c": [
+    "Erzurum",
+    "Sivas",
+    "Kayseri",
+    "Malatya"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "İshak Paşa Sarayı hangi ildedir?",
+   "c": [
+    "Van",
+    "Kars",
+    "Ağrı",
+    "Bitlis"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Ayasofya’yı bugünkü hâliyle inşa ettiren Bizans imparatoru kimdir?",
+   "c": [
+    "I. Konstantin",
+    "II. Theodosius",
+    "Herakleios",
+    "I. Justinianus"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Sultanahmet Camii’nin mimarı kimdir?",
+   "c": [
+    "Sedefkâr Mehmed Ağa",
+    "Mimar Sinan",
+    "Davud Ağa",
+    "Mimar Kemaleddin"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Dolmabahçe Sarayı’nı yaptıran padişah kimdir?",
+   "c": [
+    "II. Mahmud",
+    "Abdülmecid",
+    "Abdülaziz",
+    "II. Abdülhamid"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "İstiklal Marşı TBMM’de hangi yıl kabul edildi?",
+   "c": [
+    "1920",
+    "1923",
+    "1921",
+    "1924"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye NATO’ya hangi yıl üye oldu?",
+   "c": [
+    "1949",
+    "1955",
+    "1960",
+    "1952"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Nasreddin Hoca’nın türbesi hangi ilçededir?",
+   "c": [
+    "Akşehir",
+    "Sivrihisar",
+    "Beypazarı",
+    "Kırşehir"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  }
+ ],
+ "sayisal": [
+  {
+   "s": "Bir haftada kaç saat vardır?",
+   "n": 168,
+   "b": "saat",
+   "k": "genel"
+  },
+  {
+   "s": "Roma rakamlarıyla yazılan MCM kaçtır?",
+   "n": 1900,
+   "b": "",
+   "k": "genel"
+  },
+  {
+   "s": "Bir kara mili yaklaşık kaç metredir?",
+   "n": 1609,
+   "b": "m",
+   "k": "genel"
+  },
+  {
+   "s": "Bir deniz mili kaç metredir?",
+   "n": 1852,
+   "b": "m",
+   "k": "genel"
+  },
+  {
+   "s": "Bir yılda 30 gün çeken kaç ay vardır?",
+   "n": 4,
+   "b": "ay",
+   "k": "genel"
+  },
+  {
+   "s": "Bir inç kaç milimetredir?",
+   "n": 25.4,
+   "b": "mm",
+   "k": "genel"
+  },
+  {
+   "s": "Magna Carta hangi yıl imzalandı?",
+   "n": 1215,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "ABD Bağımsızlık Bildirgesi hangi yıl ilan edildi?",
+   "n": 1776,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Titanik hangi yıl battı?",
+   "n": 1912,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Ankara Savaşı hangi yıl yapıldı?",
+   "n": 1402,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Mohaç Meydan Muharebesi hangi yıl yapıldı?",
+   "n": 1526,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Preveze Deniz Savaşı hangi yıl yapıldı?",
+   "n": 1538,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Kilimanjaro Dağı’nın yüksekliği yaklaşık kaç metredir?",
+   "n": 5895,
+   "b": "m",
+   "k": "cografya"
+  },
+  {
+   "s": "Mont Blanc’ın yüksekliği yaklaşık kaç metredir?",
+   "n": 4808,
+   "b": "m",
+   "k": "cografya"
+  },
+  {
+   "s": "Mariana Çukuru’nun derinliği yaklaşık kaç metredir?",
+   "n": 11000,
+   "b": "m",
+   "k": "cografya"
+  },
+  {
+   "s": "Erciyes Dağı’nın yüksekliği yaklaşık kaç metredir?",
+   "n": 3917,
+   "b": "m",
+   "k": "cografya"
+  },
+  {
+   "s": "Baykal Gölü’nün en derin noktası yaklaşık kaç metredir?",
+   "n": 1642,
+   "b": "m",
+   "k": "cografya"
+  },
+  {
+   "s": "Nil Nehri’nin uzunluğu yaklaşık kaç km’dir?",
+   "n": 6650,
+   "b": "km",
+   "k": "cografya"
+  },
+  {
+   "s": "Mutlak sıfır yaklaşık kaç °C’dir?",
+   "n": -273,
+   "b": "°C",
+   "k": "bilim"
+  },
+  {
+   "s": "Oksijenin atom numarası kaçtır?",
+   "n": 8,
+   "b": "",
+   "k": "bilim"
+  },
+  {
+   "s": "Karbonun atom numarası kaçtır?",
+   "n": 6,
+   "b": "",
+   "k": "bilim"
+  },
+  {
+   "s": "Dünya ile Güneş arasındaki ortalama uzaklık yaklaşık kaç milyon km’dir?",
+   "n": 150,
+   "b": "milyon km",
+   "k": "bilim"
+  },
+  {
+   "s": "Güneş ışığı Dünya’ya yaklaşık kaç dakikada ulaşır?",
+   "n": 8,
+   "b": "dakika",
+   "k": "bilim"
+  },
+  {
+   "s": "Yetişkin bir insanda (yirmilik dişler dahil) kaç diş bulunur?",
+   "n": 32,
+   "b": "diş",
+   "k": "bilim"
+  },
+  {
+   "s": "İlk modern Olimpiyat Oyunları hangi yıl yapıldı?",
+   "n": 1896,
+   "b": "yıl",
+   "k": "spor"
+  },
+  {
+   "s": "İlk FIFA Dünya Kupası hangi yıl düzenlendi?",
+   "n": 1930,
+   "b": "yıl",
+   "k": "spor"
+  },
+  {
+   "s": "Basketbol çemberinin yerden yüksekliği kaç santimetredir?",
+   "n": 305,
+   "b": "cm",
+   "k": "spor"
+  },
+  {
+   "s": "Futbol kalesinin genişliği kaç santimetredir?",
+   "n": 732,
+   "b": "cm",
+   "k": "spor"
+  },
+  {
+   "s": "Olimpik yüzme havuzunun uzunluğu kaç metredir?",
+   "n": 50,
+   "b": "m",
+   "k": "spor"
+  },
+  {
+   "s": "Erkekler voleybolunda file yüksekliği kaç santimetredir?",
+   "n": 243,
+   "b": "cm",
+   "k": "spor"
+  },
+  {
+   "s": "Beethoven toplam kaç senfoni tamamlamıştır?",
+   "n": 9,
+   "b": "senfoni",
+   "k": "sanat"
+  },
+  {
+   "s": "Shakespeare hangi yıl doğdu?",
+   "n": 1564,
+   "b": "yıl",
+   "k": "sanat"
+  },
+  {
+   "s": "Mozart hangi yıl doğdu?",
+   "n": 1756,
+   "b": "yıl",
+   "k": "sanat"
+  },
+  {
+   "s": "Orhan Pamuk Nobel Edebiyat Ödülü’nü hangi yıl aldı?",
+   "n": 2006,
+   "b": "yıl",
+   "k": "sanat"
+  },
+  {
+   "s": "Batı müziğinde bir oktavda kaç yarım ses vardır?",
+   "n": 12,
+   "b": "yarım ses",
+   "k": "sanat"
+  },
+  {
+   "s": "Mustafa Kemal Atatürk hangi yıl doğdu?",
+   "n": 1881,
+   "b": "yıl",
+   "k": "turkiye"
+  },
+  {
+   "s": "Atatürk hangi yıl vefat etti?",
+   "n": 1938,
+   "b": "yıl",
+   "k": "turkiye"
+  },
+  {
+   "s": "İstiklal Marşı kaç kıtadan oluşur?",
+   "n": 10,
+   "b": "kıta",
+   "k": "turkiye"
+  },
+  {
+   "s": "Sakarya Meydan Muharebesi hangi yıl yapıldı?",
+   "n": 1921,
+   "b": "yıl",
+   "k": "turkiye"
+  },
+  {
+   "s": "TBMM hangi yıl açıldı?",
+   "n": 1920,
+   "b": "yıl",
+   "k": "turkiye"
+  }
+ ]
+}
