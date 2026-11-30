@@ -13,7 +13,9 @@
     "ses:denetle": "${WHISPER_PY:-python3} ses/ses_denetle.py",
     "soru:birlestir": "node scripts/soru-birlestir.mjs",
     "gizli:denetle": "node scripts/gizli-denetim.mjs --hepsi",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "edge:paketle": "tsc -p tsconfig.edge.json && esbuild edge/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:npm:* --main-fields=module,main --outfile=supabase/functions/api/index.js --log-level=warning",
+    "edge:yayinla": "npm run edge:paketle && node --env-file=gizli/.env scripts/edge-yayinla.mjs"
   },
   "dependencies": {
     "compression": "^1.8.2",
@@ -34,6 +36,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "^0.25.12",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^8.4.0"

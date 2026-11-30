@@ -73,7 +73,7 @@ function oylariSay(d: YabanciDurum, simdi: number): Olay[] {
   const olaylar: Olay[] = [{ t: 'oylarAcildi', yakalanan: d.yakalanan }];
   if (d.kucuk && d.yabanci === null) return [...olaylar, ...bitir(d, d.yakalanan === 'yok' ? 'halk' : 'kimse')];
   if (d.yakalanan === 'yok') return [...olaylar, ...bitir(d, 'yabanci')];
-  if (d.yakalanan === d.yabanci) { d.asama = 'tahmin'; d.bitis = simdi + SURE.tahmin; return [...olaylar, { t: 'yakalandi', o: d.yabanci }]; }
+  if (d.yakalanan === d.yabanci) { d.asama = 'tahmin'; d.bitis = simdi + SURE.tahmin; return [...olaylar, { t: 'yakalandi', o: d.yabanci ?? undefined }]; }
   return [...olaylar, ...bitir(d, 'yabanci')];
 }
 

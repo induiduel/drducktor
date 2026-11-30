@@ -17,3 +17,4 @@ node_modules/
 *.log
 ses/denetim.json
 veri/sorular/denetim-*.json
+supabase/functions/api/index.js
