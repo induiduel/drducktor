@@ -16,6 +16,7 @@ import { erisimJetonuDogrula } from '../kimlikDogrulama';
 import { bayrakAcik } from '../yonetim16/siteAyar';
 import { MOTORLAR } from './motorlar';
 import { TABU_PAKETLER } from './motor/tabuKelime';
+import { KATEGORI_AD } from './motor/sorular';
 import {
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
@@ -57,7 +58,7 @@ interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil'];
+const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -413,6 +414,9 @@ class MasaSunucu {
       cizTur: kilit ? (kilit.cizTur ?? 2) : [1, 2, 3].includes(Number(a.cizTur)) ? Number(a.cizTur) : 2,
       cizZorluk: kilit ? (kilit.cizZorluk ?? 'karisik') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.cizZorluk) ?? 'karisik',
       tabuTakim: kilit ? (kilit.tabuTakim === 3 ? 3 : 2) : Number(a.tabuTakim) === 3 ? 3 : 2,
+      bilgiSoru: kilit ? (kilit.bilgiSoru ?? 10) : [10, 15, 20].includes(Number(a.bilgiSoru)) ? Number(a.bilgiSoru) : 10,
+      bilgiSure: kilit ? (kilit.bilgiSure ?? 15) : [10, 15, 20].includes(Number(a.bilgiSure)) ? Number(a.bilgiSure) : 15,
+      bilgiKategori: kilit ? (kilit.bilgiKategori ?? []) : Array.isArray(a.bilgiKategori) ? [...new Set(a.bilgiKategori.map(String))].filter((k) => k in KATEGORI_AD) : [],
       tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
@@ -648,7 +652,14 @@ class MasaSunucu {
       }
       return null;
     };
-    if (!sec()) return;
+    if (!sec()) {
+      // Bot düşünüyor: motor ne zaman yeniden sorulacağını söylerse o an yeniden planla
+      const sonra = motor.botZamani?.(oda.durum);
+      if (sonra != null && oda.oyuncular.some((k) => k.bot)) {
+        this.botZaman.set(oda.kod, setTimeout(() => { this.botZaman.delete(oda.kod); if (this.odalar.get(oda.kod) === oda) this.botPlanla(oda); }, Math.max(50, Math.min(60_000, sonra - Date.now()))));
+      }
+      return;
+    }
     this.botZaman.set(oda.kod, setTimeout(() => {
       this.botZaman.delete(oda.kod);
       const guncel = this.odalar.get(oda.kod);

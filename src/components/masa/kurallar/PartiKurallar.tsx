@@ -3,6 +3,7 @@ import { Check, Hand, Keyboard, Megaphone, Mic, Paintbrush, Pencil, SkipForward,
 import { Akis, Kunye } from './gorsel';
 import { TABU_PAKETLER } from '../../../services/masa/motor/tabuKelime';
 import { CIZ_KELIMELER } from '../../../services/masa/motor/cizKelime';
+import { COKTAN, SAYISAL } from '../../../services/masa/motor/sorular';
 
 export function TabuKurallar() {
   return (
@@ -61,6 +62,28 @@ export function CizbilKurallar() {
         <li>Türkçe harfsiz yazmak sorun değil: “zurafa” = “Zürafa”.</li>
         <li>Çizer: renk, kalınlık, silgi, son çizgiyi geri al ve tuvali temizle araçları var. Solaksan oyun ayarlarından araçları sola al.</li>
       </ul>
+    </article>
+  );
+}
+
+export function BilgiKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="bilgi" malzeme={`${COKTAN.length} çoktan seçmeli + ${SAYISAL.length} sayısal soru, 7 kategori`} amac="soruları herkesten hızlı ve doğru cevaplamak" />
+      <p className="mk-kural-giris">2–10 kişi; eksik koltuklara bot oturabilir. Herkes aynı soruyu aynı anda görür.</p>
+      <Akis adimlar={[
+        { ikon: <Timer size={18} />, ad: 'Oku', metin: 'Soru gelir, süre işler (10–20 sn).' },
+        { ikon: <Check size={18} />, ad: 'Cevapla', metin: 'Şıkkı seç ya da sayıyı yaz. Kimin cevapladığı görünür, ne cevapladığı gizlidir.' },
+        { ikon: <Trophy size={18} />, ad: 'Açılış', metin: 'Süre bitince ya da herkes cevaplayınca doğru cevap ve herkesin seçimi açılır.' },
+      ]} />
+      <h3>Puan</h3>
+      <ul>
+        <li>Çoktan seçmeli doğru cevap: <b>100</b> + hızlı cevaba en çok <b>50</b>.</li>
+        <li>Her 5. soru <b>sayısaldır</b>: en yakın tahmin <b>100</b> (tam isabet <b>+50</b>), ikinci en yakın <b>50</b> (3+ oyuncuda). Eşit uzaklıkta önce cevaplayan öndedir.</li>
+        <li>Sorular bitince en çok puanı alan kazanır.</li>
+      </ul>
+      <h3>Kısayollar</h3>
+      <ul><li>Klavyede <b>1–4</b> ya da <b>A–D</b> şık seçer. “Şıkkı onaylayarak gönder” ayarı açıksa önce seçer, sonra <b>Enter</b> ile gönderirsin.</li></ul>
     </article>
   );
 }

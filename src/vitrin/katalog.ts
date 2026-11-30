@@ -48,7 +48,7 @@ export const OYUNLAR: OyunKarti[] = [
   yakinda('hikaye', 'Ortak Hikâye', 'birlikte', '#a7c957', '3–8 kişi', 'Sırayla birer cümle; herkesin gizli kelimesi var. Hikâye kopmadan hepsini yerleştirin.', ['Ortak']),
   /* ---- bilgi ve strateji ---- */
   yakinda('haritahakimi', 'Harita Hâkimi', 'zeka', '#0077b6', '2–6 kişi', 'Bilgi sorusuyla bölge kap, komşuna saldır, kaleni koru. Haritanın en büyük parçası kimin olacak?', ['Bil ve fethet', 'Takım']),
-  yakinda('bilgiduello', 'Bilgi Düellosu', 'zeka', '#5cc8f2', '2–10 kişi', 'Hızlı genel kültür turları; en hızlı doğru en çok puanı alır.'),
+  oyna('bilgi', 'zeka', '#0077b6', '5–10 dk', ['Yeni', 'Botla da']),
   yakinda('kelime', 'Kelime Avı', 'zeka', '#2a9d8f', '2–6 kişi', 'Harf ızgarasında süre bitmeden en çok kelimeyi bul.'),
   yakinda('kelimezinciri', 'Kelime Zinciri', 'zeka', '#48cae4', '2–8 kişi', 'Son harfle yeni kelime, her tur süre kısalır; tekrar eden ya da duran elenir.'),
   yakinda('sayi', 'Sayı Bulmaca', 'zeka', '#5cc8f2', '2 kişi', 'Rakibin gizli sayısını artı-eksi ipuçlarıyla bul.'),
@@ -78,4 +78,4 @@ export const OYUNLAR: OyunKarti[] = [
 ];
 
 export const oyunBul = (id: string) => OYUNLAR.find((o) => o.id === id);
-export const ONE_CIKAN: OyunTur[] = ['cizbil', 'tabu', 'yedili', 'uno', 'yuzbir', 'go'];
+export const ONE_CIKAN: OyunTur[] = ['bilgi', 'cizbil', 'tabu', 'yedili', 'uno', 'yuzbir', 'go'];

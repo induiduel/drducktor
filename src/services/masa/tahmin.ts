@@ -16,7 +16,7 @@ const kopya = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 export function hamleTahmini(oda: OdaGorunum, h: Hamle): OdaGorunum | null {
   const g = oda.oyun;
-  if (!g || g.tur === 'tabu' || g.tur === 'cizbil' || oda.asama !== 'oyun' || oda.durdu || oda.izliyor || g.bitti || g.sira !== oda.ben) return null;
+  if (!g || g.tur === 'tabu' || g.tur === 'cizbil' || g.tur === 'bilgi' || oda.asama !== 'oyun' || oda.durdu || oda.izliyor || g.bitti || g.sira !== oda.ben) return null;
   const ben = oda.ben;
   try {
     const oyun = tahmin(g as any, h as any, ben);

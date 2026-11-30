@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -234,6 +234,14 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           <path d="M75 10V30" stroke="#2563eb" strokeWidth="5" strokeLinecap="round" fill="none" />
           <line x1="40" x2="92" y1="42" y2="42" stroke="#1d2b2a" strokeDasharray="4 3" opacity=".5" />
           <rect x="96" y="48" width="26" height="26" rx="6" fill="#fffaf0" stroke="#c9bfa6" strokeWidth="2" /><circle cx="103" cy="55" r="2.6" /><circle cx="115" cy="67" r="2.6" /><circle cx="109" cy="61" r="2.6" />
+        </g>
+      )}
+      {tur === 'bilgi' && (
+        <g>
+          {[0, 1, 2, 3].map((i) => <rect key={i} x={24 + (i % 2) * 44} y={26 + Math.floor(i / 2) * 26} width="40" height="20" rx="6" fill={i === 2 ? '#22c55e' : '#fffaf0'} stroke={i === 2 ? '#15803d' : '#d9cba8'} strokeWidth="2" />)}
+          <rect x="24" y="4" width="84" height="18" rx="6" fill="#0077b6" />
+          <text x="66" y="17" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff" fontFamily="inherit">?</text>
+          <path d="M38 62l4 4 8-8" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
         </g>
       )}
       {tur === 'cizbil' && (
