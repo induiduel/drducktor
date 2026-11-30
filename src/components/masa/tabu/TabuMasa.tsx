@@ -1,0 +1,200 @@
+/**
+ * Tabu masası. Rol görünümleri: anlatıcı (kart + ipucu/pas/doğru), tahminci (ipuçları + tahmin kutusu),
+ * gözcü (kart + TABU düğmesi), izleyici. Kurallar motor/tabu.ts; süre sunucu saatine göre sayılır.
+ */
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, Hand, Megaphone, Send, SkipForward, Timer } from 'lucide-react';
+import type { OdaGorunum, TabuGorunum, Takim } from '../../../services/masa/tipler';
+import { masa } from '../../../services/masa/istemci';
+import { azHareket, sesCal, titret } from '../ortak';
+import { sadeAd } from '../kabukOrtak';
+import { useOyunTema } from '../../../temalar/tema';
+import '../../../styles/masa/tabu.css';
+import '../../../styles/temalar/tabu.css';
+
+export default function TabuMasa({ oda }: { oda: OdaGorunum }) {
+  const g = oda.oyun?.tur === 'tabu' ? (oda.oyun as TabuGorunum) : null;
+  if (!g) return null;
+  return <Masa oda={oda} g={g} />;
+}
+
+function useKalan(bitis: number | null) {
+  const [simdi, setSimdi] = useState(() => masa.sunucuSaat());
+  useEffect(() => {
+    if (bitis == null) return;
+    const t = setInterval(() => setSimdi(masa.sunucuSaat()), 250);
+    return () => clearInterval(t);
+  }, [bitis]);
+  return bitis == null ? null : Math.max(0, Math.ceil((bitis - simdi) / 1000));
+}
+
+function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
+  const ad = useMemo(() => Object.fromEntries(oda.oyuncular.map((o) => [o.id, sadeAd(o.ad)])), [oda.oyuncular]);
+  const kalan = useKalan(g.asama === 'anlat' ? g.bitis : null);
+  const [isik, setIsik] = useState<{ t: 'dogru' | 'tabu' | 'pas'; kelime: string; neden?: string; k: number } | null>(null);
+  const tema = useOyunTema('tabu');
+  const benimTakim: Takim | null = g.takimlar.A.includes(oda.ben) ? 'A' : g.takimlar.B.includes(oda.ben) ? 'B' : null;
+
+  useEffect(() => masa.olayDinle((olaylar) => {
+    for (const o of olaylar) {
+      if (o.t === 'dogru' || o.t === 'tabu' || o.t === 'pas') {
+        setIsik({ t: o.t, kelime: String(o.kelime || ''), neden: o.neden as string | undefined, k: Date.now() });
+        sesCal(o.t === 'dogru' ? 'kazan' : o.t === 'tabu' ? 'ceza' : 'cek');
+        if (o.t !== 'pas') titret(o.t === 'tabu' ? [30, 40, 30] : 15);
+      } else if (o.t === 'turBasladi') sesCal('dagit');
+      else if (o.t === 'turBitti') sesCal('sira');
+    }
+  }), []);
+  useEffect(() => { if (!isik) return; const t = setTimeout(() => setIsik(null), 1600); return () => clearTimeout(t); }, [isik]);
+  // son 5 saniye tıkırtısı
+  useEffect(() => { if (kalan != null && kalan > 0 && kalan <= 5) sesCal('tas'); }, [kalan]);
+
+  return (
+    <div className={`tb tb-rol-${g.rol}`} data-takim={g.siraTakim} data-tema={tema}>
+      <header className="tb-skor">
+        <TakimKutu t="A" g={g} ad={ad} ben={benimTakim === 'A'} />
+        <div className="tb-orta">
+          <small>Tur {Math.min(g.tur_, g.turSayisi)}/{g.turSayisi}</small>
+          {g.asama === 'anlat' && kalan != null ? <Sayac kalan={kalan} sure={g.sure} /> : <span className="tb-vs">–</span>}
+        </div>
+        <TakimKutu t="B" g={g} ad={ad} ben={benimTakim === 'B'} />
+      </header>
+
+      <main className="tb-sahne">
+        {g.asama === 'hazir' ? <Hazir g={g} ad={ad} oda={oda} /> : (
+          <>
+            <Kart g={g} />
+            <AnimatePresence>
+              {isik && (
+                <motion.div key={isik.k} className={`tb-isik is-${isik.t}`} initial={azHareket() ? false : { scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}>
+                  <b>{isik.t === 'dogru' ? '+1 Doğru!' : isik.t === 'tabu' ? '−1 TABU!' : 'Pas'}</b>
+                  <span>{isik.kelime}{isik.neden ? ` · ${isik.neden}` : ''}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <Akis g={g} ad={ad} />
+          </>
+        )}
+      </main>
+
+      {g.asama === 'anlat' && <Eylemler g={g} />}
+      <Gecmis g={g} ad={ad} />
+    </div>
+  );
+}
+
+function TakimKutu({ t, g, ad, ben }: { t: Takim; g: TabuGorunum; ad: Record<string, string>; ben: boolean }) {
+  const sirada = g.siraTakim === t && g.asama !== 'bitti';
+  return (
+    <div className={`tb-takim is-${t}${sirada ? ' is-sirada' : ''}`}>
+      <span className="tb-takim-bas"><i>{t}</i>{ben ? 'Takımın' : `${t} takımı`}</span>
+      <b className="tb-puan">{g.puan[t]}</b>
+      <span className="tb-uyeler">{g.takimlar[t].map((id) => <span key={id} className={id === g.anlatici && sirada ? 'is-anlatici' : ''}>{id === g.anlatici && sirada && <Megaphone size={11} />}{ad[id] || '?'}</span>)}</span>
+    </div>
+  );
+}
+
+function Sayac({ kalan, sure }: { kalan: number; sure: number }) {
+  const r = 22, c = 2 * Math.PI * r, oran = Math.max(0, Math.min(1, kalan / sure));
+  return (
+    <div className={`tb-sayac${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}>
+      <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r={r} className="tb-sayac-iz" /><circle cx="26" cy="26" r={r} className="tb-sayac-dolu" strokeDasharray={c} strokeDashoffset={c * (1 - oran)} /></svg>
+      <b>{kalan}</b>
+    </div>
+  );
+}
+
+function Hazir({ g, ad, oda }: { g: TabuGorunum; ad: Record<string, string>; oda: OdaGorunum }) {
+  const ben = g.anlatici === oda.ben;
+  return (
+    <div className="tb-hazir">
+      <span className={`tb-rozet is-${g.siraTakim}`}>{g.siraTakim} takımı anlatıyor</span>
+      <h2>{ben ? 'Sıra sende, anlatıcı sensin!' : <>Anlatıcı: <b>{ad[g.anlatici]}</b></>}</h2>
+      <p>{ben ? (g.kip === 'yazili' ? 'Kartı göreceksin. İpucu yaz; kelimeyi ya da yasak kelimeleri yazarsan Tabu sayılır.' : 'Kartı göreceksin. Sesli anlat, takımın bilince “Doğru” bas.')
+        : g.rol === 'tahminci' ? 'Takım arkadaşın anlatacak; tahminlerini yaz, ilk doğru tahmin puan getirir.'
+        : g.rol === 'gozcu' ? 'Karşı takım anlatacak. Kartı sen de göreceksin; yasak kelime geçerse TABU bas!' : 'İzliyorsun.'}</p>
+      {ben && <button type="button" className="mk-dugme is-ana is-buyuk" onClick={() => masa.hamle({ t: 'basla' })}><Timer size={20} /> Başla ({g.sure} sn)</button>}
+    </div>
+  );
+}
+
+function Kart({ g }: { g: TabuGorunum }) {
+  if (!g.kart) {
+    return (
+      <div className="tb-kart is-kapali" aria-label="Kart gizli">
+        <span>?</span><small>{g.rol === 'tahminci' ? 'Kelimeyi tahmin et' : 'Kart anlatıcıda'}</small>
+      </div>
+    );
+  }
+  const [kelime, ...yasak] = g.kart;
+  return (
+    <motion.div key={g.kartNo} className="tb-kart" initial={azHareket() ? false : { rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: .3 }}>
+      <div className="tb-kart-bas">{kelime}</div>
+      <ul>{yasak.map((y) => <li key={y}>{y}</li>)}</ul>
+    </motion.div>
+  );
+}
+
+function Akis({ g, ad }: { g: TabuGorunum; ad: Record<string, string> }) {
+  const son = useRef<HTMLDivElement>(null);
+  useEffect(() => { son.current?.scrollTo({ top: son.current.scrollHeight }); }, [g.ipuclari.length, g.tahminler.length]);
+  if (!g.ipuclari.length && !g.tahminler.length) return null;
+  return (
+    <div className="tb-akis" ref={son} aria-live="polite">
+      {!!g.ipuclari.length && <div className="tb-ipuclari">{g.ipuclari.map((m, i) => <span key={i} className="tb-ipucu"><Megaphone size={12} /> {m}</span>)}</div>}
+      {!!g.tahminler.length && <div className="tb-tahminler">{g.tahminler.map((m, i) => <span key={i} className={m.dogru ? 'is-dogru' : ''}><b>{ad[m.o]}:</b> {m.metin}</span>)}</div>}
+    </div>
+  );
+}
+
+function Eylemler({ g }: { g: TabuGorunum }) {
+  const [metin, setMetin] = useState('');
+  const giris = useRef<HTMLInputElement>(null);
+  useEffect(() => { setMetin(''); }, [g.kartNo]);
+  const yazar = (g.rol === 'anlatici' && g.kip === 'yazili') || g.rol === 'tahminci';
+  const gonder = (e: React.FormEvent) => {
+    e.preventDefault();
+    const m = metin.trim();
+    if (!m) return;
+    masa.hamle(g.rol === 'anlatici' ? { t: 'ipucu', metin: m } : { t: 'tahmin', metin: m, kartNo: g.kartNo });
+    setMetin('');
+    giris.current?.focus();
+  };
+  return (
+    <footer className="tb-eylem">
+      {yazar && (
+        <form className="tb-yaz" onSubmit={gonder}>
+          <input ref={giris} className="mk-giris" value={metin} maxLength={g.rol === 'anlatici' ? 80 : 40} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="send"
+            placeholder={g.rol === 'anlatici' ? 'İpucu yaz (yasak kelime yok!)' : 'Tahminini yaz'} aria-label={g.rol === 'anlatici' ? 'İpucu' : 'Tahmin'} onChange={(e) => setMetin(e.target.value)} />
+          <button type="submit" className="mk-dugme is-ana" disabled={!metin.trim()} aria-label="Gönder"><Send size={18} /></button>
+        </form>
+      )}
+      {g.rol === 'anlatici' && (
+        <div className="tb-dugmeler">
+          <button type="button" className="mk-dugme is-acik" disabled={g.pasKalan <= 0} onClick={() => masa.hamle({ t: 'pas' })}><SkipForward size={18} /> Pas ({g.pasKalan})</button>
+          {g.kip === 'sesli' && <button type="button" className="mk-dugme is-ana" onClick={() => masa.hamle({ t: 'dogru' })}><Check size={18} /> Doğru</button>}
+        </div>
+      )}
+      {g.rol === 'gozcu' && (
+        <button type="button" className="tb-tabu-dugme" disabled={g.tabuBasildi} onClick={() => masa.hamle({ t: 'tabu', kartNo: g.kartNo })}>
+          <Hand size={22} /> TABU!
+        </button>
+      )}
+      {g.rol === 'gozcu' && g.kip === 'yazili' && <small className="tb-not">Yazılı kipte yasak kelime kendiliğinden yakalanır; anlamı aynı bir hile görürsen yine bas.</small>}
+    </footer>
+  );
+}
+
+function Gecmis({ g, ad }: { g: TabuGorunum; ad: Record<string, string> }) {
+  if (!g.gecmis.length) return null;
+  return (
+    <ol className="tb-gecmis" aria-label="Son kartlar">
+      {g.gecmis.slice().reverse().map((x, i) => (
+        <li key={i} className={`is-${x.sonuc}`} title={x.o ? `${ad[x.o] || ''}${x.neden ? ` · ${x.neden}` : ''}` : undefined}>
+          {x.sonuc === 'dogru' ? '✓' : x.sonuc === 'tabu' ? '✗' : '↷'} {x.kelime}
+        </li>
+      ))}
+    </ol>
+  );
+}

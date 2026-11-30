@@ -1,0 +1,105 @@
+/** Oyun kurulumu: biçim (arkadaş/bot), bot sayısı, el, mod, zorluk, tahta ayarı. Oyun sayfasında gömülü çizilir. */
+import { useEffect, useState } from 'react';
+import { BookOpen, Bot, Users } from 'lucide-react';
+import { EL_SECENEK, unoModTanim, unoOyuncuUygun, type OdaAyar, type OyunTur, type UnoMod } from '../../services/masa/tipler';
+import { TahtaAyar, tahtaMi } from './tahta/ortak';
+import { OyunModu, UnoModu } from './ModSecici';
+import TabuAyar from './tabu/TabuAyar';
+import type { KuralSekme } from './MasaKurallar';
+import { profilOku } from '../../services/auth';
+import { ayarKaydet } from '../../hesap/depo';
+import '../../styles/masa/lobi.css';
+
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0 };
+const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
+
+interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14 }
+
+export type KurFn = (tur: OyunTur, botSayisi: number, ayar?: Partial<OdaAyar>) => void;
+
+export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
+  tur: OyunTur; kur: KurFn; kurallarAc: (s?: KuralSekme) => void; bekle?: boolean; ilkKip?: 'arkadas' | 'bot';
+}) {
+  // Hesapta saklanan son seçim (ayarlar.oyun[tur]) varsayılanların yerine geçer
+  const son = ((profilOku()?.ayarlar?.oyun as Record<string, Partial<Secim>> | undefined)?.[tur]) || {};
+  const [kip, setKip] = useState<'arkadas' | 'bot'>(ilkKip || son.kip || (tahtaMi(tur) ? 'bot' : 'arkadas'));
+  const [botN, setBotN] = useState(BOT_SECENEK[tur].includes(son.botN as number) ? son.botN! : BOT_VARSAYILAN[tur]);
+  const [elN, setElN] = useState<number>((EL_SECENEK as readonly number[]).includes(son.elN as number) ? son.elN! : 3);
+  const [tahtaAyar, setTahtaAyar] = useState<Partial<OdaAyar>>(son.tahta || {});
+  const [asistan, setAsistan] = useState(son.asistan ?? true);
+  const [unoMod, setUnoMod] = useState<UnoMod>(son.unoMod || 'klasik');
+  const [tasN, setTasN] = useState<7 | 14>(son.tasN === 14 ? 14 : 7);
+  const botSecenek = botSecenekBul(tur, unoMod);
+  const botYok = !BOT_SECENEK[tur].length;
+  const [tabu, setTabu] = useState<Partial<OdaAyar>>(son.tahta || {});
+
+  // Uno: geçersiz kalan bot sayısı en yakın geçerliye çekilir (Takım: 4/6/8 toplam, Express: en çok 6)
+  useEffect(() => {
+    if (tur !== 'uno') return;
+    const s = botSecenekBul('uno', unoMod);
+    if (s.length && !s.includes(botN)) setBotN(s.reduce((en, b) => (Math.abs(b - botN) < Math.abs(en - botN) ? b : en)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unoMod, tur]);
+
+  const baslat = () => {
+    const eski = (profilOku()?.ayarlar?.oyun as Record<string, unknown>) || {};
+    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' ? tabu : tahtaAyar, asistan, unoMod, tasN } satisfies Secim } });
+    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' ? tabu : {};
+    if (botYok) { kur(tur, 0, t); return; }
+    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN } : tahtaMi(tur) ? t : undefined);
+  };
+
+  return (
+    <div className="mk mk-kurulum vt-kurulum">
+      {botYok ? (
+        <>
+          <p className="mk-alan-not">Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş, lobide takımları seç. Her takımda en az 2 kişi.</p>
+          {tur === 'tabu' && <TabuAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
+        </>
+      ) : <>
+      <div className="mk-secim" role="radiogroup" aria-label="Oyun biçimi">
+        <button type="button" role="radio" aria-checked={kip === 'bot'} className={kip === 'bot' ? 'is-on' : ''} onClick={() => setKip('bot')}>
+          <Bot size={22} /><b>Bota karşı</b><span>Botlar oturur, oyun hemen başlar.</span>
+        </button>
+        <button type="button" role="radio" aria-checked={kip === 'arkadas'} className={kip === 'arkadas' ? 'is-on' : ''} onClick={() => setKip('arkadas')}>
+          <Users size={22} /><b>Arkadaşlarla</b><span>Masa kurulur, kodu paylaşırsın. Boş koltuğa bot ekleyebilirsin.</span>
+        </button>
+      </div>
+      {kip === 'bot' ? (
+        <>
+          {botSecenek.length > 1 && <div className="mk-alan">
+            <span className="mk-alan-ad">Bot sayısı</span>
+            <div className="mk-dilim" role="radiogroup" aria-label="Bot sayısı">
+              {botSecenek.map((n) => <button key={n} type="button" role="radio" aria-checked={botN === n} className={botN === n ? 'is-on' : ''} onClick={() => setBotN(n)}>{n}</button>)}
+            </div>
+            {tur === 'uno' && botSecenek.length < BOT_SECENEK.uno.length && <small className="mk-alan-not">{unoModTanim(unoMod).cift ? `${unoModTanim(unoMod).ad} modu ikişerli takımlarla oynanır: sen ve ${botN} bot, ${(botN + 1) / 2} takım.` : `${unoModTanim(unoMod).ad} modu en çok ${unoModTanim(unoMod).enCok} oyuncuyla oynanır.`}</small>}
+            {tur === 'takim' && <small className="mk-alan-not">Takımlar eşit olsun diye bot sayısı tektir; ortağın da bot olur.</small>}
+          </div>}
+          <div className="mk-alan">
+            <span className="mk-alan-ad">Kaç el</span>
+            <div className="mk-dilim" role="radiogroup" aria-label="El sayısı">
+              {EL_SECENEK.map((n) => <button key={n} type="button" role="radio" aria-checked={elN === n} className={elN === n ? 'is-on' : ''} onClick={() => setElN(n)}>{n === 0 ? 'Bitirene dek' : n}</button>)}
+            </div>
+          </div>
+          {tur === 'uno' && <UnoModu mod={unoMod} sec={setUnoMod} kurallarAc={(m) => kurallarAc(`uno:${m}`)} />}
+          {tur === 'takim' && botN <= 3 && <div className="mk-alan">
+            <span className="mk-alan-ad">Kişi başı taş</span>
+            <div className="mk-dilim" role="radiogroup" aria-label="Kişi başı taş">
+              {([7, 14] as const).map((n) => <button key={n} type="button" role="radio" aria-checked={tasN === n} className={tasN === n ? 'is-on' : ''} onClick={() => setTasN(n)}>{n} taş</button>)}
+            </div>
+          </div>}
+          {(!tahtaMi(tur) || tur === 'go') && <OyunModu tur={tur} asistan={asistan} sec={setAsistan} />}
+        </>
+      ) : (
+        <p className="mk-alan-not">{tahtaMi(tur) ? 'Arkadaşın kodla katılır; ayarları lobide de değiştirebilirsin.' : <>El sayısını, {tur === 'uno' ? 'Uno modunu, ' : ''}zorluğu ve temayı lobide ayarlarsın.</>}</p>
+      )}
+      </>}
+      {tahtaMi(tur) && <TahtaAyar tur={tur} ayar={tahtaAyar} degistir={(a) => setTahtaAyar((x) => ({ ...x, ...a }))} />}
+      <div className="vt-kurulum-alt">
+        <button type="button" className="mk-baglanti" onClick={() => kurallarAc(tur === 'uno' && kip === 'bot' ? `uno:${unoMod}` : tur)}><BookOpen size={16} /> Kurallar</button>
+        <button type="button" className="mk-dugme is-ana is-buyuk" onClick={baslat} disabled={bekle}>{kip === 'bot' && !botYok ? 'Oyunu başlat' : 'Masayı kur'}</button>
+      </div>
+    </div>
+  );
+}

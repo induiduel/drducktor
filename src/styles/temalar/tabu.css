@@ -1,0 +1,32 @@
+/* Tabu temaları: klasik (varsayılan, tabu.css) · neon · defter. Ögeler yeniden biçimlenir: zemin, kart, sayaç, düğmeler, akış. */
+
+/* ---- Gece Kulübü (neon) ---- */
+.tb[data-tema="neon"] { --tb-a: #ff2bd6; --tb-b: #22e4ff; --tb-mor: #ff2bd6; background: radial-gradient(100% 60% at 50% 0%, #2a0f3d, #07040c 70%); border-radius: 20px; }
+.tb[data-tema="neon"] .tb-kart { background: #0b0614; color: #f5e9ff; box-shadow: 0 0 0 2px #ff2bd6, 0 0 24px #ff2bd6, 0 0 60px -10px #22e4ff; }
+.tb[data-tema="neon"] .tb-kart-bas { background: transparent; color: #fff; text-shadow: 0 0 8px #ff2bd6, 0 0 20px #ff2bd6; border-bottom: 2px solid #ff2bd6; }
+.tb[data-tema="neon"] .tb-kart li { color: #22e4ff; text-shadow: 0 0 6px rgba(34, 228, 255, .7); border-bottom-color: rgba(34, 228, 255, .25); }
+.tb[data-tema="neon"] .tb-kart.is-kapali { background: repeating-linear-gradient(45deg, #13071f 0 12px, #1d0b2e 12px 24px); box-shadow: 0 0 0 2px #22e4ff, 0 0 30px #22e4ff; }
+.tb[data-tema="neon"] .tb-kart.is-kapali span { color: #22e4ff; text-shadow: 0 0 14px #22e4ff; }
+.tb[data-tema="neon"] .tb-takim { background: rgba(10, 4, 18, .7); }
+.tb[data-tema="neon"] .tb-puan { text-shadow: 0 0 10px currentColor; }
+.tb[data-tema="neon"] .tb-sayac-dolu { stroke: #22e4ff; filter: drop-shadow(0 0 4px #22e4ff); }
+.tb[data-tema="neon"] .tb-tabu-dugme { background: #ff2bd6; box-shadow: 0 0 0 2px #fff3, 0 0 30px #ff2bd6, 0 5px 0 #a3168a; }
+.tb[data-tema="neon"] .tb-ipucu { background: rgba(255, 43, 214, .25); box-shadow: inset 0 0 0 1px #ff2bd6; }
+
+/* ---- Okul Defteri ---- */
+.tb[data-tema="defter"] { --tb-a: #d43c3c; --tb-b: #2b4c7e; --tb-mor: #2b4c7e; color: #1f2a44; border-radius: 20px;
+  background-color: #f7f3e8; background-image: linear-gradient(rgba(43, 76, 126, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(43, 76, 126, .12) 1px, transparent 1px); background-size: 22px 22px; }
+.tb[data-tema="defter"] .tb-takim { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1.5px rgba(31, 42, 68, .25); }
+.tb[data-tema="defter"] .tb-kart { background: #fffef8; color: #1f2a44; transform: rotate(-1.5deg); box-shadow: 2px 3px 0 rgba(0, 0, 0, .15), 0 0 0 1.5px #1f2a44; border-radius: 4px; }
+.tb[data-tema="defter"] .tb-kart-bas { background: none; color: #1f2a44; font-family: "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive; text-decoration: underline wavy #2b4c7e; text-underline-offset: 6px; }
+.tb[data-tema="defter"] .tb-kart li { color: #d43c3c; font-family: "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive; text-decoration: line-through 2px; border-bottom: 1px solid rgba(43, 76, 126, .25); }
+.tb[data-tema="defter"] .tb-kart.is-kapali { background: #fffef8; color: #2b4c7e; }
+.tb[data-tema="defter"] .tb-kart.is-kapali span { text-shadow: none; }
+.tb[data-tema="defter"] .tb-akis { background: rgba(255, 255, 255, .7); }
+.tb[data-tema="defter"] .tb-tahminler span { background: rgba(43, 76, 126, .1); }
+.tb[data-tema="defter"] .tb-ipucu { background: rgba(43, 76, 126, .15); }
+.tb[data-tema="defter"] .tb-sayac-iz { stroke: rgba(31, 42, 68, .15); }
+.tb[data-tema="defter"] .tb-sayac-dolu { stroke: #2b4c7e; }
+.tb[data-tema="defter"] .tb-gecmis li { background: rgba(43, 76, 126, .1); }
+.tb[data-tema="defter"] .tb-uyeler .is-anlatici { color: #d43c3c; }
+.tb[data-tema="defter"] .tb-hazir p, .tb[data-tema="defter"] .tb-not { opacity: .8; }

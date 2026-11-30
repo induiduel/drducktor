@@ -1,0 +1,58 @@
+/**
+ * Oyun platformu sunucusu: statik dosyalar (üretim) / Vite ara katmanı (geliştirme) + REST + WebSocket.
+ * Oyun mantığı src/services/masa/ altında; bu dosya yalnız köprüleri kurar.
+ */
+import 'dotenv/config';
+import path from 'path';
+import http from 'http';
+import express from 'express';
+import compression from 'compression';
+import { masaSunucu } from '../src/services/masa/sunucu';
+import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
+import { pgBaslat, pgHazir } from '../src/services/pgDb';
+
+const KOK = process.cwd();
+const PORT = Number(process.env.PORT || 5180);
+const uretim = process.env.NODE_ENV === 'production';
+
+const app = express();
+app.disable('x-powered-by');
+app.use(compression());
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '32kb' }));
+
+/* ---------- hesap, arkadaş, bildirim (sunucu/hesap.ts) ---------- */
+hesapYollari(app);
+app.get('/api/saglik', (_req, res) => { res.json({ ok: true, pg: pgHazir, surum: process.env.npm_package_version || 'dev' }); });
+
+masaSunucu.registerRoutes(app);
+
+/* ---------- arayüz ---------- */
+const sunucu = http.createServer(app);
+
+async function basla() {
+  await pgBaslat();
+  if (uretim) {
+    const dist = path.join(KOK, 'dist');
+    app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
+    app.use(express.static(dist, { maxAge: '1h', index: false }));
+    app.get(/^(?!\/api\/).*/, (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(dist, 'index.html')); });
+  } else {
+    const { createServer } = await import('vite');
+    const vite = await createServer({ server: { middlewareMode: true, hmr: { server: sunucu } }, appType: 'spa' });
+    app.use(vite.middlewares);
+  }
+  masaSunucu.initialize(sunucu, {
+    rootDir: KOK,
+    isPgOnline: () => pgHazir,
+    kisiKimlik: kimlikUret,
+    kisiAd: adAl,
+    uidBul,
+    arkadasMi,
+    gorundu,
+    // Uygulama içi bildirim (nabızla gelir). Web Push / FCM: docs/YOL_HARITASI.md §Bildirim
+    notifyStudent: (h, n) => { if (h.uid) bildirimYaz(h.uid, n); },
+  });
+  sunucu.listen(PORT, () => console.log(`🎲 Sunucu: http://localhost:${PORT}  (${uretim ? 'üretim' : 'geliştirme'})`));
+}
+void basla();

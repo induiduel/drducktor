@@ -1,0 +1,47 @@
+// Uçtan uca Tabu sınaması: 4 hesap, tek masa, takım seçimi, bir tur oynanır. node scripts/tabu-uctan.mjs [port]
+import WebSocket from 'ws';
+const PORT = process.argv[2] || 5180, KOK = `http://localhost:${PORT}`;
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+const oyuncu = async (ad) => {
+  const r = await fetch(`${KOK}/api/hesap/oturum`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ad }) });
+  const { jeton } = await r.json();
+  const ws = new WebSocket(`ws://localhost:${PORT}/api/masa/ws`);
+  const o = { ad, ws, oda: null, hatalar: [], olaylar: [] };
+  ws.on('message', (m) => { const v = JSON.parse(m); if (v.t === 'durum') { o.oda = v.oda; o.olaylar.push(...v.olaylar); } if (v.t === 'hata') o.hatalar.push(v.mesaj); if (v.t === 'girdi') o.ben = v.ben; });
+  await new Promise((r) => ws.on('open', r));
+  o.yolla = (x) => ws.send(JSON.stringify(x));
+  o.yolla({ t: 'gir', jeton, ad });
+  await bekle(150);
+  return o;
+};
+const [a, b, c, d] = await Promise.all(['Ada', 'Bora', 'Cem', 'Deniz'].map(oyuncu));
+a.yolla({ t: 'kur', tur: 'tabu', ayar: { tabuKip: 'yazili', tabuSure: 60, tabuTur: 2 } }); await bekle(200);
+const kod = a.oda.kod; console.log('masa', kod);
+for (const o of [b, c, d]) o.yolla({ t: 'katil', kod }); await bekle(300);
+// takımlar: Ada+Cem = A, Bora+Deniz = B
+a.yolla({ t: 'takim', takim: 'A', hedef: a.ben }); a.yolla({ t: 'takim', takim: 'A', hedef: c.ben });
+a.yolla({ t: 'takim', takim: 'B', hedef: b.ben }); a.yolla({ t: 'takim', takim: 'B', hedef: d.ben }); await bekle(200);
+console.log('takımlar', a.oda.oyuncular.map((x) => `${x.ad}:${x.takim}`).join(' '));
+a.yolla({ t: 'baslat' }); await bekle(300);
+const hepsi = [a, b, c, d], kim = (id) => hepsi.find((o) => o.ben === id);
+let g = a.oda.oyun; console.log('aşama', a.oda.asama, g.asama, 'anlatıcı', kim(g.anlatici).ad, 'takım', g.siraTakim);
+const anlatan = kim(g.anlatici); anlatan.yolla({ t: 'hamle', h: { t: 'basla' } }); await bekle(250);
+const ga = anlatan.oda.oyun; const ortak = hepsi.find((o) => o !== anlatan && ga.takimlar[ga.siraTakim].includes(o.ben));
+const rakip = hepsi.find((o) => !ga.takimlar[ga.siraTakim].includes(o.ben));
+console.log('anlatıcı kartı görür:', !!ga.kart, '| ortak görür:', !!ortak.oda.oyun.kart, '| rakip görür:', !!rakip.oda.oyun.kart);
+const [kelime, yasak1] = ga.kart;
+anlatan.yolla({ t: 'hamle', h: { t: 'ipucu', metin: 'sıcak ve sevilen bir şey' } }); await bekle(150);
+console.log('ortak ipuçlarını görür:', ortak.oda.oyun.ipuclari);
+ortak.yolla({ t: 'hamle', h: { t: 'tahmin', metin: 'yanlış', kartNo: ortak.oda.oyun.kartNo } }); await bekle(150);
+ortak.yolla({ t: 'hamle', h: { t: 'tahmin', metin: kelime, kartNo: ortak.oda.oyun.kartNo } }); await bekle(150);
+console.log('doğru sonrası puan', anlatan.oda.oyun.puan);
+const kart2 = anlatan.oda.oyun.kart; anlatan.yolla({ t: 'hamle', h: { t: 'ipucu', metin: `aklıma ${kart2[1]} geliyor` } }); await bekle(150);
+console.log('yasaklı ipucu sonrası puan', anlatan.oda.oyun.puan, 'son', anlatan.oda.oyun.gecmis.at(-1));
+rakip.yolla({ t: 'hamle', h: { t: 'tabu', kartNo: rakip.oda.oyun.kartNo } }); await bekle(150);
+console.log('rakip TABU sonrası puan', anlatan.oda.oyun.puan);
+ortak.yolla({ t: 'hamle', h: { t: 'tabu' } }); await bekle(150);
+console.log('ortağın Tabu denemesi hata verdi:', ortak.hatalar.at(-1));
+const hatalar = hepsi.flatMap((o) => o.hatalar.map((h) => `${o.ad}: ${h}`)).filter((h) => !h.includes('karşı takım'));
+console.log('beklenmeyen hatalar:', hatalar.length ? hatalar : 'yok');
+hepsi.forEach((o) => o.ws.close());
+process.exit(hatalar.length ? 1 : 0);

@@ -1,0 +1,13 @@
+:root {
+  --zemin: #14231c; --zemin-2: #1c3026; --yazi: #f4efe3; --yazi-2: #c9bfa6; --vurgu: #e8b04a; --cizgi: rgba(244,239,227,.12);
+  color-scheme: dark;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--zemin); color: var(--yazi); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+.site { min-height: 100dvh; display: flex; flex-direction: column; }
+.site-ust { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; background: color-mix(in srgb, var(--zemin) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--cizgi); }
+.site-marka { display: inline-flex; align-items: center; gap: 10px; color: var(--yazi); text-decoration: none; font-weight: 700; letter-spacing: .2px; }
+.site-icerik { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 16px; }
+@media (max-width: 640px) { .site-icerik { padding: 12px; } }

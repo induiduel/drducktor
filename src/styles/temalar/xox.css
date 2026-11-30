@@ -1,0 +1,9 @@
+/* XOX temaları: kâğıt (varsayılan) · kara tahta · neon */
+.tm-xox[data-tema="karatahta"] { --xox-x: #f5f5f0; --xox-o: #ffd166; --xox-cizgi: #f5f5f0; --xox-cizgi-op: .7; --xox-kazan: #ff8fab; background: radial-gradient(120% 90% at 50% 30%, #6b4a2b, #3b2a1a); }
+.tm-xox[data-tema="karatahta"] .tm-xox-kagit { fill: #1f3d33; stroke: #8a5a34; stroke-width: 10; }
+.tm-xox[data-tema="karatahta"] .tm-xox-tahta path, .tm-xox[data-tema="karatahta"] .tm-xox-tahta line { filter: url(#none); stroke-dasharray: 22 2 9 1; }
+.tm-xox[data-tema="neon"] { --xox-x: #ff2bd6; --xox-o: #22e4ff; --xox-cizgi: #8b5cf6; --xox-cizgi-op: .9; --xox-kazan: #fff; background: radial-gradient(120% 90% at 50% 30%, #1a1030, #05040a); }
+.tm-xox[data-tema="neon"] .tm-xox-kagit { fill: #07070d; stroke: #8b5cf6; stroke-opacity: .5; stroke-width: 3; }
+.tm-xox[data-tema="neon"] .tm-xox-tahta g path, .tm-xox[data-tema="neon"] .tm-xox-tahta path { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor); }
+.tm-xox[data-tema="neon"] .tm-xox-tahta g[stroke] { color: #8b5cf6; }
+@media (prefers-reduced-motion: reduce) { .tm-xox[data-tema] * { filter: none !important; } }

@@ -1,0 +1,259 @@
+/**
+ * Tabu — saf kural motoru (4–10 oyuncu, iki takım).
+ *
+ * Akış: sıradaki takımın anlatıcısı "Başla" der → süre (60/90/120 sn) işler. Anlatıcı kartın kelimesini yasak kelimeleri
+ * kullanmadan anlatır; takım arkadaşları tahmin yazar. Doğru tahmin +1, Tabu −1, pas (tur başına sınırlı) 0.
+ * Süre bitince sıra öbür takıma geçer; her takım `tabuTur` kez anlatınca el biter, çok puanlı takım kazanır.
+ *
+ * Kipler:
+ *  - yazili: anlatıcı ipucunu yazar; ipucu kelimeyi ya da yasaklardan birini (kök eşleşmesiyle) içerirse kendiliğinden TABU.
+ *  - sesli:  anlatıcı sesli anlatır (aynı oda / sesli arama); karşı takım "Tabu!" basar, anlatıcı doğru bilineni işaretler.
+ *    Tahminler her iki kipte de yazılabilir ve kendiliğinden denetlenir.
+ * Kartı anlatıcı ve karşı takım (gözcüler) görür; anlatıcının takım arkadaşları görmez.
+ * Botlar anlatamaz: bot anlatıcıya sıra gelirse turu atlar; bot tahmin etmez.
+ */
+import type { ElSonuc, Motor, Olay, Rng, Takim, TabuGorunum, TabuHamle, TabuKip } from '../tipler';
+import { TABU_KARTLAR } from './tabuKelime';
+
+const TAHMIN_MAKS = 12;
+const IPUCU_MAKS = 12;
+
+export interface TabuDurum {
+  tur: 'tabu';
+  elNo: number;
+  kip: TabuKip;
+  sure: number;
+  turSayisi: number;
+  pasHak: number;
+  takimlar: Record<Takim, string[]>;
+  /** Takım başına sıradaki anlatıcı sırası */
+  anlaticiSira: Record<Takim, number>;
+  siraTakim: Takim;
+  /** Tamamlanan anlatım sayısı (iki takım toplamı) */
+  tamam: number;
+  asama: 'hazir' | 'anlat' | 'bitti';
+  deste: number[];
+  kart: number | null;
+  kartNo: number;
+  pasKalan: number;
+  bitis: number | null;
+  puan: Record<Takim, number>;
+  turPuan: number;
+  ipuclari: { metin: string }[];
+  tahminler: { o: string; metin: string; dogru?: boolean }[];
+  gecmis: { kart: number; sonuc: 'dogru' | 'pas' | 'tabu'; o?: string; neden?: string }[];
+  /** Bu kartta Tabu zaten basıldı (çift ceza olmasın) */
+  tabuKart: number;
+  sonuc: ElSonuc | null;
+}
+
+/* ------------------------------------------------------------------ metin ------------------------------------------------------------------ */
+
+export const normal = (s: string) => s.toLocaleLowerCase('tr-TR')
+  .replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u')
+  .replace(/[^a-zçğıöşü0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const bitisik = (s: string) => normal(s).replace(/\s/g, '');
+/** Kök: Türkçe ekleri yakalamak için ilk 5 harf (kısa kelimede tamamı) */
+const kok = (k: string) => (k.length <= 5 ? k : k.slice(0, Math.max(5, Math.ceil(k.length * 0.6))));
+
+/** İpucu yasaklı mı: kelimenin ya da yasakların kökü ipucundaki bir sözcüğün başında geçiyorsa */
+export function yasakBul(ipucu: string, kelime: string, yasak: readonly string[]): string | null {
+  const sozcukler = normal(ipucu).split(' ');
+  const bitik = bitisik(ipucu);
+  for (const hedef of [kelime, ...yasak]) {
+    const parca = normal(hedef).split(' ');
+    if (parca.length > 1) { if (bitik.includes(parca.join(''))) return hedef; continue; }
+    const k = kok(parca[0]);
+    if (k.length >= 3 && sozcukler.some((s) => s.startsWith(k))) return hedef;
+    if (k.length < 3 && sozcukler.includes(parca[0])) return hedef;
+  }
+  return null;
+}
+
+/** Tahmin doğru mu: büyük-küçük, boşluk ve şapka farkı yok; çekim eki (en çok 3 harf) hoş görülür */
+export function tahminDogru(tahmin: string, kelime: string): boolean {
+  const t = bitisik(tahmin), k = bitisik(kelime);
+  if (!t || !k) return false;
+  return t === k || (t.startsWith(k) && t.length - k.length <= 3 && k.length >= 4);
+}
+
+/* ------------------------------------------------------------------ yardımcılar ------------------------------------------------------------------ */
+
+const karistir = (n: number, rng: Rng) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const anlatici = (d: TabuDurum) => { const l = d.takimlar[d.siraTakim]; return l[d.anlaticiSira[d.siraTakim] % l.length]; };
+const takimi = (d: TabuDurum, o: string): Takim | null => (d.takimlar.A.includes(o) ? 'A' : d.takimlar.B.includes(o) ? 'B' : null);
+const kopya = (d: TabuDurum): TabuDurum => JSON.parse(JSON.stringify(d));
+
+function kartCek(d: TabuDurum, rng: Rng) {
+  if (!d.deste.length) d.deste = karistir(TABU_KARTLAR.length, rng);
+  d.kart = d.deste.pop()!;
+  d.kartNo++;
+  d.ipuclari = [];
+  d.tahminler = [];
+}
+
+function kartBitir(d: TabuDurum, sonuc: 'dogru' | 'pas' | 'tabu', rng: Rng, o?: string, neden?: string): Olay[] {
+  const kart = d.kart!;
+  const deger = sonuc === 'dogru' ? 1 : sonuc === 'tabu' ? -1 : 0;
+  d.puan[d.siraTakim] += deger;
+  d.turPuan += deger;
+  d.gecmis.push({ kart, sonuc, o, neden });
+  kartCek(d, rng);
+  return [{ t: sonuc, o, kelime: TABU_KARTLAR[kart][0], neden, takim: d.siraTakim }];
+}
+
+function turBitir(d: TabuDurum): Olay[] {
+  const olaylar: Olay[] = [{ t: 'turBitti', takim: d.siraTakim, puan: d.turPuan }];
+  d.anlaticiSira[d.siraTakim]++;
+  d.tamam++;
+  d.siraTakim = d.siraTakim === 'A' ? 'B' : 'A';
+  d.asama = 'hazir'; d.kart = null; d.bitis = null; d.ipuclari = []; d.tahminler = []; d.turPuan = 0; d.pasKalan = d.pasHak;
+  if (d.tamam >= d.turSayisi * 2) {
+    d.asama = 'bitti';
+    const { A, B } = d.puan;
+    const kazanan: Takim | null = A === B ? null : A > B ? 'A' : 'B';
+    const hepsi = [...d.takimlar.A, ...d.takimlar.B];
+    d.sonuc = {
+      neden: kazanan ? 'bitti' : 'berabere',
+      kazananlar: kazanan ? d.takimlar[kazanan] : [],
+      kazananTakim: kazanan || undefined,
+      satirlar: hepsi.map((id) => {
+        const t = takimi(d, id)!;
+        return { id, puan: t === kazanan ? 1 : 0, kalan: 0, kazandi: t === kazanan, cezalar: [], aciklama: `A ${A} – B ${B}` };
+      }),
+    };
+    olaylar.push({ t: 'elBitti' });
+  }
+  return olaylar;
+}
+
+/* ------------------------------------------------------------------ motor ------------------------------------------------------------------ */
+
+export const tabuMotor: Motor = {
+  tur: 'tabu',
+  min: 4,
+  max: 10,
+
+  elBaslat({ oyuncular, elNo, rng, ayar }) {
+    const A = oyuncular.filter((o) => o.takim === 'A').map((o) => o.id);
+    const B = oyuncular.filter((o) => o.takim !== 'A').map((o) => o.id);
+    const d: TabuDurum = {
+      tur: 'tabu', elNo,
+      kip: ayar?.tabuKip === 'sesli' ? 'sesli' : 'yazili',
+      sure: [60, 90, 120].includes(Number(ayar?.tabuSure)) ? Number(ayar!.tabuSure) : 60,
+      turSayisi: [2, 3, 4, 5].includes(Number(ayar?.tabuTur)) ? Number(ayar!.tabuTur) : 3,
+      pasHak: 3,
+      takimlar: { A, B },
+      anlaticiSira: { A: Math.floor(rng() * Math.max(1, A.length)), B: Math.floor(rng() * Math.max(1, B.length)) },
+      siraTakim: elNo % 2 === 1 ? 'A' : 'B',
+      tamam: 0, asama: 'hazir', deste: karistir(TABU_KARTLAR.length, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null,
+      puan: { A: 0, B: 0 }, turPuan: 0, ipuclari: [], tahminler: [], gecmis: [], tabuKart: -1, sonuc: null,
+    };
+    return d;
+  },
+
+  uygula(durum, oyuncu, hamle, rng) {
+    const d0 = durum as TabuDurum;
+    const h = hamle as TabuHamle & { z?: number };
+    if (!h || typeof h !== 'object') return { hata: 'Geçersiz hamle.' };
+    if (d0.asama === 'bitti') return { hata: 'El bitti.' };
+    const d = kopya(d0);
+    const simdi = typeof h.z === 'number' ? h.z : Date.now();
+    const ben = takimi(d, oyuncu);
+    const anlatan = anlatici(d);
+
+    if (h.t === 'sureBitti') {
+      if (d.asama !== 'anlat' || d.bitis == null || simdi < d.bitis - 250) return { hata: 'Süre bitmedi.' };
+      return { durum: d, olaylar: turBitir(d) };
+    }
+    if (h.t === 'atla') { // bot anlatıcı: turu puansız geç
+      if (d.asama !== 'hazir' || oyuncu !== anlatan) return { hata: 'Şu an atlanamaz.' };
+      return { durum: d, olaylar: [{ t: 'atlandi', o: oyuncu }, ...turBitir(d)] };
+    }
+    if (h.t === 'basla') {
+      if (d.asama !== 'hazir') return { hata: 'Tur zaten başladı.' };
+      if (oyuncu !== anlatan) return { hata: 'Turu anlatıcı başlatır.' };
+      d.asama = 'anlat'; d.bitis = simdi + d.sure * 1000; d.pasKalan = d.pasHak; d.turPuan = 0; d.tahminler = [];
+      kartCek(d, rng);
+      return { durum: d, olaylar: [{ t: 'turBasladi', o: oyuncu, takim: d.siraTakim }] };
+    }
+    if (d.asama !== 'anlat' || d.kart == null) return { hata: 'Tur başlamadı.' };
+    if (d.bitis != null && simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
+    const [kelime, ...yasak] = TABU_KARTLAR[d.kart];
+
+    switch (h.t) {
+      case 'ipucu': {
+        if (oyuncu !== anlatan) return { hata: 'İpucunu yalnız anlatıcı yazar.' };
+        const metin = String(h.metin || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80);
+        if (!metin) return { hata: 'İpucu boş.' };
+        const yakalanan = yasakBul(metin, kelime, yasak);
+        if (yakalanan) return { durum: d, olaylar: kartBitir(d, 'tabu', rng, oyuncu, `“${yakalanan}” kullanıldı`) };
+        d.ipuclari = [...d.ipuclari, { metin }].slice(-IPUCU_MAKS);
+        return { durum: d, olaylar: [{ t: 'ipucu', o: oyuncu }] };
+      }
+      case 'tahmin': {
+        if (ben !== d.siraTakim || oyuncu === anlatan) return { hata: 'Yalnız anlatıcının takım arkadaşları tahmin eder.' };
+        const metin = String(h.metin || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+        if (!metin) return { hata: 'Tahmin boş.' };
+        if (h.kartNo !== undefined && h.kartNo !== d.kartNo) return { hata: 'Kart değişti; yeni karta tahmin et.' };
+        const dogru = tahminDogru(metin, kelime);
+        d.tahminler = [...d.tahminler, { o: oyuncu, metin, dogru }].slice(-TAHMIN_MAKS);
+        if (dogru) return { durum: d, olaylar: kartBitir(d, 'dogru', rng, oyuncu) };
+        return { durum: d, olaylar: [{ t: 'tahmin', o: oyuncu }] };
+      }
+      case 'dogru': {
+        if (oyuncu !== anlatan) return { hata: 'Doğruyu anlatıcı işaretler.' };
+        if (d.kip !== 'sesli') return { hata: 'Yazılı kipte doğru tahmin kendiliğinden sayılır.' };
+        return { durum: d, olaylar: kartBitir(d, 'dogru', rng, oyuncu) };
+      }
+      case 'pas': {
+        if (oyuncu !== anlatan) return { hata: 'Pas yalnız anlatıcının.' };
+        if (d.pasKalan <= 0) return { hata: 'Pas hakkın bitti.' };
+        d.pasKalan--;
+        return { durum: d, olaylar: kartBitir(d, 'pas', rng, oyuncu) };
+      }
+      case 'tabu': {
+        if (!ben || ben === d.siraTakim) return { hata: 'Tabu’yu karşı takım basar.' };
+        if (h.kartNo !== undefined && h.kartNo !== d.kartNo) return { hata: 'Kart değişti.' };
+        if (d.tabuKart === d.kartNo) return { hata: 'Bu kartta Tabu zaten basıldı.' };
+        d.tabuKart = d.kartNo;
+        return { durum: d, olaylar: kartBitir(d, 'tabu', rng, oyuncu, 'Karşı takım yakaladı') };
+      }
+      default:
+        return { hata: 'Bilinmeyen hamle.' };
+    }
+  },
+
+  gorunum(durum, bakan): TabuGorunum {
+    const d = durum as TabuDurum;
+    const anlatan = anlatici(d);
+    const t = bakan ? takimi(d, bakan) : null;
+    const rol: TabuGorunum['rol'] = !bakan || !t ? 'izleyici' : bakan === anlatan ? 'anlatici' : t === d.siraTakim ? 'tahminci' : 'gozcu';
+    const kartGorur = d.kart != null && (rol === 'anlatici' || rol === 'gozcu' || d.asama === 'bitti');
+    return {
+      tur: 'tabu', asama: d.asama, kip: d.kip, rol,
+      sira: d.asama === 'bitti' ? null : anlatan, anlatici: anlatan, siraTakim: d.siraTakim, takimlar: d.takimlar,
+      kart: kartGorur ? TABU_KARTLAR[d.kart!] as unknown as string[] : null, kartNo: d.kartNo,
+      pasKalan: d.pasKalan, pasHak: d.pasHak, bitis: d.bitis, sure: d.sure, puan: d.puan, turPuan: d.turPuan,
+      tur_: Math.floor(d.tamam / 2) + 1, turSayisi: d.turSayisi,
+      ipuclari: d.ipuclari.map((x) => x.metin), tahminler: d.tahminler,
+      // Geçmişteki kelimeler herkese açık (kart artık oyunda değil)
+      gecmis: d.gecmis.slice(-8).map((g) => ({ kelime: TABU_KARTLAR[g.kart][0], sonuc: g.sonuc, o: g.o, neden: g.neden })),
+      tabuBasildi: d.tabuKart === d.kartNo,
+    };
+  },
+
+  botHamle(durum, bot) {
+    const d = durum as TabuDurum;
+    if (d.asama === 'hazir' && anlatici(d) === bot) return { t: 'atla' };
+    return null;
+  },
+
+  sonuc(durum) { return (durum as TabuDurum).sonuc; },
+  sureSonu(durum) { const d = durum as TabuDurum; return d.asama === 'anlat' ? d.bitis : null; },
+  saatKaydir(durum, ms) { const d = kopya(durum as TabuDurum); if (d.bitis != null) d.bitis += ms; return d; },
+};

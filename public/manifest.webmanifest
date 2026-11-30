@@ -1,0 +1,19 @@
+{
+  "name": "Oyun Masası",
+  "short_name": "Masa",
+  "description": "Okey, 101, Uno, Pişti, Domino, Go — arkadaşlarınla ya da botlara karşı.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14231c",
+  "theme_color": "#14231c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/ikon/ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
