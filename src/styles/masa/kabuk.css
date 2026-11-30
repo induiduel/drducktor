@@ -196,7 +196,7 @@
 .mk-oyuncu-ad b em, .mk-skor-ad em, .mk-el-oyuncu em, .mk-siralama-ad em { padding: 1px 7px; border-radius: 999px; background: var(--mk-kece); color: #fff; font-size: .68rem; font-style: normal; font-weight: 700; }
 .mk-oyuncu-ad small { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mk-takimlar { display: grid; grid-template-columns: 1fr; gap: 10px; }
-@container (min-width: 520px) { .mk-takimlar { grid-template-columns: 1fr 1fr; } }
+@container (min-width: 520px) { .mk-takimlar { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 .mk-takim { padding: 8px; border-radius: 16px; background: rgba(194, 65, 12, .08); box-shadow: inset 0 0 0 1.5px rgba(194, 65, 12, .3); }
 .mk-takim.is-B { background: rgba(29, 78, 216, .07); box-shadow: inset 0 0 0 1.5px rgba(29, 78, 216, .3); }
 .mk-takim h3 { margin: 2px 4px 8px; display: flex; align-items: center; gap: 8px; font-size: .92rem; font-weight: 800; }
@@ -342,3 +342,5 @@
 .mk-bekleme.is-hap .mk-bekleme-kutu { flex-direction: row; padding: 8px 14px; border-radius: 999px; font-size: 14px; }
 .mk-kategori { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 15px; display: flex; align-items: baseline; gap: 8px; }
 .mk-kategori small { font-weight: 400; opacity: 0.7; font-size: 13px; }
+.mk-takim-nokta.is-C { background: #16a34a; }
+.mk-takim.is-C { background: rgba(22, 163, 74, .07); box-shadow: inset 0 0 0 1.5px rgba(22, 163, 74, .3); }

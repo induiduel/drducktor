@@ -25,6 +25,13 @@ export default function TabuAyar({ ayar, degistir, kilitli }: { ayar: Partial<Od
         </div>
       </div>
       <div className="mk-alan">
+        <span className="mk-alan-ad">Takım sayısı</span>
+        <div className="mk-dilim" role="radiogroup" aria-label="Takım sayısı">
+          {([2, 3] as const).map((n) => <button key={n} type="button" role="radio" aria-checked={(ayar.tabuTakim || 2) === n} disabled={kilitli} className={(ayar.tabuTakim || 2) === n ? 'is-on' : ''} onClick={() => degistir({ tabuTakim: n })}>{n} takım</button>)}
+        </div>
+        {ayar.tabuTakim === 3 && <small className="mk-alan-not">3 takımda en az 6 kişi gerekir. Anlatan takımın dışındaki iki takım da kartı görür ve Tabu basabilir.</small>}
+      </div>
+      <div className="mk-alan">
         <span className="mk-alan-ad">Kart paketleri</span>
         <div className="tb-paketler" role="group" aria-label="Kart paketleri">
           {TABU_PAKETLER.map((p) => {

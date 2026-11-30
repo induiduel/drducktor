@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeftRight, BookOpen, Bot, Check, Copy, Crown, LogOut, Play, Share2, UserPlus, WifiOff, X } from 'lucide-react';
 import { safeJsonFetch } from '../../services/api';
 import { masa } from '../../services/masa/istemci';
-import { EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, UNO_TEMALAR, VARSAYILAN_RENKLER, unoModTanim, takimli, botsuz, type OdaGorunum, type OyunTur, type OyuncuBilgi, type Takim } from '../../services/masa/tipler';
+import { EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, UNO_TEMALAR, VARSAYILAN_RENKLER, unoModTanim, takimli, takimListesi, botsuz, type OdaGorunum, type OyunTur, type OyuncuBilgi, type Takim } from '../../services/masa/tipler';
 import { Avatar, KartOrnek, Onay, OyunResmi, TEMA_BILGI, TasOrnek, Yaprak, bildir, sadeAd, tasMi } from './kabukOrtak';
 import { TahtaAyar, tahtaMi } from './tahta/ortak';
 import { OyunModu, UnoModu } from './ModSecici';
@@ -95,10 +95,13 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
     else { await kopyala(baglantiAdres); bildir('Bağlantı kopyalandı.', 'iyi'); }
   };
 
-  const A = oda.oyuncular.filter((o) => o.takim === 'A'), B = oda.oyuncular.filter((o) => o.takim !== 'A');
+  const takimlar = takimListesi(oda.tur, oda.ayar);
+  const uyeler = (t: Takim) => oda.oyuncular.filter((o) => (o.takim || 'A') === t);
+  const A = uyeler('A'), B = oda.oyuncular.filter((o) => o.takim !== 'A' && !(takimlar.includes('C') && o.takim === 'C'));
+  const sonrakiTakim = (t?: Takim) => takimlar[(takimlar.indexOf(t || 'A') + 1) % takimlar.length];
   const neden = oda.oyuncular.length < enAz ? `En az ${enAz} oyuncu gerekir: arkadaşını çağır ya da bot ekle.`
     : oda.oyuncular.length > enCok ? `En çok ${enCok} oyuncu oynayabilir.`
-    : oda.tur === 'takim' && (!A.length || A.length !== B.length) ? `Takımlar eşit olmalı (şu an A ${A.length} – B ${B.length}).` : oda.tur === 'tabu' && (A.length < 2 || B.length < 2) ? `Her takımda en az 2 kişi olmalı (şu an A ${A.length} – B ${B.length}).` : '';
+    : oda.tur === 'takim' && (!A.length || A.length !== B.length) ? `Takımlar eşit olmalı (şu an A ${A.length} – B ${B.length}).` : oda.tur === 'tabu' && takimlar.some((t) => uyeler(t).length < 2) ? `Her takımda en az 2 kişi olmalı (şu an ${takimlar.map((t) => `${t} ${uyeler(t).length}`).join(' – ')}).` : '';
   const dolu = oda.oyuncular.length >= enCok;
 
   const oyuncuSatir = (o: OyuncuBilgi) => (
@@ -112,7 +115,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
         </small>
       </span>
       {takimli(oda.tur) && (kurucu || o.id === oda.ben) && (
-        <button type="button" className="mk-ikon-dugme" onClick={() => masa.takim(o.takim === 'A' ? 'B' : 'A', o.id === oda.ben ? undefined : o.id)} aria-label={`${sadeAd(o.ad)}: ${o.takim === 'A' ? 'B' : 'A'} takımına geçir`}>
+        <button type="button" className="mk-ikon-dugme" onClick={() => masa.takim(sonrakiTakim(o.takim), o.id === oda.ben ? undefined : o.id)} aria-label={`${sadeAd(o.ad)}: ${sonrakiTakim(o.takim)} takımına geçir`}>
           <ArrowLeftRight size={18} />
         </button>
       )}
@@ -160,8 +163,8 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
           </div>
           {takimli(oda.tur) ? (
             <div className="mk-takimlar">
-              {(['A', 'B'] as Takim[]).map((t) => {
-                const l = t === 'A' ? A : B;
+              {takimlar.map((t) => {
+                const l = t === 'B' ? B : uyeler(t);
                 return (
                   <div key={t} className={`mk-takim is-${t}`}>
                     <h3><i className={`mk-takim-nokta is-${t}`}>{t}</i> {t} takımı <small>{l.length} kişi</small></h3>

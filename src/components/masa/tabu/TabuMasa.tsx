@@ -36,7 +36,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
   const [isik, setIsik] = useState<{ t: 'dogru' | 'tabu' | 'pas'; kelime: string; neden?: string; k: number } | null>(null);
   const tema = useOyunTema('tabu');
   const ayar = useOyunAyar('tabu');
-  const benimTakim: Takim | null = g.takimlar.A.includes(oda.ben) ? 'A' : g.takimlar.B.includes(oda.ben) ? 'B' : null;
+  const benimTakim: Takim | null = g.aktif.find((t) => g.takimlar[t]?.includes(oda.ben)) || null;
 
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
@@ -54,13 +54,12 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
 
   return (
     <div className={`tb tb-rol-${g.rol}${ayar.buyukKart ? ' is-buyuk' : ''}`} data-takim={g.siraTakim} data-tema={tema}>
-      <header className="tb-skor">
-        <TakimKutu t="A" g={g} ad={ad} ben={benimTakim === 'A'} />
+      <header className={`tb-skor${g.aktif.length === 3 ? ' is-uc' : ''}`}>
         <div className="tb-orta">
           <small>Tur {Math.min(g.tur_, g.turSayisi)}/{g.turSayisi}</small>
           {g.asama === 'anlat' && kalan != null ? <Sayac kalan={kalan} sure={g.sure} /> : <span className="tb-vs">–</span>}
         </div>
-        <TakimKutu t="B" g={g} ad={ad} ben={benimTakim === 'B'} />
+        {g.aktif.map((t) => <TakimKutu key={t} t={t} g={g} ad={ad} ben={benimTakim === t} />)}
       </header>
 
       <main className="tb-sahne">

@@ -19,7 +19,7 @@ import { TABU_PAKETLER } from './motor/tabuKelime';
 import {
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
-  type Olay, type OyunTur, takimli, botsuz, type Rng, type SunucuMesaj, type Takim,
+  type Olay, type OyunTur, takimli, takimListesi, botsuz, type Rng, type SunucuMesaj, type Takim,
 } from './tipler';
 
 const require = createRequire(import.meta.url);
@@ -219,12 +219,17 @@ class MasaSunucu {
       case 'ayar': {
         if (!yalnizKurucu()) return;
         oda.ayar = this.ayarDuzelt(oda.tur, { ...oda.ayar, ...(m.ayar || {}) }, oda.asama === 'lobi' ? null : oda.ayar);
+        // Takım sayısı azaldıysa artık olmayan takımdakiler en az kişili takıma geçer
+        if (takimli(oda.tur)) {
+          const gecerli = takimListesi(oda.tur, oda.ayar);
+          for (const k of oda.oyuncular) if (!k.takim || !gecerli.includes(k.takim)) { k.takim = undefined; k.takim = this.azTakim(oda); }
+        }
         return this.yayin(oda);
       }
       case 'takim': {
         if (!takimli(oda.tur) || oda.asama !== 'lobi') return;
         const hedef = m.hedef && kurucu ? oda.oyuncular.find((k) => k.id === m.hedef) : koltuk;
-        if (!hedef || (m.takim !== 'A' && m.takim !== 'B')) return;
+        if (!hedef || !takimListesi(oda.tur, oda.ayar).includes(m.takim)) return;
         hedef.takim = m.takim;
         return this.yayin(oda);
       }
@@ -258,10 +263,10 @@ class MasaSunucu {
           oda.oyuncular = A.flatMap((k, i) => [k, B[i]]); // karşılıklı oturma: A, B, A, B…
         }
         if (oda.tur === 'tabu') {
-          const A = oda.oyuncular.filter((k) => k.takim === 'A'), B = oda.oyuncular.filter((k) => k.takim !== 'A');
-          if (A.length < 2 || B.length < 2) return this.hata(b, 'Her takımda en az 2 kişi olmalı.');
-          if (A.filter((k) => !k.bot).length < 2 && B.filter((k) => !k.bot).length < 2) return this.hata(b, 'Tabu botla oynanmaz: en az bir takımda 2 gerçek oyuncu olmalı.');
-          B.forEach((k) => { k.takim = 'B'; });
+          const liste = takimListesi(oda.tur, oda.ayar);
+          for (const k of oda.oyuncular) if (!k.takim || !liste.includes(k.takim)) k.takim = this.azTakim(oda);
+          const eksik = liste.filter((t) => oda.oyuncular.filter((k) => k.takim === t).length < 2);
+          if (eksik.length) return this.hata(b, `Her takımda en az 2 kişi olmalı (${eksik.join(', ')} takımı eksik).`);
         }
         oda.skor = Object.fromEntries(oda.oyuncular.map((k) => [k.id, 0]));
         oda.eller = []; oda.elNo = 0; oda.baslayan = crypto.randomInt(oda.oyuncular.length) - 1;
@@ -376,9 +381,10 @@ class MasaSunucu {
     return this.hata(b, 'İzleyicisin: oynamak için bot oynayan bir koltuğu iste (kurucu onaylar).', 'hamle');
   }
 
+  /** En az kişili takım (eşitlikte alfabetik ilk) */
   private azTakim(oda: Oda): Takim {
-    const a = oda.oyuncular.filter((k) => k.takim === 'A').length;
-    return a <= oda.oyuncular.length - a ? 'A' : 'B';
+    const l = takimListesi(oda.tur, oda.ayar);
+    return l.reduce((en, t) => (oda.oyuncular.filter((k) => k.takim === t).length < oda.oyuncular.filter((k) => k.takim === en).length ? t : en), l[0]);
   }
 
   /** kilit: oyun başladıktan sonra yalnız görsel ayarlar (tema, renk) değişir */
@@ -406,6 +412,7 @@ class MasaSunucu {
       cizSure: kilit ? (kilit.cizSure ?? 80) : [60, 80, 100].includes(Number(a.cizSure)) ? Number(a.cizSure) : 80,
       cizTur: kilit ? (kilit.cizTur ?? 2) : [1, 2, 3].includes(Number(a.cizTur)) ? Number(a.cizTur) : 2,
       cizZorluk: kilit ? (kilit.cizZorluk ?? 'karisik') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.cizZorluk) ?? 'karisik',
+      tabuTakim: kilit ? (kilit.tabuTakim === 3 ? 3 : 2) : Number(a.tabuTakim) === 3 ? 3 : 2,
       tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',

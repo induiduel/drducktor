@@ -29,7 +29,10 @@ export const TAKIMLI: readonly OyunTur[] = ['takim', 'tabu'];
 export const takimli = (t: OyunTur) => TAKIMLI.includes(t);
 /** Arayüzü hazır olmayan türler lobide gösterilmez, sunucu oda kurdurmaz (TURLER). Arayüz bitince sunucu TURLER'e eklenir. */
 export const TAHTA_TURLER = ['go', 'cizgi', 'xox'] as const;
-export type Takim = 'A' | 'B';
+/** C yalnız Tabu'nun 3 takım kipinde kullanılır */
+export type Takim = 'A' | 'B' | 'C';
+/** Masadaki etkin takımlar (Tabu 3 takım kipinde A, B, C) */
+export const takimListesi = (tur: OyunTur, ayar?: { tabuTakim?: number }): Takim[] => (tur === 'tabu' && ayar?.tabuTakim === 3 ? ['A', 'B', 'C'] : ['A', 'B']);
 /** [0,1) düzgün rastgele sayı (sunucu kripto kaynaklı verir; sınamada tohumlu) */
 export type Rng = () => number;
 
@@ -509,6 +512,8 @@ export interface TabuGorunum {
   pasKalan: number; pasHak: number;
   bitis: number | null; sure: number;
   puan: Record<Takim, number>; turPuan: number;
+  /** Oyundaki takımlar sırasıyla (2 ya da 3) */
+  aktif: Takim[];
   /** Kaçıncı tur (1'den) / toplam tur (takım başına anlatım) */
   tur_: number; turSayisi: number;
   ipuclari: string[];
@@ -655,6 +660,8 @@ export interface OdaAyar {
   cizSure?: number;
   cizTur?: number;
   cizZorluk?: 'karisik' | 'kolay' | 'orta' | 'zor';
+  /** Tabu: takım sayısı 2 ya da 3 (3 takımda en az 6 kişi) */
+  tabuTakim?: 2 | 3;
   /** Tabu: kart paketleri (en az biri; motor/tabuKelime.ts TABU_PAKETLER) */
   tabuPaketler?: string[];
   /** Maç kaç el; 0 = sınırsız (kurucu "Oyunu bitir" diyene dek) */

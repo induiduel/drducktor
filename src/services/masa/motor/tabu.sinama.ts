@@ -122,4 +122,26 @@ t('paket seçimi: yalnız seçili paketlerden kart gelir; boş/geçersiz seçim 
   assert.equal(paketHavuzu(['yok']).length, TABU_PAKETLER[0].sayi);
   assert.equal(paketHavuzu(['spor', 'bilim']).length, TABU_PAKETLER.find((p) => p.id === 'spor')!.sayi + TABU_PAKETLER.find((p) => p.id === 'bilim')!.sayi);
 });
+t('3 takım: sıra A→B→C döner, iki rakip takım da gözcü, tur sayısı ×3, tek en yüksek kazanır', () => {
+  const ucOyuncu = ['a1', 'b1', 'c1', 'a2', 'b2', 'c2'].map((id) => ({ id, takim: id[0].toUpperCase() as 'A' | 'B' | 'C' }));
+  let d = tabuMotor.elBaslat({ oyuncular: ucOyuncu, elNo: 1, baslayan: 0, rng, ayar: { tabuTakim: 3, tabuTur: 2 } }) as TabuDurum;
+  assert.deepEqual(d.aktif, ['A', 'B', 'C']);
+  const sira: string[] = []; let z = 0;
+  for (let i = 0; i < 6; i++) {
+    sira.push(d.siraTakim);
+    d = uy(d, anlatan(d), { t: 'basla' }, (z += 1000));
+    const rakipler = (['A', 'B', 'C'] as const).filter((t) => t !== d.siraTakim);
+    for (const r of rakipler) assert.equal((tabuMotor.gorunum(d, d.takimlar[r][0]) as TabuGorunum).rol, 'gozcu');
+    if (d.siraTakim === 'C') d = uy(d, d.takimlar.C.find((x) => x !== anlatan(d))!, { t: 'tahmin', metin: TABU_KARTLAR[d.kart!][0] }, z + 10);
+    d = uy(d, anlatan(d), { t: 'sureBitti' }, (z += 61_000));
+  }
+  assert.deepEqual(sira, ['A', 'B', 'C', 'A', 'B', 'C']);
+  const s = tabuMotor.sonuc(d)!;
+  assert.equal(s.kazananTakim, 'C');
+  assert.deepEqual([...s.kazananlar].sort(), ['c1', 'c2']);
+});
+t('3 takım istenip C boşsa 2 takımla oynanır', () => {
+  const d = tabuMotor.elBaslat({ oyuncular, elNo: 1, baslayan: 0, rng, ayar: { tabuTakim: 3 } }) as TabuDurum;
+  assert.deepEqual(d.aktif, ['A', 'B']);
+});
 console.log(`${n} sınama geçti.`);

@@ -35,6 +35,8 @@ export interface TabuDurum {
   /** Takım başına sıradaki anlatıcı sırası */
   anlaticiSira: Record<Takim, number>;
   siraTakim: Takim;
+  /** Oyundaki takımlar, anlatım sırasıyla (eski kayıtlarda yok → A, B) */
+  aktif?: Takim[];
   /** Tamamlanan anlatım sayısı (iki takım toplamı) */
   tamam: number;
   asama: 'hazir' | 'anlat' | 'bitti';
@@ -94,7 +96,8 @@ const karistir = (havuz: number[], rng: Rng) => {
   return a;
 };
 const anlatici = (d: TabuDurum) => { const l = d.takimlar[d.siraTakim]; return l[d.anlaticiSira[d.siraTakim] % l.length]; };
-const takimi = (d: TabuDurum, o: string): Takim | null => (d.takimlar.A.includes(o) ? 'A' : d.takimlar.B.includes(o) ? 'B' : null);
+const aktifler = (d: TabuDurum): Takim[] => d.aktif || ['A', 'B'];
+const takimi = (d: TabuDurum, o: string): Takim | null => aktifler(d).find((t) => d.takimlar[t]?.includes(o)) || null;
 const kopya = (d: TabuDurum): TabuDurum => JSON.parse(JSON.stringify(d));
 
 function kartCek(d: TabuDurum, rng: Rng) {
@@ -119,20 +122,24 @@ function turBitir(d: TabuDurum): Olay[] {
   const olaylar: Olay[] = [{ t: 'turBitti', takim: d.siraTakim, puan: d.turPuan }];
   d.anlaticiSira[d.siraTakim]++;
   d.tamam++;
-  d.siraTakim = d.siraTakim === 'A' ? 'B' : 'A';
+  const l = aktifler(d);
+  d.siraTakim = l[(l.indexOf(d.siraTakim) + 1) % l.length];
   d.asama = 'hazir'; d.kart = null; d.bitis = null; d.ipuclari = []; d.tahminler = []; d.turPuan = 0; d.pasKalan = d.pasHak;
-  if (d.tamam >= d.turSayisi * 2) {
+  if (d.tamam >= d.turSayisi * aktifler(d).length) {
     d.asama = 'bitti';
-    const { A, B } = d.puan;
-    const kazanan: Takim | null = A === B ? null : A > B ? 'A' : 'B';
-    const hepsi = [...d.takimlar.A, ...d.takimlar.B];
+    const l = aktifler(d);
+    const enCok = Math.max(...l.map((t) => d.puan[t] || 0));
+    const ustler = l.filter((t) => (d.puan[t] || 0) === enCok);
+    const kazanan: Takim | null = ustler.length === 1 ? ustler[0] : null;
+    const hepsi = l.flatMap((t) => d.takimlar[t]);
+    const ozet = l.map((t) => `${t} ${d.puan[t] || 0}`).join(' – ');
     d.sonuc = {
       neden: kazanan ? 'bitti' : 'berabere',
       kazananlar: kazanan ? d.takimlar[kazanan] : [],
       kazananTakim: kazanan || undefined,
       satirlar: hepsi.map((id) => {
         const t = takimi(d, id)!;
-        return { id, puan: t === kazanan ? 1 : 0, kalan: 0, kazandi: t === kazanan, cezalar: [], aciklama: `A ${A} – B ${B}` };
+        return { id, puan: t === kazanan ? 1 : 0, kalan: 0, kazandi: t === kazanan, cezalar: [], aciklama: ozet };
       }),
     };
     olaylar.push({ t: 'elBitti' });
@@ -148,8 +155,12 @@ export const tabuMotor: Motor = {
   max: 10,
 
   elBaslat({ oyuncular, elNo, rng, ayar }) {
+    const ucTakim = ayar?.tabuTakim === 3 && oyuncular.filter((o) => o.takim === 'C').length >= 2;
     const A = oyuncular.filter((o) => o.takim === 'A').map((o) => o.id);
-    const B = oyuncular.filter((o) => o.takim !== 'A').map((o) => o.id);
+    const C = ucTakim ? oyuncular.filter((o) => o.takim === 'C').map((o) => o.id) : [];
+    const B = oyuncular.filter((o) => o.takim !== 'A' && !(ucTakim && o.takim === 'C')).map((o) => o.id);
+    const aktif: Takim[] = ucTakim ? ['A', 'B', 'C'] : ['A', 'B'];
+    const ilk = Math.floor(rng() * 1e6);
     const havuz = paketHavuzu(ayar?.tabuPaketler);
     const d: TabuDurum = {
       tur: 'tabu', elNo,
@@ -157,11 +168,11 @@ export const tabuMotor: Motor = {
       sure: [60, 90, 120].includes(Number(ayar?.tabuSure)) ? Number(ayar!.tabuSure) : 60,
       turSayisi: [2, 3, 4, 5].includes(Number(ayar?.tabuTur)) ? Number(ayar!.tabuTur) : 3,
       pasHak: 3,
-      takimlar: { A, B },
-      anlaticiSira: { A: Math.floor(rng() * Math.max(1, A.length)), B: Math.floor(rng() * Math.max(1, B.length)) },
-      siraTakim: elNo % 2 === 1 ? 'A' : 'B',
+      takimlar: { A, B, C }, aktif,
+      anlaticiSira: { A: ilk % Math.max(1, A.length), B: ilk % Math.max(1, B.length), C: ilk % Math.max(1, C.length) },
+      siraTakim: aktif[(elNo - 1) % aktif.length],
       tamam: 0, asama: 'hazir', havuz, deste: karistir(havuz, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null,
-      puan: { A: 0, B: 0 }, turPuan: 0, ipuclari: [], tahminler: [], gecmis: [], tabuKart: -1, sonuc: null,
+      puan: { A: 0, B: 0, C: 0 }, turPuan: 0, ipuclari: [], tahminler: [], gecmis: [], tabuKart: -1, sonuc: null,
     };
     return d;
   },
@@ -249,7 +260,7 @@ export const tabuMotor: Motor = {
       sira: d.asama === 'bitti' ? null : anlatan, anlatici: anlatan, siraTakim: d.siraTakim, takimlar: d.takimlar,
       kart: kartGorur ? TABU_KARTLAR[d.kart!] as unknown as string[] : null, kartNo: d.kartNo,
       pasKalan: d.pasKalan, pasHak: d.pasHak, bitis: d.bitis, sure: d.sure, puan: d.puan, turPuan: d.turPuan,
-      tur_: Math.floor(d.tamam / 2) + 1, turSayisi: d.turSayisi,
+      aktif: aktifler(d), tur_: Math.floor(d.tamam / aktifler(d).length) + 1, turSayisi: d.turSayisi,
       ipuclari: d.ipuclari.map((x) => x.metin), tahminler: d.tahminler,
       // Geçmişteki kelimeler herkese açık (kart artık oyunda değil)
       gecmis: d.gecmis.slice(-8).map((g) => ({ kelime: TABU_KARTLAR[g.kart][0], sonuc: g.sonuc, o: g.o, neden: g.neden })),
