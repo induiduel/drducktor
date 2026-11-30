@@ -59,7 +59,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
     <div className="mk mk-kurulum vt-kurulum">
       {botYok ? (
         <>
-          <p className="mk-alan-not">{tur === 'tabu' ? 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş, lobide takımları seç. Her takımda en az 2 kişi.' : `Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. En az ${tur === 'yabanci' ? 4 : tur === 'isimsehir' ? 2 : 3} kişi gerekir.`}</p>
+          <p className="mk-alan-not">{tur === 'tabu' ? 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2–3 kişide ortak kip; 4+ kişide lobide takımları seçersiniz.' : 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2 kişiyle de oynanır.'}</p>
           {tur === 'tabu' && <TabuAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'isimsehir' && <IsimAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'yabanci' && <YabanciAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}

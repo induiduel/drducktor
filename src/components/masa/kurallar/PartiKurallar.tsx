@@ -9,7 +9,7 @@ export function TabuKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
       <Kunye tur="tabu" malzeme={`Kelime kartları (${TABU_PAKETLER.reduce((t, p) => t + p.sayi, 0)} kart, ${TABU_PAKETLER.length} paket)`} amac="takımına kartın kelimesini yasak kelimeleri söylemeden buldurmak" />
-      <p className="mk-kural-giris">4–10 kişi, iki takım (A ve B). Takımlar eşit olmak zorunda değildir; her takımda en az 2 kişi olmalı.</p>
+      <p className="mk-kural-giris">2–10 kişi. 4+ kişide iki (ya da üç) takım yarışır; takımlar eşit olmak zorunda değildir. <b>2–3 kişide ortak kip:</b> herkes aynı takımda, sırayla anlatır ve birlikte puan toplarsınız — rekorunuzu kırın!</p>
       <Akis adimlar={[
         { ikon: <Timer size={18} />, ad: 'Başla', metin: 'Sıradaki takımın anlatıcısı “Başla”ya basar; süre işler.' },
         { ikon: <Megaphone size={18} />, ad: 'Anlat', metin: 'Kartın kelimesini yasaklı 5 kelimeyi kullanmadan anlat.' },
@@ -42,7 +42,7 @@ export function CizbilKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
       <Kunye tur="cizbil" malzeme={`Tuval ve ${CIZ_KELIMELER.length} kelime (kolay, orta, zor)`} amac="çizilen kelimeyi herkesten önce bilmek, çizerken de herkese buldurmak" />
-      <p className="mk-kural-giris">3–10 kişi, herkes kendi için oynar. Sırayla herkes çizer; diğerleri yazarak tahmin eder.</p>
+      <p className="mk-kural-giris">2–10 kişi, herkes kendi için oynar. Sırayla herkes çizer; diğerleri yazarak tahmin eder. 2 kişide biriniz çizer, öbürü bilir; sonra yer değiştirirsiniz.</p>
       <Akis adimlar={[
         { ikon: <Pencil size={18} />, ad: 'Seç', metin: 'Çizer 3 kelimeden birini seçer (15 sn; seçmezse ilki gelir).' },
         { ikon: <Paintbrush size={18} />, ad: 'Çiz', metin: 'Parmakla, fareyle ya da kalemle çiz. Harf ve rakam yazmak yasak değil ama ayıp!' },
@@ -117,7 +117,7 @@ export function YabanciKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
       <Kunye tur="yabanci" malzeme="Kelime paketleri (mekân, meslek, yiyecek, hayvan)" amac="halksan yabancıyı bulmak, yabancıysan belli etmemek ya da kelimeyi bilmek" />
-      <p className="mk-kural-giris">4–10 kişi. Her elde biri gizlice yabancı olur. Herkes 12 olası kelimeyi görür; halk hangisi olduğunu bilir, yabancı bilmez.</p>
+      <p className="mk-kural-giris">2–10 kişi. Her elde biri gizlice yabancı olur. Herkes 12 olası kelimeyi görür; halk hangisi olduğunu bilir, yabancı bilmez. <b>2–3 kişide:</b> yarı yarıya ihtimalle yabancı hiç yoktur; oylamada “Yabancı yok” da seçilebilir ve yalnız halkın oyu sayılır.</p>
       <Akis adimlar={[
         { ikon: <Megaphone size={18} />, ad: 'İpucu', metin: 'Sırayla tek satır ipucu yazın. Kelimenin kendisi yazılamaz.' },
         { ikon: <Hand size={18} />, ad: 'Oyla', metin: 'Herkes yabancı sandığını oylar; süre bitene dek oy değişebilir.' },
@@ -158,7 +158,7 @@ export function ZincirKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
       <Kunye tur="zincir" malzeme="Her oyuncuya bir tuval ve bir başlangıç kelimesi" amac="kelimeyi zincir boyunca bozmadan taşımak (ve gülmek)" />
-      <p className="mk-kural-giris">3–10 kişi, herkes aynı anda oynar. Adım sayısı oyuncu sayısı kadardır.</p>
+      <p className="mk-kural-giris">2–10 kişi, herkes aynı anda oynar. Adım sayısı oyuncu sayısı kadardır (2 kişide: çiz → tahmin et).</p>
       <Akis adimlar={[
         { ikon: <Paintbrush size={18} />, ad: 'Çiz', metin: 'İlk adımda kendi kelimeni çiz (70 sn).' },
         { ikon: <Pencil size={18} />, ad: 'Yaz', metin: 'Sonra önceki oyuncunun çizimine bakıp ne olduğunu yaz (35 sn); sonraki adımda ötekinin yazısını çiz…' },

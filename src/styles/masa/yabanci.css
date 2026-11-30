@@ -41,3 +41,4 @@
 .yb-sonuc p { margin: 0; }
 .yb-sonuc ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: .86rem; opacity: .9; }
 .yb :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+.yb-aday.is-yok { justify-content: center; border-style: dashed; }

@@ -89,7 +89,7 @@ function TakimKutu({ t, g, ad, ben }: { t: Takim; g: TabuGorunum; ad: Record<str
   const sirada = g.siraTakim === t && g.asama !== 'bitti';
   return (
     <div className={`tb-takim is-${t}${sirada ? ' is-sirada' : ''}`}>
-      <span className="tb-takim-bas"><i>{t}</i>{ben ? 'Takımın' : `${t} takımı`}</span>
+      <span className="tb-takim-bas"><i>{t}</i>{g.ortak ? 'Ortak puan' : ben ? 'Takımın' : `${t} takımı`}</span>
       <b className="tb-puan">{g.puan[t]}</b>
       <span className="tb-uyeler">{g.takimlar[t].map((id) => <span key={id} className={id === g.anlatici && sirada ? 'is-anlatici' : ''}>{id === g.anlatici && sirada && <Megaphone size={11} />}{ad[id] || '?'}</span>)}</span>
     </div>
@@ -110,7 +110,7 @@ function Hazir({ g, ad, oda }: { g: TabuGorunum; ad: Record<string, string>; oda
   const ben = g.anlatici === oda.ben;
   return (
     <div className="tb-hazir">
-      <span className={`tb-rozet is-${g.siraTakim}`}>{g.siraTakim} takımı anlatıyor</span>
+      <span className={`tb-rozet is-${g.siraTakim}`}>{g.ortak ? 'Ortak kip · birlikte rekor kırın' : `${g.siraTakim} takımı anlatıyor`}</span>
       <h2>{ben ? 'Sıra sende, anlatıcı sensin!' : <>Anlatıcı: <b>{ad[g.anlatici]}</b></>}</h2>
       <p>{ben ? (g.kip === 'yazili' ? 'Kartı göreceksin. İpucu yaz; kelimeyi ya da yasak kelimeleri yazarsan Tabu sayılır.' : 'Kartı göreceksin. Sesli anlat, takımın bilince “Doğru” bas.')
         : g.rol === 'tahminci' ? 'Takım arkadaşın anlatacak; tahminlerini yaz, ilk doğru tahmin puan getirir.'

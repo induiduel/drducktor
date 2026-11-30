@@ -514,6 +514,8 @@ export interface TabuGorunum {
   puan: Record<Takim, number>; turPuan: number;
   /** Oyundaki takımlar sırasıyla (2 ya da 3) */
   aktif: Takim[];
+  /** Ortak kip (2–3 kişi): tek takım, sırayla anlatım, ortak puan */
+  ortak: boolean;
   /** Kaçıncı tur (1'den) / toplam tur (takım başına anlatım) */
   tur_: number; turSayisi: number;
   ipuclari: string[];
@@ -618,7 +620,9 @@ export interface YabanciGorunum {
   yakalanan: string | null;
   yabanci: string | null;
   tahmin: string | null;
-  kazanan: 'halk' | 'yabanci' | null;
+  kazanan: 'halk' | 'yabanci' | 'kimse' | null;
+  /** 2–3 kişilik masa: yabancı olmayabilir, “Yabancı yok” oylanabilir */
+  kucuk: boolean;
 }
 
 /* ---- İsim Şehir ---- */
@@ -905,7 +909,7 @@ export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎
 export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
-export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [4, 10], cizbil: [3, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [4, 10], isimsehir: [2, 10], zincir: [3, 10] };
+export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10] };
 
 /* ------------------------------------------------------------------ istatistik (GET /api/masa/istatistik) ------------------------------------------------------------------ */
 

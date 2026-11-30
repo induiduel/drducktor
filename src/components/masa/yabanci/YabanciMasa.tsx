@@ -84,16 +84,19 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
             <button key={o} type="button" aria-pressed={g.benimOyum === o} className={`yb-aday${g.benimOyum === o ? ' is-on' : ''}`} onClick={() => masa.hamle({ t: 'oy', hedef: o })}>
               <Avatar ad={oy[o]?.ad || '?'} id={o} boy={32} /><span>{ad(o)}</span>{g.oyVerenler.includes(o) && <small>oy verdi</small>}
             </button>
-          ))}</div>
+          ))}
+          {g.kucuk && <button type="button" aria-pressed={g.benimOyum === 'yok'} className={`yb-aday is-yok${g.benimOyum === 'yok' ? ' is-on' : ''}`} onClick={() => masa.hamle({ t: 'oy', hedef: 'yok' })}><span>Yabancı yok</span></button>}
+          </div>
+          {g.kucuk && <p className="yb-not">Küçük masa: yabancı olmayabilir! Yalnız halkın oyu sayılır.</p>}
           <p className="yb-not">{g.oyVerenler.length}/{g.oyuncular.length} oy verildi. Süre bitene dek oyunu değiştirebilirsin.</p>
         </section>
       )}
       {g.asama === 'tahmin' && <p className="yb-durum">{g.rol === 'yabanci' ? 'Yakalandın! Kelimeyi listeden seç; bilirsen yine kazanırsın.' : `${ad(g.yabanci)} yakalandı! Kelimeyi tahmin ediyor…`}</p>}
       {g.asama === 'bitti' && (
         <section className={`yb-sonuc is-${g.kazanan}`} role="status">
-          <h3>{g.kazanan === 'yabanci' ? 'Yabancı kazandı!' : 'Halk kazandı!'}</h3>
-          <p>Yabancı: <b>{ad(g.yabanci)}</b> · Kelime: <b>{g.kelime}</b>{g.tahmin ? ` · Tahmini: ${g.tahmin}` : ''}{!g.yakalanan ? ' · Kimse yakalanmadı' : g.yakalanan !== g.yabanci ? ` · Yanlış kişi seçildi: ${ad(g.yakalanan)}` : ''}</p>
-          {g.oylar && <ul>{Object.entries(g.oylar).map(([o, h]) => <li key={o}>{ad(o)} → {ad(h)}</li>)}</ul>}
+          <h3>{g.kazanan === 'yabanci' ? 'Yabancı kazandı!' : g.kazanan === 'kimse' ? 'Yanlış alarm!' : 'Halk kazandı!'}</h3>
+          <p>{g.yabanci ? <>Yabancı: <b>{ad(g.yabanci)}</b></> : <b>Bu elde yabancı yoktu.</b>} · Kelime: <b>{g.kelime}</b>{g.tahmin ? ` · Tahmini: ${g.tahmin}` : ''}{!g.yakalanan ? ' · Kimse yakalanmadı' : g.yakalanan === 'yok' ? ' · Oylama: yabancı yok' : g.yakalanan !== g.yabanci ? ` · Yanlış kişi seçildi: ${ad(g.yakalanan)}` : ''}</p>
+          {g.oylar && <ul>{Object.entries(g.oylar).map(([o, h]) => <li key={o}>{ad(o)} → {h === 'yok' ? 'yabancı yok' : ad(h)}</li>)}</ul>}
         </section>
       )}
     </div>

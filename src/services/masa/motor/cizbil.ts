@@ -1,5 +1,5 @@
 /**
- * Çiz Bil — saf kural motoru (3–10 oyuncu, herkes kendi için).
+ * Çiz Bil — saf kural motoru (2–10 oyuncu, herkes kendi için; 2 kişide biri çizer biri bilir, sırayla).
  *
  * Tur: sıradaki çizer 3 kelimeden birini seçer (15 sn; seçmezse ilki) → çizer, diğerleri yazarak tahmin eder.
  *  - Doğru tahmin: 50 + kalan süreye göre en çok 50 puan (+10 ilk bilene); zor kelimede ×1.5.
@@ -114,7 +114,7 @@ function turBitir(d: CizbilDurum, simdi: number, rng: Rng): Olay[] {
 /* ---------------- motor ---------------- */
 export const cizbilMotor: Motor = {
   tur: 'cizbil',
-  min: 3,
+  min: 2,
   max: 10,
 
   elBaslat({ oyuncular, elNo, rng, ayar, baslayan }) {

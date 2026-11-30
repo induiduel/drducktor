@@ -68,4 +68,24 @@ t('eşit oy ya da yanlış kişi → yabancı kazanır; süre dolarsa ipucu "(s�
   assert.equal(e.ipuclari[0].metin, '(süre doldu)');
   assert.deepEqual(JSON.parse(JSON.stringify(e)), e);
 });
+t('2 kişi: yabancı olabilir de olmayabilir de; "yok" oyu; yalnız halkın oyu sayılır', () => {
+  let varSay = 0, yokSay = 0;
+  for (let i = 0; i < 60; i++) { const e = yabanciMotor.elBaslat({ oyuncular: [{ id: 'x' }, { id: 'y' }], elNo: 1, baslayan: 0, rng, ayar: { yabanciTur: 1 } }) as YabanciDurum; if (e.yabanci) varSay++; else yokSay++; }
+  assert.ok(varSay > 10 && yokSay > 10);
+  // yabancı varken: halk doğru kişiyi oylar, yabancı "yok" der → halkın oyu geçerli, yakalanır
+  let d: YabanciDurum;
+  do { d = yabanciMotor.elBaslat({ oyuncular: [{ id: 'x' }, { id: 'y' }], elNo: 1, baslayan: 0, rng, ayar: { yabanciTur: 1 } }) as YabanciDurum; } while (!d.yabanci);
+  const y = d.yabanci!, h = y === 'x' ? 'y' : 'x';
+  d = ipuclariBitir(d);
+  d = uy(d, y, { t: 'oy', hedef: 'yok' }); d = uy(d, h, { t: 'oy', hedef: y });
+  assert.equal(d.asama, 'tahmin');
+  // yabancı yokken: "yok" diyen halk kazanır
+  let e: YabanciDurum;
+  do { e = yabanciMotor.elBaslat({ oyuncular: [{ id: 'x' }, { id: 'y' }], elNo: 1, baslayan: 0, rng, ayar: { yabanciTur: 1 } }) as YabanciDurum; } while (e.yabanci);
+  e = ipuclariBitir(e);
+  e = uy(e, 'x', { t: 'oy', hedef: 'yok' }); e = uy(e, 'y', { t: 'oy', hedef: 'x' });
+  assert.equal(e.asama, 'bitti'); assert.equal(e.kazanan, 'kimse');
+  assert.equal(yabanciMotor.sonuc(e)!.satirlar.find((s) => s.id === 'x')!.puan, 1);
+  assert.equal(gor(e, 'x').kucuk, true);
+});
 console.log(`${n} sınama geçti.`);

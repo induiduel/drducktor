@@ -1,0 +1,2446 @@
+{
+ "coktan": [
+  {
+   "s": "Bir haftada kaç gün vardır?",
+   "c": [
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Bir yılda kaç ay vardır?",
+   "c": [
+    "10",
+    "12",
+    "11",
+    "13"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Şubat ayı artık yılda kaç gün çeker?",
+   "c": [
+    "28",
+    "30",
+    "29",
+    "31"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Hangisi bir kuş türüdür?",
+   "c": [
+    "Yarasa",
+    "Yunus",
+    "Fok",
+    "Penguen"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Zürafayı diğer hayvanlardan ayıran en belirgin özellik nedir?",
+   "c": [
+    "Uzun boyun",
+    "Hortum",
+    "Kabuk",
+    "Yeleler"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Hortumu olan hayvan hangisidir?",
+   "c": [
+    "Gergedan",
+    "Fil",
+    "Su aygırı",
+    "Zürafa"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Kutup ayısının tüyü ne renktir?",
+   "c": [
+    "Kahverengi",
+    "Siyah",
+    "Beyaz",
+    "Gri"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Peynir hangi besinden yapılır?",
+   "c": [
+    "Un",
+    "Yumurta",
+    "Bal",
+    "Süt"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Hangisi bir meyvedir?",
+   "c": [
+    "Elma",
+    "Havuç",
+    "Patates",
+    "Soğan"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Ekmeğin temel malzemesi nedir?",
+   "c": [
+    "Şeker",
+    "Un",
+    "Pirinç",
+    "Mısır nişastası"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Kırmızı ile sarı karışınca hangi renk oluşur?",
+   "c": [
+    "Yeşil",
+    "Mor",
+    "Turuncu",
+    "Pembe"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Mavi ile sarı karışınca hangi renk oluşur?",
+   "c": [
+    "Turuncu",
+    "Mor",
+    "Kahverengi",
+    "Yeşil"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Bir saatte kaç dakika vardır?",
+   "c": [
+    "60",
+    "30",
+    "100",
+    "120"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Kurbağanın yavrusuna ne ad verilir?",
+   "c": [
+    "Kuzu",
+    "İribaş",
+    "Civciv",
+    "Buzağı"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "İneğin yavrusuna ne ad verilir?",
+   "c": [
+    "Sıpa",
+    "Oğlak",
+    "Buzağı",
+    "Kulun"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Koyunun yavrusuna ne ad verilir?",
+   "c": [
+    "Oğlak",
+    "Tay",
+    "Enik",
+    "Kuzu"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Tırtıl büyüyünce hangi canlıya dönüşür?",
+   "c": [
+    "Kelebek",
+    "Arı",
+    "Sinek",
+    "Uğur böceği"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Hangisi bir sebzedir?",
+   "c": [
+    "Muz",
+    "Ispanak",
+    "Kiraz",
+    "Üzüm"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Ormanların kralı olarak bilinen hayvan hangisidir?",
+   "c": [
+    "Kaplan",
+    "Ayı",
+    "Aslan",
+    "Kurt"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Çölde hörgücüyle bilinen hayvan hangisidir?",
+   "c": [
+    "At",
+    "Eşek",
+    "Lama",
+    "Deve"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Saat 12'yi gösterirken akrep ve yelkovan nerededir?",
+   "c": [
+    "İkisi de 12'de",
+    "İkisi de 6'da",
+    "Akrep 6'da, yelkovan 12'de",
+    "Akrep 3'te, yelkovan 12'de"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Üçgenin kaç kenarı vardır?",
+   "c": [
+    "4",
+    "3",
+    "5",
+    "6"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Bir karenin kaç köşesi vardır?",
+   "c": [
+    "3",
+    "5",
+    "4",
+    "6"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Hangisi bir mevsim değildir?",
+   "c": [
+    "İlkbahar",
+    "Yaz",
+    "Kış",
+    "Ekim"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Arıların yaşadığı yuvaya ne denir?",
+   "c": [
+    "Kovan",
+    "Ahır",
+    "Kümes",
+    "Yuva"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Tavuğun yavrusuna ne ad verilir?",
+   "c": [
+    "Kuzu",
+    "Civciv",
+    "Yavru kuş",
+    "Ördek"
+   ],
+   "d": 1,
+   "k": "genel"
+  },
+  {
+   "s": "Bir düzinenin yarısı kaçtır?",
+   "c": [
+    "4",
+    "5",
+    "6",
+    "8"
+   ],
+   "d": 2,
+   "k": "genel"
+  },
+  {
+   "s": "Hangisi bir sıcak içecektir?",
+   "c": [
+    "Ayran",
+    "Limonata",
+    "Şalgam",
+    "Salep"
+   ],
+   "d": 3,
+   "k": "genel"
+  },
+  {
+   "s": "Kaplumbağanın sırtındaki sert yapıya ne denir?",
+   "c": [
+    "Kabuk",
+    "Pul",
+    "Boynuz",
+    "Yele"
+   ],
+   "d": 0,
+   "k": "genel"
+  },
+  {
+   "s": "Türkiye Cumhuriyeti'nin ilk cumhurbaşkanı kimdir?",
+   "c": [
+    "İsmet İnönü",
+    "Mustafa Kemal Atatürk",
+    "Celal Bayar",
+    "Fevzi Çakmak"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Atatürk hangi şehirde doğmuştur?",
+   "c": [
+    "İstanbul",
+    "Manastır",
+    "Selanik",
+    "Ankara"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Atatürk'e “Atatürk” soyadı hangi yıl verildi?",
+   "c": [
+    "1923",
+    "1928",
+    "1938",
+    "1934"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Atatürk hangi yıl vefat etmiştir?",
+   "c": [
+    "1938",
+    "1935",
+    "1940",
+    "1945"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Türkiye'nin ikinci cumhurbaşkanı kimdir?",
+   "c": [
+    "Celal Bayar",
+    "İsmet İnönü",
+    "Cemal Gürsel",
+    "Adnan Menderes"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Osmanlı Devleti hangi yıl kuruldu?",
+   "c": [
+    "1071",
+    "1453",
+    "1299",
+    "1326"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Saltanat hangi yıl kaldırıldı?",
+   "c": [
+    "1919",
+    "1924",
+    "1930",
+    "1922"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Halifelik hangi yıl kaldırıldı?",
+   "c": [
+    "1924",
+    "1920",
+    "1923",
+    "1928"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Mısır piramitlerinin yapılış amacı nedir?",
+   "c": [
+    "Tahıl deposu olmak",
+    "Firavunların mezarı olmak",
+    "Gözlemevi olmak",
+    "Saray olmak"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Roma İmparatorluğu'nun ilk imparatoru kimdir?",
+   "c": [
+    "Jül Sezar",
+    "Neron",
+    "Augustus",
+    "Konstantin"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Matbaayı Avrupa'da yaygınlaştıran kişi kimdir?",
+   "c": [
+    "Galileo",
+    "Newton",
+    "Da Vinci",
+    "Gutenberg"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Osmanlı'da ilk matbaayı kuran kişi kimdir?",
+   "c": [
+    "İbrahim Müteferrika",
+    "Katip Çelebi",
+    "Evliya Çelebi",
+    "Piri Reis"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Ünlü dünya haritasıyla tanınan Osmanlı denizcisi kimdir?",
+   "c": [
+    "Barbaros Hayreddin",
+    "Piri Reis",
+    "Turgut Reis",
+    "Oruç Reis"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Kurtuluş Savaşı'nda düşmanın İzmir'den çıkarıldığı tarih hangisidir?",
+   "c": [
+    "30 Ağustos 1922",
+    "29 Ekim 1923",
+    "9 Eylül 1922",
+    "23 Nisan 1920"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Kurtuluş Savaşı sonrası imzalanan ve yeni Türkiye'yi tanıyan antlaşma hangisidir?",
+   "c": [
+    "Sevr Antlaşması",
+    "Mondros Ateşkesi",
+    "Mudanya Ateşkesi",
+    "Lozan Antlaşması"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Kurtuluş Savaşı'nda “Mehmetçik” kimdir?",
+   "c": [
+    "Türk askeri",
+    "Bir padişah",
+    "Bir gazete",
+    "Bir gemi"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Seyit Onbaşı hangi cephede taşıdığı top mermisiyle ünlüdür?",
+   "c": [
+    "Sakarya",
+    "Çanakkale",
+    "Kafkas",
+    "Kut'ül Amare"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Sakarya Meydan Muharebesi'nden sonra Atatürk'e hangi unvan verildi?",
+   "c": [
+    "Paşa",
+    "Mareşal",
+    "Gazi",
+    "Başbuğ"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Selçuklu Devleti'nin Anadolu'daki başkentlerinden ünlüsü hangisidir?",
+   "c": [
+    "Bursa",
+    "Edirne",
+    "Sivas",
+    "Konya"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Osmanlı Devleti'nin ilk başkenti hangi şehirdir?",
+   "c": [
+    "Bursa",
+    "İstanbul",
+    "Edirne",
+    "Konya"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Yavuz Sultan Selim döneminde Osmanlı'ya geçen unvan hangisidir?",
+   "c": [
+    "Sultanlık",
+    "Halifelik",
+    "Kayserlik",
+    "Hakanlık"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Çin Seddi hangi amaçla yapılmıştır?",
+   "c": [
+    "Sulama",
+    "Ticaret yolu",
+    "Saldırılara karşı savunma",
+    "Tapınak"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Titanik gemisi hangi yıl battı?",
+   "c": [
+    "1905",
+    "1921",
+    "1898",
+    "1912"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Atatürk'ün annesinin adı nedir?",
+   "c": [
+    "Zübeyde Hanım",
+    "Makbule Hanım",
+    "Latife Hanım",
+    "Fikriye Hanım"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Atatürk'ün babasının adı nedir?",
+   "c": [
+    "Ahmet Efendi",
+    "Ali Rıza Efendi",
+    "Hasan Efendi",
+    "Mehmet Efendi"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Atatürk'ün kız kardeşinin adı nedir?",
+   "c": [
+    "Zübeyde",
+    "Latife",
+    "Makbule",
+    "Sabiha"
+   ],
+   "d": 2,
+   "k": "tarih"
+  },
+  {
+   "s": "Kanuni Sultan Süleyman'ın babası kimdir?",
+   "c": [
+    "Fatih Sultan Mehmet",
+    "II. Bayezid",
+    "I. Ahmed",
+    "Yavuz Sultan Selim"
+   ],
+   "d": 3,
+   "k": "tarih"
+  },
+  {
+   "s": "Truva Savaşı'ndaki ünlü hile neyle ilgilidir?",
+   "c": [
+    "Tahta at",
+    "Gizli tünel",
+    "Zehirli su",
+    "Sahte mektup"
+   ],
+   "d": 0,
+   "k": "tarih"
+  },
+  {
+   "s": "Kurtuluş Savaşı'nda Kuvayı Milliye ne anlama gelir?",
+   "c": [
+    "Deniz kuvvetleri",
+    "Milli kuvvetler",
+    "Hava kuvvetleri",
+    "Saray muhafızları"
+   ],
+   "d": 1,
+   "k": "tarih"
+  },
+  {
+   "s": "Hangisi bir okyanus değildir?",
+   "c": [
+    "Atlas Okyanusu",
+    "Hint Okyanusu",
+    "Akdeniz",
+    "Büyük Okyanus"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Fransa'nın başkenti neresidir?",
+   "c": [
+    "Lyon",
+    "Marsilya",
+    "Nice",
+    "Paris"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "İtalya'nın başkenti neresidir?",
+   "c": [
+    "Roma",
+    "Milano",
+    "Venedik",
+    "Napoli"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Almanya'nın başkenti neresidir?",
+   "c": [
+    "Münih",
+    "Berlin",
+    "Hamburg",
+    "Frankfurt"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "İngiltere'nin başkenti neresidir?",
+   "c": [
+    "Manchester",
+    "Liverpool",
+    "Londra",
+    "Oxford"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Rusya'nın başkenti neresidir?",
+   "c": [
+    "St. Petersburg",
+    "Kazan",
+    "Soçi",
+    "Moskova"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "İspanya'nın başkenti neresidir?",
+   "c": [
+    "Madrid",
+    "Barselona",
+    "Sevilla",
+    "Valensiya"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Yunanistan'ın başkenti neresidir?",
+   "c": [
+    "Selanik",
+    "Atina",
+    "Pire",
+    "Rodos"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Mısır'ın başkenti neresidir?",
+   "c": [
+    "İskenderiye",
+    "Luksor",
+    "Kahire",
+    "Asvan"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Azerbaycan'ın başkenti neresidir?",
+   "c": [
+    "Gence",
+    "Tiflis",
+    "Erivan",
+    "Bakü"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Eyfel Kulesi hangi şehirdedir?",
+   "c": [
+    "Paris",
+    "Londra",
+    "Roma",
+    "Berlin"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Özgürlük Heykeli hangi şehirdedir?",
+   "c": [
+    "Washington",
+    "New York",
+    "Los Angeles",
+    "Chicago"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Big Ben saat kulesi hangi şehirdedir?",
+   "c": [
+    "Paris",
+    "Dublin",
+    "Londra",
+    "Edinburgh"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Kolezyum hangi şehirdedir?",
+   "c": [
+    "Atina",
+    "Milano",
+    "İstanbul",
+    "Roma"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Kangurunun anavatanı olan ülke hangisidir?",
+   "c": [
+    "Avustralya",
+    "Brezilya",
+    "Hindistan",
+    "Güney Afrika"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Dünyanın en büyük çölü (sıcak çöl) hangisidir?",
+   "c": [
+    "Gobi",
+    "Sahra",
+    "Kalahari",
+    "Atacama"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Dünyanın en soğuk kıtası hangisidir?",
+   "c": [
+    "Avrupa",
+    "Asya",
+    "Antarktika",
+    "Kuzey Amerika"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Dünyanın en kalabalık kıtası hangisidir?",
+   "c": [
+    "Afrika",
+    "Avrupa",
+    "Güney Amerika",
+    "Asya"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Pizzanın anavatanı olarak bilinen ülke hangisidir?",
+   "c": [
+    "İtalya",
+    "Fransa",
+    "İspanya",
+    "Yunanistan"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Sushi hangi ülkenin mutfağına aittir?",
+   "c": [
+    "Çin",
+    "Japonya",
+    "Tayland",
+    "Hindistan"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Lalesiyle ve yel değirmenleriyle ünlü Avrupa ülkesi hangisidir?",
+   "c": [
+    "İsviçre",
+    "Avusturya",
+    "Hollanda",
+    "Belçika"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Akdeniz'i Atlas Okyanusu'na bağlayan boğaz hangisidir?",
+   "c": [
+    "Hürmüz",
+    "Bab-ül Mendep",
+    "Malakka",
+    "Cebelitarık"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Pusulada “K” harfi hangi yönü gösterir?",
+   "c": [
+    "Kuzey",
+    "Güney",
+    "Doğu",
+    "Batı"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Güneş hangi yönden doğar?",
+   "c": [
+    "Batı",
+    "Doğu",
+    "Kuzey",
+    "Güney"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Dünyanın en küçük kıtası hangisidir?",
+   "c": [
+    "Avrupa",
+    "Antarktika",
+    "Avustralya",
+    "Güney Amerika"
+   ],
+   "d": 2,
+   "k": "cografya"
+  },
+  {
+   "s": "Mısır'dan geçen ünlü nehir hangisidir?",
+   "c": [
+    "Tuna",
+    "Fırat",
+    "Amazon",
+    "Nil"
+   ],
+   "d": 3,
+   "k": "cografya"
+  },
+  {
+   "s": "Venedik hangi ülkededir?",
+   "c": [
+    "İtalya",
+    "Fransa",
+    "Hırvatistan",
+    "Yunanistan"
+   ],
+   "d": 0,
+   "k": "cografya"
+  },
+  {
+   "s": "Tac Mahal hangi ülkededir?",
+   "c": [
+    "Pakistan",
+    "Hindistan",
+    "İran",
+    "Bangladeş"
+   ],
+   "d": 1,
+   "k": "cografya"
+  },
+  {
+   "s": "Güneş Sistemi'nin merkezinde ne bulunur?",
+   "c": [
+    "Dünya",
+    "Ay",
+    "Güneş",
+    "Jüpiter"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Dünya'nın tek doğal uydusu hangisidir?",
+   "c": [
+    "Phobos",
+    "Titan",
+    "Europa",
+    "Ay"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Biz hangi gezegende yaşıyoruz?",
+   "c": [
+    "Dünya",
+    "Mars",
+    "Venüs",
+    "Merkür"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "İnsanlar nefes alırken hangi gazı kullanır?",
+   "c": [
+    "Karbondioksit",
+    "Oksijen",
+    "Azot",
+    "Helyum"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Suyun donma noktası kaç °C'dir?",
+   "c": [
+    "-10",
+    "10",
+    "0",
+    "4"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "İnsanın kaç duyusu olduğu kabul edilir?",
+   "c": [
+    "3",
+    "4",
+    "6",
+    "5"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Gözümüzle hangi duyuyu kullanırız?",
+   "c": [
+    "Görme",
+    "İşitme",
+    "Tatma",
+    "Koklama"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Bitkiler suyu genellikle hangi organıyla alır?",
+   "c": [
+    "Yaprak",
+    "Kök",
+    "Çiçek",
+    "Meyve"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Ampulü geliştirmesiyle ünlü mucit kimdir?",
+   "c": [
+    "Isaac Newton",
+    "Charles Darwin",
+    "Thomas Edison",
+    "Albert Einstein"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Telefonun mucidi olarak bilinen kişi kimdir?",
+   "c": [
+    "Edison",
+    "Marconi",
+    "Tesla",
+    "Graham Bell"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Mıknatısın çektiği metal hangisidir?",
+   "c": [
+    "Demir",
+    "Altın",
+    "Bakır",
+    "Alüminyum"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Kalsiyum en çok hangi besinde bulunur?",
+   "c": [
+    "Şeker",
+    "Süt",
+    "Yağ",
+    "Tuz"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "C vitamini bakımından zengin meyve hangisidir?",
+   "c": [
+    "Muz",
+    "Hurma",
+    "Portakal",
+    "Avokado"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "İnsanda akciğerler hangi sistemin organıdır?",
+   "c": [
+    "Sindirim",
+    "Boşaltım",
+    "Sinir",
+    "Solunum"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Sıvıların gaza dönüşmesine ne ad verilir?",
+   "c": [
+    "Buharlaşma",
+    "Donma",
+    "Erime",
+    "Yoğunlaşma"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Buzun suya dönüşmesine ne ad verilir?",
+   "c": [
+    "Donma",
+    "Erime",
+    "Buharlaşma",
+    "Süblimleşme"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Bir yetişkin insanın kaç dişi vardır (yirmi yaş dişleri dahil)?",
+   "c": [
+    "28",
+    "30",
+    "32",
+    "36"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Kalbimiz hangi sıvıyı vücuda pompalar?",
+   "c": [
+    "Su",
+    "Lenf",
+    "Safra",
+    "Kan"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Teleskop ne için kullanılır?",
+   "c": [
+    "Uzaktaki cisimleri görmek",
+    "Çok küçük canlıları görmek",
+    "Sıcaklık ölçmek",
+    "Ağırlık ölçmek"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Mikroskop ne için kullanılır?",
+   "c": [
+    "Uzaya bakmak",
+    "Küçük cisimleri büyütmek",
+    "Hız ölçmek",
+    "Ses kaydetmek"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Termometre neyi ölçer?",
+   "c": [
+    "Basınç",
+    "Ağırlık",
+    "Sıcaklık",
+    "Uzunluk"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Gece gökyüzünde görülen ve kendi ışığını yayan gök cisimlerine ne denir?",
+   "c": [
+    "Gezegen",
+    "Uydu",
+    "Meteor",
+    "Yıldız"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Hangisi bir sürüngendir?",
+   "c": [
+    "Yılan",
+    "Kurbağa",
+    "Balina",
+    "Penguen"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Balıklar suda hangi organlarıyla solunum yapar?",
+   "c": [
+    "Akciğer",
+    "Solungaç",
+    "Deri",
+    "Yüzgeç"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Tuzun kimyasal adı nedir?",
+   "c": [
+    "Kalsiyum karbonat",
+    "Potasyum nitrat",
+    "Sodyum klorür",
+    "Demir oksit"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Bir dik açı kaç derecedir?",
+   "c": [
+    "45",
+    "180",
+    "60",
+    "90"
+   ],
+   "d": 3,
+   "k": "bilim"
+  },
+  {
+   "s": "Bir kilogram kaç gramdır?",
+   "c": [
+    "1000",
+    "100",
+    "500",
+    "10000"
+   ],
+   "d": 0,
+   "k": "bilim"
+  },
+  {
+   "s": "Bir metre kaç santimetredir?",
+   "c": [
+    "10",
+    "100",
+    "1000",
+    "50"
+   ],
+   "d": 1,
+   "k": "bilim"
+  },
+  {
+   "s": "Gökyüzünde Ay'ın tamamen aydınlık göründüğü evreye ne denir?",
+   "c": [
+    "Yeni ay",
+    "İlk dördün",
+    "Dolunay",
+    "Hilal"
+   ],
+   "d": 2,
+   "k": "bilim"
+  },
+  {
+   "s": "Futbolda kaleciden başka kim topu elle tutabilir (taç atışı hariç)?",
+   "c": [
+    "Defans oyuncuları",
+    "Kaptan",
+    "Forvetler",
+    "Hiç kimse"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Futbolda oyuncuyu oyundan atmak için gösterilen kart hangi renktir?",
+   "c": [
+    "Kırmızı",
+    "Sarı",
+    "Yeşil",
+    "Mavi"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Futbolda uyarı için gösterilen kart hangi renktir?",
+   "c": [
+    "Kırmızı",
+    "Sarı",
+    "Beyaz",
+    "Turuncu"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Futbol maçı kaç devreden oluşur (normal süre)?",
+   "c": [
+    "3",
+    "4",
+    "2",
+    "1"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Basketbolda üç sayı çizgisinin dışından atılan basket kaç sayıdır?",
+   "c": [
+    "2",
+    "4",
+    "1",
+    "3"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Hangi spor raketle oynanır?",
+   "c": [
+    "Tenis",
+    "Futbol",
+    "Hentbol",
+    "Basketbol"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Masa tenisinin diğer adı nedir?",
+   "c": [
+    "Badminton",
+    "Pinpon",
+    "Squash",
+    "Skuaş topu"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Badmintonda topun yerine kullanılan tüylü nesneye ne denir?",
+   "c": [
+    "Puck",
+    "Disk",
+    "Volan",
+    "Pin"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Buz hokeyinde top yerine kullanılan diske ne denir?",
+   "c": [
+    "Volan",
+    "Top",
+    "Pul",
+    "Puck"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Olimpiyatlarda birinciye hangi madalya verilir?",
+   "c": [
+    "Altın",
+    "Gümüş",
+    "Bronz",
+    "Platin"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Olimpiyatlarda üçüncüye hangi madalya verilir?",
+   "c": [
+    "Gümüş",
+    "Bronz",
+    "Altın",
+    "Bakır"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Olimpiyat Oyunları'nın doğduğu ülke hangisidir?",
+   "c": [
+    "İtalya",
+    "Mısır",
+    "Yunanistan",
+    "Fransa"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Satrançta oyunu bitiren hamleye ne denir?",
+   "c": [
+    "Rok",
+    "Pat",
+    "Gambit",
+    "Şah mat"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Satrançta her oyuncu oyuna kaç piyonla başlar?",
+   "c": [
+    "8",
+    "6",
+    "10",
+    "16"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Satrançta her oyuncu oyuna kaç taşla başlar?",
+   "c": [
+    "12",
+    "16",
+    "18",
+    "20"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Hangi spor file üzerinden elle vurulan bir topla oynanır?",
+   "c": [
+    "Golf",
+    "Kriket",
+    "Voleybol",
+    "Bowling"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Hangisi bir su sporudur?",
+   "c": [
+    "Okçuluk",
+    "Eskrim",
+    "Halter",
+    "Kürek"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Eskrimde kullanılan araç nedir?",
+   "c": [
+    "Kılıç",
+    "Raket",
+    "Sopa",
+    "Ok"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Okçulukta hedefe ne atılır?",
+   "c": [
+    "Mızrak",
+    "Ok",
+    "Disk",
+    "Gülle"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Futbolda topun tamamen kale çizgisini geçmesine ne denir?",
+   "c": [
+    "Ofsayt",
+    "Korner",
+    "Gol",
+    "Faul"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Basketbol potası yerden yaklaşık kaç metre yüksekliktedir?",
+   "c": [
+    "2,50",
+    "3,50",
+    "4,00",
+    "3,05"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Formula 1 hangi spor türüdür?",
+   "c": [
+    "Otomobil yarışı",
+    "Bisiklet yarışı",
+    "At yarışı",
+    "Tekne yarışı"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Tour de France hangi sporun yarışıdır?",
+   "c": [
+    "Atletizm",
+    "Bisiklet",
+    "Yelken",
+    "Motosiklet"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Judo hangi ülke kökenli bir dövüş sporudur?",
+   "c": [
+    "Kore",
+    "Çin",
+    "Japonya",
+    "Tayland"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "Taekwondo hangi ülke kökenli bir dövüş sporudur?",
+   "c": [
+    "Japonya",
+    "Çin",
+    "Vietnam",
+    "Güney Kore"
+   ],
+   "d": 3,
+   "k": "spor"
+  },
+  {
+   "s": "Bir tenis maçındaki skor biriminde “sıfır”a ne denir?",
+   "c": [
+    "Love",
+    "Deuce",
+    "Ace",
+    "Set"
+   ],
+   "d": 0,
+   "k": "spor"
+  },
+  {
+   "s": "Hangisi bir takım sporu değildir?",
+   "c": [
+    "Hentbol",
+    "Tenis tekler",
+    "Su topu",
+    "Voleybol"
+   ],
+   "d": 1,
+   "k": "spor"
+  },
+  {
+   "s": "Ağırlık kaldırma sporunun diğer adı nedir?",
+   "c": [
+    "Güreş",
+    "Eskrim",
+    "Halter",
+    "Cimnastik"
+   ],
+   "d": 2,
+   "k": "spor"
+  },
+  {
+   "s": "“Mona Lisa” tablosu hangi müzede sergilenmektedir?",
+   "c": [
+    "British Museum",
+    "Prado",
+    "Uffizi",
+    "Louvre"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Hangisi bir nefesli çalgıdır?",
+   "c": [
+    "Flüt",
+    "Gitar",
+    "Keman",
+    "Piyano"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Hangisi bir vurmalı çalgıdır?",
+   "c": [
+    "Saz",
+    "Davul",
+    "Klarnet",
+    "Viyolonsel"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Bağlamanın diğer adı nedir?",
+   "c": [
+    "Kanun",
+    "Ud",
+    "Saz",
+    "Ney"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Hamlet” kimin eseridir?",
+   "c": [
+    "Molière",
+    "Goethe",
+    "Dickens",
+    "Shakespeare"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Pinokyo'nun yalan söyleyince nesi uzar?",
+   "c": [
+    "Burnu",
+    "Kulakları",
+    "Saçları",
+    "Dili"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Keloğlan hangi edebi türün kahramanıdır?",
+   "c": [
+    "Roman",
+    "Masal",
+    "Destan",
+    "Tiyatro"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Nasreddin Hoca'nın hikayelerinde bindiği hayvan hangisidir?",
+   "c": [
+    "At",
+    "Deve",
+    "Eşek",
+    "Katır"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "Fıkralarıyla ünlü Türk halk bilgesi kimdir?",
+   "c": [
+    "Yunus Emre",
+    "Karacaoğlan",
+    "Dede Korkut",
+    "Nasreddin Hoca"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Ressamların resim yaparken kullandığı ayaklı tahtaya ne denir?",
+   "c": [
+    "Şövale",
+    "Palet",
+    "Tuval",
+    "Fırça"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Ressamın boyalarını karıştırdığı tahtaya ne denir?",
+   "c": [
+    "Şövale",
+    "Palet",
+    "Çerçeve",
+    "Tuval"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Notaların yazıldığı beş çizgili alana ne denir?",
+   "c": [
+    "Akor",
+    "Ritim",
+    "Porte",
+    "Ton"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "Müzikte kaç temel nota vardır (do-re-mi...)?",
+   "c": [
+    "5",
+    "8",
+    "12",
+    "7"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Şeker Portakalı” romanının yazarı kimdir?",
+   "c": [
+    "José Mauro de Vasconcelos",
+    "Paulo Coelho",
+    "Gabriel García Márquez",
+    "Jorge Amado"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "“Küçük Prens” kitabının yazarı kimdir?",
+   "c": [
+    "Jules Verne",
+    "Antoine de Saint-Exupéry",
+    "Victor Hugo",
+    "Albert Camus"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“80 Günde Devr-i Alem” kimin eseridir?",
+   "c": [
+    "H. G. Wells",
+    "Mark Twain",
+    "Jules Verne",
+    "Charles Dickens"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Harry Potter” serisinin yazarı kimdir?",
+   "c": [
+    "J. R. R. Tolkien",
+    "C. S. Lewis",
+    "Roald Dahl",
+    "J. K. Rowling"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "“Yüzüklerin Efendisi”nin yazarı kimdir?",
+   "c": [
+    "J. R. R. Tolkien",
+    "C. S. Lewis",
+    "J. K. Rowling",
+    "George R. R. Martin"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Mickey Mouse karakterini yaratan kişi kimdir?",
+   "c": [
+    "Charles Schulz",
+    "Walt Disney",
+    "Stan Lee",
+    "Hergé"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Michelangelo'nun ünlü “Davut” eseri hangi türdedir?",
+   "c": [
+    "Tablo",
+    "Bina",
+    "Heykel",
+    "Şiir"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "“Çığlık” tablosunun ressamı kimdir?",
+   "c": [
+    "Salvador Dalí",
+    "Claude Monet",
+    "Rembrandt",
+    "Edvard Munch"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Bale hangi sanat dalına girer?",
+   "c": [
+    "Dans",
+    "Resim",
+    "Heykel",
+    "Edebiyat"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Ney hangi tür çalgıdır?",
+   "c": [
+    "Telli",
+    "Nefesli",
+    "Vurmalı",
+    "Tuşlu"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "Bir orkestrayı yöneten kişiye ne denir?",
+   "c": [
+    "Solist",
+    "Besteci",
+    "Şef",
+    "Koro başı"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "Şiirdeki her bir satıra ne ad verilir?",
+   "c": [
+    "Kıta",
+    "Uyak",
+    "Redif",
+    "Dize"
+   ],
+   "d": 3,
+   "k": "sanat"
+  },
+  {
+   "s": "Tiyatroda oyuncuların oynadığı yükseltilmiş alana ne denir?",
+   "c": [
+    "Sahne",
+    "Kulis",
+    "Fuaye",
+    "Loca"
+   ],
+   "d": 0,
+   "k": "sanat"
+  },
+  {
+   "s": "Ebru sanatı hangi yüzey üzerinde yapılır?",
+   "c": [
+    "Cam",
+    "Su",
+    "Taş",
+    "Ahşap"
+   ],
+   "d": 1,
+   "k": "sanat"
+  },
+  {
+   "s": "“Simyacı” romanının yazarı kimdir?",
+   "c": [
+    "Jorge Luis Borges",
+    "Isabel Allende",
+    "Paulo Coelho",
+    "Umberto Eco"
+   ],
+   "d": 2,
+   "k": "sanat"
+  },
+  {
+   "s": "Türkiye'nin en kalabalık şehri hangisidir?",
+   "c": [
+    "Ankara",
+    "İzmir",
+    "Bursa",
+    "İstanbul"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türk bayrağında hangi semboller bulunur?",
+   "c": [
+    "Ay ve yıldız",
+    "Güneş ve yıldız",
+    "Kartal ve ay",
+    "İki yıldız"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Cumhuriyet Bayramı hangi gün kutlanır?",
+   "c": [
+    "23 Nisan",
+    "29 Ekim",
+    "19 Mayıs",
+    "30 Ağustos"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Ulusal Egemenlik ve Çocuk Bayramı hangi gün kutlanır?",
+   "c": [
+    "19 Mayıs",
+    "29 Ekim",
+    "23 Nisan",
+    "30 Ağustos"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Atatürk'ü Anma, Gençlik ve Spor Bayramı hangi gün kutlanır?",
+   "c": [
+    "23 Nisan",
+    "29 Ekim",
+    "30 Ağustos",
+    "19 Mayıs"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Zafer Bayramı hangi gün kutlanır?",
+   "c": [
+    "30 Ağustos",
+    "29 Ekim",
+    "19 Mayıs",
+    "9 Eylül"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin para birimi nedir?",
+   "c": [
+    "Avro",
+    "Türk lirası",
+    "Dinar",
+    "Manat"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin plaka kodu 06 olan ili hangisidir?",
+   "c": [
+    "Adana",
+    "Antalya",
+    "Ankara",
+    "Amasya"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin plaka kodu 34 olan ili hangisidir?",
+   "c": [
+    "İzmir",
+    "Kocaeli",
+    "Kayseri",
+    "İstanbul"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin plaka kodu 35 olan ili hangisidir?",
+   "c": [
+    "İzmir",
+    "İstanbul",
+    "Isparta",
+    "Kars"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin plaka kodu 01 olan ili hangisidir?",
+   "c": [
+    "Ankara",
+    "Adana",
+    "Adıyaman",
+    "Afyonkarahisar"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Ayasofya hangi şehirdedir?",
+   "c": [
+    "Bursa",
+    "Edirne",
+    "İstanbul",
+    "Konya"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Selimiye Camii hangi şehirdedir?",
+   "c": [
+    "İstanbul",
+    "Bursa",
+    "Manisa",
+    "Edirne"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Pamukkale hangi ildedir?",
+   "c": [
+    "Denizli",
+    "Muğla",
+    "Aydın",
+    "Burdur"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Uludağ hangi ildedir?",
+   "c": [
+    "Bolu",
+    "Bursa",
+    "Kocaeli",
+    "Bilecik"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin güneyindeki deniz hangisidir?",
+   "c": [
+    "Karadeniz",
+    "Ege Denizi",
+    "Akdeniz",
+    "Marmara Denizi"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin kuzeyindeki deniz hangisidir?",
+   "c": [
+    "Akdeniz",
+    "Ege Denizi",
+    "Kızıldeniz",
+    "Karadeniz"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Tamamen Türkiye sınırları içinde kalan iç deniz hangisidir?",
+   "c": [
+    "Marmara Denizi",
+    "Ege Denizi",
+    "Karadeniz",
+    "Akdeniz"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Baklavasıyla ünlü ilimiz hangisidir?",
+   "c": [
+    "Erzurum",
+    "Gaziantep",
+    "Sinop",
+    "Edirne"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Pidesi ve “etli ekmek”iyle ünlü il hangisidir?",
+   "c": [
+    "Rize",
+    "Kars",
+    "Konya",
+    "Çanakkale"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Çay üretimiyle en çok tanınan il hangisidir?",
+   "c": [
+    "Hatay",
+    "Manisa",
+    "Uşak",
+    "Rize"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Galata Köprüsü hangi şehirdedir?",
+   "c": [
+    "İstanbul",
+    "İzmir",
+    "Ankara",
+    "Trabzon"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Hamsi en çok hangi denizimizle özdeşleşmiştir?",
+   "c": [
+    "Akdeniz",
+    "Karadeniz",
+    "Ege",
+    "Marmara"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin resmi dili nedir?",
+   "c": [
+    "Arapça",
+    "Farsça",
+    "Türkçe",
+    "Kürtçe"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türk alfabesinde kaç harf vardır?",
+   "c": [
+    "26",
+    "28",
+    "31",
+    "29"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  },
+  {
+   "s": "Mantısıyla ünlü İç Anadolu ili hangisidir?",
+   "c": [
+    "Kayseri",
+    "Muğla",
+    "Rize",
+    "Kırklareli"
+   ],
+   "d": 0,
+   "k": "turkiye"
+  },
+  {
+   "s": "Türkiye'nin milli marşının adı nedir?",
+   "c": [
+    "Onuncu Yıl Marşı",
+    "İstiklal Marşı",
+    "Mehter Marşı",
+    "Gençlik Marşı"
+   ],
+   "d": 1,
+   "k": "turkiye"
+  },
+  {
+   "s": "Adana kebabı hangi ilimizle özdeşleşmiştir?",
+   "c": [
+    "Bursa",
+    "Kars",
+    "Adana",
+    "Bolu"
+   ],
+   "d": 2,
+   "k": "turkiye"
+  },
+  {
+   "s": "Atatürk'ün Kurtuluş Savaşı'ndaki ilk kongrelerinden biri hangi şehirde toplandı?",
+   "c": [
+    "İzmir",
+    "Bursa",
+    "Antalya",
+    "Erzurum"
+   ],
+   "d": 3,
+   "k": "turkiye"
+  }
+ ],
+ "sayisal": [
+  {
+   "s": "Atatürk hangi yıl doğdu?",
+   "n": 1881,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "TBMM hangi yıl açıldı?",
+   "n": 1920,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Lozan Antlaşması hangi yıl imzalandı?",
+   "n": 1923,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Büyük Taarruz hangi yıl yapıldı?",
+   "n": 1922,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Birinci Dünya Savaşı hangi yıl başladı?",
+   "n": 1914,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Soyadı Kanunu hangi yıl kabul edildi?",
+   "n": 1934,
+   "b": "yıl",
+   "k": "tarih"
+  },
+  {
+   "s": "Bir haftada kaç saat vardır?",
+   "n": 168,
+   "b": "saat",
+   "k": "genel"
+  },
+  {
+   "s": "Bir günde kaç saat vardır?",
+   "n": 24,
+   "b": "saat",
+   "k": "genel"
+  },
+  {
+   "s": "Bir yılda kaç mevsim vardır?",
+   "n": 4,
+   "b": "mevsim",
+   "k": "genel"
+  },
+  {
+   "s": "Bir artık yılda kaç gün vardır?",
+   "n": 366,
+   "b": "gün",
+   "k": "genel"
+  },
+  {
+   "s": "Bir dakikada kaç saniye vardır?",
+   "n": 60,
+   "b": "saniye",
+   "k": "genel"
+  },
+  {
+   "s": "Bir kedinin kaç bacağı vardır?",
+   "n": 4,
+   "b": "bacak",
+   "k": "genel"
+  },
+  {
+   "s": "Dünyada kaç kıta vardır?",
+   "n": 7,
+   "b": "kıta",
+   "k": "cografya"
+  },
+  {
+   "s": "Ekvator Dünya'yı kaç yarımküreye böler?",
+   "n": 2,
+   "b": "",
+   "k": "cografya"
+  },
+  {
+   "s": "Türkiye'nin kıyısı olan kaç deniz vardır?",
+   "n": 4,
+   "b": "deniz",
+   "k": "cografya"
+  },
+  {
+   "s": "Pusulada kaç ana yön vardır?",
+   "n": 4,
+   "b": "yön",
+   "k": "cografya"
+  },
+  {
+   "s": "Ekvatorun enlem derecesi kaçtır?",
+   "n": 0,
+   "b": "°",
+   "k": "cografya"
+  },
+  {
+   "s": "Kuzey Kutbu kaç derece enlemdedir?",
+   "n": 90,
+   "b": "°",
+   "k": "cografya"
+  },
+  {
+   "s": "Sağlıklı insanın normal vücut sıcaklığı yaklaşık kaç °C'dir?",
+   "n": 37,
+   "b": "°C",
+   "k": "bilim"
+  },
+  {
+   "s": "Bir doğru açı kaç derecedir?",
+   "n": 180,
+   "b": "°",
+   "k": "bilim"
+  },
+  {
+   "s": "Bir tam tur (çember) kaç derecedir?",
+   "n": 360,
+   "b": "°",
+   "k": "bilim"
+  },
+  {
+   "s": "Bir kilometre kaç metredir?",
+   "n": 1000,
+   "b": "m",
+   "k": "bilim"
+  },
+  {
+   "s": "Bir böceğin kaç bacağı vardır?",
+   "n": 6,
+   "b": "bacak",
+   "k": "bilim"
+  },
+  {
+   "s": "Bir litre kaç mililitredir?",
+   "n": 1000,
+   "b": "ml",
+   "k": "bilim"
+  },
+  {
+   "s": "Bir boks ringinin kaç köşesi vardır?",
+   "n": 4,
+   "b": "köşe",
+   "k": "spor"
+  },
+  {
+   "s": "Satrançta kaç farklı taş türü vardır?",
+   "n": 6,
+   "b": "tür",
+   "k": "spor"
+  },
+  {
+   "s": "Bir futbol maçında devre arası kaç dakikadır?",
+   "n": 15,
+   "b": "dakika",
+   "k": "spor"
+  },
+  {
+   "s": "Satranç tahtasının bir kenarında kaç kare vardır?",
+   "n": 8,
+   "b": "kare",
+   "k": "spor"
+  },
+  {
+   "s": "Bir tenis setini kazanmak için en az kaç oyun almak gerekir?",
+   "n": 6,
+   "b": "oyun",
+   "k": "spor"
+  },
+  {
+   "s": "Hentbolda bir takım sahada kaç oyuncuyla oynar (kaleci dahil)?",
+   "n": 7,
+   "b": "kişi",
+   "k": "spor"
+  },
+  {
+   "s": "Leonardo da Vinci hangi yılda doğdu?",
+   "n": 1452,
+   "b": "yıl",
+   "k": "sanat"
+  },
+  {
+   "s": "Beethoven kaç senfoni bestelemiştir?",
+   "n": 9,
+   "b": "senfoni",
+   "k": "sanat"
+  },
+  {
+   "s": "Shakespeare hangi yılda doğdu?",
+   "n": 1564,
+   "b": "yıl",
+   "k": "sanat"
+  },
+  {
+   "s": "Bir haikuda kaç dize bulunur?",
+   "n": 3,
+   "b": "dize",
+   "k": "sanat"
+  },
+  {
+   "s": "Bir sonede kaç dize bulunur?",
+   "n": 14,
+   "b": "dize",
+   "k": "sanat"
+  },
+  {
+   "s": "Atatürk Samsun'a Mayıs ayının kaçında çıktı?",
+   "n": 19,
+   "b": "",
+   "k": "turkiye"
+  },
+  {
+   "s": "İstiklal Marşı hangi yıl kabul edildi?",
+   "n": 1921,
+   "b": "yıl",
+   "k": "turkiye"
+  },
+  {
+   "s": "Bursa'nın plaka kodu kaçtır?",
+   "n": 16,
+   "b": "",
+   "k": "turkiye"
+  },
+  {
+   "s": "İstiklal Marşı kaç kıtadan oluşur?",
+   "n": 10,
+   "b": "kıta",
+   "k": "turkiye"
+  },
+  {
+   "s": "Türk bayrağında kaç yıldız vardır?",
+   "n": 1,
+   "b": "yıldız",
+   "k": "turkiye"
+  }
+ ]
+}

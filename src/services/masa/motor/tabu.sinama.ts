@@ -144,4 +144,20 @@ t('3 takım istenip C boşsa 2 takımla oynanır', () => {
   const d = tabuMotor.elBaslat({ oyuncular, elNo: 1, baslayan: 0, rng, ayar: { tabuTakim: 3 } }) as TabuDurum;
   assert.deepEqual(d.aktif, ['A', 'B']);
 });
+t('2 kişi: ortak kip — tek takım, sırayla anlatım (her biri tabuTur kez), gözcü yok, ortak puan', () => {
+  let d = tabuMotor.elBaslat({ oyuncular: [{ id: 'x', takim: 'A' }, { id: 'y', takim: 'B' }], elNo: 1, baslayan: 0, rng, ayar: { tabuTur: 2 } }) as TabuDurum;
+  assert.ok(d.ortak); assert.deepEqual(d.aktif, ['A']); assert.deepEqual([...d.takimlar.A].sort(), ['x', 'y']);
+  const anlatanlar: string[] = []; let z = 0;
+  while (d.asama !== 'bitti') {
+    const a = anlatan(d); anlatanlar.push(a);
+    d = uy(d, a, { t: 'basla' }, (z += 1000));
+    const diger = a === 'x' ? 'y' : 'x';
+    assert.equal((tabuMotor.gorunum(d, diger) as TabuGorunum).rol, 'tahminci');
+    d = uy(d, diger, { t: 'tahmin', metin: TABU_KARTLAR[d.kart!][0] }, z + 10);
+    d = uy(d, a, { t: 'sureBitti' }, (z += 61_000));
+  }
+  assert.equal(anlatanlar.length, 4); assert.equal(new Set(anlatanlar).size, 2);
+  const s = tabuMotor.sonuc(d)!;
+  assert.equal(s.satirlar[0].puan, 4); assert.ok(s.satirlar.every((x) => x.kazandi));
+});
 console.log(`${n} sınama geçti.`);

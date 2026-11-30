@@ -27,13 +27,13 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   pisti: 'Yerdeki kartı eşle, Vale ile topla, tek karta pişti yap: klasik Pişti 2 ya da 4 kişiyle.',
   go: 'Ahşap tahtada alan kapma: taşlarla çevir, grupları al. 9×9, 13×13, 19×19; handikap ve süre.',
   cizgi: 'Zar at, çizgini kare kare rakibin kalesine sür. Yüz yüze gelince iki zarla kapışma.',
-  zincir: 'Çiz, yaz, çiz, yaz… Herkes aynı anda; sonunda zincirler açılır ve kelimenin nereye vardığını görürsünüz. 3–10 kişi.',
+  zincir: 'Çiz, yaz, çiz, yaz… Herkes aynı anda; sonunda zincirler açılır ve kelimenin nereye vardığını görürsünüz. 2–10 kişi.',
   isimsehir: 'Harf açılır, süre başlar: isim, şehir, ülke, hayvan… Aynı cevabı yazanın puanı yarıya düşer. 2–10 kişi.',
-  yabanci: 'Herkes kelimeyi bilir, biri bilmez. İpuçlarından yabancıyı bulun; yabancı da kelimeyi çaksın. 4–10 kişi.',
+  yabanci: 'Herkes kelimeyi bilir, biri bilmez. İpuçlarından yabancıyı bulun; yabancı da kelimeyi çaksın. 2–10 kişi; küçük masada belki yabancı yok!',
   harita: 'Bilgiyle toprak kap, komşuna saldır, kaleni koru: haritanın en değerli parçası kimin olacak? 2–4 kişi, botlarla da.',
   bilgi: 'Herkes aynı soruyu aynı anda cevaplar; hızlı ve doğru olan kazanır. Botlarla ya da 10 kişiye kadar arkadaşla.',
-  cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 3–10 kişi.',
-  tabu: 'Takımına kelimeyi anlat ama yasak kelimeleri söyleme! Yazılı ya da sesli, 4–10 kişi.',
+  cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 2–10 kişi.',
+  tabu: 'Takımına kelimeyi anlat ama yasak kelimeleri söyleme! Yazılı ya da sesli; 2–3 kişide ortak kip, 4–10 kişide takımlar.',
   xox: 'Klasik üçlü dizi; 4×4’ten 6×6’ya büyük tahtalarda dörtlü, beşli dizi.',
 };
 

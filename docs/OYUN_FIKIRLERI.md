@@ -1,6 +1,6 @@
 # Oyun fikirleri ve çok oyunculu geliştirme planı
 
-Öncelik: **3–10 kişilik, birlikte oynanınca eğlenen** oyunlar. En çok 10 oyuncu (sunucu odası ve arayüz bu sınıra göre tasarlanır).
+Öncelik: **birlikte oynanınca eğlenen** oyunlar. **Her oyun 2 kişiyle de oynanabilir olmalı** (küçük masa kipi: ortak kip, sırayla rol, belki-yabancı gibi), en çok 10 oyuncu (sunucu odası ve arayüz bu sınıra göre tasarlanır).
 Katalog: `src/vitrin/katalog.ts` (yakında kartları burada). Tema fikirleri: `docs/TEMALAR.md`.
 
 ## 0. Bütün oyunlar için ortak kurallar (her yeni oyun bunları sağlamadan açılmaz)

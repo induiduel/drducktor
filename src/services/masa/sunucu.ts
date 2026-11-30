@@ -269,7 +269,7 @@ class MasaSunucu {
           const liste = takimListesi(oda.tur, oda.ayar);
           for (const k of oda.oyuncular) if (!k.takim || !liste.includes(k.takim)) k.takim = this.azTakim(oda);
           const eksik = liste.filter((t) => oda.oyuncular.filter((k) => k.takim === t).length < 2);
-          if (eksik.length) return this.hata(b, `Her takımda en az 2 kişi olmalı (${eksik.join(', ')} takımı eksik).`);
+          if (eksik.length && oda.oyuncular.length >= 4 && liste.length === 3) return this.hata(b, `Her takımda en az 2 kişi olmalı (${eksik.join(', ')} takımı eksik).`);
         }
         oda.skor = Object.fromEntries(oda.oyuncular.map((k) => [k.id, 0]));
         oda.eller = []; oda.elNo = 0; oda.baslayan = crypto.randomInt(oda.oyuncular.length) - 1;

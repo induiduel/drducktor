@@ -1,5 +1,5 @@
 /**
- * Tabu — saf kural motoru (4–10 oyuncu, iki takım).
+ * Tabu — saf kural motoru (2–10 oyuncu; 4+ kişide iki ya da üç takım, 2–3 kişide ortak kip).
  *
  * Akış: sıradaki takımın anlatıcısı "Başla" der → süre (60/90/120 sn) işler. Anlatıcı kartın kelimesini yasak kelimeleri
  * kullanmadan anlatır; takım arkadaşları tahmin yazar. Doğru tahmin +1, Tabu −1, pas (tur başına sınırlı) 0.
@@ -37,6 +37,8 @@ export interface TabuDurum {
   siraTakim: Takim;
   /** Oyundaki takımlar, anlatım sırasıyla (eski kayıtlarda yok → A, B) */
   aktif?: Takim[];
+  /** Ortak kip (2–3 kişi ya da takımı 2'den az): herkes aynı takımda, sırayla anlatır, birlikte puan toplar */
+  ortak?: boolean;
   /** Tamamlanan anlatım sayısı (iki takım toplamı) */
   tamam: number;
   asama: 'hazir' | 'anlat' | 'bitti';
@@ -125,12 +127,12 @@ function turBitir(d: TabuDurum): Olay[] {
   const l = aktifler(d);
   d.siraTakim = l[(l.indexOf(d.siraTakim) + 1) % l.length];
   d.asama = 'hazir'; d.kart = null; d.bitis = null; d.ipuclari = []; d.tahminler = []; d.turPuan = 0; d.pasKalan = d.pasHak;
-  if (d.tamam >= d.turSayisi * aktifler(d).length) {
+  if (d.tamam >= d.turSayisi * (d.ortak ? d.takimlar.A.length : aktifler(d).length)) {
     d.asama = 'bitti';
     const l = aktifler(d);
     const enCok = Math.max(...l.map((t) => d.puan[t] || 0));
     const ustler = l.filter((t) => (d.puan[t] || 0) === enCok);
-    const kazanan: Takim | null = ustler.length === 1 ? ustler[0] : null;
+    const kazanan: Takim | null = d.ortak ? (d.puan.A > 0 ? 'A' : null) : ustler.length === 1 ? ustler[0] : null;
     const hepsi = l.flatMap((t) => d.takimlar[t]);
     const ozet = l.map((t) => `${t} ${d.puan[t] || 0}`).join(' – ');
     d.sonuc = {
@@ -139,7 +141,7 @@ function turBitir(d: TabuDurum): Olay[] {
       kazananTakim: kazanan || undefined,
       satirlar: hepsi.map((id) => {
         const t = takimi(d, id)!;
-        return { id, puan: t === kazanan ? 1 : 0, kalan: 0, kazandi: t === kazanan, cezalar: [], aciklama: ozet };
+        return { id, puan: d.ortak ? Math.max(0, d.puan.A) : t === kazanan ? 1 : 0, kalan: 0, kazandi: t === kazanan, cezalar: [], aciklama: d.ortak ? `Ortak puan ${d.puan.A}` : ozet };
       }),
     };
     olaylar.push({ t: 'elBitti' });
@@ -151,7 +153,7 @@ function turBitir(d: TabuDurum): Olay[] {
 
 export const tabuMotor: Motor = {
   tur: 'tabu',
-  min: 4,
+  min: 2,
   max: 10,
 
   elBaslat({ oyuncular, elNo, rng, ayar }) {
@@ -159,16 +161,19 @@ export const tabuMotor: Motor = {
     const A = oyuncular.filter((o) => o.takim === 'A').map((o) => o.id);
     const C = ucTakim ? oyuncular.filter((o) => o.takim === 'C').map((o) => o.id) : [];
     const B = oyuncular.filter((o) => o.takim !== 'A' && !(ucTakim && o.takim === 'C')).map((o) => o.id);
-    const aktif: Takim[] = ucTakim ? ['A', 'B', 'C'] : ['A', 'B'];
+    let aktif: Takim[] = ucTakim ? ['A', 'B', 'C'] : ['A', 'B'];
     const ilk = Math.floor(rng() * 1e6);
+    // 2–3 kişi (ya da takımlardan biri 2 kişiden az): ortak kip — tek takım, herkes sırayla anlatır
+    const ortak = oyuncular.length < 4 || aktif.some((t) => (t === 'A' ? A : t === 'B' ? B : C).length < 2);
+    if (ortak) { A.splice(0, A.length, ...oyuncular.map((o) => o.id)); B.length = 0; C.length = 0; aktif = ['A']; }
     const havuz = paketHavuzu(ayar?.tabuPaketler);
     const d: TabuDurum = {
       tur: 'tabu', elNo,
       kip: ayar?.tabuKip === 'sesli' ? 'sesli' : 'yazili',
       sure: [60, 90, 120].includes(Number(ayar?.tabuSure)) ? Number(ayar!.tabuSure) : 60,
-      turSayisi: [2, 3, 4, 5].includes(Number(ayar?.tabuTur)) ? Number(ayar!.tabuTur) : 3,
+      turSayisi: ([2, 3, 4, 5].includes(Number(ayar?.tabuTur)) ? Number(ayar!.tabuTur) : 3),
       pasHak: 3,
-      takimlar: { A, B, C }, aktif,
+      takimlar: { A, B, C }, aktif, ortak,
       anlaticiSira: { A: ilk % Math.max(1, A.length), B: ilk % Math.max(1, B.length), C: ilk % Math.max(1, C.length) },
       siraTakim: aktif[(elNo - 1) % aktif.length],
       tamam: 0, asama: 'hazir', havuz, deste: karistir(havuz, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null,
@@ -260,7 +265,7 @@ export const tabuMotor: Motor = {
       sira: d.asama === 'bitti' ? null : anlatan, anlatici: anlatan, siraTakim: d.siraTakim, takimlar: d.takimlar,
       kart: kartGorur ? TABU_KARTLAR[d.kart!] as unknown as string[] : null, kartNo: d.kartNo,
       pasKalan: d.pasKalan, pasHak: d.pasHak, bitis: d.bitis, sure: d.sure, puan: d.puan, turPuan: d.turPuan,
-      aktif: aktifler(d), tur_: Math.floor(d.tamam / aktifler(d).length) + 1, turSayisi: d.turSayisi,
+      aktif: aktifler(d), ortak: !!d.ortak, tur_: Math.floor(d.tamam / (d.ortak ? d.takimlar.A.length : aktifler(d).length)) + 1, turSayisi: d.turSayisi,
       ipuclari: d.ipuclari.map((x) => x.metin), tahminler: d.tahminler,
       // Geçmişteki kelimeler herkese açık (kart artık oyunda değil)
       gecmis: d.gecmis.slice(-8).map((g) => ({ kelime: TABU_KARTLAR[g.kart][0], sonuc: g.sonuc, o: g.o, neden: g.neden })),

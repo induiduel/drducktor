@@ -1,5 +1,5 @@
 /**
- * Çiz Zinciri (telefon oyunu) — saf kural motoru (3–10 oyuncu, yalnız gerçek oyuncular). Herkes AYNI ANDA oynar.
+ * Çiz Zinciri (telefon oyunu) — saf kural motoru (2–10 oyuncu; 2 kişide çiz → tahmin, yalnız gerçek oyuncular). Herkes AYNI ANDA oynar.
  *  - Her oyuncunun bir zinciri vardır; zincir her adımda bir sonraki oyuncuya geçer (adım k'de p oyuncusu (p − k) zincirinde).
  *  - Adım 0: kendi kelimeni çiz. Tek adımlar: önceki çizimi gör, ne olduğunu yaz. Çift adımlar: önceki yazıyı çiz.
  *  - N adım sonra her zincir N kişiden geçmiş olur; zincirler sırayla gösterilir (sergi).
@@ -79,7 +79,7 @@ function bitir(d: ZincirDurum): Olay[] {
 
 export const zincirMotor: Motor = {
   tur: 'zincir',
-  min: 3,
+  min: 2,
   max: 10,
 
   elBaslat({ oyuncular, elNo, rng }) {
