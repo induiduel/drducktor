@@ -12,6 +12,7 @@ import CizbilAyar from './cizbil/CizbilAyar';
 import BilgiAyar from './bilgi/BilgiAyar';
 import HaritaAyar from './harita/HaritaAyar';
 import YabanciAyar from './yabanci/YabanciAyar';
+import IsimAyar from './isimsehir/IsimAyar';
 import { kategoriAdi, oyuncuYazi } from './oyunKatalog';
 import '../../styles/masa/lobi.css';
 import type { KuralSekme } from './MasaKurallar';
@@ -35,6 +36,7 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  isimsehir: ['Her turda bir harf açılır; seçili kategorilere o harfle başlayan kelimeler yazarsın.', 'Bütün kutuları dolduran “Bitti!” der: herkese 10 saniye kalır.', 'Sonra cevaplar açılır; şehir ve ülke listeyle denetlenir, diğerlerine itiraz edilebilir (çoğunluk geçersiz sayar).', 'Kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5 puan.'],
   yabanci: ['Herkes gizli kelimeyi görür; aranızdaki yabancı görmez. 12 adaylık listeyi herkes görür.', 'Sırayla tek satır ipucu yazın: yabancıyı ele verecek kadar açık, kelimeyi yabancıya verecek kadar değil.', 'Sonra herkes yabancı sandığını oylar; en çok oyu alan tekse yakalanır.', 'Yakalanan yabancı kelimeyi listeden bilirse yine kazanır. Halk kazanırsa 1 (yabancıyı oylayana 2), yabancı kazanırsa 3 puan.'],
   harita: ['Herkes köşedeki kalesiyle (3 can) başlar.', 'Yayılma: herkese aynı sayısal soru; en yakın 2, sonrakiler 1 bölge seçer. Harita dolunca savaş başlar.', 'Savaş: sırayla komşu düşman bölgesine saldır; ikiniz de aynı soruyu cevaplarsınız, ikiniz de bilirseniz sayısal eşitlik sorusu.', 'Kalesinin canı biten elenir, toprakları saldırana geçer. Turlar bitince en değerli toprak kazanır.'],
   bilgi: ['Herkes aynı soruyu aynı anda cevaplar; cevaplar süre bitince açılır.', 'Doğru cevaba 100 puan, hızlı olana en çok 50 ek puan.', 'Her 5. soru sayısaldır: en yakın tahmin 100 (tam isabet +50), ikinci 50 puan.', 'Sorular bitince en çok puanı alan kazanır. Botlarla da oynanır.'],
@@ -206,6 +208,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
 
           {oda.tur === 'uno' && <UnoModu mod={oda.ayar.unoMod ?? 'klasik'} sec={(m) => masa.ayar({ unoMod: m })} kilitli={!kurucu} oyuncuSayisi={oda.oyuncular.length} kurallarAc={(m) => kurallarAc(`uno:${m}`)} tema={oda.ayar.tema} />}
 
+          {oda.tur === 'isimsehir' && <IsimAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'yabanci' && <YabanciAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'harita' && <HaritaAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'bilgi' && <BilgiAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}

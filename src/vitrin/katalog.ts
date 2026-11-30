@@ -37,7 +37,7 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('cizbil', 'parti', '#ff6b9a', '10–25 dk', ['Yeni', 'Çizim']),
   oyna('yabanci', 'parti', '#3d405b', '8–15 dk', ['Yeni', 'Blöf']),
   yakinda('kurtgecesi', 'Kurt Gecesi', 'parti', '#3d405b', '5–10 kişi', 'Köylüler gündüz oylar, kurtlar gece seçer. Gizli roller, sesli ya da yazılı tartışma.'),
-  yakinda('isimsehir', 'İsim Şehir', 'parti', '#f4a261', '2–10 kişi', 'Harf gelir, süre başlar: isim, şehir, hayvan, eşya… Aynı cevabı yazanın puanı yarıya düşer.'),
+  oyna('isimsehir', 'parti', '#e07a2e', '10–20 dk', ['Yeni', 'Klasik']),
   yakinda('emoji', 'Emoji Bilmece', 'parti', '#ffb703', '2–10 kişi', 'Film, şarkı ya da atasözünü yalnız emojiyle anlat; ilk bilen kazanır.'),
   yakinda('blof', 'Blöf', 'parti', '#f4a261', '3–8 kişi', 'Kartını kapalı söyle; inanan kazanır, yakalanan alır.'),
   yakinda('yakin', 'Kim Daha Yakın?', 'parti', '#219ebc', '2–10 kişi', 'Galata Kulesi kaç metre? En yakın tahmin puanı alır; uzaklık kadar puan kaybı.'),

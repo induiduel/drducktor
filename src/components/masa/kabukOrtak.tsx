@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -234,6 +234,17 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           <path d="M75 10V30" stroke="#2563eb" strokeWidth="5" strokeLinecap="round" fill="none" />
           <line x1="40" x2="92" y1="42" y2="42" stroke="#1d2b2a" strokeDasharray="4 3" opacity=".5" />
           <rect x="96" y="48" width="26" height="26" rx="6" fill="#fffaf0" stroke="#c9bfa6" strokeWidth="2" /><circle cx="103" cy="55" r="2.6" /><circle cx="115" cy="67" r="2.6" /><circle cx="109" cy="61" r="2.6" />
+        </g>
+      )}
+      {tur === 'isimsehir' && (
+        <g>
+          <rect x="26" y="10" width="80" height="66" rx="5" fill="#fffef8" stroke="#2b4c7e" strokeWidth="2" />
+          {[24, 38, 52, 66].map((y) => <line key={y} x1="30" x2="102" y1={y} y2={y} stroke="#2b4c7e" strokeOpacity=".25" />)}
+          <line x1="58" x2="58" y1="12" y2="74" stroke="#d43c3c" strokeOpacity=".5" />
+          <circle cx="44" cy="44" r="15" fill="#f4a261" stroke="#8a4a00" strokeWidth="2" />
+          <text x="44" y="50" textAnchor="middle" fontSize="18" fontWeight="900" fill="#fff" fontFamily="inherit">K</text>
+          <text x="80" y="35" textAnchor="middle" fontSize="9" fontWeight="700" fill="#2b4c7e" fontFamily="inherit">Kars</text>
+          <text x="80" y="62" textAnchor="middle" fontSize="9" fontWeight="700" fill="#2b4c7e" fontFamily="inherit">Kedi</text>
         </g>
       )}
       {tur === 'yabanci' && (

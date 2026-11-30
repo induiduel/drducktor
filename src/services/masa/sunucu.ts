@@ -18,6 +18,7 @@ import { MOTORLAR } from './motorlar';
 import { TABU_PAKETLER } from './motor/tabuKelime';
 import { KATEGORI_AD } from './motor/sorular';
 import { YABANCI_PAKETLER } from './motor/yabanciKelime';
+import { ISIM_KATEGORI, VARSAYILAN_KAT } from './motor/isimsehir';
 import {
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
@@ -59,7 +60,7 @@ interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci'];
+const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -421,6 +422,8 @@ class MasaSunucu {
       haritaTur: kilit ? (kilit.haritaTur ?? 3) : [2, 3, 4].includes(Number(a.haritaTur)) ? Number(a.haritaTur) : 3,
       yabanciPaket: YABANCI_PAKETLER.some((p) => p.id === a.yabanciPaket) ? a.yabanciPaket : 'mekan',
       yabanciTur: [1, 2, 3].includes(Number(a.yabanciTur)) ? Number(a.yabanciTur) : 2,
+      isimKategori: (() => { const l = Array.isArray(a.isimKategori) ? [...new Set(a.isimKategori.map(String))].filter((k) => k in ISIM_KATEGORI) : []; return l.length >= 3 ? l : [...VARSAYILAN_KAT]; })(),
+      isimTur: [3, 5, 7].includes(Number(a.isimTur)) ? Number(a.isimTur) : 5,
       tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',

@@ -13,7 +13,7 @@ import RemiKurallar from './kurallar/RemiKurallar';
 import PistiKurallar from './kurallar/PistiKurallar';
 import DominoKurallar from './kurallar/DominoKurallar';
 import { CizgiKurallar, GoKurallar, XoxKurallar } from './kurallar/TahtaKurallar';
-import { BilgiKurallar, CizbilKurallar, HaritaKurallar, TabuKurallar, YabanciKurallar } from './kurallar/PartiKurallar';
+import { BilgiKurallar, CizbilKurallar, HaritaKurallar, IsimKurallar, TabuKurallar, YabanciKurallar } from './kurallar/PartiKurallar';
 import { Akis, Kunye, TanitSatir, TasTanitim } from './kurallar/gorsel';
 import { KATEGORILER } from './oyunKatalog';
 
@@ -243,6 +243,7 @@ export default function MasaKurallar({ ilk = 'yedili', renkler }: { ilk?: KuralS
       {sekme === 'bilgi' && <BilgiKurallar />}
       {sekme === 'harita' && <HaritaKurallar />}
       {sekme === 'yabanci' && <YabanciKurallar />}
+      {sekme === 'isimsehir' && <IsimKurallar />}
 
       {sekme === 'ceza' && (
         <article className="mk-kural" role="tabpanel">

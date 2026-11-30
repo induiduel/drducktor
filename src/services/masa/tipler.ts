@@ -20,9 +20,9 @@
 import type { PistiGorunum, PistiHamle } from './motor/pisti';
 import type { DominoGorunum, DominoHamle } from './motor/domino';
 
-export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil' | 'bilgi' | 'harita' | 'yabanci';
+export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil' | 'bilgi' | 'harita' | 'yabanci' | 'isimsehir';
 /** Bot oturamayan oyunlar (yalnız gerçek oyuncularla) */
-export const BOTSUZ: readonly OyunTur[] = ['tabu', 'cizbil', 'yabanci'];
+export const BOTSUZ: readonly OyunTur[] = ['tabu', 'cizbil', 'yabanci', 'isimsehir'];
 export const botsuz = (t: OyunTur) => BOTSUZ.includes(t);
 /** Lobide A/B takımı seçilen oyunlar */
 export const TAKIMLI: readonly OyunTur[] = ['takim', 'tabu'];
@@ -621,8 +621,27 @@ export interface YabanciGorunum {
   kazanan: 'halk' | 'yabanci' | null;
 }
 
-export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum;
-export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle | BilgiHamle | HaritaHamle | YabanciHamle;
+/* ---- İsim Şehir ---- */
+export type IsimHamle = { t: 'yaz'; cevaplar: Record<string, string> } | { t: 'bitti' } | { t: 'itiraz'; hedef: string; kat: string } | { t: 'sureBitti' };
+export interface IsimGorunum {
+  tur: 'isimsehir';
+  asama: 'yaz' | 'itiraz' | 'goster' | 'bitti';
+  sira: string | null;
+  oyuncular: string[];
+  harf: string; no: number; turSayisi: number;
+  kategoriler: { id: string; ad: string; liste: boolean }[];
+  bitis: number;
+  bittiDiyen: string | null;
+  benim: Record<string, string> | null;
+  /** Bütün kutularını dolduranlar (cevaplar yazma bitene dek gizli) */
+  dolduran: string[];
+  cevaplar: { o: string; satir: { kat: string; metin: string; oto: string | null; liste: boolean; itiraz: number; benItiraz: boolean }[] }[] | null;
+  tablo: { o: string; kat: string; metin: string; gecerli: boolean; puan: number; neden?: string }[] | null;
+  puan: Record<string, number>;
+}
+
+export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum | IsimGorunum;
+export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle | BilgiHamle | HaritaHamle | YabanciHamle | IsimHamle;
 
 /* ------------------------------------------------------------------ olaylar ------------------------------------------------------------------ */
 
@@ -744,6 +763,9 @@ export interface OdaAyar {
   /** Aramızdaki Yabancı: kelime paketi ve ipucu turu sayısı 1–3 */
   yabanciPaket?: string;
   yabanciTur?: number;
+  /** İsim Şehir: kategoriler (en az 3) ve tur sayısı 3/5/7 */
+  isimKategori?: string[];
+  isimTur?: number;
   /** Tabu: kart paketleri (en az biri; motor/tabuKelime.ts TABU_PAKETLER) */
   tabuPaketler?: string[];
   /** Maç kaç el; 0 = sınırsız (kurucu "Oyunu bitir" diyene dek) */
@@ -861,10 +883,10 @@ export type SunucuMesaj =
 export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', '💪', '🤦', '👀', '🫡', '😈', '🍀'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
-export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı' };
+export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
-export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [4, 10], cizbil: [3, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [4, 10] };
+export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [4, 10], cizbil: [3, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [4, 10], isimsehir: [2, 10] };
 
 /* ------------------------------------------------------------------ istatistik (GET /api/masa/istatistik) ------------------------------------------------------------------ */
 

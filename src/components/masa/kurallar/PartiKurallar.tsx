@@ -133,3 +133,23 @@ export function YabanciKurallar() {
     </article>
   );
 }
+
+export function IsimKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="isimsehir" malzeme="Harf, kategoriler (isim, şehir, ülke, hayvan, bitki, eşya, meslek, yemek)" amac="harfle başlayan, başkasının düşünmediği kelimeleri bulmak" />
+      <p className="mk-kural-giris">2–10 kişi. Her turda yeni bir harf açılır (aynı harf maçta tekrarlanmaz).</p>
+      <Akis adimlar={[
+        { ikon: <Timer size={18} />, ad: 'Yaz', metin: 'Her kategoriye o harfle başlayan bir kelime yaz (90 sn).' },
+        { ikon: <Hand size={18} />, ad: 'İtiraz', metin: 'Cevaplar açılır; yanlış bulduğun cevaba itiraz et.' },
+        { ikon: <Trophy size={18} />, ad: 'Puan', metin: 'Tek geçerli 20, farklı 10, aynı 5, geçersiz 0.' },
+      ]} />
+      <ul>
+        <li>Bütün kutuları dolduran <b>Bitti!</b> diyebilir: herkese 10 saniye kalır.</li>
+        <li>Şehir (81 il; Antep, Urfa, Maraş, İzmit gibi yaygın adlar da) ve Ülke listeyle kendiliğinden denetlenir.</li>
+        <li>Diğer kategorilerde, sahibi dışındaki oyuncuların yarısından çoğu itiraz ederse cevap geçersiz sayılır.</li>
+        <li>Harfi tutmayan, boş ya da tek harflik cevap kendiliğinden geçersizdir. Büyük-küçük harf ve Türkçe harfler eşleştirmede sorun olmaz.</li>
+      </ul>
+    </article>
+  );
+}
