@@ -9,9 +9,11 @@
     "start": "NODE_ENV=production tsx sunucu/index.ts",
     "lint": "tsc --noEmit",
     "test": "node scripts/sinamalar.mjs",
-    "ses:uret": "~/.local/share/meds-ema/venv/bin/python ses/ses_uret.py",
+    "ses:uret": "${EMA_PY:-python3} ses/ses_uret.py",
     "ses:denetle": "${WHISPER_PY:-python3} ses/ses_denetle.py",
-    "soru:birlestir": "node scripts/soru-birlestir.mjs"
+    "soru:birlestir": "node scripts/soru-birlestir.mjs",
+    "gizli:denetle": "node scripts/gizli-denetim.mjs --hepsi",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "compression": "^1.8.2",

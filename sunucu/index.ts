@@ -2,7 +2,10 @@
  * Oyun platformu sunucusu: statik dosyalar (üretim) / Vite ara katmanı (geliştirme) + REST + WebSocket.
  * Oyun mantığı src/services/masa/ altında; bu dosya yalnız köprüleri kurar.
  */
-import 'dotenv/config';
+import dotenv from 'dotenv';
+// Gizli değerler gizli/.env'de (git'e girmez); yoksa kökteki .env (eski düzen)
+dotenv.config({ path: 'gizli/.env' });
+dotenv.config();
 import path from 'path';
 import http from 'http';
 import express from 'express';

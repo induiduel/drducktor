@@ -1,5 +1,19 @@
-node_modules/
-dist/
-data/
+# ── GİZLİ BÖLGE (AGENTS.md §Gizli bölge) — asla depoya girmez ──
+gizli/
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+
+# ── yerel veri ve üretim çıktıları ──
+data/
+dist/
+node_modules/
 *.log
+ses/denetim.json
+veri/sorular/denetim-*.json
