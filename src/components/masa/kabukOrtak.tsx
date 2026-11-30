@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -234,6 +234,15 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           <path d="M75 10V30" stroke="#2563eb" strokeWidth="5" strokeLinecap="round" fill="none" />
           <line x1="40" x2="92" y1="42" y2="42" stroke="#1d2b2a" strokeDasharray="4 3" opacity=".5" />
           <rect x="96" y="48" width="26" height="26" rx="6" fill="#fffaf0" stroke="#c9bfa6" strokeWidth="2" /><circle cx="103" cy="55" r="2.6" /><circle cx="115" cy="67" r="2.6" /><circle cx="109" cy="61" r="2.6" />
+        </g>
+      )}
+      {tur === 'cizbil' && (
+        <g>
+          <rect x="22" y="10" width="78" height="62" rx="6" fill="#fff" stroke="#d9cba8" strokeWidth="2" />
+          <path d="M34 54 Q44 22 58 40 T84 28" fill="none" stroke="#3a86ff" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="46" cy="30" r="7" fill="none" stroke="#e63946" strokeWidth="3.5" />
+          <g transform="translate(98 58) rotate(40)"><rect x="-4" y="-26" width="8" height="30" rx="2" fill="#ffd166" stroke="#8a5a00" strokeWidth="1.5" /><path d="M-4 4 L0 12 L4 4 Z" fill="#f4d6a5" stroke="#8a5a00" strokeWidth="1.2" /><rect x="-4" y="-30" width="8" height="5" rx="1.5" fill="#ff8fab" /></g>
+          <text x="40" y="80" fontSize="12" fontWeight="900" fill="#fff" fontFamily="inherit">?!</text>
         </g>
       )}
       {tur === 'tabu' && (

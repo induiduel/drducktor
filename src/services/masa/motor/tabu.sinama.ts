@@ -35,6 +35,8 @@ t('tahmin: büyük-küçük, boşluk, çekim eki hoş görülür', () => {
   assert.ok(tahminDogru('  ÇAY ', 'Çay'));
   assert.ok(tahminDogru('türkkahvesi', 'Türk kahvesi'));
   assert.ok(tahminDogru('vapurlar', 'Vapur'));
+  assert.ok(tahminDogru('turk kahvesi', 'Türk kahvesi'));
+  assert.equal(yasakBul('seker koyarim', 'Çay', ['Şeker']), 'Şeker');
   assert.ok(!tahminDogru('vapurculuk', 'Vapur'));
   assert.ok(!tahminDogru('su', 'Sucuk'));
 });

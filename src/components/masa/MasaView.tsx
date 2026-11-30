@@ -32,6 +32,7 @@ const GoMasa = guvenliLazy(() => import('./go/GoMasa'));
 const CizgiMasa = guvenliLazy(() => import('./cizgi/CizgiMasa'));
 const XoxMasa = guvenliLazy(() => import('./xox/XoxMasa'));
 const TabuMasa = guvenliLazy(() => import('./tabu/TabuMasa'));
+const CizbilMasa = guvenliLazy(() => import('./cizbil/CizbilMasa'));
 const MasaKurallar = guvenliLazy(() => import('./MasaKurallar'));
 
 const SON_KEY = 'medsoru_masa_son';
@@ -234,7 +235,7 @@ function MasaOyun({ oda, baglanti, gecikme, ucanlar, kurallarAc, istatAc, merkez
   const kurucu = oda.kurucu === oda.ben;
   const { bekliyor: bekleyen } = useMasa();
   const bekliyor = bekleyen?.ne === 'Hamlen gönderiliyor';
-  const Masa = oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : OkeyMasa;
+  const Masa = oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : OkeyMasa;
   const az = azHareket();
 
   return createPortal(

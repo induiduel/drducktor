@@ -19,7 +19,7 @@ import { TABU_PAKETLER } from './motor/tabuKelime';
 import {
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
-  type Olay, type OyunTur, takimli, type Rng, type SunucuMesaj, type Takim,
+  type Olay, type OyunTur, takimli, botsuz, type Rng, type SunucuMesaj, type Takim,
 } from './tipler';
 
 const require = createRequire(import.meta.url);
@@ -57,7 +57,7 @@ interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu'];
+const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -193,6 +193,8 @@ class MasaSunucu {
     m.set(b.id, b);
     b.kod = oda.kod;
     this.kopZ.delete(`${oda.kod}:${this.sid(oda, b.id)}`);
+    const akisTam = MOTORLAR[oda.tur].akisTam;
+    if (akisTam && oda.durum != null) this.yolla(b, { t: 'akisTam', v: akisTam(oda.durum) });
   }
 
   /* ------------------------------------------------------------ mesajlar ------------------------------------------------------------ */
@@ -228,6 +230,7 @@ class MasaSunucu {
       }
       case 'botEkle': {
         if (!yalnizKurucu() || oda.asama !== 'lobi') return;
+        if (botsuz(oda.tur)) return this.hata(b, 'Bu oyun yalnız gerçek oyuncularla oynanır.');
         if (oda.oyuncular.length >= enCok) return this.hata(b, 'Masa dolu.', 'dolu');
         const ad = BOT_ADLARI.find((a) => !oda.oyuncular.some((k) => k.bot && k.ad === `${a} (bot)`)) || `Bot ${oda.oyuncular.length}`;
         oda.oyuncular.push({ id: `bot-${crypto.randomBytes(3).toString('hex')}`, uid: null, ad: `${ad} (bot)`, bot: true, takim: takimli(oda.tur) ? this.azTakim(oda) : undefined });
@@ -270,6 +273,20 @@ class MasaSunucu {
         if (oda.asama !== 'elSonu') return;
         if (!kurucu && this.bagliSet(oda).has(oda.kurucu)) return this.hata(b, 'Sonraki eli kurucu başlatır.');
         return this.elBaslat(oda);
+      }
+      case 'akis': {
+        if (oda.asama !== 'oyun' || oda.durdu || oda.durum == null || !motor.akis) return;
+        let r: ReturnType<NonNullable<typeof motor.akis>>;
+        try { r = motor.akis(oda.durum, id, m.v); } catch { return; }
+        if ('hata' in r) return; // geçersiz akış sessizce düşer (gecikmiş parça olabilir)
+        oda.durum = r.durum; oda.guncel = Date.now();
+        for (const [kid, ob] of this.baglar.get(oda.kod) || []) if (kid !== b.id) this.yolla(ob, { t: 'akis', o: id, v: r.ilet });
+        this.kaydetPlanla(oda);
+        return;
+      }
+      case 'akisIste': {
+        if (oda.durum != null && motor.akisTam) this.yolla(b, { t: 'akisTam', v: motor.akisTam(oda.durum) });
+        return;
       }
       case 'hamle': {
         if (oda.asama !== 'oyun' || oda.durum == null) return this.hata(b, 'Şu an hamle yapılamaz.', 'hamle');
@@ -386,6 +403,9 @@ class MasaSunucu {
       xoxBoyut: kilit ? kilit.xoxBoyut : ([3, 4, 5, 6] as const).find((n) => n === Number(a.xoxBoyut)) ?? 3,
       tabuKip: a.tabuKip === 'sesli' ? 'sesli' : 'yazili',
       tabuSure: [60, 90, 120].includes(Number(a.tabuSure)) ? Number(a.tabuSure) : 60,
+      cizSure: kilit ? (kilit.cizSure ?? 80) : [60, 80, 100].includes(Number(a.cizSure)) ? Number(a.cizSure) : 80,
+      cizTur: kilit ? (kilit.cizTur ?? 2) : [1, 2, 3].includes(Number(a.cizTur)) ? Number(a.cizTur) : 2,
+      cizZorluk: kilit ? (kilit.cizZorluk ?? 'karisik') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.cizZorluk) ?? 'karisik',
       tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',

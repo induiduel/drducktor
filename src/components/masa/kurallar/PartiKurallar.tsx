@@ -1,0 +1,66 @@
+/** Parti oyunlarının kuralları — metinler motorlarla birebir: motor/tabu.ts, motor/cizbil.ts */
+import { Check, Hand, Keyboard, Megaphone, Mic, Paintbrush, Pencil, SkipForward, Timer, Trophy } from 'lucide-react';
+import { Akis, Kunye } from './gorsel';
+import { TABU_PAKETLER } from '../../../services/masa/motor/tabuKelime';
+import { CIZ_KELIMELER } from '../../../services/masa/motor/cizKelime';
+
+export function TabuKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="tabu" malzeme={`Kelime kartları (${TABU_PAKETLER.reduce((t, p) => t + p.sayi, 0)} kart, ${TABU_PAKETLER.length} paket)`} amac="takımına kartın kelimesini yasak kelimeleri söylemeden buldurmak" />
+      <p className="mk-kural-giris">4–10 kişi, iki takım (A ve B). Takımlar eşit olmak zorunda değildir; her takımda en az 2 kişi olmalı.</p>
+      <Akis adimlar={[
+        { ikon: <Timer size={18} />, ad: 'Başla', metin: 'Sıradaki takımın anlatıcısı “Başla”ya basar; süre işler.' },
+        { ikon: <Megaphone size={18} />, ad: 'Anlat', metin: 'Kartın kelimesini yasaklı 5 kelimeyi kullanmadan anlat.' },
+        { ikon: <Check size={18} />, ad: 'Bil', metin: 'Takım arkadaşları tahmin yazar; doğru tahmin +1, yeni kart gelir.' },
+      ]} />
+      <h3>Kim neyi görür</h3>
+      <ul>
+        <li><b>Anlatıcı</b> kartı görür. <b>Karşı takım</b> da kartı görür (yasak kelimeyi yakalamak için). Anlatıcının <b>takım arkadaşları görmez</b>.</li>
+        <li>Anlatıcı her turda değişir; takımın bütün üyeleri sırayla anlatır.</li>
+      </ul>
+      <h3>İki anlatım biçimi</h3>
+      <ul>
+        <li><Keyboard size={14} /> <b>Yazılı:</b> anlatıcı ipucunu yazar. İpucunda kartın kelimesi ya da yasak kelimelerden biri (ekli hâli de: “korkunç” → “Korku”) geçerse kendiliğinden <b>Tabu</b> sayılır.</li>
+        <li><Mic size={14} /> <b>Sesli:</b> aynı odada ya da sesli aramada konuşarak anlatılır. Takım bilince anlatıcı <b>Doğru</b>’ya basar; karşı takım yasak kelime duyarsa <b>TABU!</b> basar.</li>
+        <li>Türkçe harfsiz yazmak sorun değil: “turk kahvesi” = “Türk kahvesi”.</li>
+      </ul>
+      <h3>Puan</h3>
+      <ul>
+        <li>Doğru tahmin <b>+1</b> · Tabu <b>−1</b> · <SkipForward size={14} /> Pas <b>0</b> (tur başına 3 pas).</li>
+        <li><Hand size={14} /> Karşı takım bir karta yalnız bir kez Tabu basabilir.</li>
+        <li><Trophy size={14} /> Her takım ayarlanan sayıda (2–5) anlatınca el biter; puanı yüksek takım kazanır, eşitlikte berabere.</li>
+      </ul>
+      <h3>Paketler</h3>
+      <ul>{TABU_PAKETLER.map((p) => <li key={p.id}><b>{p.ad}</b> ({p.sayi} kart): {p.alt}</li>)}</ul>
+    </article>
+  );
+}
+
+export function CizbilKurallar() {
+  return (
+    <article className="mk-kural" role="tabpanel">
+      <Kunye tur="cizbil" malzeme={`Tuval ve ${CIZ_KELIMELER.length} kelime (kolay, orta, zor)`} amac="çizilen kelimeyi herkesten önce bilmek, çizerken de herkese buldurmak" />
+      <p className="mk-kural-giris">3–10 kişi, herkes kendi için oynar. Sırayla herkes çizer; diğerleri yazarak tahmin eder.</p>
+      <Akis adimlar={[
+        { ikon: <Pencil size={18} />, ad: 'Seç', metin: 'Çizer 3 kelimeden birini seçer (15 sn; seçmezse ilki gelir).' },
+        { ikon: <Paintbrush size={18} />, ad: 'Çiz', metin: 'Parmakla, fareyle ya da kalemle çiz. Harf ve rakam yazmak yasak değil ama ayıp!' },
+        { ikon: <Check size={18} />, ad: 'Bil', metin: 'Diğerleri yazar; doğru tahmin gizlenir, “X bildi” görünür.' },
+      ]} />
+      <h3>Puan</h3>
+      <ul>
+        <li>Bilen: <b>50 + kalan süreye göre en çok 50</b> puan; ilk bilene <b>+10</b>.</li>
+        <li>Çizer: bilen her oyuncu için <b>25</b> puan.</li>
+        <li>Zor kelimede bütün puanlar <b>×1,5</b>.</li>
+        <li>Herkes bilince ya da süre dolunca tur biter. Herkes ayarlanan sayıda (1–3) çizince en çok puanı olan kazanır.</li>
+      </ul>
+      <h3>İpuçları</h3>
+      <ul>
+        <li>Kelimenin harf sayısı herkese çizgilerle gösterilir (“_ _ _ _”).</li>
+        <li>Bir harf yakın tahminde yalnız sana <b>Çok yakın!</b> uyarısı çıkar.</li>
+        <li>Türkçe harfsiz yazmak sorun değil: “zurafa” = “Zürafa”.</li>
+        <li>Çizer: renk, kalınlık, silgi, son çizgiyi geri al ve tuvali temizle araçları var. Solaksan oyun ayarlarından araçları sola al.</li>
+      </ul>
+    </article>
+  );
+}

@@ -50,6 +50,9 @@ class MasaIstemci {
   private durum: MasaDurum = { baglanti: 'kapali', ben: '', ad: '', oda: null, hata: null, gecikme: 0, bekliyor: null, deneme: 0, sonrakiDeneme: 0 };
   private aboneler = new Set<() => void>();
   private olayAboneleri = new Set<OlayDinleyici>();
+  private akisAboneleri = new Set<(m: { t: 'akis'; o: string; v: unknown } | { t: 'akisTam'; v: unknown }) => void>();
+  /** Son tam akış (masa ekranı açılmadan gelmiş olabilir) */
+  sonAkisTam: unknown = null;
   private deneme = 0;
   private yeniden: any = null;
   private nabiz: any = null;
@@ -84,6 +87,10 @@ class MasaIstemci {
   /** Sunucu saati − cihaz saati (ms); süre sayaçları sunucu saatine göre çizilir */
   saatFark = 0;
   sunucuSaat = () => Date.now() + this.saatFark;
+  /** Akış dinleyici (çizim gibi): `akis` parçaları ve `akisTam` anlık görüntüsü */
+  akisDinle(fn: (m: { t: 'akis'; o: string; v: unknown } | { t: 'akisTam'; v: unknown }) => void) { this.akisAboneleri.add(fn); return () => { this.akisAboneleri.delete(fn); }; }
+  akis(v: unknown) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ t: 'akis', v })); }
+  akisIste() { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ t: 'akisIste' })); }
   olayDinle(fn: OlayDinleyici) { this.olayAboneleri.add(fn); return () => { this.olayAboneleri.delete(fn); }; }
 
   private yaz(p: Partial<MasaDurum>) { this.durum = { ...this.durum, ...p }; this.aboneler.forEach((f) => f()); }
@@ -178,6 +185,11 @@ class MasaIstemci {
         // Kopukken basılan başlat/sonraki el için önce masaya geri oturulur
         if (this.sonKod && kuyruk.length && kuyruk[0].t !== 'kur' && kuyruk[0].t !== 'katil') kuyruk.unshift({ t: 'katil', kod: this.sonKod });
         kuyruk.forEach((m) => this.yolla(m));
+        break;
+      }
+      case 'akis': case 'akisTam': {
+        if (m.t === 'akisTam') this.sonAkisTam = m.v;
+        this.akisAboneleri.forEach((f) => { try { f(m); } catch (e) { console.warn('[masa] akış dinleyici', e); } });
         break;
       }
       case 'durum': {

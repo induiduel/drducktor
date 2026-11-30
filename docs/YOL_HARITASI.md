@@ -109,6 +109,14 @@ Kategori sistemi `components/masa/oyunKatalog.ts → KATEGORILER`. Önerilen gen
 - [ ] pm2/systemd hizmeti; WS için `Upgrade` başlıkları proxy'de açık.
 - [ ] Yatay ölçek gerekirse: oda başına yapışkan yönlendirme (oda kodu → süreç) ya da Redis yayın/abone.
 
+## 2b. Kayıt, istatistik, geçmiş (tamam)
+- Bütün kalıcı veri `data/oyun.db` (Node yerleşik SQLite; ek kurulum yok). Yedek = bu dosyanın kopyası.
+- Hesap/arkadaş/bildirim: `sunucu/hesap.ts`. Masa deposu: `sunucu/depo.ts` (odalar, maçlar, el sonuçları, **her hamle**).
+- İstatistik: `GET /api/masa/istatistik` (oyun başına el, kazanma, puan, rakibe göre). Geçmiş: `/api/masa/gecmis[/:id[/el/:no]]` → `/gecmis` sayfası (maç → el → adım adım).
+- Gizlilik: geçmişi yalnız o maçta oynamış hesaplar görür; hamle kaydı yalnız herkese açık alanları tutar.
+- Uçtan uca betikler: `scripts/istatistik-uctan.mjs`, `scripts/tabu-uctan.mjs`, `scripts/cizbil-uctan.mjs` (sunucu açıkken).
+- Oyuna özel ayarlar: `src/oyunlar/ayarlar.ts` (her oyunda yalnız etkili cihaz tercihleri + oyuna özel tercihler).
+
 ## 3. Bilinen eksikler (kodlanacaklar)
 1. Vitrin + rota + tanıtım/ayar sayfaları (Faz 2) — tasarım kararı bekliyor.
 2. PNG ikonlar ve "yükle" düğmesi.

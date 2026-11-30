@@ -28,6 +28,14 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     ],
     kurallar: 'Tahta boyu (3×3 – 6×6) ve bot gücü kurulumda seçilir.',
   },
+  cizbil: {
+    cihaz: ['ses', 'titresim'],
+    ozel: [
+      { id: 'tahminSesi', ad: 'Tahmin sesi', alt: 'Başkası tahmin yazınca kısa ses', varsayilan: false },
+      { id: 'solak', ad: 'Solak düzen', alt: 'Çizim araçları tuvalin solunda', varsayilan: false },
+    ],
+    kurallar: 'Çizim süresi, herkesin kaç kez çizeceği ve kelime zorluğu kurulumda ve lobide seçilir.',
+  },
   tabu: {
     cihaz: ['ses', 'titresim'],
     ozel: [

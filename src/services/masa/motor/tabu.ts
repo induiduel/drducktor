@@ -57,9 +57,10 @@ export interface TabuDurum {
 
 /* ------------------------------------------------------------------ metin ------------------------------------------------------------------ */
 
+/** Küçük harf + Türkçe harfler katlanır (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u): klavyesiz yazan da bilir, yasak da kaçmaz */
 export const normal = (s: string) => s.toLocaleLowerCase('tr-TR')
-  .replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u')
-  .replace(/[^a-zçğıöşü0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  .replace(/[âà]/g, 'a').replace(/[îìı]/g, 'i').replace(/[ûùü]/g, 'u').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ş/g, 's')
+  .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 const bitisik = (s: string) => normal(s).replace(/\s/g, '');
 /** Kök: Türkçe ekleri yakalamak için ilk 5 harf (kısa kelimede tamamı) */
 const kok = (k: string) => (k.length <= 5 ? k : k.slice(0, Math.max(5, Math.ceil(k.length * 0.6))));

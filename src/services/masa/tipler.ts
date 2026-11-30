@@ -20,7 +20,10 @@
 import type { PistiGorunum, PistiHamle } from './motor/pisti';
 import type { DominoGorunum, DominoHamle } from './motor/domino';
 
-export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu';
+export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil';
+/** Bot oturamayan oyunlar (yalnız gerçek oyuncularla) */
+export const BOTSUZ: readonly OyunTur[] = ['tabu', 'cizbil'];
+export const botsuz = (t: OyunTur) => BOTSUZ.includes(t);
 /** Lobide A/B takımı seçilen oyunlar */
 export const TAKIMLI: readonly OyunTur[] = ['takim', 'tabu'];
 export const takimli = (t: OyunTur) => TAKIMLI.includes(t);
@@ -514,8 +517,36 @@ export interface TabuGorunum {
   tabuBasildi: boolean;
 }
 
-export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum;
-export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle;
+/* ---- Çiz Bil ---- */
+/** Bir çizgi: renk no, kalınlık (px, 1000 genişliğe göre), düz koordinat dizisi [x,y,…] (0–1000) */
+export interface CizCizgi { r: number; k: number; p: number[] }
+export type CizbilHamle =
+  | { t: 'sec'; i: number } | { t: 'atla' } | { t: 'tahmin'; metin: string } | { t: 'temizle' } | { t: 'geri' } | { t: 'sureBitti' };
+export interface CizbilGorunum {
+  tur: 'cizbil';
+  asama: 'sec' | 'ciz' | 'bitti';
+  rol: 'cizer' | 'tahminci' | 'bildi' | 'izleyici';
+  sira: string | null;
+  cizer: string;
+  oyuncular: string[];
+  /** Yalnız çizere, seçim aşamasında */
+  secenekler: string[];
+  /** Yalnız çizer ve bilenler görür */
+  kelime: string | null;
+  /** Harf sayısı ("_ _ _") — herkes görür */
+  maske: string | null;
+  bitis: number; sure: number;
+  puan: Record<string, number>;
+  bilenler: string[];
+  tahminler: { o: string; metin: string }[];
+  /** Tuval kimliği (her turda değişir) ve sunucudaki çizgi sayısı (eksik akış fark edilirse akisIste) */
+  turId: number; cizimSayisi: number;
+  cizimNo: number; cizimToplam: number;
+  gecmis: { kelime: string; cizen: string; bilen: number }[];
+}
+
+export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum;
+export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle;
 
 /* ------------------------------------------------------------------ olaylar ------------------------------------------------------------------ */
 
@@ -594,6 +625,13 @@ export interface Motor {
   sureSonu?(durum: unknown): number | null;
   /** Oyun durdurulup sürdürülünce saati ms kadar ileri kaydır (durakta süre işlemez) */
   saatKaydir?(durum: unknown, ms: number): unknown;
+  /**
+   * Akış (ör. çizim): sık gelen küçük güncellemeler. Durum güncellenir ama tam görünüm yayılmaz; yalnız `ilet` öbür
+   * oyunculara `{ t: 'akis' }` olarak gider. Hamle kaydına girmez.
+   */
+  akis?(durum: unknown, oyuncu: string, v: unknown): { durum: unknown; ilet: unknown } | { hata: string };
+  /** Akışın tamamı (masaya oturan / kopup dönen / eksik fark eden istemciye `{ t: 'akisTam' }`) */
+  akisTam?(durum: unknown): unknown;
 }
 
 /* ------------------------------------------------------------------ oda ------------------------------------------------------------------ */
@@ -613,6 +651,10 @@ export interface OdaAyar {
   tabuSure?: number;
   /** Tabu: takım başına anlatım sayısı 2–5 */
   tabuTur?: number;
+  /** Çiz Bil: çizim süresi (sn) 60/80/100, herkesin kaç kez çizeceği 1–3, kelime zorluğu */
+  cizSure?: number;
+  cizTur?: number;
+  cizZorluk?: 'karisik' | 'kolay' | 'orta' | 'zor';
   /** Tabu: kart paketleri (en az biri; motor/tabuKelime.ts TABU_PAKETLER) */
   tabuPaketler?: string[];
   /** Maç kaç el; 0 = sınırsız (kurucu "Oyunu bitir" diyene dek) */
@@ -712,7 +754,9 @@ export type IstemciMesaj =
   | { t: 'koltukVer'; kime: string; hedef?: string }
   | { t: 'koltukRed'; kime: string }
   | { t: 'cik' }
-  | { t: 'ping'; z: number };
+  | { t: 'ping'; z: number }
+  | { t: 'akis'; v: unknown }
+  | { t: 'akisIste' };
 
 /** Sunucu → istemci */
 export type SunucuMesaj =
@@ -720,16 +764,18 @@ export type SunucuMesaj =
   | { t: 'durum'; oda: OdaGorunum; olaylar: Olay[] }
   | { t: 'cikti' }
   | { t: 'hata'; mesaj: string; kod?: 'kimlik' | 'kimlik-bekle' | 'oda-yok' | 'dolu' | 'basladi' | 'hamle' | 'kapali' }
-  | { t: 'pong'; z: number; s: number };
+  | { t: 'pong'; z: number; s: number }
+  | { t: 'akis'; o: string; v: unknown }
+  | { t: 'akisTam'; v: unknown };
 
 /** Sohbet çıkartmaları (büyük gösterilen emoji) ve yazı sınırı */
 export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', '💪', '🤦', '👀', '🫡', '😈', '🍀'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
-export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu' };
+export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
-export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [4, 10] };
+export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [4, 10], cizbil: [3, 10] };
 
 /* ------------------------------------------------------------------ istatistik (GET /api/masa/istatistik) ------------------------------------------------------------------ */
 

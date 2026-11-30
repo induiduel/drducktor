@@ -33,14 +33,16 @@ Katalog: `src/vitrin/katalog.ts` (yakında kartları burada). Tema fikirleri: `d
 ### Tabu — ✅ oynanabilir (4–10 kişi)
 Yapılanlar: yazılı/sesli kip, yasak kelime kök eşleşmesiyle kendiliğinden yakalanır, karşı takım TABU düğmesi, pas hakkı, sunucu saatli tur, 3 kişisel tema, 214 kart, 13 sınama.
 Çok oyunculu geliştirmeler:
-- [ ] **Kart paketleri**: Genel, Sinema-dizi, Spor, Tarih, Çocuk (kolay), Yetişkin parti; kurucu birden çok paket seçer. Oyuncuların kart önerisi (onaylı).
+- [x] **Kart paketleri**: Genel (214), Türkiye (40), Spor (30), Bilim (25), Çocuk (30); kurucu birden çok seçer. Kalan: oyuncuların kart önerisi (onaylı).
 - [ ] **Sesli kip için tarayıcı içi ses**: WebRTC (oda başına SFU gerekmez, ≤10 kişi için mesh yeter); bas-konuş düğmesi; düşük bağlantıda kapatılabilir.
 - [ ] **Takım karıştır** ve **adil takım** düğmesi (lobide).
 - [ ] Tahmin kutusunda "yakın!" ipucu (1 harf farkı) — yalnız tahminciye.
 - [ ] Tur sonu özeti: bilinen/kaçan kelimeler, en hızlı tahmin, MVP.
 - [ ] 3 takım kipi (6–10 kişi): sıra A→B→C, gözcüler iki rakip takım.
 
-### Çiz Bil (3–10)
+### Çiz Bil — ✅ oynanabilir (3–10)
+Yapılanlar: kelime seçimi (kolay/orta/zor, zor ×1,5), canlı çizim **akış kanalı** (yalnız diğer oyunculara küçük parçalar; kopup dönene tam çizim), renk/kalınlık/silgi/geri al/temizle, “çok yakın” uyarısı, Türkçe harfsiz tahmin, 179 kelime, 11 sınama + uçtan uca betik.
+Kalan: Telefon Zinciri ve Takım kipleri, zamanla açılan harf ipucu, çizim tekrarı (geçmişte).
 - Sırayla bir kişi çizer, diğerleri yazarak tahmin eder; erken bilen ve çizen puan alır. Kelime seçimi 3 seçenekten.
 - Teknik: çizim **vektör vuruş** olarak gönderilir (nokta dizisi, 30 ms'de bir paket, Douglas-Peucker sadeleştirme) → 2G'de bile akıcı; geç katılan tam çizimi tek pakette alır. Geri al / renk / kalınlık / silgi / doldur.
 - Kipler: Klasik · Takım · **Telefon Zinciri** (çiz → yaz → çiz… sonunda komik zincir gösterimi) · Hızlı (30 sn).
@@ -107,9 +109,9 @@ Harita Hâkimi'nin soru bankası ve "aynı anda cevap" altyapısı Bilgi Düello
 | XOX | Ultimate XOX (9 tahta) · 3–4 kişilik büyük tahta (Gomoku) |
 | Hepsi | Rövanş düğmesi · masaya sonradan katılan için "önceki eller" özeti · sesli sohbet (isteğe bağlı) · arkadaş çevrimiçi → tek dokunuşla davet |
 
-## 5. Sıra önerisi
-1. Tabu kart paketleri + 3 takım kipi (az iş, çok etki)
-2. Çiz Bil (vektör akış altyapısı → Telefon Zinciri de çıkar)
+## 5. Sıra (iş kuyruğu)
+1. ~~Tabu kart paketleri~~ ✅ · Tabu 3 takım kipi
+2. ~~Çiz Bil~~ ✅ (akış altyapısı hazır → Telefon Zinciri)
 3. Bilgi Düellosu (soru bankası + eşzamanlı cevap altyapısı)
 4. Harita Hâkimi (2 ve 3'ün üstüne harita + savaş)
 5. Aramızdaki Yabancı, İsim Şehir (kısa, altyapı tekrar kullanır)

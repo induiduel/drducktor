@@ -3,11 +3,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeftRight, BookOpen, Bot, Check, Copy, Crown, LogOut, Play, Share2, UserPlus, WifiOff, X } from 'lucide-react';
 import { safeJsonFetch } from '../../services/api';
 import { masa } from '../../services/masa/istemci';
-import { EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, UNO_TEMALAR, VARSAYILAN_RENKLER, unoModTanim, takimli, type OdaGorunum, type OyunTur, type OyuncuBilgi, type Takim } from '../../services/masa/tipler';
+import { EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, UNO_TEMALAR, VARSAYILAN_RENKLER, unoModTanim, takimli, botsuz, type OdaGorunum, type OyunTur, type OyuncuBilgi, type Takim } from '../../services/masa/tipler';
 import { Avatar, KartOrnek, Onay, OyunResmi, TEMA_BILGI, TasOrnek, Yaprak, bildir, sadeAd, tasMi } from './kabukOrtak';
 import { TahtaAyar, tahtaMi } from './tahta/ortak';
 import { OyunModu, UnoModu } from './ModSecici';
 import TabuAyar from './tabu/TabuAyar';
+import CizbilAyar from './cizbil/CizbilAyar';
 import { kategoriAdi, oyuncuYazi } from './oyunKatalog';
 import '../../styles/masa/lobi.css';
 import type { KuralSekme } from './MasaKurallar';
@@ -31,6 +32,7 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  cizbil: ['Sırayla herkes çizer: çizer 3 kelimeden birini seçer, diğerleri yazarak tahmin eder.', 'Erken bilen çok puan alır; çizer, bilen her kişi için puan kazanır.', 'Yanlış tahminler herkese görünür, doğru tahmin gizlenir; bir harf yakınsan “çok yakın” uyarısı gelir.', 'Herkes ayarlanan sayıda çizince en çok puanı alan kazanır.'],
   tabu: ['İki takım sırayla anlatır; anlatıcı kartı görür, takım arkadaşları görmez.', 'Kelimeyi yasak kelimeleri kullanmadan anlat. Doğru tahmin +1, Tabu −1, pas 0 (tur başına 3 pas).', 'Karşı takım kartı izler; yasak kelime geçerse TABU basar. Yazılı kipte yasak ipucu kendiliğinden yakalanır.', 'Her takım ayarlanan sayıda anlatınca çok puanlı takım kazanır.'],
   yedili: ['7 taşla başlarsın. En az 3 taşlık per (seri ya da grup) açarsın.', 'Per açtıktan sonra masadaki her pere taş işleyebilirsin; eş taşla uzun seriyi ikiye de bölebilirsin. Sıran gelince masadaki perleri yeniden düzenleyebilirsin; masadan ele taş alınmaz.', 'Açabilecekken ya da işleyebilecekken taş çekmek ve eli devretmek cezadır (−5).', 'Elini bitiren kazanır; diğerleri kalan taşı kadar eksi alır.'],
   takim: ['2–4 oyuncuda kurucunun seçtiği gibi 7 ya da 14, 5–6 oyuncuda 4 taş dağıtılır. Ortağın karşında oturur. Takımdan biri per açınca ikiniz de işleyebilirsiniz.', 'Biriniz elini bitirince takım kazanır.', 'Bir grup 4 taşa tamamlanınca rakip takımın her oyuncusu 1 hediye taş çeker.', 'Açabilecekken ya da işleyebilecekken çekmek ve devretmek cezadır (−5).'],
@@ -152,7 +154,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
           <div className="mk-pano-bas">
             <h2>Oyuncular <small>{oda.oyuncular.length}/{enCok}</small></h2>
             <div className="mk-pano-dugmeler">
-              {kurucu && oda.tur !== 'tabu' && <button type="button" className="mk-cip" onClick={() => masa.botEkle()} disabled={dolu}><Bot size={16} /> Bot ekle</button>}
+              {kurucu && !botsuz(oda.tur) && <button type="button" className="mk-cip" onClick={() => masa.botEkle()} disabled={dolu}><Bot size={16} /> Bot ekle</button>}
               <button type="button" className="mk-cip" onClick={() => setDavet(true)} disabled={dolu}><UserPlus size={16} /> Arkadaş davet et</button>
             </div>
           </div>
@@ -195,9 +197,10 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
 
           {oda.tur === 'uno' && <UnoModu mod={oda.ayar.unoMod ?? 'klasik'} sec={(m) => masa.ayar({ unoMod: m })} kilitli={!kurucu} oyuncuSayisi={oda.oyuncular.length} kurallarAc={(m) => kurallarAc(`uno:${m}`)} tema={oda.ayar.tema} />}
 
+          {oda.tur === 'cizbil' && <CizbilAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'tabu' && <TabuAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
-          {((!tahta && oda.tur !== 'tabu') || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
+          {((!tahta && !botsuz(oda.tur)) || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
 
           {oda.tur === 'takim' && (
             <div className="mk-alan">
