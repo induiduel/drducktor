@@ -31,6 +31,8 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   },
   tavla: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Maç hedefi (3/5/7) ve bot gücü kurulumda ve lobide seçilir.' },
   batak: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Oyuncu sayısı (2–4), el sayısı ve bot gücü kurulumda ve lobide seçilir.' },
+  kelimezinciri: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Can ve başlangıç süresi kurulumda ve lobide seçilir.' },
+  kurtgecesi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Gündüz tartışma süresi kurulumda ve lobide seçilir.' },
   go: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
   cizgi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
   xox: {

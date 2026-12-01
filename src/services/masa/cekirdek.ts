@@ -53,7 +53,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -345,6 +345,9 @@ export class MasaCekirdek {
       komi: kilit ? kilit.komi : Number.isFinite(Number(a.komi)) && Number(a.komi) >= 0 && Number(a.komi) <= 15 ? Math.round(Number(a.komi) * 2) / 2 : 6.5,
       cizgiKare: kilit ? kilit.cizgiKare : ([32, 64, 96, 128] as const).find((n) => n === Number(a.cizgiKare)) ?? 64,
       cizgiMod: kilit ? (kilit.cizgiMod ?? 'klasik') : a.cizgiMod === 'eglence' ? 'eglence' : 'klasik',
+      kelimeCan: [1, 2, 3].includes(Number(a.kelimeCan)) ? Number(a.kelimeCan) : 2,
+      kelimeSure: [10, 15, 20].includes(Number(a.kelimeSure)) ? Number(a.kelimeSure) : 15,
+      kurtSure: [60, 90, 120].includes(Number(a.kurtSure)) ? Number(a.kurtSure) : 90,
       tavlaHedef: kilit ? (kilit.tavlaHedef ?? 0) : [3, 5, 7].includes(Number(a.tavlaHedef)) ? Number(a.tavlaHedef) : 0,
       pistiHedef: kilit ? (kilit.pistiHedef ?? 0) : [101, 151].includes(Number(a.pistiHedef)) ? Number(a.pistiHedef) : 0,
       dominoHedef: kilit ? (kilit.dominoHedef ?? 0) : [100, 200].includes(Number(a.dominoHedef)) ? Number(a.dominoHedef) : 0,
@@ -473,7 +476,7 @@ export class MasaCekirdek {
     if (oda.ayar.elSayisi > 0 && oda.elNo >= oda.ayar.elSayisi) { oda.asama = 'bitti'; this.macBitti(oda); return this.yayin(oda, [{ t: 'macBitti' }]); }
     oda.elNo += 1;
     oda.baslayan = (oda.baslayan + 1) % oda.oyuncular.length;
-    oda.durum = motor.elBaslat({ oyuncular: oda.oyuncular.map((k) => ({ id: k.id, takim: k.takim })), elNo: oda.elNo, baslayan: oda.baslayan, rng, ayar: oda.ayar });
+    oda.durum = motor.elBaslat({ oyuncular: oda.oyuncular.map((k) => ({ id: k.id, takim: k.takim, ...(k.bot ? { bot: true } : {}) })), elNo: oda.elNo, baslayan: oda.baslayan, rng, ayar: oda.ayar });
     oda.geri = undefined;
     oda.elSonuc = undefined; oda.asama = 'oyun'; oda.durdu = false;
     this.yayin(oda, [{ t: 'dagit' }]);

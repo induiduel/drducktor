@@ -12,6 +12,8 @@ import CizbilAyar from './cizbil/CizbilAyar';
 import BilgiAyar from './bilgi/BilgiAyar';
 import HaritaAyar from './harita/HaritaAyar';
 import YabanciAyar from './yabanci/YabanciAyar';
+import KelimeAyar from './kelimezinciri/KelimeAyar';
+import KurtAyar from './kurtgecesi/KurtAyar';
 import IsimAyar from './isimsehir/IsimAyar';
 import { kategoriAdi, oyuncuYazi } from './oyunKatalog';
 import '../../styles/masa/lobi.css';
@@ -36,6 +38,8 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  kelimezinciri: ['Sıran gelince önceki kelimenin son harfiyle başlayan bir kelime yaz (ğ ile biterse ondan önceki harf).', 'En az 3 harf; bu oyunda söylenen kelime tekrar edilmez. Süre her tur kısalır.', 'Sözlükte olmayan kelimeyi öbür oyuncular oylar. Süresi dolan ya da kelimesi reddedilen bir can kaybeder; son kalan kazanır.'],
+  kurtgecesi: ['Herkese gizli bir rol düşer: Kurt, Kâhin, Doktor ya da Köylü. Kurtlar birbirini bilir.', 'Gece kurtlar bir kurban seçer, kâhin birinin kurt olup olmadığını öğrenir, doktor birini korur.', 'Gündüz sohbette tartışın, sonra oylayın: en çok oyu alan idam edilir. Kurtlar ölürse köy, kurtlar çoğalırsa kurtlar kazanır.'],
   tavla: ['2 kişi, 15’er pul. Zar at, pullarını kendi evine doğru ilerlet; çift gelirse dört kez oynarsın.', 'İki pulun durduğu hane kapıdır, rakip oraya giremez. Tek duran pul kırılabilir; kırılan pul önce oyuna girer.', 'Bütün pullar evdeyken toplanır. İlk toplayan 1 puan; rakip hiç toplayamadıysa mars: 2 puan.'],
   batak: ['2–4 kişi. İhalede kaç el alacağını söylersin; en yüksek sözü veren kozu seçer ve başlar.', 'Renge uymak zorunlu; uyarken yerdeki en büyüğü geçebiliyorsan geçersin. Rengin yoksa koz atarsın.', 'Koz açılmadan kozla başlanmaz. İhaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale puan alır; öbürleri aldıkları el kadar.'],
   zincir: ['Herkes aynı anda oynar: önce kendi kelimeni çizersin.', 'Çizimin bir sonraki oyuncuya geçer; o ne olduğunu yazar. Yazı da bir sonrakine geçer; o çizer…', 'Herkes her zincire bir kez katkı yapınca zincirler tek tek gösterilir. Bakalım kelime nereye vardı!', 'Başlangıç kelimesini bilen tahmine ve onu çizene 10’ar puan.'],
@@ -213,6 +217,8 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
 
           {oda.tur === 'isimsehir' && <IsimAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'yabanci' && <YabanciAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
+          {oda.tur === 'kelimezinciri' && <KelimeAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
+          {oda.tur === 'kurtgecesi' && <KurtAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'harita' && <HaritaAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'bilgi' && <BilgiAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'cizbil' && <CizbilAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
@@ -254,7 +260,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             );
           })()}
           {/* Pişti kendi kart görünümünü kullanır: Uno/okey temaları burada anlamsız */}
-          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && <div className="mk-alan">
+          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && oda.tur !== 'kelimezinciri' && oda.tur !== 'kurtgecesi' && <div className="mk-alan">
             <span className="mk-alan-ad">Tema</span>
             <div className="mk-temalar" role="radiogroup" aria-label="Tema">
               {temalar.map((t) => (

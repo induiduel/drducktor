@@ -13,6 +13,8 @@ import RemiKurallar from './kurallar/RemiKurallar';
 import PistiKurallar from './kurallar/PistiKurallar';
 import TavlaKurallar from './kurallar/TavlaKurallar';
 import BatakKurallar from './kurallar/BatakKurallar';
+import KelimeKurallar from './kurallar/KelimeKurallar';
+import KurtKurallar from './kurallar/KurtKurallar';
 import DominoKurallar from './kurallar/DominoKurallar';
 import { CizgiKurallar, GoKurallar, XoxKurallar } from './kurallar/TahtaKurallar';
 import { BilgiKurallar, CizbilKurallar, HaritaKurallar, IsimKurallar, TabuKurallar, YabanciKurallar, ZincirKurallar } from './kurallar/PartiKurallar';
@@ -238,6 +240,8 @@ export default function MasaKurallar({ ilk = 'yedili', renkler }: { ilk?: KuralS
       {sekme === 'pisti' && <PistiKurallar />}
       {sekme === 'tavla' && <TavlaKurallar />}
       {sekme === 'batak' && <BatakKurallar />}
+      {sekme === 'kelimezinciri' && <KelimeKurallar />}
+      {sekme === 'kurtgecesi' && <KurtKurallar />}
 
       {sekme === 'go' && <GoKurallar />}
       {sekme === 'cizgi' && <CizgiKurallar />}

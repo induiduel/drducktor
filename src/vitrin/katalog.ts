@@ -37,7 +37,7 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('cizbil', 'parti', '#ff6b9a', '10–25 dk', ['Çizim']),
   oyna('zincir', 'parti', '#3a86ff', '8–15 dk', ['Yeni', 'Çizim']),
   oyna('yabanci', 'parti', '#3d405b', '8–15 dk', ['Yeni', 'Blöf']),
-  yakinda('kurtgecesi', 'Kurt Gecesi', 'parti', '#3d405b', '2–10 kişi', 'Köylüler gündüz oylar, kurtlar gece seçer. Gizli roller, sesli ya da yazılı tartışma.'),
+  oyna('kurtgecesi', 'parti', '#2b2d42', '10–25 dk', ['Yeni', 'Gizli rol']),
   oyna('isimsehir', 'parti', '#e07a2e', '10–20 dk', ['Yeni', 'Klasik']),
   yakinda('emoji', 'Emoji Bilmece', 'parti', '#ffb703', '2–10 kişi', 'Film, şarkı ya da atasözünü yalnız emojiyle anlat; ilk bilen kazanır.'),
   yakinda('blof', 'Blöf', 'parti', '#f4a261', '2–8 kişi', 'Kartını kapalı söyle; inanan kazanır, yakalanan alır.'),
@@ -51,7 +51,7 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('harita', 'zeka', '#005f73', '10–30 dk', ['Yeni', '81 il', 'Bil ve fethet']),
   oyna('bilgi', 'zeka', '#0077b6', '5–10 dk', ['Yeni', 'Botla da']),
   yakinda('kelime', 'Kelime Avı', 'zeka', '#2a9d8f', '2–6 kişi', 'Harf ızgarasında süre bitmeden en çok kelimeyi bul.'),
-  yakinda('kelimezinciri', 'Kelime Zinciri', 'zeka', '#48cae4', '2–8 kişi', 'Son harfle yeni kelime, her tur süre kısalır; tekrar eden ya da duran elenir.'),
+  oyna('kelimezinciri', 'zeka', '#48cae4', '5–10 dk', ['Yeni', 'Hızlı']),
   yakinda('sayi', 'Sayı Bulmaca', 'zeka', '#5cc8f2', '2 kişi', 'Rakibin gizli sayısını artı-eksi ipuçlarıyla bul.'),
   /* ---- okey ve taş ---- */
   oyna('yedili', 'okey', '#1f6feb', '10–20 dk', ['Popüler']),

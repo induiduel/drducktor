@@ -9,14 +9,16 @@ import CizbilAyar from './cizbil/CizbilAyar';
 import BilgiAyar from './bilgi/BilgiAyar';
 import HaritaAyar from './harita/HaritaAyar';
 import YabanciAyar from './yabanci/YabanciAyar';
+import KelimeAyar from './kelimezinciri/KelimeAyar';
+import KurtAyar from './kurtgecesi/KurtAyar';
 import IsimAyar from './isimsehir/IsimAyar';
 import type { KuralSekme } from './MasaKurallar';
 import { profilOku } from '../../services/auth';
 import { ayarKaydet } from '../../hesap/depo';
 import '../../styles/masa/lobi.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
 interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number }
@@ -51,8 +53,8 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
 
   const baslat = () => {
     const eski = (profilOku()?.ayarlar?.oyun as Record<string, unknown>) || {};
-    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef } satisfies Secim } });
-    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : {};
+    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef } satisfies Secim } });
+    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : {};
     if (botYok) { kur(tur, 0, t); return; }
     kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : tur === 'tavla' ? { tavlaHedef: hedef } : {}) } : tahtaMi(tur) ? t : undefined);
   };
@@ -99,6 +101,8 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
             </div>
             <small className="mk-alan-not">{hedef ? `Toplamda ${hedef} puana ilk ulaşan maçı kazanır (el sayısı da sınırdır; “Bitirene dek” seçersen yalnız hedef sayılır).` : 'Maç seçilen el sayısıyla biter.'}</small>
           </div>}
+          {tur === 'kelimezinciri' && <KelimeAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
+          {tur === 'kurtgecesi' && <KurtAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'uno' && <UnoModu mod={unoMod} sec={setUnoMod} kurallarAc={(m) => kurallarAc(`uno:${m}`)} />}
           {tur === 'takim' && botN <= 3 && <div className="mk-alan">
             <span className="mk-alan-ad">Kişi başı taş</span>
