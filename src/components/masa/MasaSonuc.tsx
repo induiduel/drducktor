@@ -42,7 +42,10 @@ function Yildizlar() {
 
 export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; sonuc: ElSonuc; macBitti: boolean; macaGec: () => void }) {
   const benim = sonuc.satirlar.find((s) => s.id === oda.ben);
-  const notr = sonuc.neden !== 'bitti' || !sonuc.kazananlar.length;
+  // Elini bitirerek kazanılan oyunlar (okey türleri, remi, kastet, domino, Uno); öbürlerinde (Batak, Pişti, Tavla…) eli kazanan yazılır
+  const bitirmeli = (['yedili', 'takim', 'yuzbir', 'duz', 'remi', 'kastet', 'domino', 'uno', 'go', 'cizgi', 'xox'] as OyunTur[]).includes(oda.tur);
+  // Puanla biten oyunlarda (Pişti'de deste biter) kazananı olan el nötr değildir
+  const notr = (bitirmeli && sonuc.neden !== 'bitti') || !sonuc.kazananlar.length;
   const kazandim = !notr && !!benim?.kazandi;
   const hal: 'kazandi' | 'kaybetti' | 'notr' = notr || !benim ? 'notr' : kazandim ? 'kazandi' : 'kaybetti';
   const uno = oda.tur === 'uno', takim = oda.tur === 'takim';
@@ -59,9 +62,7 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tahta = oda.tur === 'go' || oda.tur === 'cizgi' || oda.tur === 'xox';
-  // Elini bitirerek kazanılan oyunlar (okey türleri, remi, kastet, domino); öbürlerinde (Batak, Pişti, Tavla…) eli kazanan yazılır
-  const bitirmeli = (['yedili', 'takim', 'yuzbir', 'duz', 'remi', 'kastet', 'domino'] as OyunTur[]).includes(oda.tur);
-  const kalanVar = bitirmeli || uno;
+  const kalanVar = bitirmeli && !tahta;
   const takimKazandi = !!sonuc.kazananTakim && sonuc.kazananlar.length > 1;
   const kazananlarAd = sonuc.kazananlar.filter((id) => id !== oda.ben).map(ad).join(' ve ');
   const baslik = !tahta && !uno && !bitirmeli && hal !== 'notr'
@@ -70,7 +71,7 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
     ? (takim && bitiren !== oda.ben ? 'Takımın kazandı!' : uno ? (unoCok ? 'Takımın kazandı!' : benim?.kalan === 0 ? 'Kartlarını bitirdin!' : 'Eli kazandın!') : 'Elini bitirdin!')
     : hal === 'kaybetti'
       ? (takim ? `${sonuc.kazananTakim || ''} takımı kazandı` : uno && unoCok ? `${sonuc.kazananlar.map(ad).join(' ve ')} kazandı` : uno && unoBitiren?.kalan ? `${ad(bitiren)} eli kazandı` : `${ad(bitiren)} ${uno ? 'kartlarını' : 'elini'} bitirdi`)
-      : sonuc.neden === 'berabere' ? 'Berabere' : 'Deste bitti';
+      : !bitirmeli || sonuc.neden === 'berabere' ? 'Berabere' : 'Deste bitti';
   const altMetin = !tahta && !uno && !bitirmeli && hal !== 'notr'
     ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : benim?.aciklama ? `${benim.aciklama}.` : '')
     : tahta ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : hal === 'kazandi' ? (benim?.aciklama || '') : 'Tahta doldu, dizi çıkmadı: bu elin kazananı yok.')
@@ -78,7 +79,7 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
     ? (takim && bitiren !== oda.ben ? `${ad(bitiren)} elini bitirdi; kalan taşların sayılmadı.` : uno ? 'Rakiplerin elindeki kartların puanı senin.' : 'Rakiplerin kalan taşları eksi yazıldı.')
     : hal === 'kaybetti'
       ? `${benim!.aciklama || `${benim!.kalan} ${birim(oda.tur)} kaldı`}. ${TESELLI[oda.elNo % TESELLI.length]}`
-      : sonuc.neden === 'berabere' ? `Yığın bitti, kimse oynayamıyor. Bu elin kazananı yok; herkes elinde kalan ${birim(oda.tur)} kadar eksi aldı.` : 'Deste tükendi; bu eli kazanan yok. Herkes elindekine göre puan aldı.';
+      : !bitirmeli ? 'Bu elde puanlar eşit; kazanan yok.' : sonuc.neden === 'berabere' ? `Yığın bitti, kimse oynayamıyor. Bu elin kazananı yok; herkes elinde kalan ${birim(oda.tur)} kadar eksi aldı.` : 'Deste tükendi; bu eli kazanan yok. Herkes elindekine göre puan aldı.';
 
   const sirali = [...sonuc.satirlar].sort((a, b) => Number(b.kazandi) - Number(a.kazandi) || b.puan - a.puan);
   const cezalilar = (sonuc.satirlar || []).filter((s) => s?.cezalar?.length);

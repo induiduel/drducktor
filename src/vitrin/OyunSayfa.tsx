@@ -40,9 +40,9 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
             <button type="button" role="tab" aria-selected={false} onClick={() => kurallarAc(oyun.tur)}><BookOpen size={15} /> Kurallar</button>
           </div>
           <div className="vt-panel">
-            {sekme === 'oyna' ? <OyunKurulum key={oyun.id} tur={oyun.tur} kur={kur} kurallarAc={kurallarAc} bekle={bekle} /> : (
-              <><h3 className="vt-panel-baslik">Tema</h3><TemaSecici oyun={oyun.id} /><h3 className="vt-panel-baslik">Bu oyunun ayarları</h3><CihazAyarlari oyun={oyun.id} /></>
-            )}
+            {/* Kurulum sekme değişince de yerinde kalır: seçimler sıfırlanmaz */}
+            <div hidden={sekme !== 'oyna'}><OyunKurulum key={oyun.id} tur={oyun.tur} kur={kur} kurallarAc={kurallarAc} bekle={bekle} /></div>
+            {sekme === 'ayar' && <><h3 className="vt-panel-baslik">Tema</h3><TemaSecici oyun={oyun.id} /><h3 className="vt-panel-baslik">Bu oyunun ayarları</h3><CihazAyarlari oyun={oyun.id} /></>}
           </div>
         </div>
       ) : (

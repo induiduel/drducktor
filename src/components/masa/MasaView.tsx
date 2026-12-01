@@ -15,6 +15,7 @@ import { lockScroll, unlockScroll } from '../../utils/scrollLock';
 import { azHareket, sesCal } from './ortak';
 import { Bildirimler, HataSiniri, Yaprak, bildir, sadeAd } from './kabukOrtak';
 import Vitrin from '../../vitrin/Vitrin';
+import { git, soyYol } from '../../vitrin/yol';
 import MasaLobi from './MasaLobi';
 import MasaUstCubuk from './MasaUstCubuk';
 import { SohbetPanel } from './MasaSohbet';
@@ -67,6 +68,8 @@ export default function MasaView() {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     let kod = kodDuzelt(p.get('masa') || '');
+    // Masadayken sayfa yenilendiyse adresteki masaya dönülür
+    if (!kod) { const m = soyYol().match(/^\/masa\/([A-Za-z0-9]+)$/); if (m) kod = kodDuzelt(m[1]); }
     if (!kod) { try { kod = sessionStorage.getItem(DAVET_KEY) || ''; } catch { /* yok */ } }
     if (KOD.test(kod)) { try { sessionStorage.setItem(DAVET_KEY, kod); } catch { /* yok */ } }
     if (p.has('masa')) {
@@ -74,11 +77,9 @@ export default function MasaView() {
       const s = p.toString();
       window.history.replaceState(window.history.state, '', window.location.pathname + (s ? `?${s}` : '') + window.location.hash);
     }
-    let son = '';
-    try { son = localStorage.getItem(SON_KEY) || ''; } catch { /* yok */ }
+    // Yarım kalan masaya kendiliğinden oturulmaz (kullanıcıyı eski masaya atıyordu); ana sayfadaki "Yarım kalanlar"dan dönülür
     if (KOD.test(kod)) { ayrik = false; masa.katil(kod); }
     else if (ayrik) { /* kullanıcı masa seçene dek bağlanma */ }
-    else if (KOD.test(son)) { sessiz.current = true; masa.katil(son); }
     else masa.baglan();
     // Giriş yapılmadan açıldıysa: giriş tamamlanınca bağlantı yenilenir ve davet edilen masaya oturulur
     const girisYok = !auth.currentUser;
@@ -95,7 +96,7 @@ export default function MasaView() {
   // Sunucu hataları
   useEffect(() => {
     if (!hata) return;
-    if (hata.kod === 'oda-yok' || hata.kod === 'basladi' || hata.kod === 'dolu') { try { sessionStorage.removeItem(DAVET_KEY); } catch { /* yok */ } }
+    if (hata.kod === 'oda-yok' || hata.kod === 'basladi' || hata.kod === 'dolu') { try { sessionStorage.removeItem(DAVET_KEY); } catch { /* yok */ } if (soyYol().startsWith('/masa/')) git('/', true); }
     if (sessiz.current && (hata.kod === 'oda-yok' || hata.kod === 'basladi' || hata.kod === 'dolu')) {
       sessiz.current = false;
       try { localStorage.removeItem(SON_KEY); } catch { /* yok */ }
@@ -140,6 +141,23 @@ export default function MasaView() {
       else if (o.t === 'devam') bildir(o.o === yeni.ben ? 'Oyun devam ediyor.' : 'Kurucu oyunu devam ettirdi.', 'iyi');
     }
   }), []);
+
+  // Masa adreste görünür (/masa/KOD): tarayıcı geri tuşu masadan merkeze döndürür (oyun sürer), sayfa kaymaz
+  const odaKod = oda?.kod;
+  useEffect(() => {
+    const yol = soyYol();
+    if (odaKod) { if (yol !== `/masa/${odaKod}`) git(`/masa/${odaKod}`, yol.startsWith('/masa/')); }
+    else if (yol.startsWith('/masa/') && ilkYuklemeBitti.current) git('/', true);
+    ilkYuklemeBitti.current = true;
+  }, [odaKod]);
+  useEffect(() => {
+    const f = () => { if (masaAcik.current && !soyYol().startsWith('/masa/')) merkezeDon(); };
+    window.addEventListener('popstate', f);
+    return () => window.removeEventListener('popstate', f);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const masaAcik = useRef(false);
+  const ilkYuklemeBitti = useRef(false);
+  masaAcik.current = !!oda;
 
   const kur = (tur: OyunTur, botSayisi: number, ayar?: Partial<OdaAyar>) => {
     botPlan.current = botSayisi;

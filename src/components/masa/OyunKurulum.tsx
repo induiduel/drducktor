@@ -15,7 +15,10 @@ import IsimAyar from './isimsehir/IsimAyar';
 import type { KuralSekme } from './MasaKurallar';
 import { profilOku } from '../../services/auth';
 import { ayarKaydet } from '../../hesap/depo';
+import KurulumSahne from './KurulumSahne';
+import { oyunBul } from '../../vitrin/katalog';
 import '../../styles/masa/lobi.css';
+import '../../styles/masa/kurulum-sahne.css';
 
 const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7] };
 const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5 };
@@ -61,7 +64,8 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
   };
 
   return (
-    <div className="mk mk-kurulum vt-kurulum">
+    <div className={`mk mk-kurulum vt-kurulum is-t-${tur}`}>
+      <KurulumSahne tur={tur} kip={botYok ? 'arkadas' : kip} botN={botN} esli={esli} renk={oyunBul(tur)?.renk} />
       {botYok ? (
         <>
           <p className="mk-alan-not">{tur === 'tabu' ? 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2–3 kişide ortak kip; 4+ kişide lobide takımları seçersiniz.' : 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2 kişiyle de oynanır.'}</p>

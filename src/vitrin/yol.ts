@@ -13,17 +13,21 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', bildir);
 
 export function git(yol: string, degistir = false) {
   if (yol === soy(location.pathname) + location.search) return;
-  history[degistir ? 'replaceState' : 'pushState'](null, '', adr(yol));
+  // İç gezinmeler işaretlenir: geri() yalnız site içindeyse tarayıcı geçmişine döner
+  history[degistir ? 'replaceState' : 'pushState']({ ic: true }, '', adr(yol));
   bildir();
   window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 }
 
 export function geri(yedek = '/') {
-  if (history.state !== null || history.length > 1) { const once = location.pathname; history.back(); setTimeout(() => { if (location.pathname === once) git(yedek, true); }, 120); }
+  // Site içinden gelindiyse bir adım geri; doğrudan açıldıysa (önceki sayfa başka site) yedeğe git
+  if ((history.state as { ic?: boolean } | null)?.ic) history.back();
   else git(yedek, true);
 }
 
 const oku = () => soy(location.pathname);
+/** Uygulama içi şimdiki yol */
+export const soyYol = oku;
 export function useYol(): string { return useSyncExternalStore((f) => { aboneler.add(f); return () => { aboneler.delete(f); }; }, oku, oku); }
 
 /** Bağlantı tıklamasını yönlendiriciye verir (yeni sekme / orta tık tarayıcıda kalır) */
