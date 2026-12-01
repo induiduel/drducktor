@@ -857,6 +857,8 @@ export interface OdaAyar {
   /** Kelime Zinciri: can (1–3) ve başlangıç süresi (10/15/20 sn) */
   kelimeCan?: number;
   kelimeSure?: number;
+  /** Kelime Zinciri konu modu (KELIME_KONULARI anahtarı; yoksa serbest) */
+  kelimeKonu?: string;
   /** Kurt Gecesi: gündüz tartışma süresi (60/90/120 sn) */
   kurtSure?: number;
   /** Domino: bu puana ilk ulaşan maçı bitirir (0 = el sayısıyla) */
@@ -971,3 +973,10 @@ export interface SonEl { kod: string; tur: OyunTur; elNo: number; at: number; pu
 export interface Istatistik { genel: TurIstatistik[]; rakipler: RakipIstatistik[]; son: SonEl[] }
 /** GET /api/masa/odalarim: yarım kalan (bitmemiş) odalarım */
 export interface OdaOzet { kod: string; tur: OyunTur; asama: OdaAsama; durdu: boolean; oyuncular: string[]; elNo: number; guncel: number; kurucuBen: boolean }
+
+/** Kelime Zinciri konu modları (listeler sozluk/derle.mjs'in KONULAR'ından üretilir: public/sozluk-konu.json) */
+export const KELIME_KONULARI: { id: string; ad: string; ikon: string }[] = [
+  { id: 'saglik', ad: 'Tıp ve sağlık', ikon: '🩺' }, { id: 'yemek', ad: 'Yemek ve içecek', ikon: '🍲' }, { id: 'hayvan', ad: 'Hayvanlar', ikon: '🦊' },
+  { id: 'bitki', ad: 'Bitkiler', ikon: '🌿' }, { id: 'spor', ad: 'Spor', ikon: '⚽' }, { id: 'muzik', ad: 'Müzik', ikon: '🎻' }, { id: 'bilim', ad: 'Bilim', ikon: '🔬' },
+  { id: 'teknoloji', ad: 'Teknoloji', ikon: '⚙️' }, { id: 'ev', ad: 'Ev ve giyim', ikon: '🛋️' }, { id: 'hukuk', ad: 'Hukuk ve ekonomi', ikon: '⚖️' }, { id: 'argo', ad: 'Argo ve sokak dili', ikon: '🗯️' },
+];

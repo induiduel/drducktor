@@ -1,6 +1,7 @@
 /**
  * Kelime Zinciri masası: harf rozeti, kısalan süre çubuğu, canlar, zincir akışı, yazı kutusu ve sözlük dışı kelime oylaması.
  */
+import { KELIME_KONULARI } from '../../../services/masa/tipler';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Heart, Send, X } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
@@ -57,7 +58,9 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KelimeGorunum }) {
     if (!k || !siraBende) return;
     masa.hamle({ t: 'kelime', kelime: k } as never);
   };
-  const harf = (g.harf ?? '?').toLocaleUpperCase('tr-TR');
+  const harf = (g.harf ?? '★').toLocaleUpperCase('tr-TR');
+  const konu = KELIME_KONULARI.find((k) => k.id === g.konu);
+  const harfYazi = g.harf ? `“${harf}” ile başlayan` : 'herhangi bir harfle başlayan';
   const yuzde = g.sure > 0 ? Math.min(100, (kalanMs / (g.sure * 1000)) * 100) : 0;
   const yanlisHarf = !!yazi && !!g.harf && yazi.toLocaleLowerCase('tr-TR')[0] !== g.harf;
 
@@ -75,16 +78,17 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KelimeGorunum }) {
       </ul>
 
       <section className={`kz-sahne${siraBende ? ' is-ben' : ''}`}>
-        <div className="kz-harf" aria-label={`Harf: ${harf}`}><b key={harf}>{harf}</b></div>
+        <div className={`kz-harf${g.harf ? '' : ' is-serbest'}`} aria-label={g.harf ? `Harf: ${harf}` : 'Harf serbest'}><b key={harf}>{harf}</b></div>
         <div className="kz-bilgi">
-          <span>{g.asama === 'bitti' ? `${ad(g.kazanan)} kazandı!` : g.asama === 'oy' ? `“${g.oylama?.kelime}” sözlükte yok: oylanıyor` : siraBende ? `Sıra sende: “${harf}” ile başlayan bir kelime` : `${ad(g.sira)} düşünüyor…`}</span>
+          <span>{g.asama === 'bitti' ? `${ad(g.kazanan)} kazandı!` : g.asama === 'oy' ? `“${g.oylama?.kelime}” ${konu ? 'konu listesinde' : 'sözlükte'} yok: oylanıyor` : siraBende ? `Sıra sende: ${harfYazi} bir ${konu ? `${konu.ad.toLocaleLowerCase('tr-TR')} kelimesi` : 'kelime'}` : `${ad(g.sira)} düşünüyor…`}</span>
+          {konu && <span className="kz-konu">{konu.ikon} {konu.ad}{g.harf ? '' : ' · harf serbest'}</span>}
           {g.asama !== 'bitti' && <div className={`kz-sure${kalan <= 3 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}><i style={{ width: `${yuzde}%` }} /><b>{kalan}</b></div>}
         </div>
       </section>
 
       {g.asama === 'oy' && g.oylama && (
         <section className="kz-oylama">
-          <p><b>{ad(g.oylama.o)}</b> “<b>{g.oylama.kelime}</b>” dedi. Bu bir Türkçe kelime mi?</p>
+          <p><b>{ad(g.oylama.o)}</b> “<b>{g.oylama.kelime}</b>” dedi. {konu ? `Bu kelime “${konu.ad}” konusuna uyuyor mu?` : 'Bu bir Türkçe kelime mi?'}</p>
           {g.oylama.oyHakkim ? (
             <div className="kz-oy-dugmeler">
               <button type="button" className={`mk-dugme${g.oylama.benimOyum === true ? ' is-on' : ''}`} onClick={() => masa.hamle({ t: 'oy', kabul: true } as never)}><Check size={18} aria-hidden="true" /> Kabul</button>
@@ -104,13 +108,13 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KelimeGorunum }) {
             {!k.sozlukte && !k.ret && <small>oyla kabul</small>}
           </li>
         ))}
-        {!g.zincir.length && <li className="kz-bos">İlk kelime “{harf}” ile başlasın.</li>}
+        {!g.zincir.length && <li className="kz-bos">İlk kelime {g.harf ? `“${harf}” ile başlasın` : 'herhangi bir harfle başlayabilir'}{konu ? ` · konu: ${konu.ad}` : ''}.</li>}
       </ol>
 
       {siraBende && (
         <form className={`kz-yaz${sars ? ' is-sars' : ''}`} onSubmit={gonder}>
           <input ref={giris} className={`mk-giris${yanlisHarf ? ' is-hatali' : ''}`} value={yazi} onChange={(e) => setYazi(e.target.value.replace(/\s/g, ''))} maxLength={30}
-            placeholder={`${harf}…`} aria-label={`${harf} ile başlayan kelime`} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="send" />
+            placeholder={g.harf ? `${harf}…` : 'Kelime…'} aria-label={g.harf ? `${harf} ile başlayan kelime` : 'Kelime'} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="send" />
           <button type="submit" className="mk-dugme mk-dugme--birincil" disabled={!yazi.trim() || yanlisHarf}><Send size={18} aria-hidden="true" /> Gönder</button>
         </form>
       )}

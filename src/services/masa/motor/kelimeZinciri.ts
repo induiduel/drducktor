@@ -6,13 +6,15 @@
  *  - Sözlükteki kelime hemen kabul edilir (temel liste + sunucunun yüklediği büyük sözlük + oyuncuların onayladıkları).
  *    Sözlükte yoksa öbür (yaşayan, insan) oyuncular 8 sn içinde oylar: "red" çoğunluktaysa kelime sayılmaz ve yazan
  *    bir can kaybeder; oy yoksa kabul. Oylayacak insan yoksa (yalnız botlar) sözlükte olmayan kelime reddedilir.
+ *  - Konu modu (`kelimeKonu`): kelime o konudan olmalı (sözlükteki konu listesi; listede yoksa insanlar "konuya uyuyor mu?"
+ *    diye oylar, oylayan yoksa reddedilir). O harfle başlayan konu kelimesi azaldıysa harf serbest kalır (her harf olur).
  *  - Süresi dolan ya da kelimesi reddedilen bir can kaybeder, sıra aynı harfle bir sonrakine geçer. Canı biten elenir.
  *  - Son kalan kazanır. 120 kelimede oyun durur; en çok canı (eşitlikte en çok kelimesi) olan kazanır.
  *  Puan: kabul edilen her kelime 1, 7+ harfli kelime +1, kazanana +5.
  * Durum düz JSON; `uygula` girdiyi değiştirmez. Zaman: hamlelerdeki `z` (sunucu saati).
  */
 import type { ElSonuc, Motor, Olay, OdaAyar, Rng, Takim } from '../tipler';
-import { harfleBaslayan, sozluktedir } from './kelimeSozluk';
+import { harfleBaslayan, konuda, konuHarfleBaslayan, sozluktedir } from './kelimeSozluk';
 
 export type KelimeHamle = { t: 'kelime'; kelime: string } | { t: 'oy'; kabul: boolean } | { t: 'sureBitti' };
 
@@ -31,6 +33,8 @@ export interface KelimeGorunum {
   oylama: { o: string; kelime: string; oyVerenler: string[]; benimOyum: boolean | null; oyHakkim: boolean } | null;
   maxCan: number;
   kazanan: string | null;
+  /** Konu modu (yoksa serbest) */
+  konu: string | null;
 }
 
 export interface KelimeDurum {
@@ -56,6 +60,18 @@ export interface KelimeDurum {
   zorluk: 'kolay' | 'orta' | 'zor';
   kazanan: string | null;
   sonuc: ElSonuc | null;
+  /** Konu modu: kelime bu konudan olmalı (yoksa serbest) */
+  konu?: string | null;
+}
+
+/** Konu modunda bu harfle başlayan, kullanılmamış konu kelimesi bundan azsa harf serbest bırakılır (zincir tıkanmasın) */
+const KONU_HARF_ESIK = 3;
+function harfAyarla(d: KelimeDurum, harf: string) {
+  d.harf = harf;
+  if (!d.konu) return;
+  const kullanilan = new Set(d.kullanilan);
+  const kalan = konuHarfleBaslayan(d.konu, harf).filter((w) => !kullanilan.has(w)).length;
+  if (kalan < KONU_HARF_ESIK) d.harf = null;
 }
 
 const OY_SURE = 8_000;
@@ -108,7 +124,7 @@ function kabulEt(d: KelimeDurum, kim: string, kelime: string, sozlukte: boolean,
   d.kullanilan.push(kelime);
   d.sayi[kim]++;
   d.puan[kim] += 1 + (kelime.length >= 7 ? 1 : 0);
-  d.harf = sonHarf(kelime);
+  harfAyarla(d, sonHarf(kelime));
   olaylar.push({ t: 'kelime', o: kim, kelime, uzun: kelime.length >= 7 });
   if (d.zincir.length >= MAKS_KELIME) { bitir(d, olaylar); return; }
   siraIlerle(d, simdi, olaylar);
@@ -125,7 +141,7 @@ function oylamaBitir(d: KelimeDurum, simdi: number, olaylar: Olay[]): void {
   const o = d.oylama!;
   const oylar = Object.values(o.oylar);
   const red = oylar.filter((x) => !x).length, kabul = oylar.length - red;
-  olaylar.push({ t: 'oylamaBitti', o: o.o, kelime: o.kelime, kabul: red <= kabul, oylar: { ...o.oylar } });
+  olaylar.push({ t: 'oylamaBitti', o: o.o, kelime: o.kelime, kabul: red <= kabul, oylar: { ...o.oylar }, ...(d.konu ? { konu: d.konu } : {}) });
   if (red > kabul) {
     d.zincir.push({ o: o.o, kelime: o.kelime, sozlukte: false, ret: true });
     d.oylama = null;
@@ -136,7 +152,7 @@ function oylamaBitir(d: KelimeDurum, simdi: number, olaylar: Olay[]): void {
 function elBaslat(g: { oyuncular: { id: string; takim?: Takim; bot?: boolean }[]; elNo: number; baslayan: number; rng: Rng; ayar?: Partial<OdaAyar> }): KelimeDurum {
   const ids = g.oyuncular.map((o) => o.id);
   if (ids.length < 2) throw new Error('Kelime Zinciri en az 2 oyuncuyla oynanır.');
-  const a = (g.ayar || {}) as { kelimeCan?: number; kelimeSure?: number; botZorluk?: string };
+  const a = (g.ayar || {}) as { kelimeCan?: number; kelimeSure?: number; botZorluk?: string; kelimeKonu?: string };
   const maxCan = [1, 2, 3].includes(Number(a.kelimeCan)) ? Number(a.kelimeCan) : 2;
   const temel = [10, 15, 20].includes(Number(a.kelimeSure)) ? Number(a.kelimeSure) : 15;
   const simdi = Date.now();
@@ -148,7 +164,13 @@ function elBaslat(g: { oyuncular: { id: string; takim?: Takim; bot?: boolean }[]
     maxCan, temel, sira: ((g.baslayan % ids.length) + ids.length) % ids.length, adim: 0, harf: ilk, zincir: [], kullanilan: [],
     asama: 'yaz', basZ: simdi, bitis: 0, oylama: null,
     zorluk: a.botZorluk === 'kolay' || a.botZorluk === 'zor' ? a.botZorluk : 'orta', kazanan: null, sonuc: null,
+    konu: a.kelimeKonu || null,
   };
+  // Konu modunda ilk harf, o konuda bol kelimesi olan bir harf olsun
+  if (d.konu) {
+    const adaylar = [...'abcçdefghıijklmnoöprsştuüvyz'].filter((h) => konuHarfleBaslayan(d.konu!, h).length >= 15);
+    if (adaylar.length) d.harf = adaylar[Math.floor((g.rng() || 0) * adaylar.length) % adaylar.length];
+  }
   d.bitis = simdi + turSuresi(d);
   return d;
 }
@@ -185,7 +207,8 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown): { durum: unknow
   if (kelime.length < 3) return { hata: 'Kelime en az 3 harf olmalı.' };
   if (d.harf && kelime[0] !== d.harf) return { hata: `Kelime “${d.harf.toLocaleUpperCase('tr-TR')}” ile başlamalı.` };
   if (d.kullanilan.includes(kelime)) return { hata: `“${kelime}” bu oyunda söylendi; başka kelime bul.` };
-  if (sozluktedir(kelime)) { kabulEt(d, oyuncu, kelime, true, simdi, olaylar); return { durum: d, olaylar }; }
+  // Konu modunda kelime konu listesinde olmalı (yoksa oylanır: "bu kelime konuya uyuyor mu?")
+  if (d.konu ? konuda(d.konu, kelime) : sozluktedir(kelime)) { kabulEt(d, oyuncu, kelime, true, simdi, olaylar); return { durum: d, olaylar }; }
   // Sözlükte yok: oy verebilecek insan yoksa (yalnız botlar) kelime reddedilir, varsa insanlar oylar
   if (!d.oyuncular.some((o) => o !== oyuncu && d.can[o] > 0 && !d.botlar.includes(o))) {
     reddet(d, oyuncu, kelime, simdi, olaylar);
@@ -204,7 +227,7 @@ function gorunum(durum: unknown, bakan: string | null): KelimeGorunum {
     oyuncular: d.oyuncular.map((o) => ({ id: o, can: d.can[o], kelime: d.sayi[o], elendi: d.can[o] === 0 })),
     zincir: d.zincir.slice(-40), bitis: d.bitis, sure: (d.asama === 'oy' ? OY_SURE : turSuresi(d)) / 1000,
     oylama: d.oylama ? { o: d.oylama.o, kelime: d.oylama.kelime, oyVerenler: Object.keys(d.oylama.oylar), benimOyum: bakan && bakan in d.oylama.oylar ? d.oylama.oylar[bakan] : null, oyHakkim: !!bakan && oyHakki(d, bakan) } : null,
-    maxCan: d.maxCan, kazanan: d.kazanan,
+    maxCan: d.maxCan, kazanan: d.kazanan, konu: d.konu ?? null,
   };
 }
 
@@ -222,11 +245,12 @@ function botHamle(durum: unknown, bot: string, rng: Rng): KelimeHamle | null {
   if (d.asama !== 'yaz' || siradaki(d) !== bot) return null;
   if (Date.now() < d.basZ + dusunme(d, bot)) return null;
   const kullanilan = new Set(d.kullanilan);
-  const adaylar = harfleBaslayan(d.harf ?? 'a').filter((w) => w.length >= 3 && !kullanilan.has(w));
+  const kaynak = d.konu ? konuHarfleBaslayan(d.konu, d.harf) : harfleBaslayan(d.harf ?? 'a');
+  const adaylar = kaynak.filter((w) => w.length >= 3 && !kullanilan.has(w));
   if (!adaylar.length) return null; // bulamadı: süre dolar
   // Zor bot rakibi zor harfe sürükler (az kelimeyle başlayan harfle biten kelimeyi seçer)
   if (d.zorluk === 'zor') {
-    const zorluk = (w: string) => harfleBaslayan(sonHarf(w)).length;
+    const zorluk = (w: string) => (d.konu ? konuHarfleBaslayan(d.konu, sonHarf(w)) : harfleBaslayan(sonHarf(w))).length;
     adaylar.sort((a, b) => zorluk(a) - zorluk(b));
     return { t: 'kelime', kelime: adaylar[Math.floor(rng() * Math.min(4, adaylar.length))] };
   }

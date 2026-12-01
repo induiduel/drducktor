@@ -13,7 +13,7 @@ import { TABU_PAKETLER } from './motor/tabuKelime';
 import { KATEGORI_AD } from './motor/sorular';
 import { YABANCI_PAKETLER } from './motor/yabanciKelime';
 import { ISIM_KATEGORI, VARSAYILAN_KAT } from './motor/isimsehir';
-import {
+import { KELIME_KONULARI,
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, HAREKETLI_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
   type Olay, type OyunTur, takimli, takimListesi, botsuz, type Rng, type SunucuMesaj, type Takim,
@@ -347,6 +347,7 @@ export class MasaCekirdek {
       cizgiMod: kilit ? (kilit.cizgiMod ?? 'klasik') : a.cizgiMod === 'eglence' ? 'eglence' : 'klasik',
       kelimeCan: [1, 2, 3].includes(Number(a.kelimeCan)) ? Number(a.kelimeCan) : 2,
       kelimeSure: [10, 15, 20].includes(Number(a.kelimeSure)) ? Number(a.kelimeSure) : 15,
+      kelimeKonu: KELIME_KONULARI.find((k) => k.id === a.kelimeKonu)?.id,
       kurtSure: [60, 90, 120].includes(Number(a.kurtSure)) ? Number(a.kurtSure) : 90,
       batakEsli: kilit ? kilit.batakEsli === true : a.batakEsli === true,
       tavlaHedef: kilit ? (kilit.tavlaHedef ?? 0) : [3, 5, 7].includes(Number(a.tavlaHedef)) ? Number(a.tavlaHedef) : 0,
@@ -499,7 +500,7 @@ export class MasaCekirdek {
     // Yalnız gerçekten verilmiş oylar sayılır; her kişi bir kelimeye bir kez oy verir (yazanın kendisi oy veremez)
     for (const o of olaylar) if (o.t === 'oylamaBitti') {
       const oylar = Object.entries(((o as any).oylar ?? {}) as Record<string, boolean>).filter(([id]) => id !== (o as any).o && !oda.oyuncular.find((x) => x.id === id)?.bot);
-      if (oylar.length) { try { this.d.depo.kelimeOyu(String((o as any).kelime), oylar.map(([kimlik, kabul]) => ({ kimlik, kabul: kabul === true }))); } catch (e: any) { console.warn('[Masa] kelime oyu:', e?.message); } }
+      if (oylar.length) { try { this.d.depo.kelimeOyu(((o as any).konu ? `${(o as any).konu}:` : '') + String((o as any).kelime), oylar.map(([kimlik, kabul]) => ({ kimlik, kabul: kabul === true }))); } catch (e: any) { console.warn('[Masa] kelime oyu:', e?.message); } }
     }
     // Geri al yalnız gizli bilgi açmayan, turu bitirmeyen per açma / işleme hamlelerinde (çekme, devretme, atma, hediye geri alınmaz)
     const hm = (h as any)?.t;

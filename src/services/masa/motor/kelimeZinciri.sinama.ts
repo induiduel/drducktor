@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
 import { kelimeMotor, sonHarf, type KelimeDurum, type KelimeGorunum } from './kelimeZinciri';
-import { SOZLUK, ogrenilenEkle, ogrenilirMi, sozlukKur, sozluktedir } from './kelimeSozluk';
+import { SOZLUK, konuHarfleBaslayan, konuKur, konuda, ogrenilenEkle, ogrenilirMi, sozlukKur, sozluktedir } from './kelimeSozluk';
 import { readFileSync } from 'node:fs';
 
 const tohumlu = (t: number): Rng => () => { t = (t + 0x6d2b79f5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
@@ -85,6 +85,40 @@ sina('bot oyunları: hepsi biter, kelimeler kurala uyar', () => {
     assert.equal(d.asama, 'bitti');
     for (let i = 1; i < d.zincir.length; i++) assert.equal(d.zincir[i].kelime[0], sonHarf(d.zincir[i - 1].kelime));
     assert.equal(new Set(d.kullanilan).size, d.kullanilan.length);
+  }
+});
+
+sina('konu modu: konu listesi, oylama, serbest harf, botlar', () => {
+  konuKur(JSON.parse(readFileSync(new URL('../../../../public/sozluk-konu.json', import.meta.url), 'utf8')));
+  assert(konuda('yemek', 'lahmacun') && konuda('saglik', 'böbrek') && konuda('hayvan', 'kedi'));
+  assert(!konuda('yemek', 'böbrek') && !konuda('spor', 'kedi'));
+  // Sözlükte var ama konuda yok → yalnız botlu masada reddedilir
+  let d = yeni([{ id: 'a' }, { id: 'c', bot: true }], { kelimeKonu: 'yemek' });
+  assert.equal(d.konu, 'yemek'); assert(konuHarfleBaslayan('yemek', d.harf).length >= 15, String(d.harf));
+  d.harf = 'b';
+  d = (uy(d, 'a', { t: 'kelime', kelime: 'böbrek' }) as R).durum;
+  assert.equal(d.can.a, d.maxCan - 1);
+  d = (uy(d, 'c', { t: 'kelime', kelime: 'baklava' }) as R).durum;
+  assert.equal(d.zincir.at(-1)!.kelime, 'baklava'); assert(!d.zincir.at(-1)!.ret);
+  // Konu kelimesi kalmayan harf serbest olur
+  const e = yeni([{ id: 'a' }, { id: 'b' }], { kelimeKonu: 'spor' }); e.harf = 'z';
+  const harfsiz = [...'abcçdefghıijklmnoöprsştuüvyz'].find((h) => konuHarfleBaslayan('spor', h).length < 3);
+  assert(harfsiz, 'spor konusunda kelimesi az harf yok');
+  // Botlu konu oyunları biter ve bot kelimeleri konudan
+  for (const konu of ['saglik', 'yemek', 'hayvan', 'spor', 'argo']) {
+    const rng = tohumlu(konu.length);
+    let o = kelimeMotor.elBaslat({ oyuncular: [{ id: 'x', bot: true }, { id: 'y', bot: true }, { id: 'z', bot: true }], elNo: 1, baslayan: 0, rng, ayar: { kelimeKonu: konu } as never }) as KelimeDurum;
+    for (let i = 0; i < 3000 && o.asama !== 'bitti'; i++) {
+      o.basZ = Date.now() - 60_000;
+      const kim = o.oyuncular[o.sira];
+      const h = kelimeMotor.botHamle(o, kim, rng);
+      const r = h ? kelimeMotor.uygula(o, kim, h, rng) : kelimeMotor.uygula(o, kim, { t: 'sureBitti', z: o.bitis + 1 }, rng);
+      assert(!('hata' in r), JSON.stringify(r));
+      o = (r as R).durum;
+    }
+    assert.equal(o.asama, 'bitti', konu);
+    assert(o.zincir.filter((k) => !k.ret).every((k) => konuda(konu, k.kelime)), konu);
+    assert(o.zincir.length >= 10, `${konu}: ${o.zincir.length} kelime`);
   }
 });
 

@@ -12,10 +12,11 @@ import express from 'express';
 import compression from 'compression';
 import { masaSunucu } from '../src/services/masa/sunucu';
 import { depo } from './depo';
-import { sozlukKur } from '../src/services/masa/motor/kelimeSozluk';
+import { konuKur, sozlukKur } from '../src/services/masa/motor/kelimeSozluk';
 import fs from 'fs';
 
 try { sozlukKur(fs.readFileSync(new URL('../public/sozluk-oyun.txt', import.meta.url), 'utf8')); } catch (e: any) { console.warn('[Sözlük] public/sozluk-oyun.txt okunamadı:', e?.message); }
+try { konuKur(JSON.parse(fs.readFileSync(new URL('../public/sozluk-konu.json', import.meta.url), 'utf8'))); } catch (e: any) { console.warn('[Sözlük] public/sozluk-konu.json okunamadı:', e?.message); }
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
 
 const KOK = process.cwd();

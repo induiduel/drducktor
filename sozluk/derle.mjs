@@ -134,6 +134,19 @@ function wordnet() {
   // Konu dosyaları metinlerden derlenmiş; çok konuda geçen genel kelimeler (kedi, ekmek) hiçbir konuya yazılmaz
   for (const [id, k] of kat) if (k.size > 2) kat.delete(id);
   const lits = (id) => byId.get(id)?.lit ?? [];
+  // Konu kökü anlamlarının bütün alt kavramları (anlam düzeyinde: "et" kelimesinin öbür anlamları karışmaz)
+  for (const [konu, t] of Object.entries(KONULAR)) {
+    const yigin = t.kok.map((x) => `TUR10-${x}`), gor = new Set();
+    while (yigin.length) {
+      const id = yigin.pop();
+      if (gor.has(id)) continue;
+      gor.add(id);
+      const s = byId.get(id);
+      if (!s) continue;
+      for (const w of s.lit) ekle(madde(w), 'konuWn', konu);
+      for (const r of s.sr) if (r.t === 'HYPONYM' || r.t === 'INSTANCE_HYPONYM') yigin.push(r.id);
+    }
+  }
   for (const s of ss) {
     if (!s.lit.length) continue;
     const domain = s.sr.filter((r) => r.t === 'DOMAIN_TOPIC').flatMap((r) => lits(r.id));
@@ -298,6 +311,34 @@ function sonlandir() {
   }
 }
 
+// ── Oyun konuları: üst kavram zinciri (elma → meyve → yiyecek) + terim alanı. Oyun modları bunlardan seçer. ──
+// kok: WordNet anlam kimlikleri (TUR10-…); bu anlamların bütün alt kavramları (hiponimleri) konuya girer.
+export const KONULAR = {
+  saglik: { ad: 'Tıp ve sağlık', kok: ['0173420', '0330710', '0805830', '0184510', '0440060'], alan: ['tıp', 'anatomi', 'fizyoloji', 'medicine', 'pathology'] },
+  yemek: { ad: 'Yemek ve içecek', kok: ['0513570', '0539090', '0307920', '0751480', '0070850', '0847650'], alan: ['cooking'] },
+  hayvan: { ad: 'Hayvanlar', kok: ['0336100', '0336130'], alan: ['hayvan bilimi', 'zoology'] },
+  bitki: { ad: 'Bitkiler', kok: ['0109420', '0010900', '0166270'], alan: ['bitki bilimi', 'botany'] },
+  spor: { ad: 'Spor', kok: ['0708190'], alan: ['spor', 'sports', 'football'] },
+  muzik: { ad: 'Müzik', kok: ['0556740', '0567430', '1214020', '0781750'], alan: ['müzik', 'music'] },
+  bilim: { ad: 'Bilim', kok: ['0242800'], alan: ['fizik', 'kimya', 'matematik', 'biyoloji', 'gök bilimi', 'chemistry', 'physics', 'mathematics'] },
+  teknoloji: { ad: 'Teknoloji', kok: ['0026580', '0520700'], alan: ['bilişim', 'computing'] },
+  ev: { ad: 'Ev ve giyim', kok: ['0551430', '1213410', '1213420', '0176380'], alan: [] },
+  hukuk: { ad: 'Hukuk ve ekonomi', kok: ['0143900', '0817570', '0411070', '0613400'], alan: ['hukuk', 'ekonomi', 'law', 'economics', 'finance'] },
+  argo: { ad: 'Argo ve sokak dili', kok: [], alan: [], usl: ['argo'] },
+};
+function konular() {
+  const alanKonu = new Map();
+  for (const [k, t] of Object.entries(KONULAR)) for (const a of t.alan) (alanKonu.get(a) ?? alanKonu.set(a, new Set()).get(a)).add(k);
+  for (const m of M.values()) {
+    if (m.bicim === 'çekimli') { delete m.konuWn; continue; }
+    const k = new Set(m.konuWn ?? []);
+    for (const a of m.alan ?? []) for (const x of alanKonu.get(a) ?? []) k.add(x);
+    for (const [ad, t] of Object.entries(KONULAR)) if (t.usl?.some((u) => m.usl?.has(u))) k.add(ad);
+    delete m.konuWn;
+    if (k.size) m.konu = k;
+  }
+}
+
 function yaz() {
   const sirala = [...M.values()].sort((a, b) => a.k.localeCompare(b.k, 'tr'));
   const satirlar = [];
@@ -319,6 +360,11 @@ function yaz() {
   const parca = oyun.map((w, n) => { if (n % 32 === 0) onceki = ''; let i = 0; while (i < w.length && i < onceki.length && w[i] === onceki[i] && i < 35) i++; onceki = w.replace('~', ''); return String.fromCharCode(48 + i) + w.slice(i); });
   // public/ altında: site ile birlikte yayınlanır; yerel sunucu diskten okur, Edge ilk istekte indirir (pakete gömülmez)
   fs.writeFileSync(path.join(KOK, '..', 'public', 'sozluk-oyun.txt'), parca.join('\n'));
+  // Konu listeleri (tek kelimelik, çekimsiz): sunucu konu modunda denetim ve botlar için yükler
+  const konu = Object.fromEntries(Object.keys(KONULAR).map((k) => [k, [] ]));
+  for (const m of sirala) if (m.konu && TEK.test(m.k) && m.k.length >= 3) for (const k of m.konu) konu[k].push(m.k);
+  fs.writeFileSync(path.join(KOK, '..', 'public', 'sozluk-konu.json'), JSON.stringify(konu));
+  log('Konu listeleri:', Object.entries(konu).map(([k, l]) => `${k} ${l.length}`).join(' · '));
   const say = (f) => { const c = {}; for (const m of M.values()) for (const v of m[f] ?? []) c[v] = (c[v] ?? 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 15); };
   const bicim = {}; for (const m of M.values()) bicim[m.bicim] = (bicim[m.bicim] ?? 0) + 1;
   log('Toplam madde:', M.size, '· oyun kelimesi:', oyun.length);
@@ -335,4 +381,5 @@ mythes();
 await vikisozluk();
 vikipedi(new Set([...M.values()].filter((m) => TEK.test(m.k) && m.k.length >= 3 && m.bicim !== 'çekimli').map((m) => m.k)));
 sonlandir();
+konular();
 yaz();

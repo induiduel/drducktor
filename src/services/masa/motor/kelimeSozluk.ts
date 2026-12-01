@@ -103,6 +103,29 @@ export const OGREN_KABUL = 3;
 export const ogrenilirMi = (kabul: number, red: number) => kabul >= OGREN_KABUL && kabul >= red * 2;
 export function ogrenilenEkle(liste: Iterable<string>) { for (const w of liste) ogrenilen.add(normal(w)); }
 
+/** Konu listeleri (public/sozluk-konu.json): konu → harf → kelimeler. Sunucu yükler; yoksa konu modu yalnız oylamayla işler. */
+let konuHarf: Map<string, Map<string, string[]>> | null = null;
+let konuSet: Map<string, Set<string>> | null = null;
+export function konuKur(veri: Record<string, string[]>) {
+  konuHarf = new Map(); konuSet = new Map();
+  for (const [k, liste] of Object.entries(veri)) {
+    const h = new Map<string, string[]>();
+    for (const w of liste) { const l = h.get(w[0]) ?? []; l.push(w); h.set(w[0], l); }
+    konuHarf.set(k, h); konuSet.set(k, new Set(liste));
+  }
+}
+/** Kelime bu konuda mı (konu listesi ya da oyuncuların bu konu için onayladıkları) */
+export function konuda(konu: string, kelime: string): boolean {
+  const w = normal(kelime).replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
+  return !!konuSet?.get(konu)?.has(w) || ogrenilen.has(`${konu}:${w}`);
+}
+/** Konunun bir harfle (ya da harf yoksa herhangi) başlayan kelimeleri (bot ve harf serbestliği için) */
+export function konuHarfleBaslayan(konu: string, h: string | null): string[] {
+  const m = konuHarf?.get(konu);
+  if (!m) return [];
+  return h ? m.get(h) ?? [] : [...m.values()].flat();
+}
+
 /** Kelime herhangi bir sözlükte var mı (temel, büyük ya da öğrenilen) */
 export function sozluktedir(kelime: string): boolean {
   const w = normal(kelime).replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
