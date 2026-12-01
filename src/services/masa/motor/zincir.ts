@@ -4,13 +4,16 @@
  *  - Adım 0: kendi kelimeni çiz. Tek adımlar: önceki çizimi gör, ne olduğunu yaz. Çift adımlar: önceki yazıyı çiz.
  *  - N adım sonra her zincir N kişiden geçmiş olur; zincirler sırayla gösterilir (sergi).
  *  Puan: başlangıç kelimesini doğru tahmin eden +10, o tahmine götüren çizimi yapan +10.
+ *  Beğeni: sergide herkes her zincirden kendisinin olmayan BİR öğeyi (en komik çizim / en yaratıcı tahmin) beğenebilir;
+ *  her beğeni sahibine +3. Beğeni değiştirilebilir ya da geri alınabilir.
  * Çizimler akış kanalıyla parça parça gelir ama İLETİLMEZ (ilet: null) — yalnız sunucuda saklanır; adım bitince işlenir.
  */
 import type { CizCizgi, ElSonuc, Motor, Olay, ZincirGorunum, ZincirHamle } from '../tipler';
 import { CIZ_KALINLIK, CIZ_RENKLER, ciztahminDogru } from './cizbil';
 import { CIZ_KOLAY, CIZ_ORTA } from './cizKelime';
 
-const SURE = { ciz: 70_000, yaz: 35_000, sergi: 15_000 };
+const SURE = { ciz: 70_000, yaz: 35_000, sergi: 20_000 };
+const BEGENI = 3;
 const PARCA_MAKS = 240, NOKTA_MAKS = 30_000;
 
 export interface ZincirOge { tip: 'kelime' | 'cizim' | 'tahmin'; o: string | null; metin?: string; cizim?: CizCizgi[] }
@@ -25,6 +28,8 @@ export interface ZincirDurum {
   tamam: string[];
   taslak: Record<string, { metin?: string; cizim: CizCizgi[]; nokta: number }>;
   sergiNo: number;
+  /** zincir no → beğenen → öğe no */
+  begeni?: Record<number, Record<string, number>>;
   puan: Record<string, number>;
   sonuc: ElSonuc | null;
 }
@@ -108,6 +113,18 @@ export const zincirMotor: Motor = {
         if (d.asama === 'sergi') { d.sergiNo++; if (d.sergiNo >= N(d)) return { durum: d, olaylar: bitir(d) }; d.bitis = simdi + SURE.sergi; return { durum: d, olaylar: [{ t: 'sergiIleri' }] }; }
         return { hata: 'Süre bitmedi.' };
       }
+      case 'begen': {
+        if (d.asama !== 'sergi' || !d.oyuncular.includes(oyuncu)) return { hata: 'Beğeni yalnız sergide verilir.' };
+        const zn = Number(h.zincir), on = Number(h.oge);
+        const z = d.zincirler[zn];
+        if (!z || zn > d.sergiNo || !Number.isInteger(on) || on < 1 || on >= z.length) return { hata: 'Geçersiz öğe.' };
+        if (z[on].o === oyuncu) return { hata: 'Kendi çizimini ya da tahminini beğenemezsin.' };
+        const b = ((d.begeni ||= {})[zn] ||= {});
+        const eski = b[oyuncu];
+        if (eski !== undefined) { const s0 = z[eski].o; if (s0) d.puan[s0] = (d.puan[s0] || 0) - BEGENI; delete b[oyuncu]; }
+        if (eski !== on) { b[oyuncu] = on; const s1 = z[on].o; if (s1) d.puan[s1] = (d.puan[s1] || 0) + BEGENI; }
+        return { durum: d, olaylar: [{ t: 'begeni', o: oyuncu }] };
+      }
       case 'ileri': { // sergide sonraki zincir (herkes basabilir)
         if (d.asama !== 'sergi' || !d.oyuncular.includes(oyuncu)) return { hata: 'Şu an olmaz.' };
         d.sergiNo++;
@@ -184,6 +201,11 @@ export const zincirMotor: Motor = {
       // Sergi: gösterilen ve önceki zincirler tam açılır
       sergi: d.asama === 'adim' ? null : d.zincirler.slice(0, d.asama === 'bitti' ? N(d) : d.sergiNo + 1).map((z, i) => ({ sahip: d.oyuncular[i], ogeler: z })),
       sergiNo: d.sergiNo, puan: d.puan,
+      begeni: d.asama === 'adim' ? null : Object.fromEntries(Object.entries(d.begeni || {}).map(([zn, b]) => {
+        const say: Record<number, number> = {};
+        for (const v of Object.values(b)) say[v] = (say[v] || 0) + 1;
+        return [zn, { sayi: say, benim: bakan ? b[bakan] ?? null : null }];
+      })),
     };
   },
   botHamle() { return null; },

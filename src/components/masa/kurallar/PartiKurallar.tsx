@@ -180,6 +180,7 @@ export function ZincirKurallar() {
       ]} />
       <ul>
         <li>Başlangıç kelimesini doğru yazan <b>10</b>, ona götüren çizimi yapan <b>10</b> puan alır.</li>
+        <li><b>♥ Beğeni:</b> sergide her zincirden kendine ait olmayan bir çizimi ya da tahmini beğenebilirsin; her beğeni sahibine <b>+3</b>. Fikrini değiştirebilir ya da geri alabilirsin.</li>
         <li>Herkes hazır olunca adım beklemeden geçer. Süre dolunca yarım çizim de olduğu gibi aktarılır.</li>
       </ul>
     </article>

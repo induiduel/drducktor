@@ -16,3 +16,8 @@
 .zc-goster { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff; }
 @keyframes zc-gir { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .zc-oge { animation: none; } }
+
+.zc-oge { position: relative; }
+.zc-begen { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 32px; padding: 4px 10px; border: 1.5px solid #e5484d; border-radius: 999px; background: transparent; color: #e5484d; font: inherit; font-weight: 800; cursor: pointer; }
+.zc-begen.is-on { background: #e5484d; color: #fff; }
+.zc-begen:disabled { cursor: default; opacity: .8; }

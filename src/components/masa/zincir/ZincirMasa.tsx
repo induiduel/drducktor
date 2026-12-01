@@ -1,6 +1,6 @@
 /** Çiz Zinciri masası: adım adım çiz / yaz (herkes aynı anda), sonra zincirlerin sergisi. Kurallar motor/zincir.ts. */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Send } from 'lucide-react';
+import { ArrowRight, Check, Heart, Send } from 'lucide-react';
 import type { CizCizgi, OdaGorunum, ZincirGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
@@ -30,6 +30,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: ZincirGorunum }) {
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
       if (o.t === 'yeniAdim') { sesCal('dagit'); titret(15); void anlat(Number(o.adim) % 2 === 0 ? 'zincir.ciz' : 'zincir.yaz'); }
+      else if (o.t === 'begeni' && o.o !== oda.ben) sesCal('tas');
       else if (o.t === 'sergi' || o.t === 'sergiIleri') { sesCal('kazan'); if (o.t === 'sergi') void anlat('zincir.sergi'); }
     }
   }), []);
@@ -48,7 +49,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: ZincirGorunum }) {
         {g.asama !== 'bitti' && <div className={`cb-sure${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}>{kalan}</div>}
       </header>
       {g.asama === 'adim' && g.gorev && (g.benTamam ? <Bekle g={g} ad={ad} /> : g.gorev.tip === 'ciz' ? <CizAdim key={`c${g.adim}`} adim={g.adim - 1} /> : <YazAdim key={`y${g.adim}`} cizim={g.gorev.cizim} />)}
-      {g.sergi && <Sergi g={g} ad={ad} />}
+      {g.sergi && <Sergi g={g} ad={ad} ben={oda.ben} />}
     </div>
   );
 }
@@ -84,11 +85,12 @@ function YazAdim({ cizim }: { cizim: CizCizgi[] }) {
   );
 }
 
-function Sergi({ g, ad }: { g: ZincirGorunum; ad: Record<string, string> }) {
-  const zincirler = g.asama === 'bitti' ? g.sergi! : g.sergi!.slice(-1);
+function Sergi({ g, ad, ben }: { g: ZincirGorunum; ad: Record<string, string>; ben: string }) {
+  const zincirler = (g.asama === 'bitti' ? g.sergi! : g.sergi!.slice(-1)).map((z) => ({ z, no: g.sergi!.indexOf(z) }));
+  const oyuncu = g.oyuncular.includes(ben);
   return (
     <div className="zc-sergi">
-      {zincirler.map((z) => (
+      {zincirler.map(({ z, no }) => (
         <section key={z.sahip} className="zc-zincir" aria-label={`${ad[z.sahip]} zinciri`}>
           <h3>Zincir: {ad[z.sahip]}</h3>
           <ol>
@@ -96,6 +98,16 @@ function Sergi({ g, ad }: { g: ZincirGorunum; ad: Record<string, string> }) {
               <li key={i} className={`zc-oge is-${x.tip}`}>
                 {x.tip === 'cizim' ? <CizimGoster cizgiler={x.cizim || []} etiket={`${ad[x.o!]} çizimi`} /> : <b>{x.metin}</b>}
                 <small>{x.tip === 'kelime' ? 'Başlangıç' : `${ad[x.o!]} ${x.tip === 'cizim' ? 'çizdi' : 'yazdı'}`}</small>
+                {i > 0 && (() => {
+                  const b = g.begeni?.[no], n = b?.sayi[i] || 0, benim = b?.benim === i;
+                  const olur = g.asama === 'sergi' && oyuncu && x.o !== ben;
+                  return olur || n ? (
+                    <button type="button" className={`zc-begen${benim ? ' is-on' : ''}`} disabled={!olur} aria-pressed={benim}
+                      aria-label={`${benim ? 'Beğeniyi geri al' : 'Beğen'} (${n})`} onClick={() => masa.hamle({ t: 'begen', zincir: no, oge: i })}>
+                      <Heart size={14} fill={benim ? 'currentColor' : 'none'} /> {n || ''}
+                    </button>
+                  ) : null;
+                })()}
               </li>
             ))}
           </ol>

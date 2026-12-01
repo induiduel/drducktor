@@ -58,4 +58,23 @@ t('N adım sonra sergi; doğru tahmin ve ona götüren çizim 10’ar puan; serg
   assert.equal(d.asama, 'bitti'); assert.equal(gor(d, 'a').sergi!.length, 3);
   assert.deepEqual(JSON.parse(JSON.stringify(d)), d);
 });
+t('beğeni: başkasının öğesine +3, kendi öğene olmaz, değiştirilebilir ve geri alınır', () => {
+  let d = yeni();
+  for (const o of O) d = uy(d, o, { t: 'tamam' });
+  for (const o of O) d = uy(d, o, { t: 'yaz', metin: 'x' });
+  for (const o of O) d = uy(d, o, { t: 'tamam' });
+  const z = d.zincirler[0];
+  const baska = (v: string) => z.findIndex((x, k) => k > 0 && x.o !== v);
+  const kendi = z.findIndex((x, k) => k > 0 && x.o === 'a');
+  assert.throws(() => uy(d, 'a', { t: 'begen', zincir: 0, oge: kendi }));
+  assert.throws(() => uy(d, 'a', { t: 'begen', zincir: 0, oge: 0 }), 'başlangıç kelimesi beğenilmez');
+  assert.throws(() => uy(d, 'a', { t: 'begen', zincir: 1, oge: 1 }), 'henüz gösterilmeyen zincir');
+  const p0 = { ...d.puan };
+  const i = baska('a'), sahip = z[i].o!;
+  d = uy(d, 'a', { t: 'begen', zincir: 0, oge: i });
+  assert.equal(d.puan[sahip], p0[sahip] + 3);
+  assert.equal(gor(d, 'a').begeni![0].benim, i); assert.equal(gor(d, 'b').begeni![0].sayi[i], 1);
+  d = uy(d, 'a', { t: 'begen', zincir: 0, oge: i });
+  assert.deepEqual(d.puan, p0, 'geri alındı');
+});
 console.log(`${n} sınama geçti.`);

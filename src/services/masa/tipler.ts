@@ -664,7 +664,7 @@ export interface IsimGorunum {
 }
 
 /* ---- Çiz Zinciri ---- */
-export type ZincirHamle = { t: 'yaz'; metin: string } | { t: 'tamam' } | { t: 'temizle' } | { t: 'geri' } | { t: 'ileri' } | { t: 'sureBitti' };
+export type ZincirHamle = { t: 'yaz'; metin: string } | { t: 'tamam' } | { t: 'temizle' } | { t: 'geri' } | { t: 'ileri' } | { t: 'begen'; zincir: number; oge: number } | { t: 'sureBitti' };
 export interface ZincirGorunum {
   tur: 'zincir';
   asama: 'adim' | 'sergi' | 'bitti';
@@ -679,6 +679,8 @@ export interface ZincirGorunum {
   sergi: { sahip: string; ogeler: { tip: 'kelime' | 'cizim' | 'tahmin'; o: string | null; metin?: string; cizim?: CizCizgi[] }[] }[] | null;
   sergiNo: number;
   puan: Record<string, number>;
+  /** zincir no → öğe başına beğeni sayısı ve bakanın beğendiği öğe */
+  begeni: Record<number, { sayi: Record<number, number>; benim: number | null }> | null;
 }
 
 export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum | IsimGorunum | ZincirGorunum;
