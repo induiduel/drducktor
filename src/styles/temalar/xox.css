@@ -7,3 +7,7 @@
 .tm-xox[data-tema="neon"] .tm-xox-tahta g path, .tm-xox[data-tema="neon"] .tm-xox-tahta path { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor); }
 .tm-xox[data-tema="neon"] .tm-xox-tahta g[stroke] { color: #8b5cf6; }
 @media (prefers-reduced-motion: reduce) { .tm-xox[data-tema] * { filter: none !important; } }
+/* Kaybolan XOX: bir sonraki hamlede silinecek işaret */
+.tm-xox-silinecek { opacity: .38; animation: tm-xox-sonuk 1.4s ease-in-out infinite; }
+@keyframes tm-xox-sonuk { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .tm-xox-silinecek { animation: none; } }

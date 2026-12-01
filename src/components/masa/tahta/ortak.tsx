@@ -52,7 +52,9 @@ export function TahtaAyar({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar
   }
   if (tur === 'xox') {
     return <>{zorluk}{dilim('Tahta', ([3, 4, 5, 6] as const).map((n) => ({ v: n, ad: <>{n}×{n}<small> · {XOX_HEDEF[n]}'lü</small></> })), ayar.xoxBoyut ?? 3, (v) => degistir({ xoxBoyut: v }),
-      `Yan yana ${XOX_HEDEF[ayar.xoxBoyut ?? 3]} işaret dizen kazanır (yatay, dikey ya da çapraz).`)}</>;
+      `Yan yana ${XOX_HEDEF[ayar.xoxBoyut ?? 3]} işaret dizen kazanır (yatay, dikey ya da çapraz).`)}
+      {dilim('Kip', [{ v: 'klasik' as const, ad: 'Klasik' }, { v: 'kaybolan' as const, ad: 'Kaybolan' }], ayar.xoxMod ?? 'klasik', (v) => degistir({ xoxMod: v }),
+        (ayar.xoxMod ?? 'klasik') === 'kaybolan' ? `Herkesin tahtada en çok ${XOX_HEDEF[ayar.xoxBoyut ?? 3]} işareti olur; yenisini koyunca en eskisi silinir. Berabere kilitlenmez!` : 'Tahta dolarsa berabere.')}</>;
   }
   return null;
 }

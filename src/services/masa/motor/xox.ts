@@ -2,6 +2,9 @@
  * XOX — saf kural motoru (2 oyuncu, 3×3 … 6×6). Kurallar (docs/TAHTA_OYUNLARI.md §3):
  *   - X başlar (her elde başlayan değişir, X hep başlayanındır). Sırayla boş kareye işaret konur.
  *   - Yatay, dikey ya da çapraz `XOX_HEDEF[boyut]` işaret yan yana gelen kazanır; tahta dolarsa berabere.
+ * KAYBOLAN kip (`xoxMod: 'kaybolan'`): her oyuncunun tahtada en çok `hedef` işareti olur; yenisini koyunca EN ESKİSİ silinir
+ *   (bir sonraki hamlede silinecek işaret soluk gösterilir). Tahta hiç dolmaz, 3×3 bile berabere kilitlenmez;
+ *   120 hamlede dizi çıkmazsa berabere.
  * Bot: zor = 3×3'te kusursuz (minimax), büyüklerde kazan → engelle → en iyi açık dizi;
  *   orta/kolay aynı aklı kullanır ama belli olasılıkla hata yapar (rastgele kare, engeli kaçırma).
  */
@@ -21,6 +24,10 @@ export interface XoxDurum {
   cizgi: number[] | null;
   sonuc: ElSonuc | null;
   zorluk?: BotZorluk;
+  /** Kaybolan kip: işaretlerin konma sırası */
+  kaybolan?: boolean;
+  sirasi?: { X: number[]; O: number[] };
+  hamleSayisi?: number;
 }
 
 const BOYUTLAR: XoxBoyut[] = [3, 4, 5, 6];
@@ -72,6 +79,7 @@ export function xoxBotSec(d: XoxDurum, rng: Rng = Math.random): number {
   const ben = d.sira, o: Isaret = ben === 'X' ? 'O' : 'X';
   const [rastgele, kazanKacir, engelKacir] = HATA[d.zorluk ?? 'zor'];
   if (rng() < rastgele) return bos[Math.floor(rng() * bos.length)];
+  if (d.kaybolan) return kaybolanBot(d, bos, ben, o, rng, kazanKacir, engelKacir);
   if (d.boyut === 3 && (d.zorluk ?? 'zor') === 'zor') {
     let en = -Infinity, sec = bos[0];
     for (const i of bos) { const t = d.tahta.slice(); t[i] = ben; const p = minimax(t, o, ben, 1); if (p > en) { en = p; sec = i; } }
@@ -97,6 +105,36 @@ export function xoxBotSec(d: XoxDurum, rng: Rng = Math.random): number {
   return sec;
 }
 
+/** Kaybolan kipte i'ye koyunca oluşacak tahta (en eski işaret silinir) */
+function kaybolanKoy(d: XoxDurum, isaret: Isaret, i: number): XoxDurum['tahta'] {
+  const t = d.tahta.slice(), l = d.sirasi![isaret];
+  if (l.length >= d.hedef) t[l[0]] = '';
+  t[i] = isaret;
+  return t;
+}
+/** Kaybolan kip botu: kazan → engelle (rakibin silinecek işaretini hesaba katarak) → en çok açık dizi */
+function kaybolanBot(d: XoxDurum, bos: number[], ben: Isaret, o: Isaret, rng: Rng, kazanKacir: number, engelKacir: number): number {
+  const kazan = bos.find((i) => !!kazananYol(kaybolanKoy(d, ben, i), d.boyut, d.hedef));
+  if (kazan != null && rng() >= kazanKacir) return kazan;
+  // Rakip bir sonraki hamlesinde nereye koyarsa kazanır (benim hamlemden sonra)
+  const tehdit = (t: XoxDurum['tahta']) => {
+    const d2: XoxDurum = { ...d, tahta: t };
+    return t.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0).filter((i) => !!kazananYol(kaybolanKoy(d2, o, i), d.boyut, d.hedef));
+  };
+  const guvenli = bos.filter((i) => !tehdit(kaybolanKoy(d, ben, i)).length);
+  const aday = guvenli.length && rng() >= engelKacir ? guvenli : bos;
+  const ys = yollar(d.boyut, d.hedef);
+  let en = -Infinity, sec = aday[0];
+  for (const i of aday) {
+    const t = kaybolanKoy(d, ben, i);
+    let p = 0;
+    for (const yol of ys) { const b = yol.filter((j) => t[j] === ben).length, k = yol.filter((j) => t[j] === o).length; if (!k) p += b * b; }
+    p += rng() * (d.zorluk === 'zor' ? 0.5 : 3);
+    if (p > en) { en = p; sec = i; }
+  }
+  return sec;
+}
+
 function sonuclandir(d: XoxDurum, kazanan: string | null, aciklama: string): ElSonuc {
   return {
     neden: kazanan ? 'bitti' : 'berabere', kazananlar: kazanan ? [kazanan] : [],
@@ -113,6 +151,7 @@ export const xoxMotor: Motor = {
       tur: 'xox', elNo, boyut, hedef: XOX_HEDEF[boyut], oyuncular: [oyuncular[baslayan % 2].id, oyuncular[(baslayan + 1) % 2].id],
       tahta: Array(boyut * boyut).fill(''), sira: 'X', son: null, cizgi: null, sonuc: null,
       zorluk: ayar?.botZorluk ?? 'orta',
+      ...(ayar?.xoxMod === 'kaybolan' ? { kaybolan: true, sirasi: { X: [], O: [] }, hamleSayisi: 0 } : {}),
     };
     return d;
   },
@@ -131,12 +170,20 @@ export const xoxMotor: Motor = {
     const i = Number(h.i);
     if (!Number.isInteger(i) || i < 0 || i >= d.tahta.length) return { hata: 'Tahta dışı.' };
     if (d.tahta[i]) return { hata: 'Bu kare dolu.' };
-    const tahta = d.tahta.slice();
+    const tahta = d.kaybolan ? kaybolanKoy(d, isaret, i) : d.tahta.slice();
     tahta[i] = isaret;
     const y: XoxDurum = { ...d, tahta, son: i, sira: isaret === 'X' ? 'O' : 'X' };
     const olaylar: Olay[] = [{ t: 'koydu', o: oyuncu, i, isaret }];
+    if (d.kaybolan) {
+      const l = d.sirasi![isaret].slice();
+      if (l.length >= d.hedef) olaylar.push({ t: 'silindi', i: l.shift()!, isaret });
+      l.push(i);
+      y.sirasi = { ...d.sirasi!, [isaret]: l };
+      y.hamleSayisi = (d.hamleSayisi || 0) + 1;
+    }
     const yol = kazananYol(tahta, d.boyut, d.hedef);
     if (yol) { y.cizgi = yol; y.sonuc = sonuclandir(d, oyuncu, `${isaret} ${d.hedef}'lü dizdi`); olaylar.push({ t: 'elBitti' }); }
+    else if (d.kaybolan && y.hamleSayisi! >= 120) { y.sonuc = sonuclandir(d, null, '120 hamlede dizi çıkmadı, berabere'); olaylar.push({ t: 'elBitti' }); }
     else if (tahta.every((v) => v)) { y.sonuc = sonuclandir(d, null, 'Tahta doldu, berabere'); olaylar.push({ t: 'elBitti' }); }
     else olaylar.push({ t: 'sira', o: ad(d, y.sira) });
     return { durum: y, olaylar };
@@ -147,6 +194,9 @@ export const xoxMotor: Motor = {
     const g: XoxGorunum = {
       tur: 'xox', elNo: d.elNo, boyut: d.boyut, hedef: d.hedef, tahta: d.tahta, sira: ad(d, d.sira),
       isaretler: { [d.oyuncular[0]]: 'X', [d.oyuncular[1]]: 'O' }, son: d.son, cizgi: d.cizgi, bitti: !!d.sonuc,
+      kaybolan: !!d.kaybolan,
+      // Sıradakinin bir sonraki hamlesinde silinecek işareti
+      silinecek: d.kaybolan && !d.sonuc && d.sirasi![d.sira].length >= d.hedef ? d.sirasi![d.sira][0] : null,
     };
     return g;
   },

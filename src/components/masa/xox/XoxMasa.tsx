@@ -71,7 +71,7 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
             const m = merkez(i);
             return (
               <g key={i}>
-                {t && <Isaret t={t} cx={m.x} cy={m.y} s={S} cizim={ayar.cizim} />}
+                {t && <g className={x.silinecek === i ? 'tm-xox-silinecek' : undefined}><Isaret t={t} cx={m.x} cy={m.y} s={S} cizim={ayar.cizim} /></g>}
                 {ayar.sonHamle && x.son === i && t && <circle cx={m.x + S * 0.36} cy={m.y - S * 0.36} r="5" fill={RENK[t]} />}
                 <rect x={m.x - S / 2} y={m.y - S / 2} width={S} height={S} fill="transparent" role="gridcell"
                   aria-label={`${Math.floor(i / n) + 1}. satır ${(i % n) + 1}. sütun${t ? ` ${t}` : ' boş'}`}
@@ -91,10 +91,10 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
           })()}
         </motion.svg>
       </div>
-      <OyuncuSerit oda={oda} id={ben} alt isaret={ikon(benIs)} sag={<small>{n}×{n}</small>} />
+      <OyuncuSerit oda={oda} id={ben} alt isaret={ikon(benIs)} sag={<small>{n}×{n}{x.kaybolan ? ' · kaybolan' : ''}</small>} />
       {oyuncu && (
         <div className="tm-eylem">
-          <p className="tm-not">{x.bitti ? (x.cizgi ? 'Dizi tamamlandı.' : 'Tahta doldu: berabere.') : siraBende ? 'Boş bir kareye dokun.' : 'Rakip düşünüyor…'}</p>
+          <p className="tm-not">{x.bitti ? (x.cizgi ? 'Dizi tamamlandı.' : x.kaybolan ? 'Hamle sınırı doldu: berabere.' : 'Tahta doldu: berabere.') : siraBende ? (x.kaybolan && x.silinecek != null ? 'Boş bir kareye dokun; soluk işaretin silinecek.' : 'Boş bir kareye dokun.') : 'Rakip düşünüyor…'}</p>
           {(oda.geriAl ?? 0) > 0 && <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => masa.geriAl()} aria-label="Son hamleni geri al" title="Son hamleni (ve botun yanıtını) geri al"><RotateCcw size={18} /></button>}
           <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => masa.hamle({ t: 'teslim' })} aria-label="Teslim ol"><Flag size={18} /></button>
         </div>

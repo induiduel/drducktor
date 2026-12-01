@@ -487,6 +487,9 @@ export interface XoxGorunum {
   /** Kazanan sıra (vurgu çizgisi) */
   cizgi: number[] | null;
   bitti: boolean;
+  /** Kaybolan kip ve sıradakinin bir sonraki hamlesinde silinecek işareti */
+  kaybolan: boolean;
+  silinecek: number | null;
 }
 /** Boyut → yan yana hedef (3×3 klasik; büyük tahtalarda berabereliği azaltmak için) */
 export const XOX_HEDEF: Record<XoxBoyut, number> = { 3: 3, 4: 4, 5: 4, 6: 5 };
@@ -839,6 +842,8 @@ export interface OdaAyar {
   cizgiKare?: CizgiKare;
   /** xox: tahta boyutu (varsayılan 3) */
   xoxBoyut?: XoxBoyut;
+  /** XOX kipi: klasik ya da kaybolan (en eski işaret silinir) */
+  xoxMod?: 'klasik' | 'kaybolan';
   /** cizgi: 'klasik' (varsayılan) ya da 'eglence' (bonus ve tuzak kareler) */
   cizgiMod?: 'klasik' | 'eglence';
   /** go/xox: bot gücü (varsayılan 'orta'; 'zor' eski kusursuz bot) */

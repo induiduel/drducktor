@@ -290,4 +290,20 @@ dene('xox: kolay/orta bot hata yapar (kazanılabilir)', () => {
 });
 for (const n of [4, 5, 6]) dene(`xox: ${n}×${n} bot-bot biter`, () => { botOyun(xoxMotor, { xoxBoyut: n }, n); });
 
+dene('xox kaybolan: 4. işarette en eskisi silinir, silinecek görünür, dizi kazanır', () => {
+  let d = xoxMotor.elBaslat({ oyuncular: OY, elNo: 1, baslayan: 0, rng: tohumlu(3), ayar: { xoxMod: 'kaybolan' } }) as XoxDurum;
+  const [x, o] = d.oyuncular;
+  const koy = (k: string, i: number) => { d = ok(xoxMotor.uygula(d, k, { t: 'koy', i }, tohumlu(1))) as XoxDurum; };
+  koy(x, 0); koy(o, 4); koy(x, 8); koy(o, 2); koy(x, 6); // X: 0,8,6 · O: 4,2
+  assert.equal(d.sonuc, null);
+  koy(o, 7); // O: 4,2,7 — O'nun 3 işareti var
+  assert.equal((xoxMotor.gorunum(d, x) as { silinecek: number | null }).silinecek, 0, "X'in en eskisi soluk");
+  koy(x, 3); // X 0'ı kaybeder: 8,6,3 → 0 boş (0-3-6 dizisi olmaz)
+  assert.equal(d.tahta[0], ''); assert.equal(d.sonuc, null);
+  koy(o, 1); // O 4'ü kaybeder → 2,7,1
+  assert.equal(d.tahta[4], '');
+  koy(x, 0); // X 8'i kaybeder → 6,3,0 dikey dizi
+  assert.ok(d.sonuc && d.sonuc.kazananlar[0] === x);
+});
+dene('xox kaybolan: bot-bot oyunu biter (dizi ya da 120 hamle)', () => { botOyun(xoxMotor, { xoxMod: 'kaybolan' }, 3); });
 console.log(`\n${say_} sınama geçti.`);

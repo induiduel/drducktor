@@ -129,6 +129,7 @@ export function XoxKurallar() {
         <li>Tahta ve gereken dizi: {([3, 4, 5, 6] as const).map((n) => `${n}×${n} → ${XOX_HEDEF[n]}`).join(' · ')}.</li>
         <li>Yatay, dikey ve iki çapraz yön sayılır.</li>
         <li>Tahta dolar ve dizi çıkmazsa el berabere biter. Kazanan 1 puan alır.</li>
+        <li><b>Kaybolan kip</b> (ayarlardan): herkesin tahtada en çok dizi uzunluğu kadar işareti olur. Yenisini koyunca <b>en eski işaretin silinir</b>; sıradaki hamlende silinecek olan soluk görünür. Tahta hiç dolmaz, 3×3 bile kilitlenmez; 120 hamlede dizi çıkmazsa berabere.</li>
       </ul>
       <div className="mk-ornekler">
         <XoxSema satirlar={['X.O', '.XO', '..X']} dizi={[[0, 0], [2, 2]]} ad="3×3: çapraz üçlü, X kazanır" iyi />
