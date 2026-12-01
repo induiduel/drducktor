@@ -131,7 +131,8 @@ export class EdgeMasa extends MasaCekirdek {
   private vadesiGelenler() {
     for (let i = 0; i < 60; i++) {
       const simdi = Date.now();
-      const z = this.zamanlar.filter((x) => !x.iptal && x.at <= simdi + 40).sort((a, b) => a.at - b.at)[0];
+      // Çekirdek süre zamanlayıcısına +60 ms pay ekler; vadesi geçmiş ya da 150 ms içinde dolacak işler şimdi çalışır
+      const z = this.zamanlar.filter((x) => !x.iptal && x.at <= simdi + 150).sort((a, b) => a.at - b.at)[0];
       if (!z) return;
       z.iptal = true;
       this.aktif = z.kod;

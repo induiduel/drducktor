@@ -36,6 +36,8 @@ export class UzakSoket {
   private akisTampon: unknown[] = [];
   private akisZaman: ReturnType<typeof setTimeout> | null = null;
   private saatFark = 0;
+  /** Aynı vade için art arda dürtme olmasın (sunucu ilerletemezse geri çekil) */
+  private bosTik = 0;
   /** Yalnız Çiz Bil'de, çizen için doğrudan akış: diğer oyunlarda akış gizli olabilir (Çiz Zinciri: ilet null) → yalnız sunucuya gider */
   private cizer: string | null = null;
 
@@ -91,6 +93,7 @@ export class UzakSoket {
       if (m.t === 'gir' && y.kanal) void this.kisiKanal(y.kanal);
       for (const x of y.l || []) { if (x.t === 'girdi') this.ben = x.ben; this.ilet(x); }
       if ('odaKanal' in y) void this.odaKanal(y.odaKanal || null);
+      if (m.t === 'tik') this.bosTik = y.l?.length ? 0 : this.bosTik + 1; else if (y.l?.length) this.bosTik = 0;
       if (y.tik) this.tikPlanla(y.tik);
     });
   }
@@ -142,7 +145,8 @@ export class UzakSoket {
     const at = this.kod ? t[this.kod] : undefined;
     if (this.tikZaman) { clearTimeout(this.tikZaman); this.tikZaman = null; }
     if (!at) return;
-    const ms = Math.max(0, at - this.saatFark - Date.now()) + 60 + Math.random() * 220;
+    const geri = this.bosTik ? Math.min(30_000, 1000 * 2 ** (this.bosTik - 1)) : 0;
+    const ms = Math.max(0, at - this.saatFark - Date.now()) + 60 + Math.random() * 220 + geri;
     this.tikZaman = setTimeout(() => { this.tikZaman = null; this.istek({ t: 'tik' }); }, Math.min(ms, 120_000));
   }
 }

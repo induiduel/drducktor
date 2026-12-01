@@ -32,7 +32,7 @@ export default function UstCubuk() {
   const sekme = (href: string, ad: string, ikon: React.ReactNode, rozet?: number) => {
     const etkin = href === '/' ? yol === '/' || yol.startsWith('/oyun/') : yol.startsWith(href);
     return (
-      <a href={href} onClick={bagTikla} className={`su-sekme${etkin ? ' is-on' : ''}`} aria-current={etkin ? 'page' : undefined}>
+      <a href={adr(href)} onClick={bagTikla} className={`su-sekme${etkin ? ' is-on' : ''}`} aria-current={etkin ? 'page' : undefined}>
         {ikon}<span>{ad}</span>{!!rozet && <i className="su-rozet">{rozet > 9 ? '9+' : rozet}</i>}
       </a>
     );
