@@ -850,6 +850,8 @@ export interface OdaAyar {
   xoxBoyut?: XoxBoyut;
   /** Pişti: bu puana ilk ulaşan maçı bitirir (0 = el sayısıyla) */
   pistiHedef?: number;
+  /** Batak: 4 kişide eşli (karşılıklı oturanlar ortak) */
+  batakEsli?: boolean;
   /** Tavla maç hedefi (3/5/7; 0 = el sayısı) */
   tavlaHedef?: number;
   /** Kelime Zinciri: can (1–3) ve başlangıç süresi (10/15/20 sn) */

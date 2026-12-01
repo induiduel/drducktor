@@ -348,6 +348,7 @@ export class MasaCekirdek {
       kelimeCan: [1, 2, 3].includes(Number(a.kelimeCan)) ? Number(a.kelimeCan) : 2,
       kelimeSure: [10, 15, 20].includes(Number(a.kelimeSure)) ? Number(a.kelimeSure) : 15,
       kurtSure: [60, 90, 120].includes(Number(a.kurtSure)) ? Number(a.kurtSure) : 90,
+      batakEsli: kilit ? kilit.batakEsli === true : a.batakEsli === true,
       tavlaHedef: kilit ? (kilit.tavlaHedef ?? 0) : [3, 5, 7].includes(Number(a.tavlaHedef)) ? Number(a.tavlaHedef) : 0,
       pistiHedef: kilit ? (kilit.pistiHedef ?? 0) : [101, 151].includes(Number(a.pistiHedef)) ? Number(a.pistiHedef) : 0,
       dominoHedef: kilit ? (kilit.dominoHedef ?? 0) : [100, 200].includes(Number(a.dominoHedef)) ? Number(a.dominoHedef) : 0,

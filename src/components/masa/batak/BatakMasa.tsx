@@ -59,6 +59,9 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
   const yasal = new Set(oyun.yasal);
   const ipucu = () => { const o = batakOneri(oyun, ben); if (o) setOneri({ kart: o.hamle.t === 'oyna' ? o.hamle.kart : undefined, metin: o.neden }); };
   const ihaleci = oyun.ihale.kim;
+  const benT = oyun.oyuncular.find((p) => p.id === ben)?.takim ?? null;
+  const takimEl = (t: 'A' | 'B') => oyun.oyuncular.filter((p) => p.takim === t).reduce((a, p) => a + p.alinan, 0);
+  const ihaleT = oyun.esli && ihaleci ? oyun.oyuncular.find((p) => p.id === ihaleci)?.takim ?? null : null;
   // Masa boşken son alınan eli göster
   const gosterilen = oyun.masa.length ? oyun.masa : oyun.sonEl ?? [];
   const eski = !oyun.masa.length && !!oyun.sonEl;
@@ -69,10 +72,11 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
         {oyun.koz
           ? <span className={`bt-koz${KIRMIZI.has(oyun.koz) ? ' is-kirmizi' : ''}`}>Koz <b>{PISTI_RENK_SIMGE[oyun.koz]}</b>{!oyun.kozAcildi && <small> · açılmadı</small>}</span>
           : <span className="bt-koz">Koz seçilmedi</span>}
+        {oyun.esli && <span className="bt-takimlar">{(['A', 'B'] as const).map((t) => <b key={t} className={t === benT ? 'is-biz' : ''}>{t === benT ? 'Biz' : benT ? 'Onlar' : `Takım ${t}`} {takimEl(t)}{t === ihaleT && oyun.asama === 'oyun' ? `/${oyun.ihale.en}` : ''}</b>)}</span>}
         {ihaleci ? <span>İhale: <b>{ad(ihaleci)}</b> · {oyun.ihale.en}</span> : <span>İhale: {oyun.ihale.en ? `${oyun.ihale.en}` : 'söz yok'}</span>}
       </div>
 
-      {rakipler.map((p, i) => <Koltuk key={p.id} p={p} ad={oyuncuAdi(oda, p.id)} yer={yerler[i]} sira={oyun.sira === p.id && !oyun.bitti} ihaleci={ihaleci === p.id} asama={oyun.asama} hedef={ihaleci === p.id ? oyun.ihale.en : null} />)}
+      {rakipler.map((p, i) => <Koltuk key={p.id} p={p} ad={oyuncuAdi(oda, p.id)} yer={yerler[i]} sira={oyun.sira === p.id && !oyun.bitti} ihaleci={ihaleci === p.id} asama={oyun.asama} hedef={ihaleci === p.id && !oyun.esli ? oyun.ihale.en : null} ortak={!!benT && p.takim === benT} />)}
 
       <div className="pm-orta">
         <div className={`bt-el-alan${eski ? ' is-eski' : ''}`} aria-label={eski ? `Son eli ${ad(oyun.sonAlan!)} aldı` : 'Yerdeki kartlar'}>
@@ -86,8 +90,8 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
         const benim = oyun.oyuncular.find((p) => p.id === ben)!;
         return (
           <div className={`pm-ben${siraBende ? ' is-sira' : ''}`}>
-            <span className="pm-ad">{siraBende ? 'Sıra sende' : 'Sen'}{ihaleci === ben ? ` · ihalen ${oyun.ihale.en}` : ''}</span>
-            <span className="pm-sayac">Aldığın {benim.alinan} el{ihaleci === ben && oyun.asama === 'oyun' ? ` / ${oyun.ihale.en}` : ''}</span>
+            <span className="pm-ad">{siraBende ? 'Sıra sende' : 'Sen'}{ihaleci === ben ? ` · ihalen ${oyun.ihale.en}` : ''}{oyun.esli && benT ? ` · Takım ${benT}` : ''}</span>
+            <span className="pm-sayac">Aldığın {benim.alinan} el{ihaleci === ben && oyun.asama === 'oyun' && !oyun.esli ? ` / ${oyun.ihale.en}` : ''}</span>
             {asistan && siraBende && <button type="button" className="pm-ipucu" onClick={ipucu}><Lightbulb size={16} aria-hidden="true" /><span>İpucu</span></button>}
           </div>
         );
@@ -141,14 +145,14 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
   );
 }
 
-function Koltuk({ p, ad, yer, sira, ihaleci, asama, hedef }: { p: BatakOyuncuGorunum; ad: string; yer: string; sira: boolean; ihaleci: boolean; asama: string; hedef: number | null }) {
+function Koltuk({ p, ad, yer, sira, ihaleci, asama, hedef, ortak }: { p: BatakOyuncuGorunum; ad: string; yer: string; sira: boolean; ihaleci: boolean; asama: string; hedef: number | null; ortak: boolean }) {
   const goster = Math.min(p.kartSayisi, 6);
   return (
-    <div className={`pm-koltuk pm-k-${yer}${sira ? ' is-sira' : ''}${ihaleci ? ' bt-ihaleci' : ''}`}>
+    <div className={`pm-koltuk pm-k-${yer}${sira ? ' is-sira' : ''}${ihaleci ? ' bt-ihaleci' : ''}${ortak ? ' bt-ortak' : ''}`}>
       <div className="pm-koltuk-el" aria-hidden="true">
         {Array.from({ length: goster }, (_, i) => <KartArka key={i} style={{ transform: `rotate(${(i - (goster - 1) / 2) * 7}deg)` }} />)}
       </div>
-      <span className="pm-ad">{ad.replace(/\s*\(bot\)$/i, '')}{/\(bot\)$/i.test(ad) ? ' · bot' : ''}</span>
+      <span className="pm-ad">{ad.replace(/\s*\(bot\)$/i, '')}{/\(bot\)$/i.test(ad) ? ' · bot' : ''}{ortak ? ' · ortağın' : ''}</span>
       <span className="pm-sayac">
         {asama === 'ihale' ? (p.pas ? 'Pas' : p.soz !== null ? `Söz: ${p.soz}` : 'Düşünüyor…') : `Aldığı ${p.alinan} el${hedef ? ` / ${hedef}` : ''}`}
       </span>

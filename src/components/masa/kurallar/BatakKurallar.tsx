@@ -34,6 +34,12 @@ export default function BatakKurallar(_: { renkler?: string[] }) {
           <tr><td>Öbür oyuncular</td><td>aldıkları el sayısı</td></tr>
         </tbody>
       </table>
+      <h3>Eşli Batak</h3>
+      <ul>
+        <li>4 kişide kurulumda ya da lobide <b>Eşli</b> seçilir. Karşılıklı oturanlar ortaktır (1.–3. ve 2.–4. koltuk).</li>
+        <li>İhaleyi kim alırsa alsın, sözün tutması için <b>takımın toplam aldığı el</b> sayılır. Tutarsa iki ortak da takımın aldığı el kadar, batarsa ikisi de −ihale puan alır; öbür takım aldığı el kadar.</li>
+        <li>Ortağın ihaleyi aldıysa üstüne çıkmak zorunda değilsin; renge uyma ve geçme kuralları tekli oyundakiyle aynıdır.</li>
+      </ul>
       <p>Masada oynayamayacağın kartlar soluk görünür; ipucu ihale sözünü ve atılacak kartı önerir.</p>
     </article>
   );

@@ -21,7 +21,7 @@ const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim:
 const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
-interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number }
+interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number; esli?: boolean }
 
 export type KurFn = (tur: OyunTur, botSayisi: number, ayar?: Partial<OdaAyar>) => void;
 
@@ -36,6 +36,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
   const [tahtaAyar, setTahtaAyar] = useState<Partial<OdaAyar>>(son.tahta || {});
   const [asistan, setAsistan] = useState(son.asistan ?? true);
   const [unoMod, setUnoMod] = useState<UnoMod>(son.unoMod || 'klasik');
+  const [esli, setEsli] = useState(son.esli === true);
   const [tasN, setTasN] = useState<7 | 14>(son.tasN === 14 ? 14 : 7);
   const HEDEFLER: Partial<Record<OyunTur, number[]>> = { pisti: [101, 151], domino: [100, 200], tavla: [3, 5, 7] };
   const [hedef, setHedef] = useState<number>(HEDEFLER[tur]?.includes(son.hedef as number) ? son.hedef! : 0);
@@ -53,10 +54,10 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
 
   const baslat = () => {
     const eski = (profilOku()?.ayarlar?.oyun as Record<string, unknown>) || {};
-    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef } satisfies Secim } });
+    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef, esli } satisfies Secim } });
     const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : {};
     if (botYok) { kur(tur, 0, t); return; }
-    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : tur === 'tavla' ? { tavlaHedef: hedef } : {}) } : tahtaMi(tur) ? t : undefined);
+    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : tur === 'tavla' ? { tavlaHedef: hedef } : tur === 'batak' ? { batakEsli: botN === 3 && esli } : {}) } : tahtaMi(tur) ? t : undefined);
   };
 
   return (
@@ -100,6 +101,13 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
               {[0, ...HEDEFLER[tur]!].map((n) => <button key={n} type="button" role="radio" aria-checked={hedef === n} className={hedef === n ? 'is-on' : ''} onClick={() => setHedef(n)}>{n === 0 ? 'Yok' : n}</button>)}
             </div>
             <small className="mk-alan-not">{hedef ? `Toplamda ${hedef} puana ilk ulaşan maçı kazanır (el sayısı da sınırdır; “Bitirene dek” seçersen yalnız hedef sayılır).` : 'Maç seçilen el sayısıyla biter.'}</small>
+          </div>}
+          {tur === 'batak' && botN === 3 && <div className="mk-alan">
+            <span className="mk-alan-ad">Oyun</span>
+            <div className="mk-dilim" role="radiogroup" aria-label="Tekli ya da eşli">
+              {([false, true] as const).map((e) => <button key={String(e)} type="button" role="radio" aria-checked={esli === e} className={esli === e ? 'is-on' : ''} onClick={() => setEsli(e)}>{e ? 'Eşli' : 'Tekli'}</button>)}
+            </div>
+            <small className="mk-alan-not">{esli ? 'Karşındaki bot ortağın: ihaleyi tutturmak için ikinizin aldığı el sayılır, puanı takım alır.' : 'Herkes kendi için oynar.'}</small>
           </div>}
           {tur === 'kelimezinciri' && <KelimeAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'kurtgecesi' && <KurtAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}

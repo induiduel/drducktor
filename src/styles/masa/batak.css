@@ -69,3 +69,9 @@
 .bt-masa .pm-koltuk { gap: 4px; }
 .bt-masa .pm-koltuk .pm-ad { position: relative; z-index: 1; padding: 1px 8px; border-radius: 8px; background: rgba(0, 0, 0, .35); }
 @media (max-height: 640px) { .bt-el { --pk-w: clamp(42px, 9vw, 66px); } }
+
+/* Eşli Batak: takım sayaçları ve ortak koltuğu */
+.bt-takimlar { display: inline-flex; gap: .5rem; }
+.bt-takimlar b { font-weight: 600; opacity: .8; }
+.bt-takimlar b.is-biz { opacity: 1; color: var(--vurgu, #f5c542); }
+.pm-koltuk.bt-ortak .pm-ad { text-decoration: underline; text-decoration-color: var(--vurgu, #f5c542); text-underline-offset: 3px; }

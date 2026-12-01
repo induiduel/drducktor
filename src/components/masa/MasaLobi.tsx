@@ -41,7 +41,7 @@ const OZET: Record<OyunTur, string[]> = {
   kelimezinciri: ['Sıran gelince önceki kelimenin son harfiyle başlayan bir kelime yaz (ğ ile biterse ondan önceki harf).', 'En az 3 harf; bu oyunda söylenen kelime tekrar edilmez. Süre her tur kısalır.', 'Sözlükte olmayan kelimeyi öbür oyuncular oylar. Süresi dolan ya da kelimesi reddedilen bir can kaybeder; son kalan kazanır.'],
   kurtgecesi: ['Herkese gizli bir rol düşer: Kurt, Kâhin, Doktor ya da Köylü. Kurtlar birbirini bilir.', 'Gece kurtlar bir kurban seçer, kâhin birinin kurt olup olmadığını öğrenir, doktor birini korur.', 'Gündüz sohbette tartışın, sonra oylayın: en çok oyu alan idam edilir. Kurtlar ölürse köy, kurtlar çoğalırsa kurtlar kazanır.'],
   tavla: ['2 kişi, 15’er pul. Zar at, pullarını kendi evine doğru ilerlet; çift gelirse dört kez oynarsın.', 'İki pulun durduğu hane kapıdır, rakip oraya giremez. Tek duran pul kırılabilir; kırılan pul önce oyuna girer.', 'Bütün pullar evdeyken toplanır. İlk toplayan 1 puan; rakip hiç toplayamadıysa mars: 2 puan.'],
-  batak: ['2–4 kişi. İhalede kaç el alacağını söylersin; en yüksek sözü veren kozu seçer ve başlar.', 'Renge uymak zorunlu; uyarken yerdeki en büyüğü geçebiliyorsan geçersin. Rengin yoksa koz atarsın.', 'Koz açılmadan kozla başlanmaz. İhaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale puan alır; öbürleri aldıkları el kadar.'],
+  batak: ['2–4 kişi. İhalede kaç el alacağını söylersin; en yüksek sözü veren kozu seçer ve başlar.', 'Renge uymak zorunlu; uyarken yerdeki en büyüğü geçebiliyorsan geçersin. Rengin yoksa koz atarsın.', 'Koz açılmadan kozla başlanmaz. İhaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale puan alır; öbürleri aldıkları el kadar.', 'Eşli (4 kişi): karşılıklı oturanlar ortak; ihale takımın toplam eliyle tutar, puanı takım alır.'],
   zincir: ['Herkes aynı anda oynar: önce kendi kelimeni çizersin.', 'Çizimin bir sonraki oyuncuya geçer; o ne olduğunu yazar. Yazı da bir sonrakine geçer; o çizer…', 'Herkes her zincire bir kez katkı yapınca zincirler tek tek gösterilir. Bakalım kelime nereye vardı!', 'Başlangıç kelimesini bilen tahmine ve onu çizene 10’ar puan.'],
   isimsehir: ['Her turda bir harf açılır; seçili kategorilere o harfle başlayan kelimeler yazarsın.', 'Bütün kutuları dolduran “Bitti!” der: herkese 10 saniye kalır.', 'Sonra cevaplar açılır; şehir ve ülke listeyle denetlenir, diğerlerine itiraz edilebilir (çoğunluk geçersiz sayar).', 'Kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5 puan.'],
   yabanci: ['Herkes gizli kelimeyi görür; aranızdaki yabancı görmez (2–3 kişide belki yabancı yoktur!). 12 adaylık listeyi herkes görür.', 'Sırayla tek satır ipucu yazın: yabancıyı ele verecek kadar açık, kelimeyi yabancıya verecek kadar değil.', 'Sonra herkes yabancı sandığını oylar; en çok oyu alan tekse yakalanır.', 'Yakalanan yabancı kelimeyi listeden bilirse yine kazanır. Halk kazanırsa 1 (yabancıyı oylayana 2), yabancı kazanırsa 3 puan.'],
@@ -244,6 +244,17 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             </div>
           )}
 
+          {oda.tur === 'batak' && (
+            <div className="mk-alan">
+              <span className="mk-alan-ad">Oyun</span>
+              <div className="mk-dilim" role="radiogroup" aria-label="Tekli ya da eşli">
+                {([false, true] as const).map((e) => (
+                  <button key={String(e)} type="button" role="radio" aria-checked={(oda.ayar.batakEsli === true) === e} disabled={!kurucu} className={(oda.ayar.batakEsli === true) === e ? 'is-on' : ''} onClick={() => masa.ayar({ batakEsli: e })}>{e ? 'Eşli' : 'Tekli'}</button>
+                ))}
+              </div>
+              <small className="mk-alan-not">{oda.ayar.batakEsli ? (oda.oyuncular.length === 4 ? 'Karşılıklı oturanlar ortak (1.–3. ve 2.–4. koltuk). İhalede ikinizin aldığı el sayılır.' : 'Eşli oyun 4 kişiyle oynanır; masa 4 kişi değilse tekli oynanır.') : 'Herkes kendi için oynar.'}</small>
+            </div>
+          )}
           {(oda.tur === 'pisti' || oda.tur === 'domino' || oda.tur === 'tavla') && (() => {
             const anahtar = oda.tur === 'pisti' ? 'pistiHedef' : oda.tur === 'tavla' ? 'tavlaHedef' : 'dominoHedef';
             const deger = (oda.ayar[anahtar] as number | undefined) || 0;

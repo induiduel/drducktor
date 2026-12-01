@@ -8,6 +8,8 @@
  *    koz atmadan) kozla başlanamaz; elde yalnız koz kaldıysa başlanır.
  *  - Puan: ihaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale (batar). Öbürleri aldığı el kadar;
  *    hiç el almayan −ihaleMin/… değil 0 (Türk usulü sade puan).
+ * Eşli (yalnız 4 kişi, `batakEsli`): karşılıklı oturanlar (0–2, 1–3) ortak. İhaleyi tutturmak için ihalecinin takımının
+ *  aldığı el sayılır; tutarsa takım aldığı el kadar, batarsa −ihale; öbür takım aldığı el kadar. Puan iki ortağa da yazılır.
  * Durum düz JSON; `uygula` girdiyi değiştirmez. Gizlilik: eller yalnız sahibine; kapalı kartlar hiçbir görünümde yok.
  */
 import type { ElSonuc, Motor, OdaAyar, Olay, Rng, Takim } from '../tipler';
@@ -16,7 +18,7 @@ import { PISTI_RENKLER, type PistiKart, type PistiRenk, kartAd, pistiDeste } fro
 export type BatakKart = PistiKart;
 export type BatakHamle = { t: 'ihale'; n: number } | { t: 'pas' } | { t: 'koz'; renk: PistiRenk } | { t: 'oyna'; kart: number };
 
-export interface BatakOyuncuGorunum { id: string; kartSayisi: number; alinan: number; pas: boolean; soz: number | null }
+export interface BatakOyuncuGorunum { id: string; takim: 'A' | 'B' | null; kartSayisi: number; alinan: number; pas: boolean; soz: number | null }
 export interface BatakGorunum {
   tur: 'batak';
   elNo: number;
@@ -35,6 +37,8 @@ export interface BatakGorunum {
   sonAlan: string | null;
   /** Elde kaç el oynanır */
   elKart: number;
+  /** 4 kişilik eşli oyun */
+  esli: boolean;
   /** Çıkmış kartlar (herkesin gördüğü), kimlik */
   cikan: number[];
   bitti: boolean;
@@ -62,10 +66,17 @@ export interface BatakDurum {
   alinan: Record<string, number>;
   cikan: number[];
   elKart: number;
+  esli?: boolean;
   zorluk?: 'kolay' | 'orta' | 'zor';
   sonuc: ElSonuc | null;
 }
 
+/** Eşlide ortak (karşı koltuk), değilse null */
+export const ortakBul = (oyuncular: string[], esli: boolean | undefined, id: string): string | null => {
+  if (!esli || oyuncular.length !== 4) return null;
+  const i = oyuncular.indexOf(id);
+  return i < 0 ? null : oyuncular[(i + 2) % 4];
+};
 export const guc = (k: BatakKart) => (k.d === 1 ? 14 : k.d);
 const rs = (rng: Rng, n: number): number => { const x = Math.floor(rng() * n); return x >= 0 && x < n ? x : 0; };
 const kopya = (d: BatakDurum): BatakDurum => JSON.parse(JSON.stringify(d));
@@ -123,7 +134,7 @@ function elBaslat(g: { oyuncular: { id: string; takim?: Takim }[]; elNo: number;
     tur: 'batak', elNo: g.elNo, oyuncular, kim: Number.isInteger(g.baslayan) ? ((g.baslayan % n) + n) % n : 0,
     asama: 'ihale', eller, bas: Number.isInteger(g.baslayan) ? ((g.baslayan % n) + n) % n : 0, ihaleMin: n === 3 ? 6 : 5, en: 0, ihaleci: null, pas: [], soz: {},
     koz: null, kozAcildi: false, masa: [], sonEl: null, sonAlan: null,
-    alinan: Object.fromEntries(oyuncular.map((id) => [id, 0])), cikan: [], elKart,
+    alinan: Object.fromEntries(oyuncular.map((id) => [id, 0])), cikan: [], elKart, esli: n === 4 && g.ayar?.batakEsli === true,
     zorluk: z === 'kolay' || z === 'zor' ? z : 'orta', sonuc: null,
   };
 }
@@ -143,6 +154,7 @@ function ihaleBitir(d: BatakDurum, olaylar: Olay[]): void {
 }
 
 function elSonucu(d: BatakDurum): ElSonuc {
+  if (d.esli) return esliSonuc(d);
   const puan = (id: string) => (id === d.ihaleci ? (d.alinan[id] >= d.en ? d.alinan[id] : -d.en) : d.alinan[id]);
   const enIyi = Math.max(...d.oyuncular.map(puan));
   const satirlar = d.oyuncular.map((id) => {
@@ -154,6 +166,29 @@ function elSonucu(d: BatakDurum): ElSonuc {
     };
   });
   return { neden: 'bitti', kazananlar: satirlar.filter((s) => s.kazandi).map((s) => s.id), satirlar };
+}
+
+const takimAl = (d: BatakDurum, id: string) => d.alinan[id] + d.alinan[ortakBul(d.oyuncular, true, id)!];
+
+function esliSonuc(d: BatakDurum): ElSonuc {
+  const ihaleci = d.ihaleci!;
+  const ihaleTakim = [ihaleci, ortakBul(d.oyuncular, true, ihaleci)!];
+  const tuttu = takimAl(d, ihaleci) >= d.en;
+  const puan = (id: string) => (ihaleTakim.includes(id) ? (tuttu ? takimAl(d, id) : -d.en) : takimAl(d, id));
+  const enIyi = Math.max(...d.oyuncular.map(puan));
+  const satirlar = d.oyuncular.map((id) => {
+    const p = puan(id);
+    const t = d.oyuncular.indexOf(id) % 2 === 0 ? 'A' : 'B';
+    return {
+      id, puan: p, kalan: 0, kazandi: p === enIyi, cezalar: [],
+      aciklama: ihaleTakim.includes(id)
+        ? `Takım ${t}: ihale ${d.en}, takım ${takimAl(d, id)} el aldı: ${tuttu ? 'tuttu' : `battı (−${d.en})`}`
+        : `Takım ${t}: ${takimAl(d, id)} el aldı`,
+    };
+  });
+  const kaz = satirlar.filter((x) => x.kazandi).map((x) => x.id);
+  const takimlar = new Set(kaz.map((id) => (d.oyuncular.indexOf(id) % 2 === 0 ? 'A' : 'B')));
+  return { neden: 'bitti', kazananlar: kaz, satirlar, ...(takimlar.size === 1 ? { kazananTakim: [...takimlar][0] as 'A' | 'B' } : {}) };
 }
 
 function uygula(durum: unknown, oyuncu: string, hamle: unknown, _rng: Rng): { durum: unknown; olaylar: Olay[] } | { hata: string } {
@@ -225,7 +260,7 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown, _rng: Rng): { du
   olaylar.push({ t: 'aldi', o: alan });
   if (d.oyuncular.every((id) => !d.eller[id].length)) {
     d.sonuc = elSonucu(d);
-    olaylar.push({ t: d.alinan[d.ihaleci!] >= d.en ? 'tuttu' : 'batti', o: d.ihaleci! });
+    olaylar.push({ t: (d.esli ? takimAl(d, d.ihaleci!) : d.alinan[d.ihaleci!]) >= d.en ? 'tuttu' : 'batti', o: d.ihaleci! });
     olaylar.push({ t: 'elBitti' });
     return { durum: d, olaylar };
   }
@@ -240,14 +275,14 @@ function gorunum(durum: unknown, bakan: string | null): BatakGorunum {
   const elim = bakan && d.eller[bakan] ? d.eller[bakan].map((k) => ({ ...k })) : [];
   return {
     tur: 'batak', elNo: d.elNo, sira, asama: d.asama,
-    oyuncular: d.oyuncular.map((id) => ({ id, kartSayisi: d.eller[id].length, alinan: d.alinan[id], pas: d.pas.includes(id), soz: d.soz[id] ?? null })),
+    oyuncular: d.oyuncular.map((id, i) => ({ id, takim: d.esli ? (i % 2 === 0 ? 'A' : 'B') : null, kartSayisi: d.eller[id].length, alinan: d.alinan[id], pas: d.pas.includes(id), soz: d.soz[id] ?? null })),
     elim,
     yasal: !d.sonuc && d.asama === 'oyun' && bakan === sira ? yasalKartlar(elim, d.masa, d.koz, d.kozAcildi).map((k) => k.id) : [],
     ihale: { en: d.en, kim: d.ihaleci, min: Math.max(d.ihaleMin, d.en + 1), max: d.elKart },
     koz: d.koz, kozAcildi: d.kozAcildi,
     masa: d.masa.map((x) => ({ o: x.o, kart: { ...x.kart } })),
     sonEl: d.sonEl ? d.sonEl.map((x) => ({ o: x.o, kart: { ...x.kart } })) : null,
-    sonAlan: d.sonAlan, elKart: d.elKart, cikan: d.cikan.slice(), bitti: !!d.sonuc,
+    sonAlan: d.sonAlan, elKart: d.elKart, esli: !!d.esli, cikan: d.cikan.slice(), bitti: !!d.sonuc,
   };
 }
 
@@ -280,7 +315,7 @@ export function enIyiKoz(el: BatakKart[]): PistiRenk {
 export interface BatakOneri { hamle: BatakHamle; neden: string }
 
 /** Kart seçimi: belirlenimci (bot ve ipucu) */
-export function kartOneri(g: Pick<BatakGorunum, 'elim' | 'masa' | 'koz' | 'kozAcildi' | 'cikan' | 'oyuncular' | 'ihale'>, ben: string): BatakOneri | null {
+export function kartOneri(g: Pick<BatakGorunum, 'elim' | 'masa' | 'koz' | 'kozAcildi' | 'cikan' | 'oyuncular' | 'ihale'> & { esli?: boolean }, ben: string): BatakOneri | null {
   const yasal = yasalKartlar(g.elim, g.masa, g.koz, g.kozAcildi);
   if (!yasal.length) return null;
   const cikan = new Set(g.cikan);
@@ -288,7 +323,8 @@ export function kartOneri(g: Pick<BatakGorunum, 'elim' | 'masa' | 'koz' | 'kozAc
   /** Bu renkte bu karttan büyük, henüz görünmemiş kart kaldı mı */
   const enBuyukMu = (k: BatakKart) => { for (let gg = guc(k) + 1; gg <= 14; gg++) { const id = PISTI_RENKLER.indexOf(k.renk) * 13 + (gg === 14 ? 0 : gg - 1); if (!cikan.has(id) && !elimde.has(id)) return false; } return true; };
   const kucukten = [...yasal].sort((a, b) => guc(a) - guc(b));
-  const ihaleciyim = g.ihale.kim === ben;
+  const ortak = ortakBul(g.oyuncular.map((p) => p.id), g.esli, ben);
+  const ihaleciyim = g.ihale.kim === ben || (!!ortak && g.ihale.kim === ortak);
   if (!g.masa.length) {
     const kesin = yasal.filter((k) => k.renk !== g.koz && enBuyukMu(k));
     if (kesin.length) { const k = kesin.sort((a, b) => guc(b) - guc(a))[0]; return { hamle: { t: 'oyna', kart: k.id }, neden: `${kartAd(k)} bu renkte kalan en büyük kart: eli alırsın.` }; }
@@ -299,10 +335,16 @@ export function kartOneri(g: Pick<BatakGorunum, 'elim' | 'masa' | 'koz' | 'kozAc
     const k = [...kucukten].sort((a, b) => (a.renk === g.koz ? 1 : 0) - (b.renk === g.koz ? 1 : 0) || say(b.renk) - say(a.renk) || guc(a) - guc(b))[0];
     return { hamle: { t: 'oyna', kart: k.id }, neden: `Kesin alacağın kart yok; ${kartAd(k)} ile rakibin büyük kartlarını çıkar.` };
   }
-  const enIyi = g.masa[kazananDizin(g.masa, g.koz)].kart;
+  const kazanan = g.masa[kazananDizin(g.masa, g.koz)] as { o?: string; kart: BatakKart };
+  const enIyi = kazanan.kart;
+  const sonOyuncu = g.masa.length === g.oyuncular.length - 1;
+  // Eşli: el ortakta ve (son oyuncuysam ya da ortağın kartı kalan en büyükse) üstüne çıkma
+  if (ortak && kazanan.o === ortak && (sonOyuncu || (enIyi.renk === g.masa[0].kart.renk && enIyi.renk !== g.koz && enBuyukMu(enIyi)) || enIyi.renk === g.koz && enBuyukMu(enIyi))) {
+    const k = [...kucukten].sort((a, b) => (a.renk === g.koz ? 1 : 0) - (b.renk === g.koz ? 1 : 0) || guc(a) - guc(b))[0];
+    return { hamle: { t: 'oyna', kart: k.id }, neden: `El ortağında (${kartAd(enIyi)}); ${kartAd(k)} ile küçük oyna.` };
+  }
   const yener = (k: BatakKart) => kazananDizin([...g.masa, { kart: k }], g.koz) === g.masa.length;
   const kazandiran = kucukten.filter(yener);
-  const sonOyuncu = g.masa.length === g.oyuncular.length - 1;
   if (kazandiran.length) {
     // Son oyuncuysam en küçük kazananı; değilsem kesin kalacaksa en küçük, değilse en büyük kazananı at
     const k = sonOyuncu ? kazandiran[0] : (kazandiran.find((x) => x.renk !== g.koz && enBuyukMu(x)) ?? kazandiran[kazandiran.length - 1]);
@@ -316,7 +358,9 @@ export function batakOneri(g: BatakGorunum, ben: string): BatakOneri | null {
   if (g.bitti || g.sira !== ben) return null;
   if (g.asama === 'ihale') {
     const koz = enIyiKoz(g.elim);
-    const tahmin = Math.floor(elGucu(g.elim, koz) + 0.35);
+    const ortak = ortakBul(g.oyuncular.map((p) => p.id), g.esli, ben);
+    if (ortak && g.ihale.kim === ortak) return { hamle: { t: 'pas' }, neden: `İhale ortağında (${g.ihale.en}); üstüne çıkma, pas de.` };
+    const tahmin = Math.floor(elGucu(g.elim, koz) + 0.35 + (g.esli ? 1.5 : 0));
     if (tahmin >= g.ihale.min && g.ihale.min <= g.ihale.max) return { hamle: { t: 'ihale', n: g.ihale.min }, neden: `Elin ${koz === 'maca' ? 'maça' : koz} kozla yaklaşık ${tahmin} el alır; ${g.ihale.min} söyleyebilirsin.` };
     return { hamle: { t: 'pas' }, neden: `Elin yaklaşık ${Math.max(0, tahmin)} el alır; ${g.ihale.min} için yetmez, pas de.` };
   }
@@ -331,7 +375,9 @@ function botHamle(durum: unknown, bot: string, _rng: Rng): BatakHamle | null {
   if (d.asama === 'ihale') {
     const koz = enIyiKoz(g.elim);
     const p = elGucu(g.elim, koz) + (d.zorluk === 'kolay' ? 0.8 : d.zorluk === 'zor' ? 0 : 0.3);
-    const ust = Math.floor(p);
+    const ortak = ortakBul(d.oyuncular, d.esli, bot);
+    if (ortak && d.ihaleci === ortak) return { t: 'pas' };
+    const ust = Math.floor(p + (d.esli ? 1.5 : 0));
     // Rakibin sözünü geçebiliyorsa bir fazlasını söyler
     if (ust >= g.ihale.min && g.ihale.min <= g.ihale.max) return { t: 'ihale', n: g.ihale.min };
     // Herkes pas derse zorla alır: yine de en az sözü verir

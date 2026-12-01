@@ -86,4 +86,45 @@ sina('gizlilik: başkasının eli görünmez', () => {
   assert.equal((batakMotor.gorunum(d, null) as BatakGorunum).elim.length, 0);
 });
 
+sina('eşli: karşılıklı ortak, takım eli ile tutar, puan iki ortağa; botlar bütün eli oynar', () => {
+  let tutan = 0, batan = 0, puanToplam = { A: 0, B: 0 } as Record<string, number>;
+  for (let t = 1; t <= 40; t++) {
+    const rng = tohumlu(500 + t);
+    let d = batakMotor.elBaslat({ oyuncular: ['a', 'b', 'c', 'd'].map((id) => ({ id })), elNo: 1, baslayan: t, rng, ayar: { batakEsli: true } }) as BatakDurum;
+    assert.equal(d.esli, true);
+    const g = batakMotor.gorunum(d, 'a') as unknown as BatakGorunum;
+    assert.deepEqual(g.oyuncular.map((p) => p.takim), ['A', 'B', 'A', 'B']);
+    let ad = 0;
+    while (!d.sonuc && ad++ < 400) {
+      const kim = d.oyuncular[d.kim];
+      // ortak ihaleyi aldıysa bot üstüne çıkmaz
+      if (d.asama === 'ihale' && d.ihaleci === d.oyuncular[(d.kim + 2) % 4]) assert.deepEqual(batakMotor.botHamle(d, kim, rng), { t: 'pas' });
+      const r = batakMotor.uygula(d, kim, batakMotor.botHamle(d, kim, rng), rng);
+      assert.ok(!('hata' in r), JSON.stringify(r));
+      d = r.durum as BatakDurum;
+    }
+    const s = d.sonuc!;
+    const p = Object.fromEntries(s.satirlar.map((x) => [x.id, x.puan]));
+    assert.equal(p.a, p.c); assert.equal(p.b, p.d);
+    const it = d.oyuncular.indexOf(d.ihaleci!) % 2;
+    const takimEl = d.alinan[d.oyuncular[it]] + d.alinan[d.oyuncular[it + 2]];
+    if (takimEl >= d.en) { tutan++; assert.equal(p[d.oyuncular[it]], takimEl); } else { batan++; assert.equal(p[d.oyuncular[it]], -d.en); }
+    if (p.a !== p.b) assert.equal(s.kazananTakim, p.a > p.b ? 'A' : 'B');
+    puanToplam.A += p.a; puanToplam.B += p.b;
+  }
+  assert.ok(tutan > batan, `tutan ${tutan} batan ${batan}`);
+  // tekli varsayılan bozulmadı
+  const d = batakMotor.elBaslat({ oyuncular: ['a', 'b', 'c', 'd'].map((id) => ({ id })), elNo: 1, baslayan: 0, rng: tohumlu(3) }) as BatakDurum;
+  assert.equal(d.esli, false);
+  const d3 = batakMotor.elBaslat({ oyuncular: ['a', 'b', 'c'].map((id) => ({ id })), elNo: 1, baslayan: 0, rng: tohumlu(3), ayar: { batakEsli: true } }) as BatakDurum;
+  assert.equal(d3.esli, false);
+});
+
+sina('eşli: el ortakta ve ortağın kartı kesinse üstüne çıkılmaz', () => {
+  const g = { elim: [K('kupa', 13), K('kupa', 2), K('maca', 5)], masa: [{ o: 'b', kart: K('kupa', 5) }, { o: 'c', kart: K('kupa', 1) }, { o: 'd', kart: K('kupa', 7) }], koz: 'maca' as PistiRenk, kozAcildi: false, cikan: [], oyuncular: ['a', 'b', 'c', 'd'].map((id) => ({ id })) as BatakGorunum['oyuncular'], ihale: { en: 5, kim: 'b', min: 6, max: 13 }, esli: true };
+  // a'nın ortağı c, As ile el onda; a son oyuncu → küçük kupa
+  const o = batakOneri({ ...(g as unknown as BatakGorunum), sira: 'a', asama: 'oyun', bitti: false }, 'a');
+  assert.equal(o?.hamle.t === 'oyna' && o.hamle.kart, K('kupa', 2).id);
+});
+
 console.log(`\nTAMAM: ${adet} sınama`);
