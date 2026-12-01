@@ -11,6 +11,14 @@ import { MOTORLAR } from '../src/services/masa/motorlar.ts';
 import type { IstemciMesaj, SunucuMesaj } from '../src/services/masa/tipler.ts';
 import { kayitKuyrugu } from './depoPg.ts';
 import { sql } from './vt.ts';
+import { ogrenilenEkle, ogrenilirMi, sozlukKur } from '../src/services/masa/motor/kelimeSozluk.ts';
+import { SOZLUK_VERI } from '../src/services/masa/motor/sozlukVeri.ts';
+
+// Kelime oyunlarının büyük sözlüğü (ilk bakışta açılır) ve oyuncuların onayladığı kelimeler (işçi başlarken bir kez okunur)
+sozlukKur(SOZLUK_VERI);
+sql<{ kelime: string; kabul: number; red: number }>`select kelime, kabul, red from kelime_onay where kabul >= 3`
+  .then((r) => ogrenilenEkle(r.filter((x) => ogrenilirMi(x.kabul, x.red)).map((x) => x.kelime)))
+  .catch((e) => console.warn('[Sözlük] öğrenilen kelimeler okunamadı:', e?.message));
 
 const BAGLI_MS = 90_000;
 const SON_YAZ_MS = 20_000;

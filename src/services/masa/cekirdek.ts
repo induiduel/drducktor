@@ -495,6 +495,8 @@ export class MasaCekirdek {
     oda.durum = r.durum;
     const olaylar = [...r.olaylar];
     if (oda.macId) { try { this.d.depo.hamleYaz(oda.macId, oda.elNo, oyuncu, h, olaylar); } catch (e: any) { console.warn('[Masa] hamle kaydı:', e?.message); } }
+    // Öğrenen sözlük: sözlükte olmayan kelimenin oylama sonucu kaydedilir (yeterince kabul gören kelime sözlüğe girer)
+    for (const o of olaylar) if (o.t === 'oylamaBitti') { try { this.d.depo.kelimeOyu(String((o as any).kelime), (o as any).kabul === true); } catch (e: any) { console.warn('[Masa] kelime oyu:', e?.message); } }
     // Geri al yalnız gizli bilgi açmayan, turu bitirmeyen per açma / işleme hamlelerinde (çekme, devretme, atma, hediye geri alınmaz)
     const hm = (h as any)?.t;
     const geriAlinir = oda.tur !== 'uno' && (hm === 'ac' || hm === 'ac101' || hm === 'isle' || hm === 'duzenle')

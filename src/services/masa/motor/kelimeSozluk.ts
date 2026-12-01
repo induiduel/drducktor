@@ -54,7 +54,60 @@ function topla(): Set<string> {
 }
 
 let onbellek: Set<string> | null = null;
+/** Temel liste (sık kelimeler): botlar bundan seçer */
 export const SOZLUK = (): Set<string> => (onbellek ??= topla());
+
+/**
+ * Büyük sözlük (sozluk/derle.mjs çıktısı, ~1,4 milyon biçim): yalnız sunucu `sozlukKur(SOZLUK_VERI)` ile yükler.
+ * Belleği az tutmak için tek uzun metin + satır başı dizini olarak durur; bakış ikili aramayladır.
+ * İstemci bunu yüklemez (görünüm sunucudan gelir), bu yüzden istemcide yalnız temel liste vardır.
+ */
+/** Veri her 32 satırda bir tam kelime (dayanak) içerir: dayanaklarda ikili arama, sonra en çok 32 satır çözülür */
+const BLOK = 32;
+let veriMetin = '';
+let dayanak: Int32Array | null = null;
+let bekleyen: string | null = null;
+/** Büyük sözlüğü tanıtır; dizin ilk bakışta kurulur (Edge'de soğuk başlangıcı uzatmasın). Veri açılmaz, bellekte sıkıştırılmış durur. */
+export function sozlukKur(veri: string) { bekleyen = veri; }
+function dizinKur(veri: string) {
+  veriMetin = veri;
+  const bas: number[] = [];
+  let i = 0, n = 0;
+  while (i < veri.length) { if (n % BLOK === 0) bas.push(i); const j = veri.indexOf('\n', i); i = j < 0 ? veri.length : j + 1; n++; }
+  dayanak = Int32Array.from(bas);
+}
+const satirSonu = (i: number) => { const j = veriMetin.indexOf('\n', i); return j < 0 ? veriMetin.length : j; };
+function buyuktedir(w: string): boolean {
+  if (bekleyen) { dizinKur(bekleyen); bekleyen = null; }
+  const d = dayanak;
+  if (!d || !d.length) return false;
+  const tam = (i: number) => veriMetin.slice(i + 1, satirSonu(i)).replace('~', '');
+  let lo = 0, hi = d.length - 1, blok = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (tam(d[m]) <= w) { blok = m; lo = m + 1; } else hi = m - 1; }
+  if (blok < 0) return false;
+  let i = d[blok], onceki = '';
+  for (let k = 0; k < BLOK && i < veriMetin.length; k++) {
+    const son = satirSonu(i);
+    const x = onceki.slice(0, veriMetin.charCodeAt(i) - 48) + veriMetin.slice(i + 1, son).replace('~', '');
+    if (x === w) return true;
+    if (x > w) return false;
+    onceki = x; i = son + 1;
+  }
+  return false;
+}
+
+/** Oyuncuların oylamayla kabul ettiği ve sunucunun yeterince onaylanmış saydığı kelimeler (öğrenen sözlük) */
+const ogrenilen = new Set<string>();
+/** Oylamada kabul sayısı en az bu kadar ve reddin iki katından çoksa kelime öğrenilir */
+export const OGREN_KABUL = 3;
+export const ogrenilirMi = (kabul: number, red: number) => kabul >= OGREN_KABUL && kabul >= red * 2;
+export function ogrenilenEkle(liste: Iterable<string>) { for (const w of liste) ogrenilen.add(normal(w)); }
+
+/** Kelime herhangi bir sözlükte var mı (temel, büyük ya da öğrenilen) */
+export function sozluktedir(kelime: string): boolean {
+  const w = normal(kelime).replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
+  return SOZLUK().has(w) || SOZLUK().has(normal(kelime)) || ogrenilen.has(w) || buyuktedir(w);
+}
 
 /** Harf → o harfle başlayan sözlük kelimeleri (bot için) */
 let harfOnbellek: Map<string, string[]> | null = null;

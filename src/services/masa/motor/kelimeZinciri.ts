@@ -3,15 +3,16 @@
  *  - Sırası gelen, önceki kelimenin SON harfiyle başlayan bir kelime yazar (son harf ğ ise ondan önceki harf).
  *    Kelime en az 3 harf, yalnız harflerden oluşur ve bu oyunda daha önce söylenmemiş olmalıdır.
  *  - Süre her tur kısalır: başlangıç süresinden (`kelimeSure` 20/15/10 sn) tam tur başına 1 sn düşer, en az 6 sn.
- *  - Sözlükteki kelime hemen kabul edilir. Sözlükte yoksa öbür (yaşayan, insan) oyuncular 8 sn içinde oylar:
- *    "red" çoğunluktaysa kelime sayılmaz ve yazan bir can kaybeder; oy yoksa kabul.
+ *  - Sözlükteki kelime hemen kabul edilir (temel liste + sunucunun yüklediği büyük sözlük + oyuncuların onayladıkları).
+ *    Sözlükte yoksa öbür (yaşayan, insan) oyuncular 8 sn içinde oylar: "red" çoğunluktaysa kelime sayılmaz ve yazan
+ *    bir can kaybeder; oy yoksa kabul. Oylayacak insan yoksa (yalnız botlar) sözlükte olmayan kelime reddedilir.
  *  - Süresi dolan ya da kelimesi reddedilen bir can kaybeder, sıra aynı harfle bir sonrakine geçer. Canı biten elenir.
  *  - Son kalan kazanır. 120 kelimede oyun durur; en çok canı (eşitlikte en çok kelimesi) olan kazanır.
  *  Puan: kabul edilen her kelime 1, 7+ harfli kelime +1, kazanana +5.
  * Durum düz JSON; `uygula` girdiyi değiştirmez. Zaman: hamlelerdeki `z` (sunucu saati).
  */
 import type { ElSonuc, Motor, Olay, OdaAyar, Rng, Takim } from '../tipler';
-import { SOZLUK, harfleBaslayan } from './kelimeSozluk';
+import { harfleBaslayan, sozluktedir } from './kelimeSozluk';
 
 export type KelimeHamle = { t: 'kelime'; kelime: string } | { t: 'oy'; kabul: boolean } | { t: 'sureBitti' };
 
@@ -113,6 +114,13 @@ function kabulEt(d: KelimeDurum, kim: string, kelime: string, sozlukte: boolean,
   siraIlerle(d, simdi, olaylar);
 }
 
+/** Sözlükte olmayan kelime, oylayacak insan yokken: sayılmaz, yazan bir can kaybeder */
+function reddet(d: KelimeDurum, kim: string, kelime: string, simdi: number, olaylar: Olay[]): void {
+  d.zincir.push({ o: kim, kelime, sozlukte: false, ret: true });
+  olaylar.push({ t: 'sozlukteYok', o: kim, kelime });
+  canKaybet(d, kim, 'ret', simdi, olaylar);
+}
+
 function oylamaBitir(d: KelimeDurum, simdi: number, olaylar: Olay[]): void {
   const o = d.oylama!;
   const oylar = Object.values(o.oylar);
@@ -177,10 +185,13 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown): { durum: unknow
   if (kelime.length < 3) return { hata: 'Kelime en az 3 harf olmalı.' };
   if (d.harf && kelime[0] !== d.harf) return { hata: `Kelime “${d.harf.toLocaleUpperCase('tr-TR')}” ile başlamalı.` };
   if (d.kullanilan.includes(kelime)) return { hata: `“${kelime}” bu oyunda söylendi; başka kelime bul.` };
-  if (SOZLUK().has(kelime)) { kabulEt(d, oyuncu, kelime, true, simdi, olaylar); return { durum: d, olaylar }; }
-  // Sözlükte yok: oy verebilecek insan yoksa kabul, varsa oylama
+  if (sozluktedir(kelime)) { kabulEt(d, oyuncu, kelime, true, simdi, olaylar); return { durum: d, olaylar }; }
+  // Sözlükte yok: oy verebilecek insan yoksa (yalnız botlar) kelime reddedilir, varsa insanlar oylar
+  if (!d.oyuncular.some((o) => o !== oyuncu && d.can[o] > 0 && !d.botlar.includes(o))) {
+    reddet(d, oyuncu, kelime, simdi, olaylar);
+    return { durum: d, olaylar };
+  }
   d.oylama = { o: oyuncu, kelime, oylar: {} };
-  if (!d.oyuncular.some((o) => oyHakki(d, o))) { d.oylama = null; kabulEt(d, oyuncu, kelime, false, simdi, olaylar); return { durum: d, olaylar }; }
   d.asama = 'oy'; d.bitis = simdi + OY_SURE;
   olaylar.push({ t: 'oylama', o: oyuncu, kelime });
   return { durum: d, olaylar };

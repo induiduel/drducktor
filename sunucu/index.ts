@@ -12,6 +12,10 @@ import express from 'express';
 import compression from 'compression';
 import { masaSunucu } from '../src/services/masa/sunucu';
 import { depo } from './depo';
+import { sozlukKur } from '../src/services/masa/motor/kelimeSozluk';
+import { SOZLUK_VERI } from '../src/services/masa/motor/sozlukVeri';
+
+sozlukKur(SOZLUK_VERI);
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
 
 const KOK = process.cwd();

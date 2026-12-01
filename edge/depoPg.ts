@@ -41,6 +41,11 @@ export function kayitKuyrugu() {
     },
     macUye(id: string, uid: string) { kuyruk.push((t) => t`insert into mac_uye (mac_id, uid) values (${id}, ${uid}) on conflict do nothing`); },
     macBitti(id: string, skor: Record<string, number>) { const z = Date.now(); kuyruk.push((t) => t`update mac set bitis = ${z}, guncel = ${z}, skor = ${t.json(skor)} where id = ${id}`); },
+    kelimeOyu(kelime: string, kabul: boolean) {
+      const z = Date.now();
+      kuyruk.push((t) => t`insert into kelime_onay (kelime, kabul, red, guncel) values (${kelime}, ${kabul ? 1 : 0}, ${kabul ? 0 : 1}, ${z})
+        on conflict (kelime) do update set kabul = kelime_onay.kabul + excluded.kabul, red = kelime_onay.red + excluded.red, guncel = excluded.guncel`);
+    },
     hamleYaz(macId: string, elNo: number, kimlik: string, hamle: unknown, olaylar: { t: string }[]) {
       const z = Date.now(), h = acikHamle(hamle), o = olayOzet(olaylar);
       kuyruk.push((t) => t`insert into mac_hamle (mac_id, el_no, sira, kimlik, hamle, olaylar, z)

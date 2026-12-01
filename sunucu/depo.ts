@@ -11,6 +11,7 @@
  */
 import type { ElSonuc, Istatistik, OyunTur } from '../src/services/masa/tipler';
 import { db } from './hesap';
+import { ogrenilenEkle, ogrenilirMi } from '../src/services/masa/motor/kelimeSozluk';
 
 db.exec(`
   create table if not exists masa_oda (kod text primary key, veri text not null, asama text not null, guncel integer not null);
@@ -35,7 +36,11 @@ db.exec(`
     mac_id text not null, el_no integer not null, sira integer not null, kimlik text not null, hamle text not null, olaylar text not null, z integer not null,
     primary key (mac_id, el_no, sira)
   );
+  create table if not exists kelime_onay (kelime text primary key, kabul integer not null default 0, red integer not null default 0, guncel integer not null);
 `);
+// Öğrenen sözlük: daha önce yeterince onaylanmış kelimeler açılışta yüklenir
+ogrenilenEkle((db.prepare('select kelime, kabul, red from kelime_onay').all() as { kelime: string; kabul: number; red: number }[])
+  .filter((r) => ogrenilirMi(r.kabul, r.red)).map((r) => r.kelime));
 
 export interface MacOyuncu { id: string; uid: string | null; ad: string; bot: boolean; takim?: string }
 export interface OdaKayit { kod: string; asama: string; [k: string]: unknown }
@@ -81,6 +86,12 @@ export const depo = {
     for (const o of oyuncular) if (o.uid && !o.bot) uye.run(id, o.uid);
   },
   /** Oyuna sonradan oturan (koltuk devri) de maçın üyesi olur */
+  kelimeOyu(kelime: string, kabul: boolean) {
+    const r = db.prepare(`insert into kelime_onay (kelime, kabul, red, guncel) values (?, ?, ?, ?)
+      on conflict (kelime) do update set kabul = kabul + excluded.kabul, red = red + excluded.red, guncel = excluded.guncel returning kabul, red`)
+      .get(kelime, kabul ? 1 : 0, kabul ? 0 : 1, Date.now()) as { kabul: number; red: number };
+    if (ogrenilirMi(r.kabul, r.red)) ogrenilenEkle([kelime]);
+  },
   macUye(id: string, uid: string) { db.prepare('insert or ignore into mac_uye (mac_id, uid) values (?, ?)').run(id, uid); },
   macBitti(id: string, skor: Record<string, number>) {
     db.prepare('update mac set bitis = ?, guncel = ?, skor = ? where id = ?').run(Date.now(), Date.now(), JSON.stringify(skor), id);

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
 import { kelimeMotor, sonHarf, type KelimeDurum, type KelimeGorunum } from './kelimeZinciri';
-import { SOZLUK } from './kelimeSozluk';
+import { SOZLUK, ogrenilenEkle, ogrenilirMi, sozlukKur, sozluktedir } from './kelimeSozluk';
+import { SOZLUK_VERI } from './sozlukVeri';
 
 const tohumlu = (t: number): Rng => () => { t = (t + 0x6d2b79f5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 let adet = 0;
@@ -48,10 +49,24 @@ sina('sözlükte olmayan kelime: insan oylar; red → can kaybı; botlar oy verm
   assert('hata' in uy(d, 'a', { t: 'oy', kabul: true }));
   d = (uy(d, 'b', { t: 'oy', kabul: false }) as R).durum;
   assert.equal(d.can.a, 1); assert.equal(d.oyuncular[d.sira], 'b'); assert.equal(d.harf, 'z');
-  // Oy hakkı olan insan yoksa kabul
+  // Oy hakkı olan insan yoksa (yalnız botlar) sözlükte olmayan kelime reddedilir, can gider
+  let e = yeni([{ id: 'a' }, { id: 'c', bot: true }]); e.harf = 'z';
+  const r = uy(e, 'a', { t: 'kelime', kelime: 'zıpzıpzıp' }) as R & { olaylar: { t: string }[] };
+  e = r.durum;
+  assert.equal(e.asama, 'yaz'); assert.equal(e.harf, 'z'); assert.equal(e.can.a, e.maxCan - 1);
+  assert(e.zincir.at(-1)!.ret); assert(r.olaylar.some((o) => o.t === 'sozlukteYok'));
+});
+
+sina('büyük sözlük ve öğrenilen kelimeler', () => {
+  sozlukKur(SOZLUK_VERI);
+  for (const w of ['apandisit', 'kettle', 'ketıl', 'kitaplarımız', 'çaydanlık', 'futbol']) assert(sozluktedir(w), w);
+  for (const w of ['zıpzıpzıp', 'kğzrt', 'aaaaaa']) assert(!sozluktedir(w), w);
+  assert(!ogrenilirMi(2, 0)); assert(ogrenilirMi(3, 1)); assert(!ogrenilirMi(4, 3));
+  ogrenilenEkle(['zıpzıpzıp']);
+  assert(sozluktedir('zıpzıpzıp'));
   let e = yeni([{ id: 'a' }, { id: 'c', bot: true }]); e.harf = 'z';
   e = (uy(e, 'a', { t: 'kelime', kelime: 'zıpzıpzıp' }) as R).durum;
-  assert.equal(e.asama, 'yaz'); assert.equal(e.harf, 'p');
+  assert.equal(e.harf, 'p'); assert.equal(e.can.a, e.maxCan);
 });
 
 sina('bot oyunları: hepsi biter, kelimeler kurala uyar', () => {
