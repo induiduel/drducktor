@@ -27,6 +27,8 @@ import '../../styles/masa/kabuk-oyun.css';
 const OkeyMasa = guvenliLazy(() => import('./okey/OkeyMasa'));
 const UnoMasa = guvenliLazy(() => import('./uno/UnoMasa'));
 const PistiMasa = guvenliLazy(() => import('./pisti/PistiMasa'));
+const TavlaMasa = guvenliLazy(() => import('./tavla/TavlaMasa'));
+const BatakMasa = guvenliLazy(() => import('./batak/BatakMasa'));
 const DominoMasa = guvenliLazy(() => import('./domino/DominoMasa'));
 const GoMasa = guvenliLazy(() => import('./go/GoMasa'));
 const CizgiMasa = guvenliLazy(() => import('./cizgi/CizgiMasa'));
@@ -240,7 +242,7 @@ function MasaOyun({ oda, baglanti, gecikme, ucanlar, kurallarAc, istatAc, merkez
   const kurucu = oda.kurucu === oda.ben;
   const { bekliyor: bekleyen } = useMasa();
   const bekliyor = bekleyen?.ne === 'Hamlen gönderiliyor';
-  const Masa = oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : oda.tur === 'bilgi' ? BilgiMasa : oda.tur === 'harita' ? HaritaMasa : oda.tur === 'yabanci' ? YabanciMasa : oda.tur === 'isimsehir' ? IsimMasa : oda.tur === 'zincir' ? ZincirMasa : OkeyMasa;
+  const Masa = oda.tur === 'tavla' ? TavlaMasa : oda.tur === 'batak' ? BatakMasa : oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : oda.tur === 'bilgi' ? BilgiMasa : oda.tur === 'harita' ? HaritaMasa : oda.tur === 'yabanci' ? YabanciMasa : oda.tur === 'isimsehir' ? IsimMasa : oda.tur === 'zincir' ? ZincirMasa : OkeyMasa;
   const az = azHareket();
 
   return createPortal(

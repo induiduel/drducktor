@@ -7,10 +7,10 @@ export interface Kategori { id: string; ad: string; alt: string; turler: OyunTur
 export const KATEGORILER: Kategori[] = [
   { id: 'okey', ad: 'Okey', alt: 'Istakalı klasikler: per aç, taş işle ya da çek-at.', turler: ['yedili', 'takim', 'duz', 'yuzbir'] },
   { id: 'acik', ad: 'Açık masa', alt: 'Taş atılmaz; okey taşları masada dizilir, yeniden kurulur.', turler: ['kastet', 'remi', 'domino'] },
-  { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti'] },
+  { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti', 'batak'] },
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'isimsehir'] },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi'] },
-  { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['go', 'cizgi', 'xox'] },
+  { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
 export const kategoriAdi = (tur: OyunTur) => KATEGORILER.find((k) => k.turler.includes(tur))?.ad || 'Oyun';
@@ -25,6 +25,8 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   domino: 'Okey taşlarıyla domino: rengi ya da sayısı tutan taşı zincire ekle, ardışık koyup ek hamle kazan.',
   uno: 'Rengi ya da sayıyı tuttur, kartlarını bitir. Klasik, Flip, No Mercy, Extreme, Yalancı, Takım ve daha fazlası: 16 mod.',
   pisti: 'Yerdeki kartı eşle, Vale ile topla, tek karta pişti yap: klasik Pişti 2 ya da 4 kişiyle.',
+  batak: 'İhaleyi al, kozu seç, sözünü tuttur: renge uy, büyükse geç, yoksa kes. 2–4 kişi.',
+  tavla: 'Zarı at, pulları kapı kapı ilerlet, açık pulu kır, hepsini topla. Mars iki sayar.',
   go: 'Ahşap tahtada alan kapma: taşlarla çevir, grupları al. 9×9, 13×13, 19×19; handikap ve süre.',
   cizgi: 'Zar at, çizgini kare kare rakibin kalesine sür. Yüz yüze gelince iki zarla kapışma.',
   zincir: 'Çiz, yaz, çiz, yaz… Herkes aynı anda; sonunda zincirler açılır ve kelimenin nereye vardığını görürsünüz. 2–10 kişi.',

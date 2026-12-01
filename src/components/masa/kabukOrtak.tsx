@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' ? 'kart' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -219,6 +219,16 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
         </g>
       )}
       {tur === 'pisti' && [kartCiz(48, 44, -10, '#1d1d1f', 'J', 0), kartCiz(84, 44, 10, '#d62839', 'J', 1)]}
+      {tur === 'batak' && [kartCiz(40, 44, -14, '#1d1d1f', 'A', 0), kartCiz(66, 40, 0, '#d62839', 'K', 1), kartCiz(92, 44, 14, '#1d1d1f', 'Q', 2)]}
+      {tur === 'tavla' && (
+        <g>
+          <rect x="18" y="6" width="96" height="72" rx="6" fill="#6b3d1f" />
+          <rect x="24" y="10" width="40" height="64" fill="#e8cf9f" /><rect x="68" y="10" width="40" height="64" fill="#e8cf9f" />
+          {[0, 1, 2, 3].map((k) => <g key={k}><path d={`M${24 + k * 10} 10h10l-5 26z`} fill={k % 2 ? '#2f4a3a' : '#9b3a22'} /><path d={`M${68 + k * 10} 74h10l-5 -26z`} fill={k % 2 ? '#9b3a22' : '#2f4a3a'} /></g>)}
+          <circle cx="73" cy="66" r="5" fill="#f6efe0" stroke="#8c7a5a" /><circle cx="73" cy="57" r="5" fill="#f6efe0" stroke="#8c7a5a" /><circle cx="29" cy="18" r="5" fill="#2a1a12" />
+          <rect x="40" y="44" width="12" height="12" rx="2" fill="#fffdf7" stroke="#333" /><circle cx="46" cy="50" r="1.6" />
+        </g>
+      )}
       {tur === 'uno' && [kartCiz(38, 44, -16, '#d8323c', '7', 0), kartCiz(66, 40, 0, '#f2b417', '2', 1), kartCiz(94, 44, 16, '#2a6fdb', '9', 2)]}
       {tur === 'go' && (
         <g>

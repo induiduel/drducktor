@@ -29,6 +29,8 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     ozel: [{ id: 'sayac', ad: 'Kart sayacı', alt: 'Her değerden kaç kartın çıktığını gösterir (herkesin görebildiği bilgi; ipucu da bunu kullanır)', varsayilan: false }],
     kurallar: 'El sayısı ve hedef puan lobide seçilir.',
   },
+  tavla: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Maç hedefi (3/5/7) ve bot gücü kurulumda ve lobide seçilir.' },
+  batak: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Oyuncu sayısı (2–4), el sayısı ve bot gücü kurulumda ve lobide seçilir.' },
   go: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
   cizgi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
   xox: {

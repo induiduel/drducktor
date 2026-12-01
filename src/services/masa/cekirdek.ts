@@ -53,7 +53,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -345,6 +345,7 @@ export class MasaCekirdek {
       komi: kilit ? kilit.komi : Number.isFinite(Number(a.komi)) && Number(a.komi) >= 0 && Number(a.komi) <= 15 ? Math.round(Number(a.komi) * 2) / 2 : 6.5,
       cizgiKare: kilit ? kilit.cizgiKare : ([32, 64, 96, 128] as const).find((n) => n === Number(a.cizgiKare)) ?? 64,
       cizgiMod: kilit ? (kilit.cizgiMod ?? 'klasik') : a.cizgiMod === 'eglence' ? 'eglence' : 'klasik',
+      tavlaHedef: kilit ? (kilit.tavlaHedef ?? 0) : [3, 5, 7].includes(Number(a.tavlaHedef)) ? Number(a.tavlaHedef) : 0,
       pistiHedef: kilit ? (kilit.pistiHedef ?? 0) : [101, 151].includes(Number(a.pistiHedef)) ? Number(a.pistiHedef) : 0,
       dominoHedef: kilit ? (kilit.dominoHedef ?? 0) : [100, 200].includes(Number(a.dominoHedef)) ? Number(a.dominoHedef) : 0,
       xoxMod: kilit ? (kilit.xoxMod ?? 'klasik') : a.xoxMod === 'kaybolan' ? 'kaybolan' : 'klasik',
@@ -512,7 +513,7 @@ export class MasaCekirdek {
       if (oda.eller.length > 200) oda.eller.shift();
       this.elYaz(oda, s);
       // Uno kutu modları: resmî puan hedefine (500 / 250 / 1000) ulaşılınca da maç biter
-      const hedef = oda.tur === 'uno' ? unoModTanim(oda.ayar.unoMod).hedef : oda.tur === 'pisti' ? oda.ayar.pistiHedef || 0 : oda.tur === 'domino' ? oda.ayar.dominoHedef || 0 : 0;
+      const hedef = oda.tur === 'uno' ? unoModTanim(oda.ayar.unoMod).hedef : oda.tur === 'pisti' ? oda.ayar.pistiHedef || 0 : oda.tur === 'domino' ? oda.ayar.dominoHedef || 0 : oda.tur === 'tavla' ? oda.ayar.tavlaHedef || 0 : 0;
       const hedefte = hedef > 0 && Object.values(oda.skor).some((p) => p >= hedef);
       if ((oda.ayar.elSayisi > 0 && oda.elNo >= oda.ayar.elSayisi) || hedefte) { oda.asama = 'bitti'; this.macBitti(oda); olaylar.push({ t: 'macBitti', ...(hedefte ? { hedef } : {}) }); }
     }

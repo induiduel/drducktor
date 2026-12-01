@@ -15,8 +15,8 @@ import { profilOku } from '../../services/auth';
 import { ayarKaydet } from '../../hesap/depo';
 import '../../styles/masa/lobi.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
 interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number }
@@ -35,7 +35,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
   const [asistan, setAsistan] = useState(son.asistan ?? true);
   const [unoMod, setUnoMod] = useState<UnoMod>(son.unoMod || 'klasik');
   const [tasN, setTasN] = useState<7 | 14>(son.tasN === 14 ? 14 : 7);
-  const HEDEFLER: Partial<Record<OyunTur, number[]>> = { pisti: [101, 151], domino: [100, 200] };
+  const HEDEFLER: Partial<Record<OyunTur, number[]>> = { pisti: [101, 151], domino: [100, 200], tavla: [3, 5, 7] };
   const [hedef, setHedef] = useState<number>(HEDEFLER[tur]?.includes(son.hedef as number) ? son.hedef! : 0);
   const botSecenek = botSecenekBul(tur, unoMod);
   const botYok = !BOT_SECENEK[tur].length;
@@ -54,7 +54,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
     ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef } satisfies Secim } });
     const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : {};
     if (botYok) { kur(tur, 0, t); return; }
-    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : {}) } : tahtaMi(tur) ? t : undefined);
+    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : tur === 'tavla' ? { tavlaHedef: hedef } : {}) } : tahtaMi(tur) ? t : undefined);
   };
 
   return (

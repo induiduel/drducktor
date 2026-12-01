@@ -64,14 +64,14 @@ export const OYUNLAR: OyunKarti[] = [
   /* ---- kart ---- */
   oyna('uno', 'kart', '#d8323c', '5–15 dk', ['Popüler', '16 mod']),
   oyna('pisti', 'kart', '#1d1d1f', '10 dk', ['Klasik']),
-  yakinda('batak', 'Batak', 'kart', '#264653', '4 kişi', 'İhaleli, kozlu el alma oyunu; eşli ya da tekli.'),
+  oyna('batak', 'kart', '#264653', '15–25 dk', ['Yeni', 'İhaleli']),
   yakinda('king', 'King', 'kart', '#6a4c93', '4 kişi', 'Ceza ve koz elleriyle uzun soluklu klasik.'),
   yakinda('gozkarari', 'Göz Kararı', 'kart', '#ef476f', '2–8 kişi', 'Ortadaki kartla elindeki kartın ortak simgesini ilk gören kapar. Saf refleks.'),
   /* ---- tahta ---- */
   oyna('go', 'tahta', '#8a5a34', '10–40 dk', ['Strateji']),
   oyna('cizgi', 'tahta', '#e76f51', '5 dk', ['Hızlı', 'Zar']),
   oyna('xox', 'tahta', '#2b6cb0', '1–3 dk', ['Hızlı']),
-  yakinda('tavla', 'Tavla', 'tahta', '#7a3b1d', '2 kişi', 'Zarı at, pulları topla: mars, oyun ve kapı.'),
+  oyna('tavla', 'tahta', '#7a3b1d', '5–15 dk', ['Yeni', 'Zar']),
   yakinda('dama', 'Dama', 'tahta', '#3d3d3d', '2 kişi', 'Türk daması: düz ilerle, zorunlu al, dama ol.'),
   yakinda('satranc', 'Satranç', 'tahta', '#1d2b2a', '2 kişi', 'Süreli ya da süresiz klasik satranç.'),
   yakinda('dortbagla', 'Dört Bağla', 'tahta', '#d62839', '2 kişi', 'Pulu bırak, dört tanesini yan yana diz.'),

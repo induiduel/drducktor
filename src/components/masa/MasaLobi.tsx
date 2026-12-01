@@ -36,6 +36,8 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  tavla: ['2 kişi, 15’er pul. Zar at, pullarını kendi evine doğru ilerlet; çift gelirse dört kez oynarsın.', 'İki pulun durduğu hane kapıdır, rakip oraya giremez. Tek duran pul kırılabilir; kırılan pul önce oyuna girer.', 'Bütün pullar evdeyken toplanır. İlk toplayan 1 puan; rakip hiç toplayamadıysa mars: 2 puan.'],
+  batak: ['2–4 kişi. İhalede kaç el alacağını söylersin; en yüksek sözü veren kozu seçer ve başlar.', 'Renge uymak zorunlu; uyarken yerdeki en büyüğü geçebiliyorsan geçersin. Rengin yoksa koz atarsın.', 'Koz açılmadan kozla başlanmaz. İhaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale puan alır; öbürleri aldıkları el kadar.'],
   zincir: ['Herkes aynı anda oynar: önce kendi kelimeni çizersin.', 'Çizimin bir sonraki oyuncuya geçer; o ne olduğunu yazar. Yazı da bir sonrakine geçer; o çizer…', 'Herkes her zincire bir kez katkı yapınca zincirler tek tek gösterilir. Bakalım kelime nereye vardı!', 'Başlangıç kelimesini bilen tahmine ve onu çizene 10’ar puan.'],
   isimsehir: ['Her turda bir harf açılır; seçili kategorilere o harfle başlayan kelimeler yazarsın.', 'Bütün kutuları dolduran “Bitti!” der: herkese 10 saniye kalır.', 'Sonra cevaplar açılır; şehir ve ülke listeyle denetlenir, diğerlerine itiraz edilebilir (çoğunluk geçersiz sayar).', 'Kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5 puan.'],
   yabanci: ['Herkes gizli kelimeyi görür; aranızdaki yabancı görmez (2–3 kişide belki yabancı yoktur!). 12 adaylık listeyi herkes görür.', 'Sırayla tek satır ipucu yazın: yabancıyı ele verecek kadar açık, kelimeyi yabancıya verecek kadar değil.', 'Sonra herkes yabancı sandığını oylar; en çok oyu alan tekse yakalanır.', 'Yakalanan yabancı kelimeyi listeden bilirse yine kazanır. Halk kazanırsa 1 (yabancıyı oylayana 2), yabancı kazanırsa 3 puan.'],
@@ -236,14 +238,14 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             </div>
           )}
 
-          {(oda.tur === 'pisti' || oda.tur === 'domino') && (() => {
-            const anahtar = oda.tur === 'pisti' ? 'pistiHedef' : 'dominoHedef';
+          {(oda.tur === 'pisti' || oda.tur === 'domino' || oda.tur === 'tavla') && (() => {
+            const anahtar = oda.tur === 'pisti' ? 'pistiHedef' : oda.tur === 'tavla' ? 'tavlaHedef' : 'dominoHedef';
             const deger = (oda.ayar[anahtar] as number | undefined) || 0;
             return (
               <div className="mk-alan">
                 <span className="mk-alan-ad">Hedef puan</span>
                 <div className="mk-dilim" role="radiogroup" aria-label="Hedef puan">
-                  {[0, ...(oda.tur === 'pisti' ? [101, 151] : [100, 200])].map((n) => (
+                  {[0, ...(oda.tur === 'pisti' ? [101, 151] : oda.tur === 'tavla' ? [3, 5, 7] : [100, 200])].map((n) => (
                     <button key={n} type="button" role="radio" aria-checked={deger === n} disabled={!kurucu} className={deger === n ? 'is-on' : ''} onClick={() => masa.ayar({ [anahtar]: n })}>{n === 0 ? 'Yok' : n}</button>
                   ))}
                 </div>
@@ -252,7 +254,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             );
           })()}
           {/* Pişti kendi kart görünümünü kullanır: Uno/okey temaları burada anlamsız */}
-          {!tahta && oda.tur !== 'pisti' && <div className="mk-alan">
+          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && <div className="mk-alan">
             <span className="mk-alan-ad">Tema</span>
             <div className="mk-temalar" role="radiogroup" aria-label="Tema">
               {temalar.map((t) => (
