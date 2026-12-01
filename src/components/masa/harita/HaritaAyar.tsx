@@ -1,10 +1,17 @@
-/** Harita Hâkimi ayarları: savaş turu sayısı ve bot gücü */
+/** Harita Hâkimi ayarları: oyun alanı, savaş turu sayısı ve bot gücü */
 import type { OdaAyar } from '../../../services/masa/tipler';
 
 export default function HaritaAyar({ ayar, degistir, kilitli }: { ayar: Partial<OdaAyar>; degistir: (a: Partial<OdaAyar>) => void; kilitli?: boolean }) {
-  const tur = ayar.haritaTur || 3, guc = ayar.botZorluk || 'orta';
+  const tur = ayar.haritaTur || 3, guc = ayar.botZorluk || 'orta', alan = ayar.haritaAlan || 'otomatik';
   return (
     <>
+      <div className="mk-alan">
+        <span className="mk-alan-ad">Oyun alanı</span>
+        <div className="mk-dilim" role="radiogroup" aria-label="Oyun alanı">
+          {([['otomatik', 'Otomatik'], ['bolge2', '2 bölge'], ['yarim', '4 bölge'], ['tum', 'Tüm Türkiye']] as const).map(([v, ad]) => <button key={v} type="button" role="radio" aria-checked={alan === v} disabled={kilitli} className={alan === v ? 'is-on' : ''} onClick={() => degistir({ haritaAlan: v })}>{ad}</button>)}
+        </div>
+        <small className="mk-alan-not">{alan === 'otomatik' ? '2 kişide komşu 2 bölge (~20 il), 3–4 kişide 4 bölge (~40 il).' : alan === 'bolge2' ? 'Rastgele komşu 2 coğrafi bölge: kısa ve sıkı maç.' : alan === 'yarim' ? 'Komşu 4 bölge (~40 il): dengeli uzunluk.' : '81 il: uzun, stratejik maç (her yayılma turunda daha çok il).'}</small>
+      </div>
       <div className="mk-alan">
         <span className="mk-alan-ad">Savaş turu</span>
         <div className="mk-dilim" role="radiogroup" aria-label="Savaş turu">

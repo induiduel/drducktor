@@ -574,27 +574,33 @@ export interface BilgiGorunum {
   oyuncular: string[];
 }
 
-/* ---- Harita Hâkimi ---- */
-export type HaritaHamle = { t: 'cevap'; i?: number; n?: number } | { t: 'sec'; hucre: number } | { t: 'saldir'; hucre: number } | { t: 'sureBitti' };
+/* ---- Harita Hâkimi (Türkiye) ---- */
+export type HaritaHamle = { t: 'cevap'; i?: number; n?: number } | { t: 'sec'; hucre: number } | { t: 'saldir'; hucre: number } | { t: 'tahkim'; hucre: number } | { t: 'joker' } | { t: 'sureBitti' };
 export interface HaritaGorunum {
   tur: 'harita';
   asama: 'yayilma' | 'sec' | 'hedef' | 'duello' | 'esitlik' | 'sonuc' | 'bitti';
   sira: string | null;
-  sutun: number; satir: number;
-  hucreler: { sahip: string | null; deger: number; kale: boolean }[];
+  /** Oyun alanındaki illerin plakaları (hücre i ↔ alan[i]) */
+  alan: number[];
+  hucreler: { p: number; sahip: string | null; deger: number; kale: boolean }[];
   can: Record<string, number>;
   elenen: string[];
   oyuncular: string[];
+  /** Toprak değeri + bölge bonusu */
   puan: Record<string, number>;
+  bolgeler: { b: string; ad: string; iller: number[]; sahip: string | null }[];
   bitis: number; sure: number;
-  /** Açık soru: yalnız `kimler` cevaplar; cevaplar çözülene dek gizli */
-  soru: { tip: 'c' | 'n'; metin: string; kategori: string; siklar: string[] | null; birim: string | null; kimler: string[]; cevapladi: string[]; benim: { i?: number; n?: number } | null } | null;
+  /** Açık soru: yalnız `kimler` cevaplar; cevaplar çözülene dek gizli. `silinen`: bakanın %50 ile sildiği şıklar */
+  soru: { tip: 'c' | 'n'; metin: string; kategori: string; siklar: string[] | null; birim: string | null; kimler: string[]; cevapladi: string[]; benim: { i?: number; n?: number } | null; silinen: number[] } | null;
+  jokerVar: boolean;
   kuyruk: string[];
-  /** Yalnız sırası olana: seçebileceği boş bölgeler / saldırabileceği bölgeler */
+  /** Yalnız sırası olana: seçebileceği boş iller / saldırabileceği iller / tahkim edebileceği iller */
   secilebilir: number[];
   hedefler: number[];
-  hedef: { saldiran: string; savunan: string; hucre: number } | null;
-  son: { metin: string; kazanan?: string; hucre?: number; dogru?: number | null; cevaplar?: Record<string, { i?: number; n?: number }> } | null;
+  tahkimler: number[];
+  /** kusatma: [saldıranın, savunanın] hedefe komşu il sayısı */
+  hedef: { saldiran: string; savunan: string; hucre: number; kusatma: [number, number] } | null;
+  son: { metin: string; kazanan?: string; hucre?: number; dogru?: number | null; cevaplar?: Record<string, { i?: number; n?: number }>; tahkim?: boolean } | null;
   savasTur: number; savasToplam: number; savasta: boolean;
 }
 
@@ -784,6 +790,8 @@ export interface OdaAyar {
   bilgiZorluk?: 'artan' | 'karisik' | 'kolay' | 'orta' | 'zor';
   /** Harita Hâkimi: savaş turu (her oyuncu bu kadar saldırır) 2–4 */
   haritaTur?: number;
+  /** Harita Hâkimi oyun alanı: otomatik (oyuncu sayısına göre), 2 bölge, 4 bölge, bütün Türkiye */
+  haritaAlan?: 'otomatik' | 'bolge2' | 'yarim' | 'tum';
   /** Aramızdaki Yabancı: kelime paketi ve ipucu turu sayısı 1–3 */
   yabanciPaket?: string;
   yabanciTur?: number;

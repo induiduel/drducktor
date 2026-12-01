@@ -7,18 +7,50 @@
 .hh-sn { min-width: 34px; text-align: right; font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .hh-sn.is-az { color: #fca5a5; }
 .hh-govde { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; align-items: start; }
-.hh-harita { width: 100%; height: auto; max-height: calc(100dvh - 360px); padding: 8px; border-radius: 18px; background: radial-gradient(120% 120% at 50% 0%, #0b6e8a, #073b4c); }
-.hh-hucre polygon { stroke: #073b4c; stroke-width: 2.5; transition: filter .15s ease, transform .15s ease; }
-.hh-hucre.is-tik { cursor: pointer; }
-.hh-hucre.is-tik polygon { stroke: #fff; stroke-width: 3; stroke-dasharray: 5 3; animation: hh-nabiz 1.2s ease-in-out infinite; }
-.hh-hucre.is-tik:hover polygon, .hh-hucre.is-tik:focus-visible polygon { filter: brightness(1.15); stroke-dasharray: none; }
-.hh-hucre:focus, .hh-hucre:focus-visible { outline: none; }
-.hh-hucre.is-tik:focus-visible polygon { stroke: #f0b429; stroke-width: 5; stroke-dasharray: none; }
+.hh-harita-kap { position: relative; }
+.hh-harita { display: block; width: 100%; height: auto; max-height: calc(100dvh - 330px); padding: 6px; border-radius: 18px; background: radial-gradient(120% 120% at 50% 0%, #0b6e8a, #073b4c); touch-action: manipulation; }
+.hh-yukleniyor { position: absolute; inset: 0; min-height: 160px; display: grid; place-items: center; font-weight: 700; opacity: .8; }
+/* Alan dışı iller: soluk bağlam */
+.hh-dis { fill: rgba(233, 226, 204, .14); stroke: rgba(7, 59, 76, .6); stroke-width: calc(.8px * var(--k, 1)); pointer-events: none; }
+.hh-il { fill: var(--hh-bos); stroke: #073b4c; stroke-width: calc(1.2px * var(--k, 1)); stroke-linejoin: round; transition: filter .15s ease, fill .35s ease; }
+.hh-il.is-tik { cursor: pointer; stroke: #fff; stroke-width: calc(2.2px * var(--k, 1)); stroke-dasharray: calc(5px * var(--k, 1)) calc(3px * var(--k, 1)); animation: hh-nabiz 1.2s ease-in-out infinite; }
+.hh-il.is-saldir { stroke: #ff4d5e; }
+.hh-il.is-tahkim { stroke: #7cf29a; }
+.hh-il.is-tik:hover, .hh-il.is-tik:focus-visible, .hh-il.is-odak.is-tik { filter: brightness(1.18); stroke-dasharray: none; }
+.hh-il:focus, .hh-il:focus-visible { outline: none; }
+.hh-il.is-tik:focus-visible { stroke: #f0b429; stroke-width: calc(3.5px * var(--k, 1)); }
+.hh-il.is-hedef { stroke: #fff; stroke-width: calc(3px * var(--k, 1)); filter: drop-shadow(0 0 4px #fff); }
+.hh-il.is-son { filter: drop-shadow(0 0 6px #ffd166) brightness(1.1); }
+.hh-bolge-cerceve path { fill: none; stroke: #ffe8a3; stroke-width: calc(1.6px * var(--k, 1)); stroke-opacity: .85; pointer-events: none; }
+.hh-rozet { font-size: 11px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke-width: 2.5px; }
+.hh-rozet.is-saldir { fill: #fff; stroke: #b5172a; }
+.hh-rozet.is-tahkim { fill: #fff; stroke: #1b7f3b; }
+.hh-etiket { pointer-events: none; }
+.hh-ad { fill: #10302f; font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255, 250, 240, .75); stroke-width: 2.2px; }
+.hh-ok line { stroke: #fff; stroke-linecap: round; stroke-dasharray: 6 4; animation: hh-akis .6s linear infinite; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .6)); }
+.hh-ok circle { fill: none; stroke: #fff; }
+@keyframes hh-akis { to { stroke-dashoffset: -10; } }
+.hh-yildiz { fill: #ffd166; font-size: 10px; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, .45); stroke-width: 1.5px; }
+.hh-ipucu { position: absolute; left: 10px; bottom: 10px; max-width: 70%; padding: 6px 10px; border-radius: 10px; background: rgba(4, 30, 38, .88); font-size: .82rem; line-height: 1.35; pointer-events: none; }
+.hh-ipucu svg { vertical-align: -1px; }
+.hh-bolgeler { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: .8rem; }
+.hh-bolgeler li { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 9px; background: rgba(0, 0, 0, .14); }
+.hh-bolgeler li.is-tam { background: rgba(240, 180, 41, .2); font-weight: 700; }
+.hh-bolgeler li i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, .35); color: #fff; font-style: normal; font-size: .6rem; }
+.hh-bolgeler li span { flex: 1; }
+.hh-bolgeler li small { opacity: .8; }
+.hh-oyuncular li .hh-il-sayi { display: block; opacity: .7; font-size: .72rem; }
+.hh-ipucu-satir { margin: 0; font-size: .8rem; opacity: .85; }
+.hh-duello { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #f3ead6; font-size: .88rem; }
+.hh-duello span:last-child { text-align: right; }
+.hh-duello i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; }
+.hh-duello small { display: block; color: #52615f; }
+.hh-duello b { padding: 4px 10px; border-radius: 999px; background: #1d2b2a; color: #fffaf0; }
+.hh-joker { align-self: flex-start; }
+.bd-sik.is-silik { opacity: .35; text-decoration: line-through; }
 .hh-sonuc-satir { margin: 0; padding: 6px 12px; border-radius: 12px; background: rgba(0, 0, 0, .22); font-size: .9rem; }
-.hh-hucre.is-hedef polygon { stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 6px #fff); }
-.hh-hucre.is-son polygon { filter: drop-shadow(0 0 8px #ffd166); }
 @keyframes hh-nabiz { 50% { stroke-opacity: .4; } }
-.hh-sekil { fill: rgba(255, 255, 255, .9); font-size: 13px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.hh-sekil { fill: rgba(255, 255, 255, .95); font-size: 12px; paint-order: stroke; stroke: rgba(0, 0, 0, .3); stroke-width: 1.5px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 .hh-deger { fill: rgba(255, 255, 255, .95); font-size: 10px; font-weight: 800; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; }
 .hh-can { fill: #fff; font-size: 8px; text-anchor: middle; pointer-events: none; }
 .hh-yan { display: flex; flex-direction: column; gap: 8px; }

@@ -46,7 +46,8 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   harita: {
     cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [
-      { id: 'degerler', ad: 'Bölge değerlerini göster', alt: 'Her bölgenin puanı haritada yazar', varsayilan: true },
+      { id: 'degerler', ad: 'İl değerlerini göster', alt: 'Her ilin puanı haritada yazar', varsayilan: true },
+      { id: 'adlar', ad: 'İl adlarını göster', alt: 'Küçük haritada açık; tüm Türkiye haritasında üzerine gelince görünür', varsayilan: false },
       { id: 'tikirti', ad: 'Son saniye tıkırtısı', alt: 'Sorunun son 3 saniyesinde kısa ses', varsayilan: true },
     ],
     kurallar: 'Savaş turu sayısı ve bot gücü kurulumda ve lobide seçilir.',

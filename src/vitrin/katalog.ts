@@ -48,7 +48,7 @@ export const OYUNLAR: OyunKarti[] = [
   yakinda('frekans', 'Aynı Frekans', 'birlikte', '#8ecae6', '2–10 kişi', 'İki uç arasında gizli nokta: ipucuyla takımını oraya yaklaştır.', ['Ortak']),
   yakinda('hikaye', 'Ortak Hikâye', 'birlikte', '#a7c957', '2–8 kişi', 'Sırayla birer cümle; herkesin gizli kelimesi var. Hikâye kopmadan hepsini yerleştirin.', ['Ortak']),
   /* ---- bilgi ve strateji ---- */
-  oyna('harita', 'zeka', '#005f73', '15–25 dk', ['Yeni', 'Bil ve fethet']),
+  oyna('harita', 'zeka', '#005f73', '10–30 dk', ['Yeni', '81 il', 'Bil ve fethet']),
   oyna('bilgi', 'zeka', '#0077b6', '5–10 dk', ['Yeni', 'Botla da']),
   yakinda('kelime', 'Kelime Avı', 'zeka', '#2a9d8f', '2–6 kişi', 'Harf ızgarasında süre bitmeden en çok kelimeyi bul.'),
   yakinda('kelimezinciri', 'Kelime Zinciri', 'zeka', '#48cae4', '2–8 kişi', 'Son harfle yeni kelime, her tur süre kısalır; tekrar eden ya da duran elenir.'),

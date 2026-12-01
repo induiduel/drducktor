@@ -91,23 +91,28 @@ export function BilgiKurallar() {
 export function HaritaKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
-      <Kunye tur="harita" malzeme="24 bölgelik altıgen harita, kaleler, soru bankası" amac="turlar bitince haritanın en değerli parçasına sahip olmak" />
-      <p className="mk-kural-giris">2–4 kişi; eksik koltuklara bot oturabilir. Her oyuncunun rengi ve şekli (●▲■◆) vardır.</p>
+      <Kunye tur="harita" malzeme="Türkiye'nin 81 ili (gerçek sınırlar), başkentler, soru bankası" amac="turlar bitince en değerli toprağa ve bölgelere sahip olmak" />
+      <p className="mk-kural-giris">2–4 kişi; eksik koltuklara bot oturabilir. Her oyuncunun rengi ve şekli (●▲■◆) vardır. Oyun alanı: komşu 2 bölge, 4 bölge ya da bütün Türkiye; komşuluk gerçek il sınırlarıdır.</p>
       <Akis adimlar={[
-        { ikon: <Check size={18} />, ad: 'Yayıl', metin: 'Herkese aynı sayısal soru: en yakın 2, sonrakiler 1 bölge seçer (3+ kişide sonuncu seçemez).' },
-        { ikon: <Megaphone size={18} />, ad: 'Saldır', metin: 'Harita dolunca sırayla komşu düşman bölgesine saldır; ikiniz aynı soruyu cevaplarsınız.' },
-        { ikon: <Trophy size={18} />, ad: 'Hükmet', metin: 'Savaş turları bitince en değerli toprak kazanır.' },
+        { ikon: <Check size={18} />, ad: 'Yayıl', metin: 'Herkese aynı sayısal soru. En yakın en çok ili, sonuncu en azını seçer; büyük haritada her turda daha çok il dağıtılır.' },
+        { ikon: <Megaphone size={18} />, ad: 'Saldır / tahkim et', metin: 'Harita dolunca sıran gelince ya komşu düşman iline saldır ya da kendi sınır ilini güçlendir (+100).' },
+        { ikon: <Trophy size={18} />, ad: 'Hükmet', metin: 'Savaş turları bitince toprak değeri + bölge bonusu en yüksek olan kazanır.' },
       ]} />
+      <h3>Başkent ve değer</h3>
+      <ul>
+        <li>Herkes birbirinden en uzak illerden birinde <b>başkentle</b> başlar: 1000 puan, 3 can. Başkente kazanılan her saldırı 1 can götürür; can bitince sahibi elenir, bütün toprakları saldırana geçer.</li>
+        <li>Alınan il 200 puandır; nüfusu 1,5 milyonu aşan <b>büyükşehirler ★</b> 300. Fethedilen, savunulan ya da tahkim edilen ilin değeri 100 artar (en çok 500).</li>
+        <li><b>Bölge bonusu:</b> oyun alanındaki bir coğrafi bölgenin bütün illeri sendeyse +300. Rakibin bölgesini bozmak için tek il almak yeter!</li>
+      </ul>
       <h3>Düello</h3>
       <ul>
-        <li>Yalnız saldıran bilirse bölge saldırana geçer. Yalnız savunan bilirse ya da ikisi de bilemezse saldırı püskürtülür.</li>
-        <li>İkisi de bilirse <b>sayısal eşitlik sorusu</b> gelir: yakın olan kazanır, eşit uzaklıkta savunan.</li>
+        <li>Saldıran ve savunan aynı çoktan seçmeli soruyu cevaplar. Yalnız saldıran bilirse il saldırana geçer; savunan bilirse ya da ikisi de bilemezse saldırı püskürtülür.</li>
+        <li>İkisi de bilirse <b>sayısal eşitlik sorusu</b>: yakın olan kazanır. Tahminler eşitse <b>kuşatma</b> karar verir: hedef ile komşu ili daha çok olan kazanır; o da eşitse savunan.</li>
+        <li><b>%50 jokeri:</b> maç boyunca bir kez, düelloda iki yanlış şıkkı sildirirsin. Kimse senin hangi şıkları gördüğünü bilmez.</li>
       </ul>
-      <h3>Kale ve değer</h3>
+      <h3>Süre</h3>
       <ul>
-        <li>Kale 1000 puandır ve 3 canı vardır. Kaleye kazanılan her saldırı 1 can götürür; can bitince sahibi elenir, bütün toprakları saldırana geçer.</li>
-        <li>Yayılmada alınan bölge 200 puandır. Fethedilen ya da başarıyla savunulan bölgenin değeri 100 artar (en çok 500).</li>
-        <li>Süre dolarsa: yayılmada cevap vermeyen sona düşer; seçim ve saldırıda rastgele geçerli bir bölge seçilir.</li>
+        <li>Yayılmada cevap vermeyen sona düşer; seçimde süre dolarsa toprağına en bitişik il alınır; saldırı sırasında rastgele bir komşu düşmana saldırılır.</li>
       </ul>
     </article>
   );
