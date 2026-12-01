@@ -3,7 +3,7 @@ import React, { useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, BarChart3, Crown, Handshake, Home, Layers, RotateCcw, Star, Trophy } from 'lucide-react';
 import { masa } from '../../services/masa/istemci';
-import { OYUN_ADI, type ElSonuc, type OdaGorunum, type OyuncuBilgi } from '../../services/masa/tipler';
+import { OYUN_ADI, type ElSonuc, type OyunTur, type OdaGorunum, type OyuncuBilgi } from '../../services/masa/tipler';
 import { azHareket, sesCal, titret } from './ortak';
 import { Avatar, Konfeti, SkorTablo, birim, cezaBilgi, puanYaz, sadeAd, useSayac } from './kabukOrtak';
 
@@ -59,12 +59,21 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tahta = oda.tur === 'go' || oda.tur === 'cizgi' || oda.tur === 'xox';
-  const baslik = tahta && hal !== 'notr' ? (hal === 'kazandi' ? 'Eli kazandın!' : `${ad(bitiren)} kazandı`) : hal === 'kazandi'
+  // Elini bitirerek kazanılan oyunlar (okey türleri, remi, kastet, domino); öbürlerinde (Batak, Pişti, Tavla…) eli kazanan yazılır
+  const bitirmeli = (['yedili', 'takim', 'yuzbir', 'duz', 'remi', 'kastet', 'domino'] as OyunTur[]).includes(oda.tur);
+  const kalanVar = bitirmeli || uno;
+  const takimKazandi = !!sonuc.kazananTakim && sonuc.kazananlar.length > 1;
+  const kazananlarAd = sonuc.kazananlar.filter((id) => id !== oda.ben).map(ad).join(' ve ');
+  const baslik = !tahta && !uno && !bitirmeli && hal !== 'notr'
+    ? (hal === 'kazandi' ? (takimKazandi ? 'Takımın kazandı!' : sonuc.kazananlar.length > 1 ? 'Eli paylaştın!' : 'Eli kazandın!') : takimKazandi ? `${kazananlarAd} kazandı` : `${sonuc.kazananlar.map(ad).join(' ve ')} eli kazandı`)
+    : tahta && hal !== 'notr' ? (hal === 'kazandi' ? 'Eli kazandın!' : `${ad(bitiren)} kazandı`) : hal === 'kazandi'
     ? (takim && bitiren !== oda.ben ? 'Takımın kazandı!' : uno ? (unoCok ? 'Takımın kazandı!' : benim?.kalan === 0 ? 'Kartlarını bitirdin!' : 'Eli kazandın!') : 'Elini bitirdin!')
     : hal === 'kaybetti'
       ? (takim ? `${sonuc.kazananTakim || ''} takımı kazandı` : uno && unoCok ? `${sonuc.kazananlar.map(ad).join(' ve ')} kazandı` : uno && unoBitiren?.kalan ? `${ad(bitiren)} eli kazandı` : `${ad(bitiren)} ${uno ? 'kartlarını' : 'elini'} bitirdi`)
       : sonuc.neden === 'berabere' ? 'Berabere' : 'Deste bitti';
-  const altMetin = tahta ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : hal === 'kazandi' ? (benim?.aciklama || '') : 'Tahta doldu, dizi çıkmadı: bu elin kazananı yok.')
+  const altMetin = !tahta && !uno && !bitirmeli && hal !== 'notr'
+    ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : benim?.aciklama ? `${benim.aciklama}.` : '')
+    : tahta ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : hal === 'kazandi' ? (benim?.aciklama || '') : 'Tahta doldu, dizi çıkmadı: bu elin kazananı yok.')
     : hal === 'kazandi'
     ? (takim && bitiren !== oda.ben ? `${ad(bitiren)} elini bitirdi; kalan taşların sayılmadı.` : uno ? 'Rakiplerin elindeki kartların puanı senin.' : 'Rakiplerin kalan taşları eksi yazıldı.')
     : hal === 'kaybetti'
@@ -91,13 +100,13 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
           </div>
           <h2>{baslik}</h2>
           {hal === 'kazandi' && <p className="mk-sonuc-puan">{puanYaz(sayac)} <small>puan</small></p>}
-          {hal === 'notr' && benim && !tahta && <p className="mk-sonuc-puan is-notr">{puanYaz(sayac)} <small>puan · {benim.kalan} {birim(oda.tur)} kaldı</small></p>}
+          {hal === 'notr' && benim && !tahta && kalanVar && <p className="mk-sonuc-puan is-notr">{puanYaz(sayac)} <small>puan · {benim.kalan} {birim(oda.tur)} kaldı</small></p>}
           <p className="mk-sonuc-alt">{altMetin}</p>
         </div>
 
         <div className="mk-sonuc-govde">
           <table className="mk-el-tablo">
-            <thead><tr><th scope="col">Oyuncu</th><th scope="col">Kalan</th><th scope="col">El puanı</th><th scope="col">Toplam</th></tr></thead>
+            <thead><tr><th scope="col">Oyuncu</th>{kalanVar && <th scope="col">Kalan</th>}<th scope="col">El puanı</th><th scope="col">Toplam</th></tr></thead>
             <tbody>
               {sirali.map((s) => {
                 const o = oda.oyuncular.find((x) => x.id === s.id);
@@ -112,7 +121,7 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
                         </span>
                       </span>
                     </th>
-                    <td>{s.kalan} <small>{birim(oda.tur)}</small></td>
+                    {kalanVar && <td>{s.kalan} <small>{birim(oda.tur)}</small></td>}
                     <td className={s.puan < 0 ? 'is-eksi' : s.puan > 0 ? 'is-arti' : ''}><b>{puanYaz(s.puan)}</b></td>
                     <td>{puanYaz(oda.skor[s.id] || 0)}</td>
                   </tr>
