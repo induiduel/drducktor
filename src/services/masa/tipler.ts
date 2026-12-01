@@ -553,7 +553,7 @@ export interface CizbilGorunum {
 }
 
 /* ---- Bilgi Düellosu ---- */
-export type BilgiHamle = { t: 'cevap'; i?: number; n?: number } | { t: 'sureBitti' };
+export type BilgiHamle = { t: 'cevap'; i?: number; n?: number } | { t: 'joker'; j: 'yari' | 'cift' } | { t: 'sureBitti' };
 export interface BilgiGorunum {
   tur: 'bilgi';
   asama: 'soru' | 'acik' | 'bitti';
@@ -572,6 +572,15 @@ export interface BilgiGorunum {
   kazanc: Record<string, number> | null;
   puan: Record<string, number>;
   oyuncular: string[];
+  /** Üst üste doğru sayısı (seri bonusu) */
+  seri: Record<string, number>;
+  /** Son soru: çift puan */
+  final: boolean;
+  /** Bakanın %50 ile sildiği şıklar ve kalan jokerleri */
+  silinen: number[];
+  jokerler: ('yari' | 'cift')[];
+  /** ×2 açanlar (başkalarınınki cevaplar açılınca görünür) */
+  cift: string[];
 }
 
 /* ---- Harita Hâkimi (Türkiye) ---- */

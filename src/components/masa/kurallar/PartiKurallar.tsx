@@ -80,7 +80,14 @@ export function BilgiKurallar() {
       <ul>
         <li>Çoktan seçmeli doğru cevap: <b>100</b> + hızlı cevaba en çok <b>50</b>.</li>
         <li>Her 5. soru <b>sayısaldır</b>: en yakın tahmin <b>100</b> (tam isabet <b>+50</b>), ikinci en yakın <b>50</b> (3+ oyuncuda). Eşit uzaklıkta önce cevaplayan öndedir.</li>
+        <li><b>Seri:</b> üst üste doğru bildikçe her soruda fazladan <b>+20, +40, +60</b> (en çok). Bir yanlış seriyi sıfırlar.</li>
+        <li><b>Büyük final:</b> son soru <b>çift puandır</b>.</li>
         <li>Sorular bitince en çok puanı alan kazanır.</li>
+      </ul>
+      <h3>Jokerler (maç başına birer)</h3>
+      <ul>
+        <li><b>%50:</b> iki yanlış şık silinir (yalnız çoktan seçmelide; senin ekranında).</li>
+        <li><b>×2:</b> cevaplamadan önce aç; bu sorunun kazancı ikiye katlanır (finalde ×4!). Kimin ×2 açtığı cevaplar açılınca görünür.</li>
       </ul>
       <h3>Kısayollar</h3>
       <ul><li>Klavyede <b>1–4</b> ya da <b>A–D</b> şık seçer. “Şıkkı onaylayarak gönder” ayarı açıksa önce seçer, sonra <b>Enter</b> ile gönderirsin.</li></ul>

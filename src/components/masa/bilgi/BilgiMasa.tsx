@@ -4,7 +4,7 @@
  * Kurallar motor/bilgi.ts. Erişilebilirlik: şıklar radyo grubu, süre ve sonuç aria-live.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Send, X } from 'lucide-react';
+import { Check, Divide, Flame, Send, Sparkles, X } from 'lucide-react';
 import type { BilgiGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
@@ -53,7 +53,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BilgiGorunum }) {
   }), [oda.ben]);
   useEffect(() => { if (ayar.tikirti && !acik && !cevapladim && sn > 0 && sn <= 3) sesCal('sira'); }, [sn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const gonder = (i: number) => { if (acik || cevapladim || !oyuncu) return; masa.hamle({ t: 'cevap', i }); titret(10); };
+  const silinen = new Set(g.silinen);
+  const gonder = (i: number) => { if (acik || cevapladim || !oyuncu || silinen.has(i)) return; masa.hamle({ t: 'cevap', i }); titret(10); };
   const sik = (i: number) => { if (ayar.onayla) setSecim(i); else gonder(i); };
 
   // Klavye: 1–4 / A–D şık seçer (onay kipinde Enter gönderir)
@@ -74,7 +75,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BilgiGorunum }) {
   return (
     <div className="bd">
       <header className="bd-ust">
-        <span className="bd-no">Soru {g.no}/{g.soruSayisi}</span>
+        <span className={`bd-no${g.final ? ' is-final' : ''}`}>{g.final ? <><Sparkles size={14} aria-hidden="true" /> Büyük final · ×2</> : `Soru ${g.no}/${g.soruSayisi}`}</span>
         <span className="bd-kat">{g.kategori}{g.tip === 'n' && ' · sayısal'}</span>
         <span className={`bd-sn${!acik && sn <= 5 ? ' is-az' : ''}`} role="timer" aria-label={`${sn} saniye`}>{acik ? '' : sn}</span>
       </header>
@@ -88,11 +89,12 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BilgiGorunum }) {
               const dogru = acik && g.dogru === i;
               const benimki = g.benim?.i === i;
               const secenler = acik && g.cevaplar ? Object.entries(g.cevaplar).filter(([, c]) => c.i === i).map(([o]) => o) : [];
+              const silik = silinen.has(i) && !dogru;
               return (
-                <button key={i} type="button" role="radio" aria-checked={benimki || secim === i} disabled={acik || cevapladim || !oyuncu}
-                  className={`bd-sik${dogru ? ' is-dogru' : ''}${acik && benimki && !dogru ? ' is-yanlis' : ''}${!acik && (benimki || secim === i) ? ' is-secili' : ''}`}
-                  onClick={() => sik(i)}>
-                  <i className="bd-harf">{HARF[i]}</i><span>{s}</span>
+                <button key={i} type="button" role="radio" aria-checked={benimki || secim === i} disabled={acik || cevapladim || !oyuncu || silik}
+                  className={`bd-sik${dogru ? ' is-dogru' : ''}${acik && benimki && !dogru ? ' is-yanlis' : ''}${!acik && (benimki || secim === i) ? ' is-secili' : ''}${silik ? ' is-silik' : ''}`}
+                  onClick={() => sik(i)} aria-label={silik ? `${HARF[i]}: %50 ile silindi` : undefined}>
+                  <i className="bd-harf">{HARF[i]}</i><span>{silik && !acik ? '—' : s}</span>
                   {dogru && <Check size={20} aria-label="doğru" />}{acik && benimki && !dogru && <X size={20} aria-label="yanlış" />}
                   {secenler.length > 0 && <span className="bd-secenler">{secenler.map((o) => <Avatar key={o} ad={oy[o]?.ad || '?'} id={o} bot={oy[o]?.bot} boy={22} />)}</span>}
                 </button>
@@ -102,6 +104,13 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BilgiGorunum }) {
         ) : (
           <SayiCevap g={g} sayi={sayi} setSayi={setSayi} kilit={acik || cevapladim || !oyuncu} ad={ad} />
         )}
+        {!acik && !cevapladim && oyuncu && g.jokerler.length > 0 && (
+          <div className="bd-jokerler" aria-label="Jokerler (maç başına birer)">
+            {g.tip === 'c' && g.jokerler.includes('yari') && <button type="button" className="bd-joker" onClick={() => masa.hamle({ t: 'joker', j: 'yari' })} title="İki yanlış şık silinir"><Divide size={16} /> %50</button>}
+            {g.jokerler.includes('cift') && !g.cift.includes(oda.ben) && <button type="button" className="bd-joker is-cift" onClick={() => masa.hamle({ t: 'joker', j: 'cift' })} title="Bu sorunun kazancı ikiye katlanır">×2</button>}
+          </div>
+        )}
+        {!acik && g.cift.includes(oda.ben) && <p className="bd-cift-not">×2 açık: bu soruda kazancın ikiye katlanır{g.final ? ' (finalle ×4)' : ''}.</p>}
         {ayar.onayla && g.tip === 'c' && !acik && !cevapladim && oyuncu && (
           <button type="button" className="mk-dugme is-ana is-buyuk bd-gonder" disabled={secim === null} onClick={() => secim !== null && gonder(secim)}><Send size={18} /> Gönder</button>
         )}
@@ -115,6 +124,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BilgiGorunum }) {
         {sirali.map((o, i) => (
           <li key={o} className={`${o === oda.ben ? 'is-ben' : ''}${g.cevapladi.includes(o) && !acik ? ' is-cevapladi' : ''}`}>
             <i>{i + 1}</i><Avatar ad={oy[o]?.ad || '?'} id={o} bot={oy[o]?.bot} boy={26} /><span className="bd-ad">{ad(o)}</span>
+            {(g.seri[o] || 0) >= 2 && <span className="bd-seri" title={`${g.seri[o]} soru üst üste doğru`}><Flame size={13} aria-hidden="true" />{g.seri[o]}</span>}
+            {acik && g.cift.includes(o) && <span className="bd-cift" title="×2 jokeri">×2</span>}
             {acik && g.kazanc?.[o] ? <em>+{g.kazanc[o]}</em> : !acik && g.cevapladi.includes(o) ? <Check size={14} aria-label="cevapladı" /> : null}
             <b>{g.puan[o] || 0}</b>
           </li>

@@ -88,4 +88,47 @@ t('soru sayısı dolunca el biter; açıklama "x/10 doğru"', () => {
   assert.match(s.satirlar.find((x) => x.id === 'b')!.aciklama!, /\/10 doğru/);
   assert.deepEqual(JSON.parse(JSON.stringify(d)), d);
 });
+t('seri: üst üste doğruya +20, +40; yanlış sıfırlar', () => {
+  let d = yeni({ bilgiSoru: 10 });
+  const z0 = d.basZ;
+  const coz = (dogruMu: Record<string, boolean>) => {
+    if (d.tip !== 'c') { d.tip = 'c'; d.soru = 0; }
+    const dg = COKTAN[d.soru].d;
+    for (const o of O) d = uy(d, o, { t: 'cevap', i: dogruMu[o] ? dg : (dg + 1) % 4 }, d.bitis);
+    const k = { ...d.kazanc };
+    d = uy(d, 'a', { t: 'sureBitti' }, d.bitis + 1);
+    return k;
+  };
+  void z0;
+  assert.equal(coz({ a: true, b: true, c: false }).a, 100);
+  assert.equal(coz({ a: true, b: false, c: false }).a, 120);
+  assert.equal(coz({ a: true, b: true, c: false }).a, 140);
+  assert.equal(d.seri!.b, 1);
+  assert.equal(d.seri!.c, 0);
+});
+t('jokerler: %50 iki yanlışı siler (yalnız sahibine), ×2 kazancı katlar; ikisi de birer kez', () => {
+  let d = yeni();
+  if (d.tip !== 'c') { d.tip = 'c'; d.soru = 0; }
+  d = uy(d, 'a', { t: 'joker', j: 'yari' }, d.basZ);
+  const g = bilgiMotor.gorunum(d, 'a') as BilgiGorunum;
+  assert.equal(g.silinen.length, 2); assert.ok(!g.silinen.includes(COKTAN[d.soru].d));
+  assert.deepEqual((bilgiMotor.gorunum(d, 'b') as BilgiGorunum).silinen, []);
+  assert.throws(() => uy(d, 'a', { t: 'cevap', i: g.silinen[0] }, d.basZ));
+  assert.throws(() => uy(d, 'a', { t: 'joker', j: 'yari' }, d.basZ));
+  d = uy(d, 'b', { t: 'joker', j: 'cift' }, d.basZ);
+  assert.deepEqual((bilgiMotor.gorunum(d, 'a') as BilgiGorunum).cift, [], '×2 açanlar cevaplar açılana dek gizli');
+  const dg = COKTAN[d.soru].d;
+  for (const o of O) d = uy(d, o, { t: 'cevap', i: dg }, d.bitis);
+  assert.equal(d.kazanc.b, d.kazanc.a * 2);
+  assert.deepEqual((bilgiMotor.gorunum(d, 'a') as BilgiGorunum).cift, ['b']);
+  assert.deepEqual((bilgiMotor.gorunum(d, 'b') as BilgiGorunum).jokerler, ['yari']);
+});
+t('büyük final: son soru çift puan', () => {
+  let d = yeni({ bilgiSoru: 10 });
+  d.no = 9; d.tip = 'c'; d.soru = 0;
+  assert.equal((bilgiMotor.gorunum(d, 'a') as BilgiGorunum).final, true);
+  const dg = COKTAN[0].d;
+  for (const o of O) d = uy(d, o, { t: 'cevap', i: dg }, d.bitis);
+  assert.equal(d.kazanc.a, 200);
+});
 console.log(`${n} sınama geçti.`);

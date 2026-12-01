@@ -48,3 +48,14 @@
 .bd :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
 @media (max-width: 520px) { .bd-siklar { grid-template-columns: 1fr; } .bd-sik { min-height: 54px; } }
 @media (prefers-reduced-motion: reduce) { .bd * { transition: none !important; } }
+
+/* Jokerler, seri, büyük final */
+.bd-no.is-final { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: linear-gradient(90deg, #f0b429, #ff8fab); color: #2b1600; font-weight: 900; }
+.bd-jokerler { display: flex; gap: 8px; flex-wrap: wrap; }
+.bd-joker { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border: 2px dashed currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
+.bd-joker:hover, .bd-joker:focus-visible { background: rgba(240, 180, 41, .18); }
+.bd-joker.is-cift { color: #c2410c; }
+.bd-cift-not { margin: 0; font-weight: 700; color: #c2410c; }
+.bd-sik.is-silik { opacity: .35; text-decoration: line-through; }
+.bd-seri { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #c2410c; font-size: .75rem; font-weight: 800; }
+.bd-cift { padding: 1px 6px; border-radius: 999px; background: #c2410c; color: #fff; font-size: .72rem; font-weight: 900; }

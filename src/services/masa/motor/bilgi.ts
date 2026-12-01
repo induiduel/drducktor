@@ -3,6 +3,10 @@
  * Her soruyu herkes AYNI ANDA cevaplar; cevaplar süre bitene ya da herkes cevaplayana dek gizlidir, sonra açılır.
  *  - Çoktan seçmeli: doğruya 100 + hıza göre en çok 50.
  *  - Sayısal (her 5. soru): en yakın 100 (tam isabet +50), ikinci 50.
+ *  - Seri: üst üste doğru bilen her soruda +20 fazladan alır (2. doğruda +20, 3.'de +40, en çok +60); yanlış seriyi sıfırlar.
+ *  - Jokerler (maç başına birer): %50 (iki yanlış şık silinir, yalnız çoktan seçmelide) ve ×2 (bu sorunun kazancı ikiye katlanır;
+ *    cevaptan önce açılır). Kim ×2 açtı, cevaplar açılınca görünür.
+ *  - Büyük final: son soru çift puandır (×2 jokeriyle ×4).
  * Soru bankası motor/sorular.ts; ortak seçim/bot mantığı motor/soruOrtak.ts (Harita Hâkimi de kullanır).
  */
 import type { BilgiGorunum, BilgiHamle, ElSonuc, Motor, Olay, Rng } from '../tipler';
@@ -32,6 +36,13 @@ export interface BilgiDurum {
   puan: Record<string, number>;
   dogruSayisi: Record<string, number>;
   kullanilan: number[];
+  /** Üst üste doğru sayısı */
+  seri?: Record<string, number>;
+  /** Kullanılmış jokerler */
+  jokerKullandi?: Record<string, ('yari' | 'cift')[]>;
+  /** Bu sorudaki joker etkileri: %50 ile silinen şıklar, ×2 açanlar */
+  silinen?: Record<string, number[]>;
+  cift?: string[];
   sonuc: ElSonuc | null;
 }
 
@@ -50,10 +61,14 @@ function soruAc(d: BilgiDurum, simdi: number, rng: Rng) {
   d.soru = soruSec(d.tip, rng, d.kullanilan, d.kategoriler, zorlukAraligi(d));
   d.kullanilan.push(kullanimNo(d.tip, d.soru));
   d.asama = 'soru'; d.cevaplar = {}; d.kazanc = {}; d.basZ = simdi; d.bitis = simdi + d.sure;
+  d.silinen = {}; d.cift = [];
 }
+const finalMi = (d: BilgiDurum) => d.no === d.soruSayisi - 1;
+const SERI_ADIM = 20, SERI_TAVAN = 60;
 
 function ac(d: BilgiDurum, simdi: number): Olay[] {
   d.kazanc = {};
+  const bilen = new Set<string>();
   if (d.tip === 'c') {
     const s = COKTAN[d.soru];
     for (const [o, c] of Object.entries(d.cevaplar)) {
@@ -61,12 +76,21 @@ function ac(d: BilgiDurum, simdi: number): Olay[] {
       const kalan = Math.max(0, Math.min(1, (d.bitis - c.z) / d.sure));
       d.kazanc[o] = 100 + Math.round(50 * kalan);
       d.dogruSayisi[o] = (d.dogruSayisi[o] || 0) + 1;
+      bilen.add(o);
     }
   } else {
     const s = SAYISAL[d.soru];
     const sira = yakinlikSirasi(s.n, Object.entries(d.cevaplar).filter(([, c]) => typeof c.n === 'number').map(([o, c]) => ({ o, n: c.n!, z: c.z })));
-    if (sira[0]) { d.kazanc[sira[0].o] = 100 + (sira[0].n === s.n ? 50 : 0); d.dogruSayisi[sira[0].o] = (d.dogruSayisi[sira[0].o] || 0) + 1; }
+    if (sira[0]) { d.kazanc[sira[0].o] = 100 + (sira[0].n === s.n ? 50 : 0); d.dogruSayisi[sira[0].o] = (d.dogruSayisi[sira[0].o] || 0) + 1; bilen.add(sira[0].o); }
     if (sira[1] && d.oyuncular.length > 2) d.kazanc[sira[1].o] = 50;
+  }
+  // Seri, ×2 jokeri ve büyük final çarpanı
+  const seri = (d.seri ||= {});
+  for (const o of d.oyuncular) {
+    seri[o] = bilen.has(o) ? (seri[o] || 0) + 1 : 0;
+    if (!d.kazanc[o]) continue;
+    if (seri[o] >= 2) d.kazanc[o] += Math.min(SERI_TAVAN, SERI_ADIM * (seri[o] - 1));
+    d.kazanc[o] *= (d.cift?.includes(o) ? 2 : 1) * (finalMi(d) ? 2 : 1);
   }
   for (const [o, k] of Object.entries(d.kazanc)) d.puan[o] = (d.puan[o] || 0) + k;
   d.asama = 'acik'; d.bitis = simdi + ACIK_SURE;
@@ -127,6 +151,22 @@ export const bilgiMotor: Motor = {
       if (simdi < d.bitis - 250) return { hata: 'Süre bitmedi.' };
       return { durum: d, olaylar: d.asama === 'soru' ? ac(d, simdi) : ilerle(d, simdi, rng) };
     }
+    if (h.t === 'joker') {
+      if (d.asama !== 'soru' || !d.oyuncular.includes(oyuncu)) return { hata: 'Joker yalnız soru sürerken kullanılır.' };
+      if (d.cevaplar[oyuncu]) return { hata: 'Cevabını verdin; jokeri cevaptan önce kullan.' };
+      const j = h.j === 'yari' ? 'yari' : h.j === 'cift' ? 'cift' : null;
+      if (!j) return { hata: 'Bilinmeyen joker.' };
+      const kul = ((d.jokerKullandi ||= {})[oyuncu] ||= []);
+      if (kul.includes(j)) return { hata: 'Bu jokeri kullandın.' };
+      if (j === 'yari') {
+        if (d.tip !== 'c') return { hata: '%50 yalnız çoktan seçmeli soruda kullanılır.' };
+        const yanlis = [0, 1, 2, 3].filter((i) => i !== COKTAN[d.soru].d);
+        const kalan = Math.floor(rng() * 3);
+        (d.silinen ||= {})[oyuncu] = yanlis.filter((_, k) => k !== kalan);
+      } else (d.cift ||= []).push(oyuncu);
+      kul.push(j);
+      return { durum: d, olaylar: [{ t: 'joker', o: oyuncu, kime: oyuncu, j }] };
+    }
     if (h.t !== 'cevap') return { hata: 'Bilinmeyen hamle.' };
     if (d.asama !== 'soru') return { hata: 'Cevaplar açıklandı; sonraki soruyu bekle.' };
     if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler cevap veremez.' };
@@ -134,7 +174,7 @@ export const bilgiMotor: Motor = {
     if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
     if (d.tip === 'c') {
       const i = Number(h.i);
-      if (![0, 1, 2, 3].includes(i)) return { hata: 'Bir şık seç.' };
+      if (![0, 1, 2, 3].includes(i) || d.silinen?.[oyuncu]?.includes(i)) return { hata: 'Bir şık seç.' };
       d.cevaplar[oyuncu] = { i, z: simdi };
     } else {
       const n = Number(h.n);
@@ -164,14 +204,32 @@ export const bilgiMotor: Motor = {
       cevaplar: acik ? Object.fromEntries(Object.entries(d.cevaplar).map(([o, x]) => [o, { i: x.i, n: x.n }])) : null,
       kazanc: acik ? d.kazanc : null,
       puan: d.puan, oyuncular: d.oyuncular,
+      seri: d.seri || {},
+      final: finalMi(d),
+      silinen: bakan ? d.silinen?.[bakan] || [] : [],
+      jokerler: bakan && d.oyuncular.includes(bakan) ? (['yari', 'cift'] as const).filter((j) => !d.jokerKullandi?.[bakan]?.includes(j)) : [],
+      // ×2 açanlar: kendin her an, başkaları cevaplar açılınca
+      cift: acik ? d.cift || [] : bakan && d.cift?.includes(bakan) ? [bakan] : [],
     };
   },
 
   botHamle(durum, bot, rng) {
     const d = durum as BilgiDurum;
     if (d.asama !== 'soru' || d.cevaplar[bot] || !d.oyuncular.includes(bot)) return null;
+    const kul = d.jokerKullandi?.[bot] || [];
+    // Jokerler: kolay soruda (ya da finalde) ×2, zor soruda %50
+    if (d.tip === 'c' && Date.now() > d.basZ + 800) {
+      const z = COKTAN[d.soru].z;
+      if (!kul.includes('cift') && !d.cift?.includes(bot) && (finalMi(d) || (z === 1 && d.no >= d.soruSayisi / 3))) return { t: 'joker', j: 'cift' };
+      if (!kul.includes('yari') && !d.silinen?.[bot] && z === 3) return { t: 'joker', j: 'yari' };
+    }
     if (Date.now() < d.basZ + dusunme(d, bot)) return null; // düşünüyor (botZamani yeniden uyandırır)
-    if (d.tip === 'c') { const s = COKTAN[d.soru]; return { t: 'cevap', i: botCoktan(s.d, s.z, d.botGuc, rng) }; }
+    if (d.tip === 'c') {
+      const s = COKTAN[d.soru], sil = d.silinen?.[bot] || [];
+      let i = botCoktan(s.d, s.z, d.botGuc, rng);
+      if (sil.includes(i)) i = rng() < 0.5 ? s.d : [0, 1, 2, 3].find((x) => x !== s.d && !sil.includes(x))!;
+      return { t: 'cevap', i };
+    }
     return { t: 'cevap', n: botSayi(SAYISAL[d.soru].n, d.botGuc, rng) };
   },
   botZamani(durum) {
