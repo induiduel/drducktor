@@ -111,10 +111,13 @@ function synsetler(xml) {
   const out = [];
   for (const s of xml.split('<SYNSET>').slice(1)) {
     const id = s.match(/<ID>([^<]+)/)?.[1];
-    const lit = [...s.matchAll(/<LITERAL>([^<]+)/g)].map((x) => normal(x[1])).filter((w) => gecerli(w));
+    const litHam = [...s.matchAll(/<LITERAL>([^<]+)<SENSE>(\d+)/g)].map((x) => ({ w: normal(x[1]), anlam: Number(x[2]) })).filter((x) => gecerli(x.w));
+    const lit = litHam.map((x) => x.w);
+    // Ana anlamlar: kelimenin bu synset'teki anlam sırası 1–2 (konu listesine yalnız bunlar girer: "kuru" 9. anlamıyla yemek değildir)
+    const ana = litHam.filter((x) => x.anlam <= 2).map((x) => x.w);
     const pos = s.match(/<POS>(.)<\/POS>/)?.[1];
     const sr = [...s.matchAll(/<SR>([^<]+)<TYPE>([A-Z_]+)<\/TYPE>/g)].map((x) => ({ id: x[1], t: x[2] }));
-    if (id) out.push({ id, lit, pos, sr });
+    if (id) out.push({ id, lit, ana, pos, sr });
   }
   return out;
 }
@@ -143,7 +146,7 @@ function wordnet() {
       gor.add(id);
       const s = byId.get(id);
       if (!s) continue;
-      for (const w of s.lit) ekle(madde(w), 'konuWn', konu);
+      for (const w of s.ana) ekle(madde(w), 'konuWn', konu);
       for (const r of s.sr) if (r.t === 'HYPONYM' || r.t === 'INSTANCE_HYPONYM') yigin.push(r.id);
     }
   }
@@ -233,7 +236,8 @@ async function vikisozluk() {
     }
     if (dil) ekle(m, 'dil', dil);
     for (const s of d.senses ?? []) {
-      for (const t of s.tags ?? []) if (ETIKET[t]) ekle(m, 'usl', ETIKET[t]);
+      for (const t of [...(s.tags ?? []), ...(s.raw_tags ?? [])]) if (ETIKET[t]) ekle(m, 'usl', ETIKET[t]);
+      for (const c of s.categories ?? []) { const ad = String(c?.name ?? c); if (/vulgar|swear|offensive|derogatory|ethnic slur|sexual slang/i.test(ad)) ekle(m, 'usl', /derogatory|offensive|slur/i.test(ad) ? 'hakaret' : 'kaba'); }
       for (const t of [...(s.topics ?? []), ...(s.categories ?? []).map((c) => c.name ?? c)]) {
         if (typeof t !== 'string' || /^(Turkish (terms|lemmas|nouns|verbs|adjectives|adverbs|words)|Pages|Requests|Entries|Terms with)/.test(t)) continue;
         for (const [re, kat] of KONU) if (re.test(t)) { ekle(m, 'kat', kat); break; }
@@ -332,7 +336,8 @@ function konular() {
   for (const m of M.values()) {
     if (m.bicim === 'çekimli') { delete m.konuWn; continue; }
     const k = new Set(m.konuWn ?? []);
-    for (const a of m.alan ?? []) for (const x of alanKonu.get(a) ?? []) k.add(x);
+    // Terim alanı (TDK/Vikisözlük) kelimenin hangi anlamına ait belli değil: yalnız WordNet'te başka konuya bağlı olmayan kelimelere uygulanır
+    if (!m.konuWn?.size) for (const a of m.alan ?? []) for (const x of alanKonu.get(a) ?? []) k.add(x);
     for (const [ad, t] of Object.entries(KONULAR)) if (t.usl?.some((u) => m.usl?.has(u))) k.add(ad);
     delete m.konuWn;
     if (k.size) m.konu = k;
@@ -362,7 +367,11 @@ function yaz() {
   fs.writeFileSync(path.join(KOK, '..', 'public', 'sozluk-oyun.txt'), parca.join('\n'));
   // Konu listeleri (tek kelimelik, çekimsiz): sunucu konu modunda denetim ve botlar için yükler
   const konu = Object.fromEntries(Object.keys(KONULAR).map((k) => [k, [] ]));
-  for (const m of sirala) if (m.konu && TEK.test(m.k) && m.k.length >= 3) for (const k of m.konu) konu[k].push(m.k);
+  // Oyun için: argo dışındaki konularda yalnız isimler ve güncel kelimeler (fiil, sıfat ve eskimiş kelime konu oyununda tuhaf durur)
+  // Küfür ve hakaret kökleri (etiketsiz kalanlar için ek süzgeç): oyunda botlar da söyleyebildiği için konu listelerine girmez
+  const KUFUR = /^(am|amcık|göt|götveren|götlek|tavukgötü|sik(mek|tir|ik|indirik|iş|ici)[a-zçğıöşü]*|yarr?ak[a-zçğıöşü]*|dalyarak|taşak[a-zçğıöşü]*|orospu[a-zçğıöşü]*|ibne[a-zçğıöşü]*|lubunya|kaltak[a-zçğıöşü]*|pezevenk[a-zçğıöşü]*|gavat[a-zçğıöşü]*|kahpe[a-zçğıöşü]*|piç[a-zçğıöşü]*|sıç(mak|tı|an|ıp)[a-zçğıöşü]*|mıhsıçtı|fuck[a-zçğıöşü]*|puşt[a-zçğıöşü]*)$/;
+  const oyunaUygun = (m, k) => !KUFUR.test(m.k) && !m.usl?.has('kaba') && !m.usl?.has('hakaret') && !(m.dil?.has('İngilizce') && !m.kay?.has('tdk')) && (k === 'argo' || ((!m.tur?.size || m.tur.has('isim')) && !m.usl?.has('eskimiş') && !/(mak|mek)$/.test(m.k)));
+  for (const m of sirala) if (m.konu && TEK.test(m.k) && m.k.length >= 3) for (const k of m.konu) if (oyunaUygun(m, k)) konu[k].push(m.k);
   fs.writeFileSync(path.join(KOK, '..', 'public', 'sozluk-konu.json'), JSON.stringify(konu));
   log('Konu listeleri:', Object.entries(konu).map(([k, l]) => `${k} ${l.length}`).join(' · '));
   const say = (f) => { const c = {}; for (const m of M.values()) for (const v of m[f] ?? []) c[v] = (c[v] ?? 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 15); };
