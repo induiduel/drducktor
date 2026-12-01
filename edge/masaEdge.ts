@@ -16,10 +16,11 @@ import { konuKur, ogrenilenEkle, ogrenilirMi, sozlukKur } from '../src/services/
 // Kelime oyunlarının büyük sözlüğü: pakete sığmadığı için siteden indirilir (işçi başına bir kez); istekler bunu bekler
 const SITE = 'https://induiduel.github.io/drducktor';
 const indir = (ad: string) => fetch(`${SITE}/${ad}`).then((r) => { if (!r.ok) throw new Error(`${ad}: HTTP ${r.status}`); return r.text(); });
+const uyar = (e: any) => console.warn('[Sözlük] indirilemedi:', e?.message);
 export const sozlukHazir: Promise<unknown> = Promise.all([
-  indir('sozluk-oyun.txt').then((t) => sozlukKur(t)),
-  indir('sozluk-konu.json').then((t) => konuKur(JSON.parse(t))),
-]).catch((e) => console.warn('[Sözlük] indirilemedi, yalnız temel liste kullanılacak:', e?.message));
+  indir('sozluk-oyun.txt').then((t) => sozlukKur(t)).catch(uyar),
+  indir('sozluk-konu.json').then((t) => konuKur(JSON.parse(t))).catch(uyar),
+]);
 // Oyuncuların onayladığı kelimeler (işçi başlarken bir kez okunur)
 sql<{ kelime: string; kabul: number; red: number }>`select kelime, count(*) filter (where kabul)::int as kabul, count(*) filter (where not kabul)::int as red from kelime_oy group by kelime having count(*) filter (where kabul) >= 3`
   .then((r) => ogrenilenEkle(r.filter((x) => ogrenilirMi(x.kabul, x.red)).map((x) => x.kelime)))
