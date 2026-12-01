@@ -159,7 +159,7 @@ export function IsimKurallar() {
         { ikon: <Trophy size={18} />, ad: 'Puan', metin: 'Tek geçerli 20, farklı 10, aynı 5, geçersiz 0.' },
       ]} />
       <ul>
-        <li>Bütün kutuları dolduran <b>Bitti!</b> diyebilir: herkese 10 saniye kalır.</li>
+        <li>Bütün kutuları dolduran <b>Bitti!</b> diyebilir: herkese 10 saniye kalır. Risklidir: diyenin bütün cevapları geçerliyse <b>+15</b>, biri bile geçersizse <b>−10</b>.</li>
         <li>Şehir (81 il; Antep, Urfa, Maraş, İzmit gibi yaygın adlar da) ve Ülke listeyle kendiliğinden denetlenir.</li>
         <li>Diğer kategorilerde, sahibi dışındaki oyuncuların yarısından çoğu itiraz ederse cevap geçersiz sayılır.</li>
         <li>Harfi tutmayan, boş ya da tek harflik cevap kendiliğinden geçersizdir. Büyük-küçük harf ve Türkçe harfler eşleştirmede sorun olmaz.</li>

@@ -5,6 +5,7 @@
  *  2) İtiraz (25 sn): bütün cevaplar açılır. Şehir (81 il) ve Ülke listeyle kendiliğinden denetlenir; diğerlerine
  *     oyuncular itiraz eder — sahibi dışındaki oyuncuların yarısından çoğu itiraz ederse cevap geçersiz.
  *  3) Puan (kategori başına): o kategoride tek geçerli cevap 20 · başkasıyla aynı olmayan 10 · aynı olan 5 · geçersiz/boş 0.
+ *  "Bitti!" riski: diyenin bütün cevapları geçerliyse +15, biri bile geçersizse −10.
  *  Tur sayısı dolunca el biter, en çok puan kazanır.
  */
 import type { ElSonuc, IsimGorunum, IsimHamle, Motor, Olay, Rng } from '../tipler';
@@ -17,6 +18,7 @@ export const ISIM_KATEGORI: Record<string, string> = {
 export const VARSAYILAN_KAT = ['isim', 'sehir', 'ulke', 'hayvan', 'bitki', 'esya'];
 const HARFLER = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ'.split('');
 const SURE = { yaz: 90_000, bitti: 10_000, itiraz: 25_000, goster: 7_000 };
+const BITTI_ODUL = 15, BITTI_CEZA = 10;
 
 const katlanmis = (s: unknown) => katla(String(s ?? '')).replace(/[^a-z0-9]/g, '');
 const IL_SET = new Set([...ILLER.map(katlanmis), ...Object.keys(IL_ES)]);
@@ -36,6 +38,8 @@ export interface IsimDurum {
   asama: 'yaz' | 'itiraz' | 'goster' | 'bitti';
   bitis: number;
   bittiDiyen: string | null;
+  /** Bu turdaki "Bitti!" riski sonucu */
+  bittiSonuc?: { o: string; puan: number } | null;
   cevaplar: Record<string, Record<string, string>>;
   itirazlar: Record<string, string[]>;
   tablo: IsimSatir[];
@@ -97,6 +101,13 @@ function puanla(d: IsimDurum): Olay[] {
     }
   }
   d.tablo = tablo;
+  d.bittiSonuc = null;
+  if (d.bittiDiyen) {
+    const o = d.bittiDiyen, temiz = d.kategoriler.every((k) => !gecersizMi(d, o, k));
+    const p = temiz ? BITTI_ODUL : -BITTI_CEZA;
+    d.puan[o] = (d.puan[o] || 0) + p;
+    d.bittiSonuc = { o, puan: p };
+  }
   return [{ t: 'puanlandi' }];
 }
 
@@ -196,6 +207,7 @@ export const isimsehirMotor: Motor = {
         return { kat: k, metin, oto: otoNeden(k, metin, d.harf), liste: listeDenetim(k, metin) === true, itiraz: d.itirazlar[`${o}|${k}`]?.length || 0, benItiraz: !!bakan && !!d.itirazlar[`${o}|${k}`]?.includes(bakan) };
       }) })) : null,
       tablo: d.asama === 'goster' || d.asama === 'bitti' ? d.tablo : null,
+      bittiSonuc: d.asama === 'goster' || d.asama === 'bitti' ? d.bittiSonuc || null : null,
       puan: d.puan,
     };
   },

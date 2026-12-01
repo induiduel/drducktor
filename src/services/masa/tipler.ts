@@ -658,6 +658,8 @@ export interface IsimGorunum {
   dolduran: string[];
   cevaplar: { o: string; satir: { kat: string; metin: string; oto: string | null; liste: boolean; itiraz: number; benItiraz: boolean }[] }[] | null;
   tablo: { o: string; kat: string; metin: string; gecerli: boolean; puan: number; neden?: string }[] | null;
+  /** "Bitti!" diyenin riski: +15 (hepsi geçerli) / −10 */
+  bittiSonuc: { o: string; puan: number } | null;
   puan: Record<string, number>;
 }
 

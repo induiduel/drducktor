@@ -41,3 +41,7 @@
 .is-toplam small { color: #4ade80; font-weight: 800; }
 .is-toplam b { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
 .is :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+
+.is-bitti-sonuc { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 12px; font-weight: 800; }
+.is-bitti-sonuc.is-iyi { background: #dcfce7; color: #166534; }
+.is-bitti-sonuc.is-kotu { background: #fee2e2; color: #991b1b; }

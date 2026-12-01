@@ -123,9 +123,14 @@ function Itiraz({ g, ben, ad }: { g: IsimGorunum; ben: string; ad: Record<string
 
 function Tablo({ g, ad, ben }: { g: IsimGorunum; ad: Record<string, string>; ben: string }) {
   const sirali = [...g.oyuncular].sort((a, b) => (g.puan[b] || 0) - (g.puan[a] || 0));
-  const tur = Object.fromEntries(g.oyuncular.map((o) => [o, g.tablo!.filter((x) => x.o === o).reduce((t, x) => t + x.puan, 0)]));
+  const tur = Object.fromEntries(g.oyuncular.map((o) => [o, g.tablo!.filter((x) => x.o === o).reduce((t, x) => t + x.puan, 0) + (g.bittiSonuc?.o === o ? g.bittiSonuc.puan : 0)]));
   return (
     <div className="is-kategoriler">
+      {g.bittiSonuc && (
+        <p className={`is-bitti-sonuc${g.bittiSonuc.puan > 0 ? ' is-iyi' : ' is-kotu'}`} role="status">
+          {ad[g.bittiSonuc.o]} “Bitti!” dedi: {g.bittiSonuc.puan > 0 ? `bütün cevapları geçerli, +${g.bittiSonuc.puan}` : `geçersiz cevabı var, ${g.bittiSonuc.puan}`}
+        </p>
+      )}
       {g.kategoriler.map((k) => (
         <section key={k.id} className="is-kat">
           <h3>{k.ad}</h3>
@@ -138,7 +143,7 @@ function Tablo({ g, ad, ben }: { g: IsimGorunum; ad: Record<string, string>; ben
         </section>
       ))}
       <ol className="is-toplam" aria-label="Toplam puan">
-        {sirali.map((o, i) => <li key={o} className={o === ben ? 'is-ben' : ''}><i>{i + 1}</i><span>{ad[o]}</span><small>+{tur[o]}</small><b>{g.puan[o] || 0}</b></li>)}
+        {sirali.map((o, i) => <li key={o} className={o === ben ? 'is-ben' : ''}><i>{i + 1}</i><span>{ad[o]}</span><small>{tur[o] >= 0 ? '+' : ''}{tur[o]}</small><b>{g.puan[o] || 0}</b></li>)}
       </ol>
     </div>
   );

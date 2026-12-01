@@ -77,4 +77,18 @@ t('güvenlik: miras alınan anahtarlar ("constructor", "__proto__") kategori say
   assert.deepEqual(d.kategoriler, ['isim', 'sehir', 'hayvan']);
   assert.equal(otoNeden('isim', undefined as unknown as string, 'K'), 'boş');
 });
+t('"Bitti!" riski: hepsi geçerliyse +15, geçersiz varsa −10', () => {
+  for (const [hayvan, beklenen] of [['Kedi', 15], ['Kalem', -10]] as const) {
+    let d = harfle(yeni(), 'K');
+    d = uy(d, 'a', { t: 'yaz', cevaplar: { isim: 'Kemal', sehir: 'Kars', hayvan } });
+    d = uy(d, 'a', { t: 'bitti' });
+    d = uy(d, 'a', { t: 'sureBitti' }, d.bitis + 1);
+    d = uy(d, 'b', { t: 'itiraz', hedef: 'a', kat: 'hayvan' }); d = uy(d, 'c', { t: 'itiraz', hedef: 'a', kat: 'hayvan' });
+    if (hayvan === 'Kedi') { d = uy(d, 'b', { t: 'itiraz', hedef: 'a', kat: 'hayvan' }); d = uy(d, 'c', { t: 'itiraz', hedef: 'a', kat: 'hayvan' }); }
+    d = uy(d, 'a', { t: 'sureBitti' }, d.bitis + 1);
+    assert.deepEqual(gor(d, 'b').bittiSonuc, { o: 'a', puan: beklenen });
+    const tablo = d.tablo.filter((x) => x.o === 'a').reduce((t, x) => t + x.puan, 0);
+    assert.equal(d.puan.a, tablo + beklenen);
+  }
+});
 console.log(`${n} sınama geçti.`);
