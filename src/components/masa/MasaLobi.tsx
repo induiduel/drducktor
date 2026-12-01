@@ -236,6 +236,21 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             </div>
           )}
 
+          {(oda.tur === 'pisti' || oda.tur === 'domino') && (() => {
+            const anahtar = oda.tur === 'pisti' ? 'pistiHedef' : 'dominoHedef';
+            const deger = (oda.ayar[anahtar] as number | undefined) || 0;
+            return (
+              <div className="mk-alan">
+                <span className="mk-alan-ad">Hedef puan</span>
+                <div className="mk-dilim" role="radiogroup" aria-label="Hedef puan">
+                  {[0, ...(oda.tur === 'pisti' ? [101, 151] : [100, 200])].map((n) => (
+                    <button key={n} type="button" role="radio" aria-checked={deger === n} disabled={!kurucu} className={deger === n ? 'is-on' : ''} onClick={() => masa.ayar({ [anahtar]: n })}>{n === 0 ? 'Yok' : n}</button>
+                  ))}
+                </div>
+                <small className="mk-alan-not">{deger ? `Toplamda ${deger} puana ilk ulaşan maçı kazanır.` : 'Maç el sayısıyla biter.'}</small>
+              </div>
+            );
+          })()}
           {/* Pişti kendi kart görünümünü kullanır: Uno/okey temaları burada anlamsız */}
           {!tahta && oda.tur !== 'pisti' && <div className="mk-alan">
             <span className="mk-alan-ad">Tema</span>

@@ -72,6 +72,8 @@ export default function DominoKurallar({ renkler }: { renkler?: string[] }) {
 
       <h3>İpucu ve zorlu mod</h3>
       <p>Normal modda sıra sendeyken uyan taşların ve gidebilecekleri uçlar hafifçe parlar, <b>İpucu</b> bir hamle önerir. Zorlu modda vurgu ve ipucu yoktur. Taşı seçip uca dokunabilir ya da uca sürükleyebilirsin; uymayan bir uca bırakılan taş sarsılarak geri döner.</p>
+      <h3>Hedef puan</h3>
+      <p>Lobide <b>hedef puan</b> (100 ya da 200) seçilirse maç, toplam puanı bu değere ilk ulaşan olunca biter; seçilmezse el sayısıyla.</p>
     </article>
   );
 }

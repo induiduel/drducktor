@@ -4,6 +4,9 @@
  * bitince desteden yeniden 4'er, deste bitince el biter. Aynı değer ya da Vale yeri alır; yerde tek kart varken aynı değerle
  * almak pişti (10), tek Vale'ye Vale pişti 20. El sonunda yerde kalan son alana gider.
  * Puan: As 1, Vale 1, ♣2 = 2, ♦10 = 3, en çok kart +3 (eşitlikte kimse), pişti 10/20.
+ * Çıkan kartlar: oynanan ve açık görülen kartların değerlere göre sayımı (herkesin görebildiği bilgi) görünüme konur;
+ *   arayüz "kart sayacı" ayarıyla gösterir. Bot orta/zor güçte bu sayımla güvenli kart atar (rakibin eşleyemeyeceği değer).
+ * Hedef puan (`pistiHedef` 101/151): oda çekirdeği maçı biri bu puana ulaşınca bitirir (Uno'daki gibi).
  * Durum düz JSON; `uygula` girdiyi değiştirmez. Gizlilik: el yalnız `gorunum(bakan)` ve `kime`li olaylarla sahibine gider;
  * deste ve yerdeki kapalı kartlar hiçbir görünümde yoktur.
  */
@@ -43,6 +46,8 @@ export interface PistiGorunum {
   sonAlan: string | null;
   /** 4 oyunculu eşli oyun */
   esli: boolean;
+  /** Açıkta görülmüş kartlar (değer → adet; 4'ten çıkarınca kalan) */
+  gorulen: Record<number, number>;
   bitti: boolean;
 }
 
@@ -62,6 +67,9 @@ export interface PistiDurum {
   pisti: Record<string, number>;
   pistiPuan: Record<string, number>;
   sonAlan: string | null;
+  /** Açıkta görülmüş kartlar: değer → adet */
+  gorulen?: Record<number, number>;
+  zorluk?: 'kolay' | 'orta' | 'zor';
   sonuc: ElSonuc | null;
 }
 
@@ -181,6 +189,8 @@ function elBaslat(g: { oyuncular: { id: string; takim?: Takim }[]; elNo: number;
     pisti: Object.fromEntries(oyuncular.map((id) => [id, 0])),
     pistiPuan: Object.fromEntries(oyuncular.map((id) => [id, 0])),
     sonAlan: null, sonuc: null,
+    gorulen: { [yer[3].d]: 1 },
+    zorluk: (['kolay', 'orta', 'zor'] as const).find((z) => z === (g.ayar as { botZorluk?: string } | undefined)?.botZorluk) || 'orta',
   };
   dagit(d, []);
   return d;
@@ -201,6 +211,7 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown, _rng: Rng): { du
   const [kart] = d.eller[oyuncu].splice(ki, 1);
   const ust = d.yer.length ? d.yer[d.yer.length - 1] : null;
   olaylar.push({ t: 'oynadi', o: oyuncu, kart });
+  const gor = (d.gorulen ||= {}); gor[kart.d] = (gor[kart.d] || 0) + 1;
   if (aliyorMu(kart, ust)) {
     const pisti = d.yer.length === 1 && kart.d === ust!.d;
     const adet = d.yer.length + 1;
@@ -253,6 +264,7 @@ function gorunum(durum: unknown, bakan: string | null): PistiGorunum {
     deste: d.deste.length,
     sonAlan: d.sonAlan,
     esli: d.oyuncular.length === 4,
+    gorulen: d.gorulen || {},
     bitti: !!d.sonuc,
   };
 }
@@ -265,7 +277,7 @@ export interface PistiOneri { kart: number; neden: string }
  * Belirlenimci öneri: (1) üst kartla aynı değer (pişti fırsatı önce), (2) yer doluysa ve değerliyse Vale ile al,
  * (3) en az değerli kartı at (Vale saklanır; yalnız Vale kaldıysa Vale). Yer boşken Vale atılmaz (başka kart varsa).
  */
-export function pistiOneri(el: PistiKart[], ust: PistiKart | null, yerSayisi: number): PistiOneri | null {
+export function pistiOneri(el: PistiKart[], ust: PistiKart | null, yerSayisi: number, gorulen?: Record<number, number>): PistiOneri | null {
   if (!el.length) return null;
   const eslesen = ust ? el.filter((k) => k.d === ust.d) : [];
   if (eslesen.length) {
@@ -280,7 +292,9 @@ export function pistiOneri(el: PistiKart[], ust: PistiKart | null, yerSayisi: nu
   }
   if (!digerleri.length) return { kart: valeler[0].id, neden: 'Elinde yalnız Vale kaldı.' };
   // En az değerli: puansız, rakibe pişti vermeyecek (yer boşken tek kart pişti riski taşır), küçük değer
-  const risk = (k: PistiKart) => kartPuani(k) * 10 + (k.d >= 12 ? 1 : 0);
+  // Hafıza (gorulen verilirse): bu değerden açıkta görülen + elimdekiler çoksa rakibin eşleme ihtimali düşer → daha güvenli
+  const kalan = (k: PistiKart) => (gorulen ? 4 - (gorulen[k.d] || 0) - el.filter((x) => x.d === k.d).length : 2);
+  const risk = (k: PistiKart) => kartPuani(k) * 10 + (k.d >= 12 ? 1 : 0) + kalan(k) * (yerSayisi === 0 ? 3 : 2);
   const k = [...digerleri].sort((a, b) => risk(a) - risk(b) || a.d - b.d || a.id - b.id)[0];
   return { kart: k.id, neden: valeler.length ? `Eşleşen kartın yok; Vale'yi büyük yığın için sakla, ${kartAd(k)} gibi değersiz bir kart at.` : `Eşleşen kartın yok; en değersiz kartın ${kartAd(k)}.` };
 }
@@ -289,7 +303,7 @@ function botHamle(durum: unknown, bot: string, _rng: Rng): PistiHamle | null {
   const d = durum as PistiDurum;
   if (d.sonuc || d.oyuncular[d.kim] !== bot) return null;
   const ust = d.yer.length ? d.yer[d.yer.length - 1] : null;
-  const o = pistiOneri(d.eller[bot], ust, d.yer.length);
+  const o = pistiOneri(d.eller[bot], ust, d.yer.length, d.zorluk === 'kolay' ? undefined : d.gorulen);
   return o ? { t: 'oyna', kart: o.kart } : null;
 }
 

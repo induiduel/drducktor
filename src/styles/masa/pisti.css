@@ -132,3 +132,12 @@
   .pm-ust, .pm-el-yuva.is-oneri .pk-kart { animation: none; }
   .pm-pisti { animation-duration: .01s; animation-delay: 1.4s; }
 }
+
+/* Kart sayacı: değer başına çıkan kart (4 üzerinden) */
+.pm-sayaci { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: min(96%, 520px); padding: 4px 6px; border-radius: 12px; background: rgba(0, 0, 0, .35); font-size: .72rem; }
+.pm-sayaci span { display: inline-flex; flex-direction: column; align-items: center; min-width: 24px; padding: 2px 3px; border-radius: 7px; background: rgba(255, 255, 255, .12); color: #fff; line-height: 1.1; }
+.pm-sayaci b { font-weight: 900; }
+.pm-sayaci i { font-style: normal; opacity: .85; }
+.pm-sayaci .is-vale { box-shadow: inset 0 0 0 1px #ffd166; }
+.pm-sayaci .is-son { background: rgba(240, 180, 41, .45); }
+.pm-sayaci .is-bitti { opacity: .35; text-decoration: line-through; }

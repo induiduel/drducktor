@@ -5,6 +5,8 @@ import { masa, useMasa } from '../../../services/masa/istemci';
 import { pistiOneri, type PistiGorunum, type PistiKart, type PistiOyuncuGorunum } from '../../../services/masa/motor/pisti';
 import { azHareket, benOnde, oyuncuAdi, sesCal, titret } from '../ortak';
 import { Kart, KartArka } from './Kart';
+import { useOyunAyar } from '../../../oyunlar/ayarlar';
+import { degerYazi } from '../../../services/masa/motor/pisti';
 import '../../../styles/masa/pisti.css';
 
 interface Ucus { key: number; x0: number; y0: number; x1: number; y1: number; kart?: PistiKart; adet?: number }
@@ -23,6 +25,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
   const etkin = oda.asama === 'oyun' && !oda.durdu && !oyun.bitti && benOyuncu;
   const siraBende = etkin && oyun.sira === ben;
   const asistan = oda.ayar.asistan !== false;
+  const sayacAcik = !!useOyunAyar('pisti').sayac;
 
   const kokRef = useRef<HTMLDivElement>(null);
   const yerRef = useRef<HTMLDivElement>(null);
@@ -100,7 +103,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
     setBekleyen(id); setSecili(null); titret(12);
   };
   const ipucu = () => {
-    const o = pistiOneri(oyun.elim, oyun.ust, oyun.yerSayisi);
+    const o = pistiOneri(oyun.elim, oyun.ust, oyun.yerSayisi, sayacAcik ? oyun.gorulen : undefined);
     if (!o) return;
     setOneriKart(o.kart); setBalon({ metin: o.neden, n: no.current++ });
   };
@@ -140,6 +143,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
   const n = oyun.elim.length;
   return (
     <div ref={kokRef} className={`pm-masa pm-n${oyun.oyuncular.length}`}>
+      {sayacAcik && <KartSayaci g={oyun} />}
       {rakipler.map((p, i) => (
         <Koltuk key={p.id} p={p} ad={oyuncuAdi(oda, p.id)} yer={yerler[i]} sira={oyun.sira === p.id && !oyun.bitti}
           ortak={oyun.esli && benim ? p.takim === benim.takim : false} refAl={(el) => { if (el) koltuk.current.set(p.id, el); else koltuk.current.delete(p.id); }} />
@@ -230,5 +234,22 @@ function UcusOge({ u, bitti }: { u: Ucus; bitti: () => void }) {
     <div ref={ref} className="pm-ucus" aria-hidden="true">
       {u.kart ? <Kart kart={u.kart} /> : <><KartArka /><KartArka className="pm-ucus-k2" />{(u.adet ?? 0) > 1 && <span className="pm-rozet">{u.adet}</span>}</>}
     </div>
+  );
+}
+
+/** Çıkan kartlar: her değerden açıkta kaç tane görüldü (4 üzerinden). Yalnız herkesin gördüğü bilgi. */
+function KartSayaci({ g }: { g: PistiGorunum }) {
+  const DEGERLER = [1, 11, 2, 10, 3, 4, 5, 6, 7, 8, 9, 12, 13];
+  return (
+    <aside className="pm-sayaci" aria-label="Çıkan kartlar (değer başına, 4 üzerinden)">
+      {DEGERLER.map((d) => {
+        const c = g.gorulen[d] || 0;
+        return (
+          <span key={d} className={`${c >= 4 ? 'is-bitti' : c === 3 ? 'is-son' : ''}${d === 11 ? ' is-vale' : ''}`} title={`${degerYazi(d)}: ${c}/4 çıktı`}>
+            <b>{degerYazi(d)}</b><i>{c}</i>
+          </span>
+        );
+      })}
+    </aside>
   );
 }

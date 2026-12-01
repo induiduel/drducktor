@@ -17,7 +17,11 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   yedili: OKEY, takim: OKEY, duz: OKEY, yuzbir: OKEY, kastet: OKEY, remi: OKEY,
   domino: { cihaz: ['ses', 'anlatici', 'titresim', 'boyut'], ozel: [], kurallar: 'El sayısı ve taş teması lobide seçilir.' },
   uno: { cihaz: ['ses', 'anlatici', 'titresim', 'ipucu', 'boyut'], ozel: [], kurallar: 'Uno modu (16 mod), el sayısı ve deste teması lobide seçilir.' },
-  pisti: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'El sayısı lobide seçilir.' },
+  pisti: {
+    cihaz: ['ses', 'anlatici', 'titresim'],
+    ozel: [{ id: 'sayac', ad: 'Kart sayacı', alt: 'Her değerden kaç kartın çıktığını gösterir (herkesin görebildiği bilgi; ipucu da bunu kullanır)', varsayilan: false }],
+    kurallar: 'El sayısı ve hedef puan lobide seçilir.',
+  },
   go: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
   cizgi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
   xox: {

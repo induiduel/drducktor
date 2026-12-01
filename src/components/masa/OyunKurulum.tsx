@@ -19,7 +19,7 @@ const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim:
 const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
-interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14 }
+interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number }
 
 export type KurFn = (tur: OyunTur, botSayisi: number, ayar?: Partial<OdaAyar>) => void;
 
@@ -35,6 +35,8 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
   const [asistan, setAsistan] = useState(son.asistan ?? true);
   const [unoMod, setUnoMod] = useState<UnoMod>(son.unoMod || 'klasik');
   const [tasN, setTasN] = useState<7 | 14>(son.tasN === 14 ? 14 : 7);
+  const HEDEFLER: Partial<Record<OyunTur, number[]>> = { pisti: [101, 151], domino: [100, 200] };
+  const [hedef, setHedef] = useState<number>(HEDEFLER[tur]?.includes(son.hedef as number) ? son.hedef! : 0);
   const botSecenek = botSecenekBul(tur, unoMod);
   const botYok = !BOT_SECENEK[tur].length;
   const [tabu, setTabu] = useState<Partial<OdaAyar>>(son.tahta || {});
@@ -49,10 +51,10 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
 
   const baslat = () => {
     const eski = (profilOku()?.ayarlar?.oyun as Record<string, unknown>) || {};
-    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : tahtaAyar, asistan, unoMod, tasN } satisfies Secim } });
+    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef } satisfies Secim } });
     const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' ? tabu : {};
     if (botYok) { kur(tur, 0, t); return; }
-    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN } : tahtaMi(tur) ? t : undefined);
+    kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : {}) } : tahtaMi(tur) ? t : undefined);
   };
 
   return (
@@ -90,6 +92,13 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
               {EL_SECENEK.map((n) => <button key={n} type="button" role="radio" aria-checked={elN === n} className={elN === n ? 'is-on' : ''} onClick={() => setElN(n)}>{n === 0 ? 'Bitirene dek' : n}</button>)}
             </div>
           </div>
+          {HEDEFLER[tur] && <div className="mk-alan">
+            <span className="mk-alan-ad">Hedef puan</span>
+            <div className="mk-dilim" role="radiogroup" aria-label="Hedef puan">
+              {[0, ...HEDEFLER[tur]!].map((n) => <button key={n} type="button" role="radio" aria-checked={hedef === n} className={hedef === n ? 'is-on' : ''} onClick={() => setHedef(n)}>{n === 0 ? 'Yok' : n}</button>)}
+            </div>
+            <small className="mk-alan-not">{hedef ? `Toplamda ${hedef} puana ilk ulaşan maçı kazanır (el sayısı da sınırdır; “Bitirene dek” seçersen yalnız hedef sayılır).` : 'Maç seçilen el sayısıyla biter.'}</small>
+          </div>}
           {tur === 'uno' && <UnoModu mod={unoMod} sec={setUnoMod} kurallarAc={(m) => kurallarAc(`uno:${m}`)} />}
           {tur === 'takim' && botN <= 3 && <div className="mk-alan">
             <span className="mk-alan-ad">Kişi başı taş</span>

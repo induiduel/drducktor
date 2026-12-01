@@ -170,4 +170,18 @@ for (const n of [2, 4]) sina(`${n} oyuncu × 400 el: bot hep geçerli, el biter,
   }
 });
 
+sina('kart sayacı: oynanan kartlar değer başına sayılır, görünümde herkese aynı', () => {
+  let d = kur({ a: [['maca', 5], ['kupa', 9]], b: [['karo', 5], ['sinek', 2]] }, [['kupa', 7]], { gorulen: { 7: 1 } });
+  d = yap(d, 'a', kid(d, 'a', 'maca', 5)).d;
+  d = yap(d, 'b', kid(d, 'b', 'karo', 5)).d; // b alır (pişti)
+  const ga = (pistiMotor.gorunum(d, 'a') as PistiGorunum).gorulen, gb = (pistiMotor.gorunum(d, 'b') as PistiGorunum).gorulen;
+  assert.deepEqual(ga, { 7: 1, 5: 2 }); assert.deepEqual(gb, ga);
+});
+sina('hafızalı öneri: yer boşken eşi çok çıkmış (güvenli) kartı atar', () => {
+  const el: PistiKart[] = [{ id: 0, renk: 'maca', d: 4 }, { id: 1, renk: 'kupa', d: 9 }];
+  // 4'lerden 3'ü çıkmış: rakibin 4 ile pişti yapma ihtimali sıfır → 4 atılır
+  assert.equal(pistiOneri(el, null, 0, { 4: 3 })!.kart, 0);
+  // 9'lardan 3'ü çıkmış → 9 atılır
+  assert.equal(pistiOneri(el, null, 0, { 9: 3 })!.kart, 1);
+});
 console.log(`\n${adet} sınama geçti.`);

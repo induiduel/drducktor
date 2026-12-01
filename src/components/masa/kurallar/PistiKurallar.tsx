@@ -47,9 +47,10 @@ export default function PistiKurallar(_: { renkler?: string[] }) {
           <tr><th scope="row">Vale ile Vale piştisi</th><td className="is-arti">+20</td></tr>
         </tbody>
       </table>
-      <p>El, en çok puanı toplayanın (dört kişide en çok puanı toplayan takımın) olur; eşitlikte iki taraf da kazanmış sayılır. Maç puanı ellerin toplamıdır.</p>
+      <p>El, en çok puanı toplayanın (dört kişide en çok puanı toplayan takımın) olur; eşitlikte iki taraf da kazanmış sayılır. Maç puanı ellerin toplamıdır. Lobide <b>hedef puan</b> (101 ya da 151) seçilirse o puana ilk ulaşan maçı kazanır.</p>
       <h3>Yardımcı</h3>
       <p>Normal modda sıra sendeyken <b>İpucu</b> hangi kartı neden atman gerektiğini söyler: pişti fırsatı varsa onu, yoksa eşleşen kartı; yer büyüdüyse Vale ile almayı; hiçbiri yoksa Vale’yi saklayıp en değersiz kartı atmayı önerir. Zorlu modda ipucu yoktur.</p>
+      <p><b>Kart sayacı</b> (oyun ayarlarından açılır): her değerden kaç kartın açıkta çıktığını gösterir — dikkatli bir oyuncunun aklında tutacağı bilgidir, gizli kart açmaz. Açıkken ipucu da bunu kullanır: eşi çok çıkmış kartı atmak daha güvenlidir (rakip eşleyemez). Botlar orta ve zor güçte aynı hafızayla oynar.</p>
       <p>Kartı oynamak için seçip yeniden dokun, yere dokun ya da sürükleyip yere bırak.</p>
     </article>
   );

@@ -842,6 +842,10 @@ export interface OdaAyar {
   cizgiKare?: CizgiKare;
   /** xox: tahta boyutu (varsayılan 3) */
   xoxBoyut?: XoxBoyut;
+  /** Pişti: bu puana ilk ulaşan maçı bitirir (0 = el sayısıyla) */
+  pistiHedef?: number;
+  /** Domino: bu puana ilk ulaşan maçı bitirir (0 = el sayısıyla) */
+  dominoHedef?: number;
   /** XOX kipi: klasik ya da kaybolan (en eski işaret silinir) */
   xoxMod?: 'klasik' | 'kaybolan';
   /** cizgi: 'klasik' (varsayılan) ya da 'eglence' (bonus ve tuzak kareler) */
