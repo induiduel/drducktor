@@ -124,6 +124,30 @@ sina('dengeli dağıtım: 20.000 elde hiçbir el 2\'den çok joker/+4 ya da 1\'d
   assert.ok(r > 2500, 'jokerler yine de dağıtılıyor');
 });
 
+sina('renk izi: çekip pas geçen o rengi "yok" sayılır; o renkten oynayınca silinir; ipucu rengi ona göre seçer', () => {
+  let d = kur({ a: [['m', '3'], ['m', '4']], b: [['k', '9'], ['s', '1'], [null, 'joker'], ['y', '2'], ['y', '5']] }, ['k', '5']);
+  // a'nın destesini kırmızısız tut: çektiği kart uymasın
+  d.deste = d.deste.filter((k) => k.renk === 'm');
+  let r = unoMotor.uygula(d, 'a', { t: 'cek' }, rng0) as Tamam; d = r.durum as UnoDurum;
+  r = unoMotor.uygula(d, 'a', { t: 'pas' }, rng0) as Tamam; d = r.durum as UnoDurum;
+  assert.deepEqual(d.yok?.a, ['k']);
+  const gb = unoMotor.gorunum(d, 'b') as UnoGorunum;
+  assert.deepEqual(gb.oyuncular.find((o) => o.id === 'a')?.yok, ['k']);
+  // b jokeri oynarken: elinde y 2 kart, k 1 kart; ama a kırmızıda pas geçti → kırmızı önerilir
+  const o = oneri(gb, 'b');
+  assert(o?.hamle.t === 'oyna');
+  const jk = d.eller.b.find((k) => k.deger === 'joker')!.id;
+  const g2 = { ...gb, elim: gb.elim, oynanabilir: [jk] } as UnoGorunum;
+  const o2 = oneri(g2, 'b');
+  assert(o2?.hamle.t === 'oyna' && (o2.hamle as { renk?: UnoRenk }).renk === 'k', JSON.stringify(o2?.hamle));
+  // a kırmızı oynayınca iz silinir
+  d.eller.a.push(d.deste.splice(0, 1)[0]);
+  d.eller.a[d.eller.a.length - 1] = { ...d.eller.a[d.eller.a.length - 1], renk: 'k', deger: '7' };
+  d.kim = 0; d.aktifRenk = 'k';
+  r = unoMotor.uygula(d, 'a', { t: 'oyna', kart: d.eller.a[d.eller.a.length - 1].id }, rng0) as Tamam;
+  assert(!(r.durum as UnoDurum).yok?.a?.length);
+});
+
 sina('deste bileşimi: 108 kart, dağılım', () => {
   const d = unoDeste();
   assert.equal(d.length, 108);

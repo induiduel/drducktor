@@ -463,3 +463,16 @@
 .om-oneri-per--tam { border-color: rgb(var(--om-isik)); box-shadow: 0 0 10px rgba(var(--om-isik), 0.5); }
 .om-oneri-eksik { opacity: 0.4; outline: 2px dashed rgba(255, 255, 255, 0.85); outline-offset: -2px; filter: grayscale(0.3); }
 .om-oneri-not { margin-left: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; opacity: 0.9; }
+
+/* Taş takibi (Düz Okey / 101): sahnenin sol üstünde açılır tablo */
+.om-takip { position: absolute; top: 6px; left: 6px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: calc(100% - 12px); }
+.om-takip-dugme { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 15px; background: rgba(0, 0, 0, .45); color: #fff; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+.om-takip-dugme:hover { background: rgba(0, 0, 0, .6); }
+.om-takip-tablo { padding: 6px; border-radius: 10px; background: rgba(255, 253, 245, .96); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); overflow-x: auto; max-width: 100%; }
+.om-takip-satir { display: grid; grid-template-columns: repeat(13, minmax(18px, 1fr)); gap: 2px; }
+.om-takip-satir + .om-takip-satir { margin-top: 2px; }
+.om-takip-hucre { position: relative; display: grid; place-items: center; height: 22px; border-radius: 4px; background: #fff; font: 800 12px system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.om-takip-hucre.k0 { opacity: .22; text-decoration: line-through; }
+.om-takip-hucre i { position: absolute; top: -5px; right: 1px; font-style: normal; font-size: 16px; color: #333; }
+.om-takip-hucre.is-elde { box-shadow: inset 0 0 0 2px currentColor; }
+.om-takip-not { margin: 5px 2px 0; max-width: 340px; color: #333; font: 11px/1.3 system-ui, sans-serif; }

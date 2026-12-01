@@ -62,6 +62,8 @@ export interface UnoDurum {
   guc?: Record<string, boolean>;
   /** takim: Takım Oyunu jokerini oynayan (sıradaki ortak oynamak zorunda) */
   takimOyun?: string | null;
+  /** Renk izi (herkese açık çıkarım): oyuncunun çekip pas geçtiği renkler; o renkten oynayınca ya da ceza kartı çekince silinir */
+  yok?: Record<string, UnoRenk[]>;
 }
 
 const MODLAR = UNO_MODLAR.map((m) => m.id);
@@ -170,6 +172,7 @@ function cek(d: UnoDurum, kime: string, adet: number, neden: string, rng: Rng, o
   const sayac = { j: 0 };
   for (let i = 0; i < adet && !dolu(d, kime); i++) { const k = al(d, kime, rng, olaylar, sayac); if (!k) break; kartlar.push(k); }
   cekOlay(kime, kartlar, neden, olaylar);
+  if (neden !== 'cek' && kartlar.length && d.yok?.[kime]) delete d.yok[kime];
   return kartlar;
 }
 /** `uygun` kart gelene dek çek (o kart dahil); deste biterse ya da el dolarsa durur */
@@ -741,12 +744,19 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown, rng: Rng): { dur
       if (!d.cektiBuTur) return { hata: 'Önce kart çekmelisin.' };
       if (m === 'noMercy' && d.cekilen !== null && el.some((k) => k.id === d.cekilen && uyar(d, oyuncu, k))) return { hata: 'No Mercy: çektiğin uyan kartı oynamak zorundasın.' };
       olaylar.push({ t: 'pas', o: oyuncu });
+      // Çekip de oynamadıysa büyük olasılıkla o renkten kartı yok (Hepsi Joker'de renk anlamsız)
+      if (m !== 'hepsiJoker' && !d.yigin) {
+        const yok = (d.yok ??= {});
+        const l = yok[oyuncu] ?? [];
+        if (!l.includes(d.aktifRenk)) yok[oyuncu] = [...l, d.aktifRenk];
+      }
       gec(d, 1, olaylar);
     } else if (h.t === 'oyna') {
       const i = typeof h.kart === 'number' ? el.findIndex((k) => k.id === h.kart) : -1;
       if (!siraBende && !(i >= 0 && tipki(d, el[i]))) return { hata: m === 'atlama' ? 'Sıra sende değil; sıra dışında yalnız ortadaki kartın tıpkısını atabilirsin.' : 'Sıra sende değil.' };
       if (i < 0) return { hata: 'Bu kart elinde yok.' };
       const kart = el[i];
+      if (kart.renk && d.yok?.[oyuncu]?.includes(kart.renk)) d.yok = { ...d.yok, [oyuncu]: d.yok[oyuncu].filter((x) => x !== kart.renk) };
       if (!siraBende) {
         // Atlama: sıra atlayan oyuncuya geçer, oynanan kartın etkisi ondan sayılır
         d.kim = d.oyuncular.indexOf(oyuncu);
@@ -845,6 +855,7 @@ function gorunum(durum: unknown, bakan: string | null): UnoGorunum {
       ...(d.elenen?.includes(id) ? { elendi: true } : {}),
       ...(m === 'takim' ? { takim: d.oyuncular.indexOf(id) % (d.oyuncular.length / 2), ...(d.eller[id].length === 0 ? { cikti: true } : {}) } : {}),
       ...(d.guc ? { guc: !!d.guc[id] } : {}),
+      ...(d.yok?.[id]?.length ? { yok: d.yok[id] } : {}),
       ...(m === 'flip' && id !== bakan ? { arka: d.eller[id].map((k) => k.arka!).filter(Boolean) } : {}),
     })),
     elim: elim.map(acik),

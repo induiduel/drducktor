@@ -83,7 +83,17 @@ export function siraOnerisi(g: UnoGorunum, ben: string, blof?: number): Oneri | 
   const mod = g.mod;
   const sayim: Record<UnoRenk, number> = { k: 0, s: 0, y: 0, m: 0 };
   for (const k of g.elim) if (k.renk) sayim[k.renk]++;
-  const enCok = (): UnoRenk => { let r: UnoRenk = g.aktifRenk; for (const x of UNO_RENKLER) if (sayim[x] > sayim[r]) r = x; return r; };
+  // Renk izi: sıradaki rakibin çekip pas geçtiği renk seçilirse o da büyük olasılıkla çekmek zorunda kalır
+  const sonraki = (() => {
+    const n = g.oyuncular.length, i = g.oyuncular.findIndex((o) => o.id === ben);
+    if (i < 0) return undefined;
+    for (let a = 1; a < n; a++) { const o = g.oyuncular[(((i + a * g.yon) % n) + n) % n]; if (!o.elendi && !o.cikti) return o; }
+    return undefined;
+  })();
+  const benTakim = g.oyuncular.find((o) => o.id === ben)?.takim;
+  const rakipYok = sonraki && !(benTakim !== undefined && sonraki.takim === benTakim) ? sonraki.yok ?? [] : [];
+  const renkPuan = (x: UnoRenk) => sayim[x] + (rakipYok.includes(x) && sayim[x] > 0 ? 1.5 : 0);
+  const enCok = (): UnoRenk => { let r: UnoRenk = g.aktifRenk; for (const x of UNO_RENKLER) if (renkPuan(x) > renkPuan(r)) r = x; return r; };
   const renkAd = (r: UnoRenk) => kucuk((g.taraf === 'k' ? UNO_KOYU_RENK_AD : UNO_RENK_AD)[r]);
   const b = g.bekle;
   if (g.ver) {
@@ -94,7 +104,7 @@ export function siraOnerisi(g: UnoGorunum, ben: string, blof?: number): Oneri | 
   if (b) {
     if ((b.tur === 'renk' || b.tur === 'rulet') && b.kim === ben) {
       const renk = enCok();
-      return { hamle: { t: 'renk', renk }, aciklama: b.tur === 'rulet' ? `Renk Ruleti: seçtiğin renk gelene dek kart açılır. Elinde en çok ${renkAd(renk)} var, onu seç.` : `Elinde en çok ${renkAd(renk)} var, onu seç.` };
+      return { hamle: { t: 'renk', renk }, aciklama: b.tur === 'rulet' ? `Renk Ruleti: seçtiğin renk gelene dek kart açılır. Elinde en çok ${renkAd(renk)} var, onu seç.` : rakipYok.includes(renk) && sayim[renk] > 0 ? `${renkAd(renk)} seç: elinde var, sıradaki rakip bu renkte pas geçmişti.` : `Elinde en çok ${renkAd(renk)} var, onu seç.` };
     }
     if (b.tur === 'itiraz' && b.hedef === ben) {
       return { hamle: { t: 'kabul' }, aciklama: b.kart === 'jokerRenk'

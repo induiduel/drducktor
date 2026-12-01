@@ -322,3 +322,8 @@
 .um-itiraz-kutu p { margin: 0; font-size: 14px; line-height: 1.45; opacity: .92; }
 .um-itiraz-dugmeler { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .um-itiraz-dugmeler .um-dugme { position: static; }
+
+/* Renk izi: rakibin çekip pas geçtiği renkler (üstü çizili noktalar) */
+.um-renk-izi { display: inline-flex; gap: 3px; margin-top: 2px; padding: 2px 5px; border-radius: 8px; background: rgba(0, 0, 0, .45); }
+.um-renk-izi i { position: relative; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); }
+.um-renk-izi i::after { content: ""; position: absolute; left: -2px; right: -2px; top: 5.5px; height: 2px; background: #fff; transform: rotate(-45deg); }

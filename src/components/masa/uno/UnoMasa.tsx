@@ -5,6 +5,7 @@ import { unoModTanim } from '../../../services/masa/tipler';
 import { masa, useMasa } from '../../../services/masa/istemci';
 import { UNO_DEGER_AD, elSirala, hedefGerek, oneri as oneriBul, renkGerek, sayiKartiMi } from '../../../services/masa/motor/unoAsistan';
 import { benOnde, oyuncuAdi, sesCal, titret, useTercih } from '../ortak';
+import { useOyunAyar } from '../../../oyunlar/ayarlar';
 import El, { type ElKol } from './El';
 import Orta, { type YiginKart } from './Orta';
 import Rakipler from './Rakipler';
@@ -57,6 +58,7 @@ interface Taslak { id: number; flex?: boolean; renk?: UnoRenk; hedef?: string; b
 function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W: number; H: number; tema: string }) {
   const { hata } = useMasa();
   const tercih = useTercih();
+  const ozelAyar = useOyunAyar('uno');
   const ben = oda.ben;
   const mod = oyun.mod;
   const koyu = oyun.taraf === 'k';
@@ -380,7 +382,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
         onCek={cek} onReddet={cekReddet}
         koyu={koyu} renksiz={oyun.renksiz} firlatici={oyun.firlatici} desteUst={oyun.desteUst}
       />
-      <Rakipler oda={oda} oyun={oyun} yer={yer} tema={tema} etkin={etkin} sarsilan={sarsilan} oneriHedef={oneriH?.t === 'yakala' ? oneriH.hedef : null} onYakala={(id) => { masa.hamle({ t: 'yakala', hedef: id }); titret(15); }} />
+      <Rakipler oda={oda} oyun={oyun} yer={yer} tema={tema} etkin={etkin} sarsilan={sarsilan} oneriHedef={oneriH?.t === 'yakala' ? oneriH.hedef : null} onYakala={(id) => { masa.hamle({ t: 'yakala', hedef: id }); titret(15); }} renkIzi={ozelAyar.renkIzi} />
 
       {benOyuncu && (
         <>

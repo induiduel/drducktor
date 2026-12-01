@@ -13,10 +13,17 @@ export interface OyunAyarTanim { cihaz: CihazAnahtar[]; ozel: OzelAyar[]; kurall
 
 const OKEY: OyunAyarTanim = { cihaz: ['ses', 'anlatici', 'titresim', 'ipucu', 'otoSira', 'boyut'], ozel: [], kurallar: 'El sayısı, zorluk, taş renkleri ve tema lobide seçilir.' };
 
+/** Atılan taşların açık durduğu oyunlarda (Düz Okey, 101) taş takibi */
+const TAKIP: OzelAyar = { id: 'takip', ad: 'Taş takibi', alt: 'Masada görünen taşlara göre her taştan kaç kopyanın dışarıda kaldığını gösterir; iki kopyası da çıkmış taşı beklemezsin', varsayilan: false };
+
 export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
-  yedili: OKEY, takim: OKEY, duz: OKEY, yuzbir: OKEY, kastet: OKEY, remi: OKEY,
+  yedili: OKEY, takim: OKEY, kastet: OKEY, remi: OKEY,
+  duz: { ...OKEY, ozel: [TAKIP] }, yuzbir: { ...OKEY, ozel: [TAKIP] },
   domino: { cihaz: ['ses', 'anlatici', 'titresim', 'boyut'], ozel: [], kurallar: 'El sayısı ve taş teması lobide seçilir.' },
-  uno: { cihaz: ['ses', 'anlatici', 'titresim', 'ipucu', 'boyut'], ozel: [], kurallar: 'Uno modu (16 mod), el sayısı ve deste teması lobide seçilir.' },
+  uno: {
+    cihaz: ['ses', 'anlatici', 'titresim', 'ipucu', 'boyut'],
+    ozel: [{ id: 'renkIzi', ad: 'Renk izi', alt: 'Rakibin çekip pas geçtiği renkleri adının altında gösterir (herkesin görebildiği bilgi; ipucu da bunu kullanır)', varsayilan: false }],
+    kurallar: 'Uno modu (16 mod), el sayısı ve deste teması lobide seçilir.' },
   pisti: {
     cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [{ id: 'sayac', ad: 'Kart sayacı', alt: 'Her değerden kaç kartın çıktığını gösterir (herkesin görebildiği bilgi; ipucu da bunu kullanır)', varsayilan: false }],

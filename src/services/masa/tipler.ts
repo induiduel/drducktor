@@ -227,6 +227,8 @@ export interface UnoOyuncuGorunum {
   guc?: boolean;
   /** Flip: elindeki kartların bana görünen öbür yüzleri */
   arka?: UnoYuz[];
+  /** Renk izi: çekip pas geçtiği (büyük olasılıkla elinde olmayan) renkler — herkese açık çıkarım */
+  yok?: UnoRenk[];
 }
 
 export interface UnoGorunum {

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Check, Handshake, X } from 'lucide-react';
-import type { OdaGorunum, UnoGorunum } from '../../../services/masa/tipler';
+import type { OdaGorunum, UnoGorunum, UnoRenk } from '../../../services/masa/tipler';
 import { KartGorsel } from './Kart';
+import { renkAl } from './temalar';
 import type { Yerlesim } from './yerlesim';
 
 interface Props {
@@ -14,14 +15,17 @@ interface Props {
   sarsilan: { id: string; n: number } | null;
   oneriHedef: string | null;
   onYakala: (id: string) => void;
+  /** Renk izi göstergesi açık mı */
+  renkIzi?: boolean;
 }
 
 const YELPAZE_EN_COK = 8;
+const IZ_AD: Record<UnoRenk, string> = { k: 'kırmızı', s: 'sarı', y: 'yeşil', m: 'mavi' };
 /** Takım renkleri (takım numarasına göre halka) */
 export const TAKIM_RENK = ['#ffd21f', '#4fc3f7', '#ff8a65', '#b388ff'];
 
 /** Masanın çevresindeki rakipler: kart yelpazesi (Flip'te öbür yüzleri açık), ad, sıra ışığı, UNO rozeti, mod rozetleri, Yakala düğmesi */
-export default function Rakipler({ oda, oyun, yer, tema, etkin, sarsilan, oneriHedef, onYakala }: Props) {
+export default function Rakipler({ oda, oyun, yer, tema, etkin, sarsilan, oneriHedef, onYakala, renkIzi }: Props) {
   const benTakim = oyun.oyuncular.find((p) => p.id === oda.ben)?.takim;
   return (
     <div className="um-rakipler" style={{ ['--um-o' as string]: yer.olcek }}>
@@ -70,6 +74,11 @@ export default function Rakipler({ oda, oyun, yer, tema, etkin, sarsilan, oneriH
               {p.elendi && <span className="um-durum-rozet">Elendi</span>}
               {p.cikti && <span className="um-durum-rozet um-iyi">Bitirdi</span>}
               {p.unoDedi && <span className="um-uno-rozet">UNO!</span>}
+              {renkIzi && !!p.yok?.length && (
+                <span className="um-renk-izi" title="Bu renklerde çekip pas geçti" aria-label={`Pas geçtiği renkler: ${p.yok.map((r) => renkAl(tema, oyun.taraf === 'k')[r].ad || IZ_AD[r]).join(', ')}`}>
+                  {p.yok.map((r) => <i key={r} style={{ background: renkAl(tema, oyun.taraf === 'k')[r].ana }} />)}
+                </span>
+              )}
               {yakala && (
                 <button type="button" className={`um-yakala${oneriHedef === p.id ? ' um-oneri' : ''}`} onClick={() => onYakala(p.id)} aria-label={`${ad} UNO demedi: yakala`}>
                   Yakala!

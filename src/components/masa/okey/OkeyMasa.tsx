@@ -20,6 +20,8 @@ import { formasyon } from './formasyon';
 import { perOnerileri } from './perOneri';
 import { masayiCoz } from './masaCoz';
 import { diz, gruplar, komsuGrup, tasi, uzlas, yuvaOku, yuvaSirasi, yuvaYaz, type YuvaDurum } from './yuva';
+import TasTakip from './TasTakip';
+import { useOyunAyar } from '../../../oyunlar/ayarlar';
 import '../../../styles/masa/okey.css';
 import '../../../styles/masa/okey-acik.css';
 
@@ -59,6 +61,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: OkeyGorunum }) {
   const tema = oda.ayar.tema === 'seker' ? 'seker' : 'klasik';
   const renkler = oda.ayar.renkler;
   const asistan = oda.ayar.asistan;
+  const takipAcik = useOyunAyar(g.tur).takip && (g.tur === 'duz' || g.tur === 'yuzbir');
 
   useLayoutEffect(() => {
     const el = kokRef.current!;
@@ -738,6 +741,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: OkeyGorunum }) {
       <div className="om-orta">
         {sol && <div className="om-yan om-yan--sol">{koltuk(sol, 'sol')}</div>}
         <div className="om-sahne">
+          {takipAcik && <TasTakip g={g} renkler={renkler} />}
           {duzen2 && (
             <div className="om-duzenserit" role="toolbar" aria-label="Masayı düzenle">
               <span className="om-duzenserit-yazi"><b>Masayı düzenliyorsun</b>{duzen2.secili.length ? ` · ${duzen2.secili.length} taş seçili: bir pere ya da “+ Ayrı per”e dokun` : ' · taşlara dokunup seç'}</span>
