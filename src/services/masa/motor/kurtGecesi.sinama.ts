@@ -68,6 +68,16 @@ sina('kurtlar sayıca eşitlenince kazanır; eşit oyda idam yok', () => {
   assert.equal(e.asama, 'gece'); assert(Object.values(e.yasiyor).every(Boolean)); assert.equal(e.gun, 2);
 });
 
+sina('güvenlik: gece seçimi olayı yalnız sahibine; geçersiz hedef (__proto__) reddedilir', () => {
+  const d = kur();
+  const r = uy(d, 'b', { t: 'sec', hedef: 'a' }) as R & { olaylar: { t: string; kime?: string }[] };
+  assert(r.olaylar.filter((o) => o.t === 'secti').every((o) => o.kime === 'b'));
+  assert('hata' in uy(d, 'a', { t: 'sec', hedef: '__proto__' }));
+  const e = kur(); e.asama = 'oy';
+  assert('hata' in uy(e, 'a', { t: 'oy', hedef: '__proto__' }));
+  assert('hata' in uy(e, 'a', { t: 'oy', hedef: 'constructor' }));
+});
+
 sina('bot oyunları (4–12 kişi × 40): hepsi biter, kazanan doğru', () => {
   const say = { koy: 0, kurt: 0 };
   for (let o = 0; o < 40 * 9; o++) {

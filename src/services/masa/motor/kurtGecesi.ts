@@ -197,17 +197,18 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown): { durum: unknow
   if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler oynayamaz.' };
   if (!d.yasiyor[oyuncu]) return { hata: 'Öldün; oyunu izleyebilirsin.' };
   const hedef = String(h.hedef ?? '');
+  const gecerli = d.oyuncular.includes(hedef) && d.yasiyor[hedef] === true;
 
   if (h.t === 'sec') {
     if (d.asama !== 'gece') return { hata: 'Seçim yalnız gece yapılır.' };
     const rol = d.rol[oyuncu];
     if (rol === 'koylu') return { hata: 'Köylüler gece uyur.' };
-    if (!d.yasiyor[hedef]) return { hata: 'Yaşayan bir oyuncu seç.' };
+    if (!gecerli) return { hata: 'Yaşayan bir oyuncu seç.' };
     if (rol === 'kurt' && d.rol[hedef] === 'kurt') return { hata: 'Kurt başka bir kurdu seçemez.' };
     if (rol === 'kahin' && hedef === oyuncu) return { hata: 'Kendine bakamazsın.' };
     if (rol === 'doktor' && hedef === d.dunKorunan) return { hata: 'Aynı kişiyi iki gece üst üste koruyamazsın.' };
     d.gece[oyuncu] = hedef;
-    olaylar.push({ t: 'secti', o: oyuncu });
+    olaylar.push({ t: 'secti', o: oyuncu, kime: oyuncu }); // kimin gece rolü olduğu sızmasın
     if (geceAktif(d).every((o) => d.gece[o])) sabah(d, simdi, olaylar);
     return { durum: d, olaylar };
   }
@@ -220,7 +221,7 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown): { durum: unknow
   }
   if (h.t === 'oy') {
     if (d.asama !== 'oy') return { hata: 'Oylama zamanı değil.' };
-    if (hedef !== 'kimse' && (!d.yasiyor[hedef] || hedef === oyuncu)) return { hata: 'Yaşayan başka bir oyuncu ya da “kimse” seç.' };
+    if (hedef !== 'kimse' && (!gecerli || hedef === oyuncu)) return { hata: 'Yaşayan başka bir oyuncu ya da “kimse” seç.' };
     d.oylar[oyuncu] = hedef;
     olaylar.push({ t: 'oyVerdi', o: oyuncu });
     if (yasayanlar(d).every((o) => d.oylar[o])) oylariSay(d, simdi, olaylar);

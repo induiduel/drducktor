@@ -588,7 +588,8 @@ export class MasaCekirdek {
       this.sureZaman.delete(oda.kod);
       if (this.odalar.get(oda.kod) !== oda || oda.asama !== 'oyun' || oda.durdu) return;
       try {
-        const sira = (motor.gorunum(oda.durum, null) as { sira?: string }).sira;
+        // Herkesin aynı anda oynadığı oyunlarda (sira yok) süre bitişini ilk oyuncu adına uygula
+        const sira = (motor.gorunum(oda.durum, null) as { sira?: string | null }).sira || oda.oyuncular[0]?.id;
         if (sira) this.hamle(oda, sira, { t: 'sureBitti' });
       } catch (e: any) { console.error('[Masa] süre zamanlayıcısı:', oda.tur, e?.stack || e); }
     }));
