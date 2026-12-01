@@ -88,4 +88,17 @@ t('2 kişi: yabancı olabilir de olmayabilir de; "yok" oyu; yalnız halkın oyu 
   assert.equal(yabanciMotor.sonuc(e)!.satirlar.find((s) => s.id === 'x')!.puan, 1);
   assert.equal(gor(e, 'x').kucuk, true);
 });
+t('erken tahmin: yalnız yabancı; doğruysa +4 ile kazanır, yanlışsa halk kazanır', () => {
+  const uy = (d: YabanciDurum, o: string, h: object) => { const r = yabanciMotor.uygula(d, o, h, rng); if ('hata' in r) throw new Error(r.hata); return r.durum as YabanciDurum; };
+  let d = yeni();
+  const y = d.yabanci!, halk = O.find((o) => o !== y)!;
+  assert.throws(() => uy(d, halk, { t: 'erken', kelime: d.kelime }));
+  assert.throws(() => uy(d, y, { t: 'erken', kelime: 'listede-yok' }));
+  const dogru = uy(d, y, { t: 'erken', kelime: d.kelime });
+  assert.equal(dogru.kazanan, 'yabanci'); assert.equal(dogru.sonuc!.satirlar.find((x) => x.id === y)!.puan, 4);
+  assert.equal((yabanciMotor.gorunum(dogru, halk) as YabanciGorunum).erken, true);
+  d = yeni();
+  const yanlis = uy(d, d.yabanci!, { t: 'erken', kelime: d.adaylar.find((k) => k !== d.kelime)! });
+  assert.equal(yanlis.kazanan, 'halk');
+});
 console.log(`${n} sınama geçti.`);

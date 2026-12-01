@@ -141,6 +141,7 @@ export function YabanciKurallar() {
       <ul>
         <li>Halk kazanırsa yabancı olmayan herkes <b>1</b>, yabancıyı oylayanlar <b>+1</b> alır.</li>
         <li>Yabancı kazanırsa (yakalanmazsa ya da kelimeyi bilirse) <b>3</b> alır. Oylar eşitse kimse yakalanmaz.</li>
+        <li><b>Erken tahmin (yabancının kozu):</b> ipucu ya da oylama sürerken yabancı “Kelimeyi biliyorum!” diyip listeden ilan edebilir. Doğruysa hemen kazanır ve <b>4</b> alır; yanlışsa halk kazanır.</li>
       </ul>
       <h3>İpucu</h3>
       <ul><li>Çok açık ipucu yabancıya kelimeyi verir; çok kapalı ipucu seni şüpheli yapar. Yan yana oynuyorsanız ayarlardan “Kelimemi gizle”yi aç.</li></ul>

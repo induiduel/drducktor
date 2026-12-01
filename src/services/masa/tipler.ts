@@ -616,7 +616,7 @@ export interface HaritaGorunum {
 }
 
 /* ---- Aramızdaki Yabancı ---- */
-export type YabanciHamle = { t: 'ipucu'; metin: string } | { t: 'oy'; hedef: string } | { t: 'tahmin'; kelime: string } | { t: 'sureBitti' };
+export type YabanciHamle = { t: 'ipucu'; metin: string } | { t: 'oy'; hedef: string } | { t: 'tahmin'; kelime: string } | { t: 'erken'; kelime: string } | { t: 'sureBitti' };
 export interface YabanciGorunum {
   tur: 'yabanci';
   asama: 'ipucu' | 'oy' | 'tahmin' | 'bitti';
@@ -640,6 +640,8 @@ export interface YabanciGorunum {
   kazanan: 'halk' | 'yabanci' | 'kimse' | null;
   /** 2–3 kişilik masa: yabancı olmayabilir, “Yabancı yok” oylanabilir */
   kucuk: boolean;
+  /** Yabancı erken tahminle bitirdi */
+  erken: boolean;
 }
 
 /* ---- İsim Şehir ---- */

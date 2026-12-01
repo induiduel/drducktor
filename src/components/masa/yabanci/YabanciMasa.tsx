@@ -31,6 +31,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
   const kalan = useKalan(g.bitis);
   const ben = oda.ben;
   const [goster, setGoster] = useState(false);
+  const [erkenKip, setErkenKip] = useState(false);
+  const erkenOlur = g.rol === 'yabanci' && (g.asama === 'ipucu' || g.asama === 'oy');
 
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
@@ -65,10 +67,20 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
 
       <details className="yb-adaylar" open={g.rol === 'yabanci' || g.asama === 'tahmin'}>
         <summary>Olası kelimeler ({g.adaylar.length})</summary>
+        {erkenOlur && (
+          <p className="yb-erken">
+            <button type="button" className={`mk-dugme${erkenKip ? ' is-ana' : ''}`} aria-pressed={erkenKip} onClick={() => setErkenKip((x) => !x)}>
+              {erkenKip ? 'Vazgeç' : 'Kelimeyi biliyorum!'}
+            </button>
+            <small>{erkenKip ? 'Bir kelimeye dokun: doğruysa hemen kazanırsın (+4), yanlışsa halk kazanır.' : 'Erken tahmin: büyük ödül, büyük risk.'}</small>
+          </p>
+        )}
         <ul>{g.adaylar.map((k) => (
           <li key={k}>
             {g.asama === 'tahmin' && g.rol === 'yabanci'
               ? <button type="button" className="mk-cip" onClick={() => masa.hamle({ t: 'tahmin', kelime: k })}>{k}</button>
+              : erkenOlur && erkenKip
+              ? <button type="button" className="mk-cip is-erken" onClick={() => { if (window.confirm(`“${k}” diye ilan edilsin mi? Yanlışsa halk kazanır.`)) { setErkenKip(false); masa.hamle({ t: 'erken', kelime: k }); } }}>{k}</button>
               : <span className={`${g.asama === 'bitti' && k === g.kelime ? 'is-dogru' : ''}${g.tahmin === k && k !== g.kelime ? ' is-yanlis' : ''}`}>{k}</span>}
           </li>
         ))}</ul>
@@ -98,7 +110,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
       {g.asama === 'bitti' && (
         <section className={`yb-sonuc is-${g.kazanan}`} role="status">
           <h3>{g.kazanan === 'yabanci' ? 'Yabancı kazandı!' : g.kazanan === 'kimse' ? 'Yanlış alarm!' : 'Halk kazandı!'}</h3>
-          <p>{g.yabanci ? <>Yabancı: <b>{ad(g.yabanci)}</b></> : <b>Bu elde yabancı yoktu.</b>} · Kelime: <b>{g.kelime}</b>{g.tahmin ? ` · Tahmini: ${g.tahmin}` : ''}{!g.yakalanan ? ' · Kimse yakalanmadı' : g.yakalanan === 'yok' ? ' · Oylama: yabancı yok' : g.yakalanan !== g.yabanci ? ` · Yanlış kişi seçildi: ${ad(g.yakalanan)}` : ''}</p>
+          <p>{g.yabanci ? <>Yabancı: <b>{ad(g.yabanci)}</b></> : <b>Bu elde yabancı yoktu.</b>} · Kelime: <b>{g.kelime}</b>{g.tahmin ? ` · ${g.erken ? 'Erken tahmini' : 'Tahmini'}: ${g.tahmin}` : ''}{!g.yakalanan ? ' · Kimse yakalanmadı' : g.yakalanan === 'yok' ? ' · Oylama: yabancı yok' : g.yakalanan !== g.yabanci ? ` · Yanlış kişi seçildi: ${ad(g.yakalanan)}` : ''}</p>
           {g.oylar && <ul>{Object.entries(g.oylar).map(([o, h]) => <li key={o}>{ad(o)} → {h === 'yok' ? 'yabancı yok' : ad(h)}</li>)}</ul>}
         </section>
       )}

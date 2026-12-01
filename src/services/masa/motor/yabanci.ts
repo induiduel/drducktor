@@ -5,6 +5,8 @@
  *     Yabancı, kelimeyi bilmediği için ipuçlarından tahmin edip uyum sağlamaya çalışır.
  *  2) Oylama: herkes yabancı sandığı kişiyi oylar (kendine oy yok). En çok oyu alan tekse yakalanır; eşitlikte kimse.
  *  3) Yakalanan yabancı adaylardan kelimeyi tahmin eder: bilirse yine kazanır.
+ *  ERKEN TAHMİN (yabancının kozu): ipucu ya da oylama sürerken yabancı kelimeyi ilan edebilir. Doğruysa hemen kazanır (+4),
+ *  yanlışsa halk kazanır. Ne kadar erken, o kadar riskli.
  *  Puan: halk kazanırsa yabancı olmayan herkese 1, yabancıyı oylayanlara +1 · yabancı kazanırsa 3.
  *  Küçük masa (2–3 kişi): %50 ihtimalle yabancı YOKTUR; oylamada “Yabancı yok” da seçilebilir ve karar yalnız
  *  halkın oylarıyla verilir (yabancı da oy verir ki kimliği belli olmasın, ama oyu sayılmaz).
@@ -35,6 +37,8 @@ export interface YabanciDurum {
   oylar: Record<string, string>;
   yakalanan: string | null;
   tahmin: string | null;
+  /** Yabancı erken tahminle bitirdi */
+  erken?: boolean;
   kazanan: 'halk' | 'yabanci' | 'kimse' | null;
   sonuc: ElSonuc | null;
 }
@@ -54,7 +58,7 @@ function ipucuIlerle(d: YabanciDurum, simdi: number): Olay[] {
 function bitir(d: YabanciDurum, kazanan: 'halk' | 'yabanci' | 'kimse'): Olay[] {
   d.asama = 'bitti'; d.kazanan = kazanan;
   const dogruOy = (o: string) => d.oylar[o] === (d.yabanci ?? 'yok');
-  const puan = (o: string) => (kazanan === 'yabanci' ? (o === d.yabanci ? 3 : 0) : kazanan === 'kimse' ? (dogruOy(o) ? 1 : 0) : o === d.yabanci ? 0 : 1 + (dogruOy(o) ? 1 : 0));
+  const puan = (o: string) => (kazanan === 'yabanci' ? (o === d.yabanci ? (d.erken ? 4 : 3) : 0) : kazanan === 'kimse' ? (dogruOy(o) ? 1 : 0) : o === d.yabanci ? 0 : 1 + (dogruOy(o) ? 1 : 0));
   const kazananlar = kazanan === 'yabanci' ? [d.yabanci!] : kazanan === 'kimse' ? d.oyuncular.filter(dogruOy) : d.oyuncular.filter((o) => o !== d.yabanci);
   d.sonuc = {
     neden: 'bitti', kazananlar,
@@ -133,6 +137,12 @@ export const yabanciMotor: Motor = {
         if (d.oyuncular.every((o) => d.oylar[o])) olaylar.push(...oylariSay(d, simdi));
         return { durum: d, olaylar };
       }
+      case 'erken': {
+        if ((d.asama !== 'ipucu' && d.asama !== 'oy') || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Erken tahmini yalnız yabancı, oylama bitmeden yapabilir.' };
+        if (!d.adaylar.includes(String(h.kelime))) return { hata: 'Listeden bir kelime seç.' };
+        d.tahmin = String(h.kelime); d.erken = true;
+        return { durum: d, olaylar: [{ t: 'tahminEtti', o: oyuncu, kelime: d.tahmin, erken: true }, ...bitir(d, d.tahmin === d.kelime ? 'yabanci' : 'halk')] };
+      }
       case 'tahmin': {
         if (d.asama !== 'tahmin' || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Tahmini yalnız yakalanan yabancı yapar.' };
         if (!d.adaylar.includes(String(h.kelime))) return { hata: 'Listeden bir kelime seç.' };
@@ -159,7 +169,7 @@ export const yabanciMotor: Motor = {
       ipuclari: d.ipuclari,
       oyVerenler: Object.keys(d.oylar), benimOyum: bakan ? d.oylar[bakan] || null : null,
       oylar: oyAcik ? d.oylar : null, yakalanan: oyAcik ? d.yakalanan : null,
-      yabanci: bitti || d.asama === 'tahmin' ? d.yabanci : null, tahmin: d.tahmin, kazanan: d.kazanan,
+      yabanci: bitti || d.asama === 'tahmin' ? d.yabanci : null, tahmin: d.tahmin, kazanan: d.kazanan, erken: !!d.erken,
     };
   },
   botHamle() { return null; },
