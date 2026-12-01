@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
 import { kelimeMotor, sonHarf, type KelimeDurum, type KelimeGorunum } from './kelimeZinciri';
 import { SOZLUK, ogrenilenEkle, ogrenilirMi, sozlukKur, sozluktedir } from './kelimeSozluk';
-import { SOZLUK_VERI } from './sozlukVeri';
+import { readFileSync } from 'node:fs';
 
 const tohumlu = (t: number): Rng => () => { t = (t + 0x6d2b79f5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 let adet = 0;
@@ -58,7 +58,7 @@ sina('sözlükte olmayan kelime: insan oylar; red → can kaybı; botlar oy verm
 });
 
 sina('büyük sözlük ve öğrenilen kelimeler', () => {
-  sozlukKur(SOZLUK_VERI);
+  sozlukKur(readFileSync(new URL('../../../../public/sozluk-oyun.txt', import.meta.url), 'utf8'));
   for (const w of ['apandisit', 'kettle', 'ketıl', 'kitaplarımız', 'çaydanlık', 'futbol']) assert(sozluktedir(w), w);
   for (const w of ['zıpzıpzıp', 'kğzrt', 'aaaaaa']) assert(!sozluktedir(w), w);
   assert(!ogrenilirMi(2, 0)); assert(ogrenilirMi(3, 1)); assert(!ogrenilirMi(4, 3));

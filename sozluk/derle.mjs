@@ -5,7 +5,7 @@
  * Girdi: sozluk/.ham/ (depoya girmez; `node sozluk/indir.mjs` ile indirilir)
  * Çıktı:
  *   sozluk/sozluk.jsonl.gz       — her satır bir madde, tüm meta verisiyle (oyun modları, kategoriler, ilişkiler)
- *   src/services/masa/motor/sozlukVeri.ts — oyunların kabul ettiği tek kelimelik biçimler (yalnız sunucuya paketlenir)
+ *   public/sozluk-oyun.txt — oyunların kabul ettiği tek kelimelik biçimler (sunucular yükler; istemci kullanmaz)
  *
  * Madde biçimi (boş alanlar yazılmaz):
  *   k     kelime (küçük harf)
@@ -317,10 +317,8 @@ function yaz() {
   // Oyun listesi yazımı: önek sıkıştırmalı (her satır: ortak önek uzunluğu + kalan); her 32 satırda bir tam kelime (dayanak) — sunucu açmadan arar
   let onceki = '';
   const parca = oyun.map((w, n) => { if (n % 32 === 0) onceki = ''; let i = 0; while (i < w.length && i < onceki.length && w[i] === onceki[i] && i < 35) i++; onceki = w.replace('~', ''); return String.fromCharCode(48 + i) + w.slice(i); });
-  const ts = `/* Otomatik üretildi: node sozluk/derle.mjs — elle değiştirme. Kaynaklar ve lisanslar: sozluk/KAYNAKLAR.md */\n` +
-    `// Oyunların kabul ettiği ${oyun.length} tek kelimelik biçim (önek sıkıştırmalı). Yalnız sunucuya paketlenir; istemci bunu yüklemez.\n` +
-    `export const SOZLUK_VERI = ${JSON.stringify(parca.join('\n'))};\n`;
-  fs.writeFileSync(path.join(KOK, '..', 'src', 'services', 'masa', 'motor', 'sozlukVeri.ts'), ts);
+  // public/ altında: site ile birlikte yayınlanır; yerel sunucu diskten okur, Edge ilk istekte indirir (pakete gömülmez)
+  fs.writeFileSync(path.join(KOK, '..', 'public', 'sozluk-oyun.txt'), parca.join('\n'));
   const say = (f) => { const c = {}; for (const m of M.values()) for (const v of m[f] ?? []) c[v] = (c[v] ?? 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 15); };
   const bicim = {}; for (const m of M.values()) bicim[m.bicim] = (bicim[m.bicim] ?? 0) + 1;
   log('Toplam madde:', M.size, '· oyun kelimesi:', oyun.length);

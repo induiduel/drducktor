@@ -496,7 +496,11 @@ export class MasaCekirdek {
     const olaylar = [...r.olaylar];
     if (oda.macId) { try { this.d.depo.hamleYaz(oda.macId, oda.elNo, oyuncu, h, olaylar); } catch (e: any) { console.warn('[Masa] hamle kaydı:', e?.message); } }
     // Öğrenen sözlük: sözlükte olmayan kelimenin oylama sonucu kaydedilir (yeterince kabul gören kelime sözlüğe girer)
-    for (const o of olaylar) if (o.t === 'oylamaBitti') { try { this.d.depo.kelimeOyu(String((o as any).kelime), (o as any).kabul === true); } catch (e: any) { console.warn('[Masa] kelime oyu:', e?.message); } }
+    // Yalnız gerçekten verilmiş oylar sayılır; her kişi bir kelimeye bir kez oy verir (yazanın kendisi oy veremez)
+    for (const o of olaylar) if (o.t === 'oylamaBitti') {
+      const oylar = Object.entries(((o as any).oylar ?? {}) as Record<string, boolean>).filter(([id]) => id !== (o as any).o && !oda.oyuncular.find((x) => x.id === id)?.bot);
+      if (oylar.length) { try { this.d.depo.kelimeOyu(String((o as any).kelime), oylar.map(([kimlik, kabul]) => ({ kimlik, kabul: kabul === true }))); } catch (e: any) { console.warn('[Masa] kelime oyu:', e?.message); } }
+    }
     // Geri al yalnız gizli bilgi açmayan, turu bitirmeyen per açma / işleme hamlelerinde (çekme, devretme, atma, hediye geri alınmaz)
     const hm = (h as any)?.t;
     const geriAlinir = oda.tur !== 'uno' && (hm === 'ac' || hm === 'ac101' || hm === 'isle' || hm === 'duzenle')

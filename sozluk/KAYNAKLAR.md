@@ -4,12 +4,12 @@ Açık kaynaklı Türkçe sözlükleri tek bir sözlükte birleştirir. Her keli
 
 ```bash
 node sozluk/indir.mjs   # kaynakları sozluk/.ham/ altına indirir (~1 GB, depoya girmez)
-node sozluk/derle.mjs   # sozluk/sozluk.jsonl.gz ve src/services/masa/motor/sozlukVeri.ts üretir
+node sozluk/derle.mjs   # sozluk/sozluk.jsonl.gz ve public/sozluk-oyun.txt üretir
 ```
 
 - `sozluk.jsonl.gz`: her satır bir madde, tüm meta verisiyle. Alanlar `derle.mjs` başında açıklanmıştır. Oyun modları (ör. yalnız tıp terimleri, yalnız yemek kelimeleri) bu dosyadan süzülür.
-- `sozlukVeri.ts`: oyunların kabul ettiği tek kelimelik biçimler. Yalnız sunucuya (yerel sunucu, Edge) paketlenir.
-- Öğrenen sözlük: sözlükte olmayan bir kelime Kelime Zinciri'nde oylamayla en az 3 kez ve reddin iki katından fazla kabul görürse sunucu onu sözlüğe katar (`kelime_onay` tablosu).
+- `public/sozluk-oyun.txt`: oyunların kabul ettiği tek kelimelik biçimler. Yerel sunucu diskten okur, Edge siteden indirir; istemci kullanmaz.
+- Öğrenen sözlük: sözlükte olmayan bir kelime Kelime Zinciri'nde oylamada en az 3 farklı kişiden kabul alır ve kabul reddin en az iki katıysa sunucu onu sözlüğe katar (`kelime_oy` tablosu; kişi başına bir oy, yazanın ve botların oyu sayılmaz).
 
 Tahmini alanlar: `bicim` "türemiş"/"çekimli" ve `kok`, bilinen bir köke ek eklenmesinden tahmin edilir. `kat`, kaynakların konu etiketlerinden gelir. İkisi de hatalı olabilir.
 

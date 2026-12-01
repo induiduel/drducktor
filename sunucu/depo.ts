@@ -36,10 +36,11 @@ db.exec(`
     mac_id text not null, el_no integer not null, sira integer not null, kimlik text not null, hamle text not null, olaylar text not null, z integer not null,
     primary key (mac_id, el_no, sira)
   );
-  create table if not exists kelime_onay (kelime text primary key, kabul integer not null default 0, red integer not null default 0, guncel integer not null);
+  create table if not exists kelime_oy (kelime text not null, kimlik text not null, kabul integer not null, guncel integer not null, primary key (kelime, kimlik));
 `);
+const KELIME_SAYIM = 'select kelime, sum(kabul) as kabul, sum(1 - kabul) as red from kelime_oy';
 // Öğrenen sözlük: daha önce yeterince onaylanmış kelimeler açılışta yüklenir
-ogrenilenEkle((db.prepare('select kelime, kabul, red from kelime_onay').all() as { kelime: string; kabul: number; red: number }[])
+ogrenilenEkle((db.prepare(`${KELIME_SAYIM} group by kelime`).all() as { kelime: string; kabul: number; red: number }[])
   .filter((r) => ogrenilirMi(r.kabul, r.red)).map((r) => r.kelime));
 
 export interface MacOyuncu { id: string; uid: string | null; ad: string; bot: boolean; takim?: string }
@@ -86,10 +87,12 @@ export const depo = {
     for (const o of oyuncular) if (o.uid && !o.bot) uye.run(id, o.uid);
   },
   /** Oyuna sonradan oturan (koltuk devri) de maçın üyesi olur */
-  kelimeOyu(kelime: string, kabul: boolean) {
-    const r = db.prepare(`insert into kelime_onay (kelime, kabul, red, guncel) values (?, ?, ?, ?)
-      on conflict (kelime) do update set kabul = kabul + excluded.kabul, red = red + excluded.red, guncel = excluded.guncel returning kabul, red`)
-      .get(kelime, kabul ? 1 : 0, kabul ? 0 : 1, Date.now()) as { kabul: number; red: number };
+  /** Öğrenen sözlük: kişi başına bir oy (son oyu geçerli); yeterince kişi kabul ederse kelime sözlüğe girer */
+  kelimeOyu(kelime: string, oylar: { kimlik: string; kabul: boolean }[]) {
+    const yaz = db.prepare(`insert into kelime_oy (kelime, kimlik, kabul, guncel) values (?, ?, ?, ?)
+      on conflict (kelime, kimlik) do update set kabul = excluded.kabul, guncel = excluded.guncel`);
+    for (const o of oylar) yaz.run(kelime, o.kimlik, o.kabul ? 1 : 0, Date.now());
+    const r = db.prepare(`${KELIME_SAYIM} where kelime = ?`).get(kelime) as { kabul: number; red: number };
     if (ogrenilirMi(r.kabul, r.red)) ogrenilenEkle([kelime]);
   },
   macUye(id: string, uid: string) { db.prepare('insert or ignore into mac_uye (mac_id, uid) values (?, ?)').run(id, uid); },

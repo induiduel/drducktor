@@ -41,10 +41,13 @@ export function kayitKuyrugu() {
     },
     macUye(id: string, uid: string) { kuyruk.push((t) => t`insert into mac_uye (mac_id, uid) values (${id}, ${uid}) on conflict do nothing`); },
     macBitti(id: string, skor: Record<string, number>) { const z = Date.now(); kuyruk.push((t) => t`update mac set bitis = ${z}, guncel = ${z}, skor = ${t.json(skor)} where id = ${id}`); },
-    kelimeOyu(kelime: string, kabul: boolean) {
+    /** Öğrenen sözlük: kişi başına bir oy (son oyu geçerli) */
+    kelimeOyu(kelime: string, oylar: { kimlik: string; kabul: boolean }[]) {
       const z = Date.now();
-      kuyruk.push((t) => t`insert into kelime_onay (kelime, kabul, red, guncel) values (${kelime}, ${kabul ? 1 : 0}, ${kabul ? 0 : 1}, ${z})
-        on conflict (kelime) do update set kabul = kelime_onay.kabul + excluded.kabul, red = kelime_onay.red + excluded.red, guncel = excluded.guncel`);
+      kuyruk.push(async (t) => {
+        for (const o of oylar) await t`insert into kelime_oy (kelime, kimlik, kabul, guncel) values (${kelime}, ${o.kimlik}, ${o.kabul}, ${z})
+          on conflict (kelime, kimlik) do update set kabul = excluded.kabul, guncel = excluded.guncel`;
+      });
     },
     hamleYaz(macId: string, elNo: number, kimlik: string, hamle: unknown, olaylar: { t: string }[]) {
       const z = Date.now(), h = acikHamle(hamle), o = olayOzet(olaylar);

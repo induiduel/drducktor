@@ -12,11 +12,15 @@ import type { IstemciMesaj, SunucuMesaj } from '../src/services/masa/tipler.ts';
 import { kayitKuyrugu } from './depoPg.ts';
 import { sql } from './vt.ts';
 import { ogrenilenEkle, ogrenilirMi, sozlukKur } from '../src/services/masa/motor/kelimeSozluk.ts';
-import { SOZLUK_VERI } from '../src/services/masa/motor/sozlukVeri.ts';
 
-// Kelime oyunlarının büyük sözlüğü (ilk bakışta açılır) ve oyuncuların onayladığı kelimeler (işçi başlarken bir kez okunur)
-sozlukKur(SOZLUK_VERI);
-sql<{ kelime: string; kabul: number; red: number }>`select kelime, kabul, red from kelime_onay where kabul >= 3`
+// Kelime oyunlarının büyük sözlüğü: pakete sığmadığı için siteden indirilir (işçi başına bir kez); istekler bunu bekler
+const SOZLUK_URL = 'https://induiduel.github.io/drducktor/sozluk-oyun.txt';
+export const sozlukHazir: Promise<void> = fetch(SOZLUK_URL)
+  .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+  .then((t) => sozlukKur(t))
+  .catch((e) => console.warn('[Sözlük] indirilemedi, yalnız temel liste kullanılacak:', e?.message));
+// Oyuncuların onayladığı kelimeler (işçi başlarken bir kez okunur)
+sql<{ kelime: string; kabul: number; red: number }>`select kelime, count(*) filter (where kabul)::int as kabul, count(*) filter (where not kabul)::int as red from kelime_oy group by kelime having count(*) filter (where kabul) >= 3`
   .then((r) => ogrenilenEkle(r.filter((x) => ogrenilirMi(x.kabul, x.red)).map((x) => x.kelime)))
   .catch((e) => console.warn('[Sözlük] öğrenilen kelimeler okunamadı:', e?.message));
 

@@ -125,7 +125,7 @@ function oylamaBitir(d: KelimeDurum, simdi: number, olaylar: Olay[]): void {
   const o = d.oylama!;
   const oylar = Object.values(o.oylar);
   const red = oylar.filter((x) => !x).length, kabul = oylar.length - red;
-  olaylar.push({ t: 'oylamaBitti', o: o.o, kelime: o.kelime, kabul: red <= kabul });
+  olaylar.push({ t: 'oylamaBitti', o: o.o, kelime: o.kelime, kabul: red <= kabul, oylar: { ...o.oylar } });
   if (red > kabul) {
     d.zincir.push({ o: o.o, kelime: o.kelime, sozlukte: false, ret: true });
     d.oylama = null;

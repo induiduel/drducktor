@@ -8,7 +8,7 @@
 import { kanal, kimlikUret } from './jeton.ts';
 import { arkadasMi, bildirimYaz, gorundu, hesapYolu, jetonUid, uidBul } from './hesapPg.ts';
 import { elAdimlari, gecmis, istatistik, macDetay } from './depoPg.ts';
-import { Cakisma, EdgeMasa, kodAdaylari, type Istek } from './masaEdge.ts';
+import { Cakisma, EdgeMasa, kodAdaylari, sozlukHazir, type Istek } from './masaEdge.ts';
 import { OYUN_ADI, type OyunTur, type SunucuMesaj } from '../src/services/masa/tipler.ts';
 import type { Oda } from '../src/services/masa/cekirdek.ts';
 import { sql } from './vt.ts';
@@ -116,6 +116,7 @@ async function masaYolu(r: Request, yontem: string, yol: string, govde: Record<s
 }
 
 Deno.serve(async (r: Request) => {
+  await sozlukHazir;
   if (r.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(r) });
   try {
     const url = new URL(r.url);

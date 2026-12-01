@@ -1,10 +1,12 @@
--- Öğrenen sözlük: Kelime Zinciri'nde sözlükte olmayan kelimelerin oylama sonuçları.
--- Yeterince kabul gören kelime (kabul ≥ 3 ve kabul ≥ 2 × red) sunucu tarafından sözlüğe katılır.
-create table if not exists public.kelime_onay (
-  kelime text primary key,
-  kabul integer not null default 0,
-  red integer not null default 0,
-  guncel bigint not null
+-- Öğrenen sözlük: Kelime Zinciri'nde sözlükte olmayan kelimelere verilen oylar, kişi başına bir satır.
+-- En az 3 kişi kabul etmiş ve kabul ≥ 2 × red ise sunucu kelimeyi sözlüğe katar.
+drop table if exists public.kelime_onay;
+create table if not exists public.kelime_oy (
+  kelime text not null,
+  kimlik text not null,
+  kabul boolean not null,
+  guncel bigint not null,
+  primary key (kelime, kimlik)
 );
-alter table public.kelime_onay enable row level security;
+alter table public.kelime_oy enable row level security;
 -- Politika yok: yalnız sunucu (service_role) okur ve yazar.

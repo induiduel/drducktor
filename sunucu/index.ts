@@ -13,9 +13,9 @@ import compression from 'compression';
 import { masaSunucu } from '../src/services/masa/sunucu';
 import { depo } from './depo';
 import { sozlukKur } from '../src/services/masa/motor/kelimeSozluk';
-import { SOZLUK_VERI } from '../src/services/masa/motor/sozlukVeri';
+import fs from 'fs';
 
-sozlukKur(SOZLUK_VERI);
+try { sozlukKur(fs.readFileSync(new URL('../public/sozluk-oyun.txt', import.meta.url), 'utf8')); } catch (e: any) { console.warn('[Sözlük] public/sozluk-oyun.txt okunamadı:', e?.message); }
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
 
 const KOK = process.cwd();
