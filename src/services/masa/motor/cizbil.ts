@@ -6,6 +6,8 @@
  *  - Çizer: bilen her oyuncu için 25 puan (zor kelimede ×1.5).
  *  - Herkes bilince ya da süre dolunca tur biter; sıradaki çizer. Her oyuncu `cizTur` kez çizince el biter.
  * Çizim akış kanalıyla gelir (akis/akisTam): durumda saklanır ama tam görünüme konmaz (düşük bant genişliği).
+ * Harf ipucu: çizim süresinin %50'sinde bir, %72'sinde (8+ harfli kelimede) ikinci harf açılır — sunucu zamanıyla, olay olarak
+ * (istemciye önceden gönderilmez, hile yapılamaz). 3 harften kısa kelimede ipucu yok.
  * Yanlış tahminler herkese görünür; doğru tahmin metni gizlenir, yalnız "X bildi" görünür. 1 harf yakın tahmin, yalnız
  * tahmin edene "çok yakın" olarak bildirilir.
  */
@@ -43,6 +45,8 @@ export interface CizbilDurum {
   turId: number;
   kullanilan: number[];
   gecmis: { kelime: string; cizen: string; bilen: number }[];
+  /** Bu turda açılan harf konumları */
+  acilan?: number[];
   sonuc: ElSonuc | null;
 }
 
@@ -63,8 +67,18 @@ export function yakinMi(t: string, k: string): boolean {
   }
   return fark + (a.length - i) + (b.length - j) <= 1;
 }
-/** Kelime maskesi: harf → "_", boşluk korunur */
-export const maske = (k: string) => k.split('').map((c) => (c === ' ' ? ' ' : '_')).join('');
+/** Kelime maskesi: harf → "_", boşluk ve açılan harfler korunur */
+export const maske = (k: string, acik: number[] = []) => k.split('').map((c, i) => (c === ' ' ? ' ' : acik.includes(i) ? c : '_')).join('');
+const IPUCU_ORAN = [0.5, 0.72];
+/** Bu kelimede kaç harf açılır */
+const ipucuSayisi = (k: string) => { const l = k.replace(/ /g, '').length; return l >= 8 ? 2 : l >= 3 ? 1 : 0; };
+/** Sıradaki harf ipucunun zamanı (yoksa null) */
+function ipucuVade(d: CizbilDurum): number | null {
+  if (d.asama !== 'ciz' || d.kelime == null) return null;
+  const n = (d.acilan || []).length;
+  if (n >= ipucuSayisi(CIZ_KELIMELER[d.kelime])) return null;
+  return d.turBas + Math.round(d.sure * 1000 * IPUCU_ORAN[n]);
+}
 
 /* ---------------- yardımcılar ---------------- */
 const kopya = (d: CizbilDurum): CizbilDurum => JSON.parse(JSON.stringify(d));
@@ -142,9 +156,18 @@ export const cizbilMotor: Motor = {
 
     switch (h.t) {
       case 'sureBitti': {
+        const v = ipucuVade(d);
+        if (simdi < d.bitis - 250 && v != null && simdi >= v - 250) {
+          // Harf ipucu: açılmamış harflerden biri (ilk harf en sona bırakılır)
+          const k = CIZ_KELIMELER[d.kelime!];
+          const aday = k.split('').map((c, i) => (c !== ' ' && !(d.acilan || []).includes(i) ? i : -1)).filter((i) => i > 0);
+          if (aday.length) (d.acilan ||= []).push(aday[Math.floor(rng() * aday.length)]);
+          else d.acilan = [...(d.acilan || []), -1];
+          return { durum: d, olaylar: [{ t: 'harfAcildi' }] };
+        }
         if (simdi < d.bitis - 250) return { hata: 'Süre bitmedi.' };
         if (d.asama === 'sec') { // seçmeyen çizere ilk kelime
-          d.kelime = d.secenekler[0]; d.kullanilan.push(d.kelime); d.asama = 'ciz'; d.turBas = simdi; d.bitis = simdi + d.sure * 1000;
+          d.kelime = d.secenekler[0]; d.kullanilan.push(d.kelime); d.asama = 'ciz'; d.turBas = simdi; d.bitis = simdi + d.sure * 1000; d.acilan = [];
           return { durum: d, olaylar: [{ t: 'cizimBasladi', o: ciz }] };
         }
         return { durum: d, olaylar: turBitir(d, simdi, rng) };
@@ -157,7 +180,7 @@ export const cizbilMotor: Motor = {
         if (d.asama !== 'sec' || oyuncu !== ciz) return { hata: 'Kelimeyi çizer seçer.' };
         const k = d.secenekler[Number(h.i)];
         if (k === undefined) return { hata: 'Geçersiz seçim.' };
-        d.kelime = k; d.kullanilan.push(k); d.asama = 'ciz'; d.turBas = simdi; d.bitis = simdi + d.sure * 1000;
+        d.kelime = k; d.kullanilan.push(k); d.asama = 'ciz'; d.turBas = simdi; d.bitis = simdi + d.sure * 1000; d.acilan = [];
         return { durum: d, olaylar: [{ t: 'cizimBasladi', o: ciz }] };
       }
       case 'tahmin': {
@@ -231,7 +254,7 @@ export const cizbilMotor: Motor = {
       tur: 'cizbil', asama: d.asama, rol,
       sira: d.asama === 'bitti' ? null : ciz, cizer: ciz, oyuncular: d.oyuncular,
       secenekler: rol === 'cizer' && d.asama === 'sec' ? d.secenekler.map((i) => CIZ_KELIMELER[i]) : [],
-      kelime: gorur ? kelime : null, maske: kelime ? maske(kelime) : null,
+      kelime: gorur ? kelime : null, maske: kelime ? maske(kelime, d.acilan) : null,
       bitis: d.bitis, sure: d.asama === 'sec' ? SEC_SURE / 1000 : d.sure, puan: d.puan, bilenler: d.bilenler, tahminler: d.tahminler,
       turId: d.turId, cizimSayisi: d.cizimler.length, cizimNo: d.no + 1, cizimToplam: d.turSayisi,
       gecmis: d.gecmis.slice(-6),
@@ -243,6 +266,6 @@ export const cizbilMotor: Motor = {
     return d.asama === 'sec' && cizen(d) === bot ? { t: 'atla' } : null;
   },
   sonuc(durum) { return (durum as CizbilDurum).sonuc; },
-  sureSonu(durum) { const d = durum as CizbilDurum; return d.asama === 'bitti' ? null : d.bitis; },
-  saatKaydir(durum, ms) { const d = kopya(durum as CizbilDurum); d.bitis += ms; return d; },
+  sureSonu(durum) { const d = durum as CizbilDurum; if (d.asama === 'bitti') return null; const v = ipucuVade(d); return v != null ? Math.min(v, d.bitis) : d.bitis; },
+  saatKaydir(durum, ms) { const d = kopya(durum as CizbilDurum); d.bitis += ms; d.turBas += ms; return d; },
 };

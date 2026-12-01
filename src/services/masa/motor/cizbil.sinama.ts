@@ -124,4 +124,23 @@ t('bot çizere sıra gelirse atlar; durum düz JSON', () => {
   assert.deepEqual(cizbilMotor.botHamle(d, cizen(d), rng), { t: 'atla' });
   assert.deepEqual(JSON.parse(JSON.stringify(d)), d);
 });
+t('harf ipucu: %50 süre dolunca bir harf açılır (vade sureSonu ile bildirilir), erken istenirse reddedilir', () => {
+  let d = yeni();
+  const ciz = O[d.baslangic];
+  const k8 = CIZ_KELIMELER.findIndex((k) => k.replace(/ /g, '').length >= 8);
+  d.secenekler = [k8, k8, k8];
+  d = uy(d, ciz, { t: 'sec', i: 0 }).durum;
+  const bas = d.turBas, sure = d.sure * 1000;
+  assert.equal(cizbilMotor.sureSonu!(d), bas + sure * 0.5);
+  assert.throws(() => uy(d, ciz, { t: 'sureBitti' }, bas + 1000));
+  d = uy(d, ciz, { t: 'sureBitti' }, bas + sure * 0.5).durum;
+  const m = gor(d, 'x').maske!;
+  assert.equal(m.replace(/[_ ]/g, '').length, 1, 'bir harf açık');
+  assert.equal(m[0], '_', 'ilk harf açılmaz');
+  assert.equal(cizbilMotor.sureSonu!(d), bas + Math.round(sure * 0.72));
+  d = uy(d, ciz, { t: 'sureBitti' }, bas + sure * 0.72).durum;
+  assert.equal(gor(d, 'x').maske!.replace(/[_ ]/g, '').length, 2);
+  assert.equal(cizbilMotor.sureSonu!(d), d.bitis);
+  assert.equal(d.asama, 'ciz');
+});
 console.log(`${n} sınama geçti.`);

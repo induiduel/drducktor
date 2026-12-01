@@ -54,6 +54,7 @@ export function CizbilKurallar() {
         <li>Çizer: bilen her oyuncu için <b>25</b> puan.</li>
         <li>Zor kelimede bütün puanlar <b>×1,5</b>.</li>
         <li>Herkes bilince ya da süre dolunca tur biter. Herkes ayarlanan sayıda (1–3) çizince en çok puanı olan kazanır.</li>
+        <li><b>Harf ipucu:</b> sürenin yarısında kelimenin bir harfi açılır; 8+ harfli kelimede süre dörtte üçe yaklaşınca bir harf daha. İlk harf hiç açılmaz.</li>
       </ul>
       <h3>İpuçları</h3>
       <ul>
