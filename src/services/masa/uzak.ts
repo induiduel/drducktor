@@ -106,6 +106,7 @@ export class UzakSoket {
       .on('broadcast', { event: 'm' }, ({ payload }) => {
         const p = payload as { l?: SunucuMesaj[]; tik?: Record<string, number>; s?: number };
         for (const x of p.l || []) this.ilet(x);
+        if (p.l?.length) this.bosTik = 0;
         if (p.tik) this.tikPlanla(p.tik);
       })
       .on('broadcast', { event: 'bildirim' }, () => { try { window.dispatchEvent(new Event('bildirim-yenile')); } catch { /* yok */ } })
