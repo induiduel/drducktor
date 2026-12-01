@@ -29,6 +29,7 @@ export function TabuKurallar() {
       <h3>Puan</h3>
       <ul>
         <li>Doğru tahmin <b>+1</b> · Tabu <b>−1</b> · <SkipForward size={14} /> Pas <b>0</b> (tur başına 3 pas).</li>
+        <li><b>★ Altın kart:</b> her 5. kart altındır; doğru <b>+2</b>, Tabu <b>−2</b>. Tahminciler de kartın altın olduğunu görür.</li>
         <li><Hand size={14} /> Karşı takım bir karta yalnız bir kez Tabu basabilir.</li>
         <li><Trophy size={14} /> Her takım ayarlanan sayıda (2–5) anlatınca el biter; puanı yüksek takım kazanır, eşitlikte berabere.</li>
       </ul>

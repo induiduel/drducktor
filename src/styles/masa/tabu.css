@@ -85,3 +85,8 @@
 .tb-skor.is-uc .tb-takim.is-B { text-align: left; align-items: flex-start; }
 .tb-skor.is-uc .tb-takim.is-B .tb-uyeler { justify-content: flex-start; }
 .tb-skor.is-uc .tb-puan { font-size: 1.6rem; }
+
+/* Altın kart: her 5. kart, çift puan */
+.tb-kart.is-altin { box-shadow: 0 0 0 3px #f0b429, 0 10px 30px rgba(240, 180, 41, .35); }
+.tb-kart.is-altin.is-kapali span { color: #f0b429; }
+.tb-altin-serit { margin: -4px -4px 6px; padding: 4px 10px; border-radius: 10px; background: linear-gradient(90deg, #f0b429, #ffd166); color: #3b2500; font-size: .78rem; font-weight: 900; letter-spacing: .04em; text-align: center; }

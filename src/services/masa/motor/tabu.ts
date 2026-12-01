@@ -3,6 +3,7 @@
  *
  * Akış: sıradaki takımın anlatıcısı "Başla" der → süre (60/90/120 sn) işler. Anlatıcı kartın kelimesini yasak kelimeleri
  * kullanmadan anlatır; takım arkadaşları tahmin yazar. Doğru tahmin +1, Tabu −1, pas (tur başına sınırlı) 0.
+ * ALTIN KART: her 5. kart altındır — doğru +2, Tabu −2 (pas yine 0). Kartı görenler ve tahminciler kartın altın olduğunu bilir.
  * Süre bitince sıra öbür takıma geçer; her takım `tabuTur` kez anlatınca el biter, çok puanlı takım kazanır.
  *
  * Kipler:
@@ -102,6 +103,8 @@ const aktifler = (d: TabuDurum): Takim[] => d.aktif || ['A', 'B'];
 const takimi = (d: TabuDurum, o: string): Takim | null => aktifler(d).find((t) => d.takimlar[t]?.includes(o)) || null;
 const kopya = (d: TabuDurum): TabuDurum => JSON.parse(JSON.stringify(d));
 
+/** Her 5. kart altın: puanı iki katı */
+export const altinMi = (d: { kartNo: number }) => d.kartNo > 0 && d.kartNo % 5 === 0;
 function kartCek(d: TabuDurum, rng: Rng) {
   if (!d.deste.length) d.deste = karistir(d.havuz || paketHavuzu(), rng);
   d.kart = d.deste.pop()!;
@@ -112,12 +115,13 @@ function kartCek(d: TabuDurum, rng: Rng) {
 
 function kartBitir(d: TabuDurum, sonuc: 'dogru' | 'pas' | 'tabu', rng: Rng, o?: string, neden?: string): Olay[] {
   const kart = d.kart!;
-  const deger = sonuc === 'dogru' ? 1 : sonuc === 'tabu' ? -1 : 0;
+  const carpan = altinMi(d) ? 2 : 1;
+  const deger = (sonuc === 'dogru' ? 1 : sonuc === 'tabu' ? -1 : 0) * carpan;
   d.puan[d.siraTakim] += deger;
   d.turPuan += deger;
   d.gecmis.push({ kart, sonuc, o, neden });
   kartCek(d, rng);
-  return [{ t: sonuc, o, kelime: TABU_KARTLAR[kart][0], neden, takim: d.siraTakim }];
+  return [{ t: sonuc, o, kelime: TABU_KARTLAR[kart][0], neden, takim: d.siraTakim, ...(carpan > 1 ? { altin: true } : {}) }];
 }
 
 function turBitir(d: TabuDurum): Olay[] {
@@ -263,7 +267,7 @@ export const tabuMotor: Motor = {
     return {
       tur: 'tabu', asama: d.asama, kip: d.kip, rol,
       sira: d.asama === 'bitti' ? null : anlatan, anlatici: anlatan, siraTakim: d.siraTakim, takimlar: d.takimlar,
-      kart: kartGorur ? TABU_KARTLAR[d.kart!] as unknown as string[] : null, kartNo: d.kartNo,
+      kart: kartGorur ? TABU_KARTLAR[d.kart!] as unknown as string[] : null, kartNo: d.kartNo, altin: d.kart != null && altinMi(d),
       pasKalan: d.pasKalan, pasHak: d.pasHak, bitis: d.bitis, sure: d.sure, puan: d.puan, turPuan: d.turPuan,
       aktif: aktifler(d), ortak: !!d.ortak, tur_: Math.floor(d.tamam / (d.ortak ? d.takimlar.A.length : aktifler(d).length)) + 1, turSayisi: d.turSayisi,
       ipuclari: d.ipuclari.map((x) => x.metin), tahminler: d.tahminler,

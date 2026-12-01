@@ -1,6 +1,6 @@
 /** Tabu motoru sınamaları: npx tsx src/services/masa/motor/tabu.sinama.ts */
 import assert from 'node:assert/strict';
-import { paketHavuzu, tabuMotor, tahminDogru, yasakBul, type TabuDurum } from './tabu';
+import { altinMi, paketHavuzu, tabuMotor, tahminDogru, yasakBul, type TabuDurum } from './tabu';
 import { TABU_KARTLAR, TABU_PAKETLER } from './tabuKelime';
 import type { TabuGorunum } from '../tipler';
 
@@ -158,6 +158,17 @@ t('2 kişi: ortak kip — tek takım, sırayla anlatım (her biri tabuTur kez), 
   }
   assert.equal(anlatanlar.length, 4); assert.equal(new Set(anlatanlar).size, 2);
   const s = tabuMotor.sonuc(d)!;
-  assert.equal(s.satirlar[0].puan, 4); assert.ok(s.satirlar.every((x) => x.kazandi));
+  assert.ok(s.satirlar[0].puan >= 4 && s.satirlar[0].puan <= 8, 'dört doğru (altın kart varsa +2)'); assert.ok(s.satirlar.every((x) => x.kazandi));
+});
+t('altın kart: her 5. kart; doğru +2, görünümde işaretli', () => {
+  let d = uy(yeni(), anlatan(yeni()), { t: 'basla' }, 1000);
+  const tk = d.siraTakim;
+  while (!altinMi(d)) d = uy(d, ortak(d), { t: 'tahmin', metin: TABU_KARTLAR[d.kart!][0], kartNo: d.kartNo }, 2000);
+  assert.equal(d.kartNo % 5, 0);
+  assert.equal((tabuMotor.gorunum(d, ortak(d)) as TabuGorunum).altin, true);
+  const once = d.puan[tk];
+  d = uy(d, ortak(d), { t: 'tahmin', metin: TABU_KARTLAR[d.kart!][0], kartNo: d.kartNo }, 2000);
+  assert.equal(d.puan[tk], once + 2);
+  assert.equal((tabuMotor.gorunum(d, ortak(d)) as TabuGorunum).altin, false);
 });
 console.log(`${n} sınama geçti.`);

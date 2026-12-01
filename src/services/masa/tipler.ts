@@ -509,6 +509,8 @@ export interface TabuGorunum {
   /** [kelime, ...yasaklar] — yalnız anlatıcı ve karşı takım görür */
   kart: string[] | null;
   kartNo: number;
+  /** Altın kart (her 5. kart): doğru +2, Tabu −2 */
+  altin: boolean;
   pasKalan: number; pasHak: number;
   bitis: number | null; sure: number;
   puan: Record<Takim, number>; turPuan: number;

@@ -125,14 +125,15 @@ function Hazir({ g, ad, oda }: { g: TabuGorunum; ad: Record<string, string>; oda
 function Kart({ g }: { g: TabuGorunum }) {
   if (!g.kart) {
     return (
-      <div className="tb-kart is-kapali" aria-label="Kart gizli">
-        <span>?</span><small>{g.rol === 'tahminci' ? 'Kelimeyi tahmin et' : 'Kart anlatıcıda'}</small>
+      <div className={`tb-kart is-kapali${g.altin ? ' is-altin' : ''}`} aria-label={g.altin ? 'Altın kart gizli: çift puan' : 'Kart gizli'}>
+        <span>{g.altin ? '★' : '?'}</span><small>{g.altin ? 'ALTIN KART · doğru +2, Tabu −2' : g.rol === 'tahminci' ? 'Kelimeyi tahmin et' : 'Kart anlatıcıda'}</small>
       </div>
     );
   }
   const [kelime, ...yasak] = g.kart;
   return (
-    <motion.div key={g.kartNo} className="tb-kart" initial={azHareket() ? false : { rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: .3 }}>
+    <motion.div key={g.kartNo} className={`tb-kart${g.altin ? ' is-altin' : ''}`} initial={azHareket() ? false : { rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: .3 }}>
+      {g.altin && <div className="tb-altin-serit" aria-label="Altın kart: çift puan">★ ALTIN KART · ×2</div>}
       <div className="tb-kart-bas">{kelime}</div>
       <ul>{yasak.map((y) => <li key={y}>{y}</li>)}</ul>
     </motion.div>
