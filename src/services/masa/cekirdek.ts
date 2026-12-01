@@ -14,7 +14,7 @@ import { KATEGORI_AD } from './motor/sorular';
 import { YABANCI_PAKETLER } from './motor/yabanciKelime';
 import { ISIM_KATEGORI, VARSAYILAN_KAT } from './motor/isimsehir';
 import {
-  EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
+  EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, HAREKETLI_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
   type Olay, type OyunTur, takimli, takimListesi, botsuz, type Rng, type SunucuMesaj, type Takim,
 } from './tipler';
@@ -554,7 +554,7 @@ export class MasaCekirdek {
     const son = (this.sohbetSon.get(b.id) || []).filter((t) => simdi - t < 10_000);
     if (son.length >= 6) return this.hata(b, 'Çok hızlı yazıyorsun, biraz bekle.');
     let olay: Olay;
-    if (typeof m.s === 'string' && (SOHBET_CIKARTMA as readonly string[]).includes(m.s)) olay = { t: 'sohbet', o, s: m.s };
+    if (typeof m.s === 'string' && ((SOHBET_CIKARTMA as readonly string[]).includes(m.s) || (HAREKETLI_CIKARTMA as readonly string[]).includes(m.s))) olay = { t: 'sohbet', o, s: m.s };
     else if (typeof m.m === 'string') {
       const yazi = m.m.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, SOHBET_MAKS);
       if (!yazi) return;

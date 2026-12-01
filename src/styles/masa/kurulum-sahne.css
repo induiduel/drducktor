@@ -1,55 +1,55 @@
 /* Kurulum sahnesi: oyuna özgü küçük masa görünümü (KurulumSahne.tsx) */
-.mk-sahne { margin: 0; border-radius: 16px; padding: 10px 10px 8px; overflow: hidden; position: relative;
+.mk-ks { margin: 0; border-radius: 16px; padding: 10px 10px 8px; overflow: hidden; position: relative;
   --zemin: #0f4a48; --masa: #1b7572; --kenar: #6b4423; --yazi: #e9f4f1; --vurgu: var(--sr);
   background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--sr) 30%, transparent), transparent 70%), var(--zemin); color: var(--yazi); }
-.mk-sahne svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; height: auto; overflow: visible; }
-.mk-sahne figcaption { text-align: center; font-size: .8rem; opacity: .85; margin-top: 2px; }
-.mk-sahne-masa { fill: var(--masa); stroke: var(--kenar); stroke-width: 6; }
+.mk-ks svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; height: auto; overflow: visible; }
+.mk-ks figcaption { text-align: center; font-size: .8rem; opacity: .85; margin-top: 2px; }
+.mk-ks-masa { fill: var(--masa); stroke: var(--kenar); stroke-width: 6; }
 
 /* Koltuklar */
-.mk-sahne-k { animation: mk-sahne-otur .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-.mk-sahne-k circle { fill: #f4efe6; stroke: rgba(0,0,0,.35); stroke-width: 2; }
-.mk-sahne-k text { font-size: 12px; font-weight: 800; fill: #2a2a2a; }
-.mk-sahne-k.is-sen circle { fill: var(--vurgu); stroke: #fff; stroke-width: 3; }
-.mk-sahne-k.is-sen text { fill: #fff; }
-.mk-sahne-k.is-bos circle { fill: transparent; stroke: rgba(255,255,255,.6); stroke-dasharray: 4 3; }
-.mk-sahne-k.is-bos text { fill: rgba(255,255,255,.8); }
-.mk-sahne-k.is-tA circle { stroke: #f5c542; stroke-width: 4; }
-.mk-sahne-k.is-tB circle { stroke: #5cc8f2; stroke-width: 4; }
-.mk-sahne-istaka { fill: #c58b4e; stroke: #6b4423; stroke-width: 1; }
-@keyframes mk-sahne-otur { from { opacity: 0; transform: scale(.3); } }
-.mk-sahne-k { transform-box: fill-box; transform-origin: center; }
+.mk-ks-k { animation: mk-ks-otur .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.mk-ks-k circle { fill: #f4efe6; stroke: rgba(0,0,0,.35); stroke-width: 2; }
+.mk-ks-k text { font-size: 12px; font-weight: 800; fill: #2a2a2a; }
+.mk-ks-k.is-sen circle { fill: var(--vurgu); stroke: #fff; stroke-width: 3; }
+.mk-ks-k.is-sen text { fill: #fff; }
+.mk-ks-k.is-bos circle { fill: transparent; stroke: rgba(255,255,255,.6); stroke-dasharray: 4 3; }
+.mk-ks-k.is-bos text { fill: rgba(255,255,255,.8); }
+.mk-ks-k.is-tA circle { stroke: #f5c542; stroke-width: 4; }
+.mk-ks-k.is-tB circle { stroke: #5cc8f2; stroke-width: 4; }
+.mk-ks-istaka { fill: #c58b4e; stroke: #6b4423; stroke-width: 1; }
+@keyframes mk-ks-otur { from { opacity: 0; transform: scale(.3); } }
+.mk-ks-k { transform-box: fill-box; transform-origin: center; }
 
 /* Sahne türleri */
-.mk-sahne.is-cuha { --zemin: #0b3d2a; --masa: #17714a; --kenar: #5b3a1e; }
-.mk-sahne.is-uno { --zemin: #1d0f2e; --masa: #b3122e; --kenar: #f5c542; }
-.mk-sahne.is-istaka, .mk-sahne.is-domino { --zemin: #3a2414; --masa: #1f6f5c; --kenar: #a8733f; }
-.mk-sahne.is-go, .mk-sahne.is-tavla, .mk-sahne.is-xox, .mk-sahne.is-cizgi { --zemin: #2a1d12; }
-.mk-sahne.is-gece { --zemin: #0b1030; --masa: #1c2350; --kenar: #39407a; background: radial-gradient(circle at 80% 10%, #3a3f80, transparent 55%), #0b1030; }
-.mk-sahne.is-kagit { --zemin: #f3ead6; --yazi: #3b2f22; }
-.mk-sahne.is-kagit .mk-sahne-k.is-bos circle { stroke: #8a7a63; } .mk-sahne.is-kagit .mk-sahne-k.is-bos text { fill: #8a7a63; }
-.mk-sahne.is-sahne { --zemin: #20102e; --masa: #3b1d55; --kenar: #ff8fab; background: conic-gradient(from 200deg at 50% -10%, transparent 40%, rgba(255,240,200,.18) 48%, transparent 56%), #20102e; }
-.mk-sahne.is-harita { --zemin: #0d2f4a; --masa: #2a6f9a; --kenar: #d9c08a; }
+.mk-ks.is-cuha { --zemin: #0b3d2a; --masa: #17714a; --kenar: #5b3a1e; }
+.mk-ks.is-uno { --zemin: #1d0f2e; --masa: #b3122e; --kenar: #f5c542; }
+.mk-ks.is-istaka, .mk-ks.is-domino { --zemin: #3a2414; --masa: #1f6f5c; --kenar: #a8733f; }
+.mk-ks.is-go, .mk-ks.is-tavla, .mk-ks.is-xox, .mk-ks.is-cizgi { --zemin: #2a1d12; }
+.mk-ks.is-gece { --zemin: #0b1030; --masa: #1c2350; --kenar: #39407a; background: radial-gradient(circle at 80% 10%, #3a3f80, transparent 55%), #0b1030; }
+.mk-ks.is-kagit { --zemin: #f3ead6; --yazi: #3b2f22; }
+.mk-ks.is-kagit .mk-ks-k.is-bos circle { stroke: #8a7a63; } .mk-ks.is-kagit .mk-ks-k.is-bos text { fill: #8a7a63; }
+.mk-ks.is-sahne { --zemin: #20102e; --masa: #3b1d55; --kenar: #ff8fab; background: conic-gradient(from 200deg at 50% -10%, transparent 40%, rgba(255,240,200,.18) 48%, transparent 56%), #20102e; }
+.mk-ks.is-harita { --zemin: #0d2f4a; --masa: #2a6f9a; --kenar: #d9c08a; }
 
-.mk-sahne-kart { fill: #fff; stroke: #b3122e; stroke-width: 2; animation: mk-sahne-dagit .5s ease-out both; transform-box: fill-box; }
-.mk-sahne-kart.is-uno { fill: #111; stroke: #f5c542; }
-@keyframes mk-sahne-dagit { from { opacity: 0; transform: translateY(-30px) rotate(-20deg); } }
-.mk-sahne-tas { fill: #fbf6ea; stroke: #b9a47e; stroke-width: 1.5; }
-.mk-sahne-tas-y { font-size: 13px; font-weight: 800; fill: #c0392b; }
-.mk-sahne-domino { fill: #fbf6ea; stroke: #333; stroke-width: 1; animation: mk-sahne-dagit .5s ease-out both; transform-box: fill-box; }
-.mk-sahne-tahta { fill: #d9a866; stroke: #6b4423; stroke-width: 4; }
-.mk-sahne-tahta.is-acik { fill: #f4efe6; }
-.mk-sahne-cizgi line { stroke: #3b2a1a; stroke-width: 1; }
-.mk-sahne-cizgi.is-kalin line { stroke: #f4efe6; stroke-width: 4; stroke-linecap: round; }
-.mk-sahne-x { font: 800 22px system-ui; fill: #ff6b6b; } .mk-sahne-o { font: 800 22px system-ui; fill: #5cc8f2; }
-.mk-sahne-yol { fill: none; stroke: var(--vurgu); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 260; animation: mk-sahne-ciz 1.4s ease-out both; }
-@keyframes mk-sahne-ciz { from { stroke-dashoffset: 260; } }
-.mk-sahne-ucgen { fill: #f1e3c8; } .mk-sahne-ucgen.is-koyu { fill: #8b3a2b; }
-.mk-sahne-siyah { fill: #1a1a1a; } .mk-sahne-beyaz { fill: #fafafa; stroke: #555; }
-.mk-sahne-ay { fill: #fff6c9; filter: drop-shadow(0 0 8px #fff6c9); }
-.mk-sahne-emoji { font-size: 26px; }
-.mk-sahne-kagit { fill: #fffdf6; stroke: #d6c7a6; }
-.mk-sahne-satir { stroke: #6b8cc2; stroke-width: 2; stroke-dasharray: 90; animation: mk-sahne-ciz 1s ease-out both; }
-.mk-sahne-ulke { fill: #7fb069; stroke: #2f5d2a; stroke-width: 2; }
+.mk-ks-kart { fill: #fff; stroke: #b3122e; stroke-width: 2; animation: mk-ks-dagit .5s ease-out both; transform-box: fill-box; }
+.mk-ks-kart.is-uno { fill: #111; stroke: #f5c542; }
+@keyframes mk-ks-dagit { from { opacity: 0; transform: translateY(-30px) rotate(-20deg); } }
+.mk-ks-tas { fill: #fbf6ea; stroke: #b9a47e; stroke-width: 1.5; }
+.mk-ks-tas-y { font-size: 13px; font-weight: 800; fill: #c0392b; }
+.mk-ks-domino { fill: #fbf6ea; stroke: #333; stroke-width: 1; animation: mk-ks-dagit .5s ease-out both; transform-box: fill-box; }
+.mk-ks-tahta { fill: #d9a866; stroke: #6b4423; stroke-width: 4; }
+.mk-ks-tahta.is-acik { fill: #f4efe6; }
+.mk-ks-cizgi line { stroke: #3b2a1a; stroke-width: 1; }
+.mk-ks-cizgi.is-kalin line { stroke: #f4efe6; stroke-width: 4; stroke-linecap: round; }
+.mk-ks-x { font: 800 22px system-ui; fill: #ff6b6b; } .mk-ks-o { font: 800 22px system-ui; fill: #5cc8f2; }
+.mk-ks-yol { fill: none; stroke: var(--vurgu); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 260; animation: mk-ks-ciz 1.4s ease-out both; }
+@keyframes mk-ks-ciz { from { stroke-dashoffset: 260; } }
+.mk-ks-ucgen { fill: #f1e3c8; } .mk-ks-ucgen.is-koyu { fill: #8b3a2b; }
+.mk-ks-siyah { fill: #1a1a1a; } .mk-ks-beyaz { fill: #fafafa; stroke: #555; }
+.mk-ks-ay { fill: #fff6c9; filter: drop-shadow(0 0 8px #fff6c9); }
+.mk-ks-emoji { font-size: 26px; }
+.mk-ks-kagit { fill: #fffdf6; stroke: #d6c7a6; }
+.mk-ks-satir { stroke: #6b8cc2; stroke-width: 2; stroke-dasharray: 90; animation: mk-ks-ciz 1s ease-out both; }
+.mk-ks-ulke { fill: #7fb069; stroke: #2f5d2a; stroke-width: 2; }
 
-@media (prefers-reduced-motion: reduce) { .mk-sahne * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mk-ks * { animation: none !important; } }

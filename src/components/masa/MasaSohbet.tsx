@@ -3,11 +3,12 @@
  * Düğme üst çubukta (SohbetDugme), panel sağdan açılan çekmece (SohbetPanel); ortak durum modül düzeyinde.
  */
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { MessageCircle, Send, Smile, Sticker, X } from 'lucide-react';
+import { MessageCircle, Send, Smile, Sparkles, Sticker, X } from 'lucide-react';
 import { masa } from '../../services/masa/istemci';
-import { SOHBET_CIKARTMA, SOHBET_MAKS, type OdaGorunum } from '../../services/masa/tipler';
+import { HAREKETLI_CIKARTMA, SOHBET_CIKARTMA, SOHBET_MAKS, type OdaGorunum } from '../../services/masa/tipler';
 import { sesCal } from './ortak';
 import { sadeAd } from './kabukOrtak';
+import { HAREKETLI_AD, HareketliCikartma, hareketliMi } from './HareketliCikartma';
 import '../../styles/masa/sohbet.css';
 
 export interface Ileti { id: number; o: string; ad: string; ben: boolean; m?: string; s?: string; zaman: number }
@@ -21,6 +22,24 @@ const yay = (y: Partial<typeof durum>) => { durum = { ...durum, ...y }; abone.fo
 const useSohbet = () => useSyncExternalStore((f) => { abone.add(f); return () => { abone.delete(f); }; }, () => durum);
 let sayac = 0;
 
+/** Hareketli çıkartma gelince masanın üstünden geçen büyük kopyası (en çok 3 aynı anda) */
+let ucanlar: Ileti[] = [];
+const ucanAbone = new Set<() => void>();
+const ucanYay = (l: Ileti[]) => { ucanlar = l; ucanAbone.forEach((f) => f()); };
+function HareketliUcanlar() {
+  const l = useSyncExternalStore((f) => { ucanAbone.add(f); return () => { ucanAbone.delete(f); }; }, () => ucanlar);
+  return (
+    <>
+      {l.map((i) => hareketliMi(i.s) && (
+        <div key={i.id} className="hc-ucan" aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) ucanYay(ucanlar.filter((u) => u.id !== i.id)); }}>
+          <HareketliCikartma s={i.s} boy={120} />
+          <b>{i.ad}</b>
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** Oda olaylarını dinler; MasaOyun içinde bir kez kurulur */
 function useSohbetDinle(oda: OdaGorunum) {
   useEffect(() => { if (durum.oda !== oda.kod) yay({ iletiler: [], okunmamis: 0, oda: oda.kod }); }, [oda.kod]);
@@ -31,6 +50,8 @@ function useSohbetDinle(oda: OdaGorunum) {
     const yeniler: Ileti[] = gelen.map((o) => ({ id: ++sayac, o: o.o || '', ad: o.o === yeni.ben ? 'Sen' : adi(o.o), ben: o.o === yeni.ben, m: o.m as string | undefined, s: o.s as string | undefined, zaman: Date.now() }));
     const disari = yeniler.filter((i) => !i.ben).length;
     yay({ iletiler: [...durum.iletiler, ...yeniler].slice(-120), okunmamis: durum.acik ? 0 : durum.okunmamis + disari });
+    const hareketli = yeniler.filter((i) => hareketliMi(i.s));
+    if (hareketli.length) ucanYay([...ucanlar, ...hareketli].slice(-3));
     if (disari) sesCal('tepki');
   }), []);
 }
@@ -49,7 +70,7 @@ export function SohbetPanel({ oda }: { oda: OdaGorunum }) {
   useSohbetDinle(oda);
   const { iletiler, acik } = useSohbet();
   const [yazi, setYazi] = useState('');
-  const [kutu, setKutu] = useState<null | 'emoji' | 'cikartma'>(null);
+  const [kutu, setKutu] = useState<null | 'emoji' | 'cikartma' | 'hareketli'>(null);
   const liste = useRef<HTMLOListElement>(null);
   const giris = useRef<HTMLInputElement>(null);
   const [onizleme, setOnizleme] = useState<Ileti | null>(null);
@@ -79,11 +100,14 @@ export function SohbetPanel({ oda }: { oda: OdaGorunum }) {
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(bas + em.length, bas + em.length); });
   };
 
+  const icerik = (i: Ileti, boy: number) => (hareketliMi(i.s) ? <HareketliCikartma s={i.s} boy={boy} /> : i.s);
+
   return (
     <>
+      <HareketliUcanlar />
       {onizleme && !acik && (
         <button type="button" className="ms-onizleme" onClick={() => { setOnizleme(null); yay({ acik: true, okunmamis: 0 }); }}>
-          <b>{onizleme.ad}</b> <span>{onizleme.s ?? onizleme.m}</span>
+          <b>{onizleme.ad}</b> <span>{hareketliMi(onizleme.s) ? HAREKETLI_AD[onizleme.s] : (onizleme.s ?? onizleme.m)}</span>
         </button>
       )}
       {acik && (
@@ -99,21 +123,28 @@ export function SohbetPanel({ oda }: { oda: OdaGorunum }) {
               return (
                 <li key={i.id} className={`ms-ileti${i.ben ? ' is-ben' : ''}${i.s ? ' is-cikartma' : ''}`}>
                   {!ayniKisi && !i.ben && <span className="ms-ad">{i.ad}</span>}
-                  {i.s ? <span className="ms-cikartma" aria-label={`${i.ad} çıkartma gönderdi`}>{i.s}</span> : <span className="ms-balon">{i.m}</span>}
+                  {i.s ? <span className={`ms-cikartma${hareketliMi(i.s) ? ' ms-cikartma--hareketli' : ''}`} aria-label={`${i.ad} çıkartma gönderdi${hareketliMi(i.s) ? `: ${HAREKETLI_AD[i.s]}` : ''}`}>{icerik(i, 72)}</span> : <span className="ms-balon">{i.m}</span>}
                 </li>
               );
             })}
           </ol>
           {kutu && (
-            <div className={`ms-secici ms-secici--${kutu}`} role="menu" aria-label={kutu === 'emoji' ? 'Emojiler' : 'Çıkartmalar'}>
+            <div className={`ms-secici ms-secici--${kutu}`} role="menu" aria-label={kutu === 'emoji' ? 'Emojiler' : kutu === 'hareketli' ? 'Hareketli çıkartmalar' : 'Çıkartmalar'}>
               {kutu === 'emoji'
                 ? EMOJI.map((em) => <button key={em} type="button" role="menuitem" onClick={() => emojiEkle(em)}>{em}</button>)
+                : kutu === 'hareketli'
+                ? HAREKETLI_CIKARTMA.map((s) => (
+                  <button key={s} type="button" role="menuitem" title={HAREKETLI_AD[s]} onClick={() => { masa.sohbet({ s }); setKutu(null); }} aria-label={`${HAREKETLI_AD[s]} hareketli çıkartmasını gönder`}>
+                    <HareketliCikartma s={s} boy={44} /><small>{HAREKETLI_AD[s]}</small>
+                  </button>
+                ))
                 : SOHBET_CIKARTMA.map((s) => <button key={s} type="button" role="menuitem" onClick={() => { masa.sohbet({ s }); setKutu(null); }} aria-label={`${s} çıkartmasını gönder`}>{s}</button>)}
             </div>
           )}
           <form className="ms-form" onSubmit={gonderYazi}>
             <button type="button" className={`ms-ikon${kutu === 'emoji' ? ' is-acik' : ''}`} onClick={() => setKutu((k) => (k === 'emoji' ? null : 'emoji'))} aria-label="Emoji ekle"><Smile size={20} /></button>
             <button type="button" className={`ms-ikon${kutu === 'cikartma' ? ' is-acik' : ''}`} onClick={() => setKutu((k) => (k === 'cikartma' ? null : 'cikartma'))} aria-label="Çıkartma gönder"><Sticker size={20} /></button>
+            <button type="button" className={`ms-ikon${kutu === 'hareketli' ? ' is-acik' : ''}`} onClick={() => setKutu((k) => (k === 'hareketli' ? null : 'hareketli'))} aria-label="Hareketli çıkartma gönder" title="Hareketli"><Sparkles size={20} /></button>
             <input ref={giris} value={yazi} maxLength={SOHBET_MAKS} onChange={(e) => setYazi(e.target.value)} placeholder="Mesaj yaz…" aria-label="Mesaj" enterKeyHint="send" autoComplete="off" />
             <button type="submit" className="ms-ikon ms-gonder" disabled={!yazi.trim()} aria-label="Gönder"><Send size={18} /></button>
           </form>

@@ -1,0 +1,56 @@
+/* Hareketli çıkartmalar: 3 tur oynar, sonra durur. Hareket azaltma açıksa durağan. */
+.hc { overflow: visible; display: block; }
+.hc * { transform-box: fill-box; transform-origin: center; animation-duration: .9s; animation-iteration-count: 3; animation-timing-function: ease-in-out; }
+.hc .hc-gec { animation-delay: .3s; }
+.hc-sallan { animation-name: hc-sallan; transform-origin: center bottom; }
+.hc-kanat { animation-name: hc-kanat; animation-duration: .3s; animation-iteration-count: 9; }
+.hc-titre { animation-name: hc-titre; animation-duration: .25s; animation-iteration-count: 10; }
+.hc-damla { animation-name: hc-damla; }
+.hc-akis { animation-name: hc-akis; transform-origin: center top; }
+.hc-nabiz { animation-name: hc-nabiz; }
+.hc-parilti { animation-name: hc-parilti; animation-duration: .6s; animation-iteration-count: 5; }
+.hc-alkis-sol { animation-name: hc-alkis-sol; animation-duration: .35s; animation-iteration-count: 8; }
+.hc-alkis-sag { animation-name: hc-alkis-sag; animation-duration: .35s; animation-iteration-count: 8; }
+.hc-alev { animation-name: hc-alev; animation-duration: .45s; animation-iteration-count: 6; transform-origin: center bottom; }
+.hc-kabarcik { animation-name: hc-kabarcik; animation-duration: 1.2s; }
+.hc-devir { animation-name: hc-devir; animation-duration: 1.2s; animation-iteration-count: 2; transform-origin: right bottom; }
+.hc-ibre { animation-name: hc-ibre; animation-duration: .6s; animation-iteration-count: 5; transform-box: view-box; transform-origin: 32px 30px; }
+.hc-kart-sol { animation-name: hc-kart-sol; }
+.hc-kart-sag { animation-name: hc-kart-sag; }
+.hc-yuvarlan { animation-name: hc-yuvarlan; }
+.hc-firla { animation-name: hc-firla; animation-duration: 1.1s; }
+
+@keyframes hc-sallan { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) translateY(-3px); } 75% { transform: rotate(12deg) translateY(-3px); } }
+@keyframes hc-kanat { 50% { transform: rotate(-25deg); } }
+@keyframes hc-titre { 50% { transform: translateY(-2px) rotate(-4deg); } }
+@keyframes hc-damla { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -10px); } }
+@keyframes hc-akis { 0% { transform: scaleY(.1); } 60%, 100% { transform: scaleY(1); } }
+@keyframes hc-nabiz { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } 50% { transform: scale(.95); } }
+@keyframes hc-parilti { 0%, 100% { opacity: .3; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.3); } }
+@keyframes hc-alkis-sol { 50% { transform: translateX(5px) rotate(8deg); } }
+@keyframes hc-alkis-sag { 50% { transform: translateX(-5px) rotate(-8deg); } }
+@keyframes hc-alev { 50% { transform: scale(1.06, .92) skewX(4deg); } }
+@keyframes hc-kabarcik { 0% { opacity: 0; transform: translateY(6px); } 50%, 100% { opacity: 1; transform: none; } }
+@keyframes hc-devir { 0%, 20% { transform: none; } 60% { transform: rotate(-35deg) translateY(-8px); } 100% { transform: rotate(0); } }
+@keyframes hc-ibre { to { transform: rotate(360deg); } }
+@keyframes hc-kart-sol { 50% { transform: translateX(10px) rotate(-10deg); } }
+@keyframes hc-kart-sag { 50% { transform: translateX(-10px) rotate(10deg); } }
+@keyframes hc-yuvarlan { 0% { transform: rotate(0) translateY(0); } 40% { transform: rotate(200deg) translateY(-8px); } 100% { transform: rotate(360deg); } }
+@keyframes hc-firla { 0%, 100% { transform: none; } 40% { transform: translateY(-8px); } 50% { transform: translate(1px, -8px); } 60% { transform: translate(-1px, -8px); } }
+
+/* Gönderilince masanın üstünden geçen büyük çıkartma */
+.hc-ucan { position: absolute; left: 0; top: 30%; z-index: 66; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: hc-gec 2.6s cubic-bezier(.3, .7, .4, 1) forwards; }
+.hc-ucan b { padding: 2px 8px; border-radius: 10px; background: rgba(0, 0, 0, .55); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
+@keyframes hc-gec {
+  0% { transform: translate(-30vw, 20px) scale(.5) rotate(-15deg); opacity: 0; }
+  15% { opacity: 1; }
+  45% { transform: translate(calc(50vw - 60px), -20px) scale(1.15) rotate(4deg); }
+  65% { transform: translate(calc(50vw - 60px), -10px) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(110vw, -60px) scale(.7) rotate(15deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc * { animation: none !important; }
+  .hc-ucan { animation: hc-sonuk 2.2s linear forwards; left: 50%; transform: translateX(-50%); }
+  @keyframes hc-sonuk { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+}

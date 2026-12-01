@@ -932,7 +932,7 @@ export type IstemciMesaj =
   | { t: 'bitir' }
   | { t: 'botDevral'; hedef: string }
   | { t: 'tepki'; e: string }
-  /** Masa sohbeti: yazı (m) ya da çıkartma (s, SOHBET_CIKARTMA'dan) */
+  /** Masa sohbeti: yazı (m) ya da çıkartma (s, SOHBET_CIKARTMA ya da HAREKETLI_CIKARTMA'dan) */
   | { t: 'sohbet'; m?: string; s?: string }
   | { t: 'koltukIste'; hedef: string }
   | { t: 'koltukVer'; kime: string; hedef?: string }
@@ -954,6 +954,8 @@ export type SunucuMesaj =
 
 /** Sohbet çıkartmaları (büyük gösterilen emoji) ve yazı sınırı */
 export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', '💪', '🤦', '👀', '🫡', '😈', '🍀'] as const;
+/** Hareketli çıkartmalar: istemcide çizilen küçük SVG/CSS canlandırmaları (indirme yok); sunucu yalnız bu kimlikleri kabul eder */
+export const HAREKETLI_CIKARTMA = ['h:ordek', 'h:kahkaha', 'h:aglama', 'h:gg', 'h:bravo', 'h:ates', 'h:dusunce', 'h:masa', 'h:kalp', 'h:hadi', 'h:kart', 'h:zar', 'h:tac', 'h:roket'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
 export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi' };

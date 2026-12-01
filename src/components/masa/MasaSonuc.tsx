@@ -65,14 +65,15 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
   const kalanVar = bitirmeli && !tahta;
   const takimKazandi = !!sonuc.kazananTakim && sonuc.kazananlar.length > 1;
   const kazananlarAd = sonuc.kazananlar.filter((id) => id !== oda.ben).map(ad).join(' ve ');
-  const baslik = !tahta && !uno && !bitirmeli && hal !== 'notr'
+  const izleyiciKazanan = !benim && !notr ? `${sonuc.kazananlar.map(ad).join(' ve ')} ${bitirmeli && !tahta ? 'elini bitirdi' : 'kazandı'}` : '';
+  const baslik = izleyiciKazanan ? izleyiciKazanan : !tahta && !uno && !bitirmeli && hal !== 'notr'
     ? (hal === 'kazandi' ? (takimKazandi ? 'Takımın kazandı!' : sonuc.kazananlar.length > 1 ? 'Eli paylaştın!' : 'Eli kazandın!') : takimKazandi ? `${kazananlarAd} kazandı` : `${sonuc.kazananlar.map(ad).join(' ve ')} eli kazandı`)
     : tahta && hal !== 'notr' ? (hal === 'kazandi' ? 'Eli kazandın!' : `${ad(bitiren)} kazandı`) : hal === 'kazandi'
     ? (takim && bitiren !== oda.ben ? 'Takımın kazandı!' : uno ? (unoCok ? 'Takımın kazandı!' : benim?.kalan === 0 ? 'Kartlarını bitirdin!' : 'Eli kazandın!') : 'Elini bitirdin!')
     : hal === 'kaybetti'
       ? (takim ? `${sonuc.kazananTakim || ''} takımı kazandı` : uno && unoCok ? `${sonuc.kazananlar.map(ad).join(' ve ')} kazandı` : uno && unoBitiren?.kalan ? `${ad(bitiren)} eli kazandı` : `${ad(bitiren)} ${uno ? 'kartlarını' : 'elini'} bitirdi`)
       : !bitirmeli || sonuc.neden === 'berabere' ? 'Berabere' : 'Deste bitti';
-  const altMetin = !tahta && !uno && !bitirmeli && hal !== 'notr'
+  const altMetin = izleyiciKazanan ? 'Bu eli izledin.' : !tahta && !uno && !bitirmeli && hal !== 'notr'
     ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : benim?.aciklama ? `${benim.aciklama}.` : '')
     : tahta ? (hal === 'kaybetti' ? `${benim?.aciklama || ''}. ${TESELLI[oda.elNo % TESELLI.length]}` : hal === 'kazandi' ? (benim?.aciklama || '') : 'Tahta doldu, dizi çıkmadı: bu elin kazananı yok.')
     : hal === 'kazandi'

@@ -43,17 +43,17 @@ export default function KurulumSahne(p: SahneSecim) {
   const yer = (i: number) => { const a = Math.PI / 2 + (i * 2 * Math.PI) / n; return { x: cx + Math.cos(a) * (rx + 16), y: cy + Math.sin(a) * (ry + 14) }; };
 
   return (
-    <figure className={`mk-sahne is-${sahne}`} style={{ '--sr': p.renk || '#1b7572' } as CSSProperties} aria-label={`${n} koltuklu masa: ${kl.map((k) => k.ad).join(', ')}`}>
+    <figure className={`mk-ks is-${sahne}`} style={{ '--sr': p.renk || '#1b7572' } as CSSProperties} aria-label={`${n} koltuklu masa: ${kl.map((k) => k.ad).join(', ')}`}>
       <svg viewBox={`0 0 ${W} ${H + 18}`} role="presentation" aria-hidden="true">
         <Zemin sahne={sahne} cx={cx} cy={cy} rx={rx} ry={ry} />
         {kl.map((k, i) => {
           const { x, y } = yer(i);
           const t = takimli ? (i % 2 === 0 ? 'A' : 'B') : '';
           return (
-            <g key={i} className={`mk-sahne-k is-${k.tip}${t ? ` is-t${t}` : ''}`} style={{ animationDelay: `${i * 70}ms` }} transform={`translate(${x} ${y})`}>
+            <g key={i} className={`mk-ks-k is-${k.tip}${t ? ` is-t${t}` : ''}`} style={{ animationDelay: `${i * 70}ms` }} transform={`translate(${x} ${y})`}>
               <circle r="13" />
               <text y="4" textAnchor="middle">{k.tip === 'sen' ? 'S' : k.tip === 'bot' ? '🤖' : '+'}</text>
-              {sahne === 'istaka' && <rect className="mk-sahne-istaka" x="-16" y={y < cy ? 15 : -22} width="32" height="6" rx="2" />}
+              {sahne === 'istaka' && <rect className="mk-ks-istaka" x="-16" y={y < cy ? 15 : -22} width="32" height="6" rx="2" />}
             </g>
           );
         })}
@@ -66,50 +66,50 @@ export default function KurulumSahne(p: SahneSecim) {
 }
 
 function Zemin({ sahne, cx, cy, rx, ry }: { sahne: SahneTuru; cx: number; cy: number; rx: number; ry: number }) {
-  const oval = <ellipse className="mk-sahne-masa" cx={cx} cy={cy} rx={rx} ry={ry} />;
+  const oval = <ellipse className="mk-ks-masa" cx={cx} cy={cy} rx={rx} ry={ry} />;
   switch (sahne) {
     case 'cuha':
     case 'uno':
       return (
         <g>{oval}
-          {[-1, 0, 1].map((i) => <rect key={i} className={`mk-sahne-kart${sahne === 'uno' ? ' is-uno' : ''}`} x={cx - 11 + i * 16} y={cy - 16} width="22" height="32" rx="3" transform={`rotate(${i * 12} ${cx + i * 16} ${cy + 40})`} style={{ animationDelay: `${(i + 1) * 120}ms` }} />)}
+          {[-1, 0, 1].map((i) => <rect key={i} className={`mk-ks-kart${sahne === 'uno' ? ' is-uno' : ''}`} x={cx - 11 + i * 16} y={cy - 16} width="22" height="32" rx="3" transform={`rotate(${i * 12} ${cx + i * 16} ${cy + 40})`} style={{ animationDelay: `${(i + 1) * 120}ms` }} />)}
         </g>
       );
     case 'istaka':
-      return <g>{oval}<rect className="mk-sahne-tas" x={cx - 9} y={cy - 12} width="18" height="24" rx="3" /><text className="mk-sahne-tas-y" x={cx} y={cy + 5} textAnchor="middle">7</text></g>;
+      return <g>{oval}<rect className="mk-ks-tas" x={cx - 9} y={cy - 12} width="18" height="24" rx="3" /><text className="mk-ks-tas-y" x={cx} y={cy + 5} textAnchor="middle">7</text></g>;
     case 'domino':
-      return <g>{oval}{[0, 1, 2].map((i) => <rect key={i} className="mk-sahne-domino" x={cx - 40 + i * 28} y={cy - 8} width="24" height="14" rx="2" style={{ animationDelay: `${i * 140}ms` }} />)}</g>;
+      return <g>{oval}{[0, 1, 2].map((i) => <rect key={i} className="mk-ks-domino" x={cx - 40 + i * 28} y={cy - 8} width="24" height="14" rx="2" style={{ animationDelay: `${i * 140}ms` }} />)}</g>;
     case 'go':
       return (
-        <g><rect className="mk-sahne-tahta" x={cx - 52} y={cy - 46} width="104" height="92" rx="4" />
-          {Array.from({ length: 7 }, (_, i) => <g key={i} className="mk-sahne-cizgi"><line x1={cx - 42} x2={cx + 42} y1={cy - 36 + i * 12} y2={cy - 36 + i * 12} /><line y1={cy - 36} y2={cy + 36} x1={cx - 36 + i * 12} x2={cx - 36 + i * 12} /></g>)}
-          <circle className="mk-sahne-siyah" cx={cx - 12} cy={cy} r="5" /><circle className="mk-sahne-beyaz" cx={cx + 12} cy={cy - 12} r="5" />
+        <g><rect className="mk-ks-tahta" x={cx - 52} y={cy - 46} width="104" height="92" rx="4" />
+          {Array.from({ length: 7 }, (_, i) => <g key={i} className="mk-ks-cizgi"><line x1={cx - 42} x2={cx + 42} y1={cy - 36 + i * 12} y2={cy - 36 + i * 12} /><line y1={cy - 36} y2={cy + 36} x1={cx - 36 + i * 12} x2={cx - 36 + i * 12} /></g>)}
+          <circle className="mk-ks-siyah" cx={cx - 12} cy={cy} r="5" /><circle className="mk-ks-beyaz" cx={cx + 12} cy={cy - 12} r="5" />
         </g>
       );
     case 'xox':
       return (
-        <g className="mk-sahne-cizgi is-kalin">
+        <g className="mk-ks-cizgi is-kalin">
           <line x1={cx - 15} x2={cx - 15} y1={cy - 44} y2={cy + 44} /><line x1={cx + 15} x2={cx + 15} y1={cy - 44} y2={cy + 44} />
           <line x1={cx - 44} x2={cx + 44} y1={cy - 15} y2={cy - 15} /><line x1={cx - 44} x2={cx + 44} y1={cy + 15} y2={cy + 15} />
-          <text className="mk-sahne-x" x={cx - 30} y={cy - 22} textAnchor="middle">X</text><text className="mk-sahne-o" x={cx} y={cy + 6} textAnchor="middle">O</text>
+          <text className="mk-ks-x" x={cx - 30} y={cy - 22} textAnchor="middle">X</text><text className="mk-ks-o" x={cx} y={cy + 6} textAnchor="middle">O</text>
         </g>
       );
     case 'cizgi':
-      return <g><rect className="mk-sahne-tahta is-acik" x={cx - 80} y={cy - 40} width="160" height="80" rx="6" /><path className="mk-sahne-yol" d={`M${cx - 70} ${cy + 26} C ${cx - 30} ${cy - 50}, ${cx + 20} ${cy + 50}, ${cx + 70} ${cy - 26}`} /></g>;
+      return <g><rect className="mk-ks-tahta is-acik" x={cx - 80} y={cy - 40} width="160" height="80" rx="6" /><path className="mk-ks-yol" d={`M${cx - 70} ${cy + 26} C ${cx - 30} ${cy - 50}, ${cx + 20} ${cy + 50}, ${cx + 70} ${cy - 26}`} /></g>;
     case 'tavla':
       return (
-        <g><rect className="mk-sahne-tahta" x={cx - 90} y={cy - 46} width="180" height="92" rx="5" />
-          {Array.from({ length: 12 }, (_, i) => { const x = cx - 84 + i * 14 + (i >= 6 ? 6 : 0); return <g key={i}><path className={i % 2 ? 'mk-sahne-ucgen' : 'mk-sahne-ucgen is-koyu'} d={`M${x} ${cy - 44} l7 34 l7 -34z`} /><path className={i % 2 ? 'mk-sahne-ucgen is-koyu' : 'mk-sahne-ucgen'} d={`M${x} ${cy + 44} l7 -34 l7 34z`} /></g>; })}
-          <circle className="mk-sahne-beyaz" cx={cx - 70} cy={cy + 36} r="5" /><circle className="mk-sahne-siyah" cx={cx + 70} cy={cy - 36} r="5" />
+        <g><rect className="mk-ks-tahta" x={cx - 90} y={cy - 46} width="180" height="92" rx="5" />
+          {Array.from({ length: 12 }, (_, i) => { const x = cx - 84 + i * 14 + (i >= 6 ? 6 : 0); return <g key={i}><path className={i % 2 ? 'mk-ks-ucgen' : 'mk-ks-ucgen is-koyu'} d={`M${x} ${cy - 44} l7 34 l7 -34z`} /><path className={i % 2 ? 'mk-ks-ucgen is-koyu' : 'mk-ks-ucgen'} d={`M${x} ${cy + 44} l7 -34 l7 34z`} /></g>; })}
+          <circle className="mk-ks-beyaz" cx={cx - 70} cy={cy + 36} r="5" /><circle className="mk-ks-siyah" cx={cx + 70} cy={cy - 36} r="5" />
         </g>
       );
     case 'gece':
-      return <g>{oval}<circle className="mk-sahne-ay" cx={cx + 60} cy={cy - 30} r="12" /><text className="mk-sahne-emoji" x={cx} y={cy + 8} textAnchor="middle">🐺</text></g>;
+      return <g>{oval}<circle className="mk-ks-ay" cx={cx + 60} cy={cy - 30} r="12" /><text className="mk-ks-emoji" x={cx} y={cy + 8} textAnchor="middle">🐺</text></g>;
     case 'kagit':
-      return <g><rect className="mk-sahne-kagit" x={cx - 60} y={cy - 38} width="120" height="76" rx="3" transform={`rotate(-3 ${cx} ${cy})`} />{[0, 1, 2].map((i) => <line key={i} className="mk-sahne-satir" x1={cx - 46} x2={cx + 30 - i * 14} y1={cy - 18 + i * 16} y2={cy - 18 + i * 16} style={{ animationDelay: `${i * 200}ms` }} />)}</g>;
+      return <g><rect className="mk-ks-kagit" x={cx - 60} y={cy - 38} width="120" height="76" rx="3" transform={`rotate(-3 ${cx} ${cy})`} />{[0, 1, 2].map((i) => <line key={i} className="mk-ks-satir" x1={cx - 46} x2={cx + 30 - i * 14} y1={cy - 18 + i * 16} y2={cy - 18 + i * 16} style={{ animationDelay: `${i * 200}ms` }} />)}</g>;
     case 'harita':
-      return <g>{oval}<path className="mk-sahne-ulke" d={`M${cx - 50} ${cy} q20 -30 50 -14 q30 -20 46 10 q-10 26 -46 20 q-34 12 -50 -16z`} /></g>;
+      return <g>{oval}<path className="mk-ks-ulke" d={`M${cx - 50} ${cy} q20 -30 50 -14 q30 -20 46 10 q-10 26 -46 20 q-34 12 -50 -16z`} /></g>;
     default:
-      return <g>{oval}<text className="mk-sahne-emoji" x={cx} y={cy + 8} textAnchor="middle">🎤</text></g>;
+      return <g>{oval}<text className="mk-ks-emoji" x={cx} y={cy + 8} textAnchor="middle">🎤</text></g>;
   }
 }
