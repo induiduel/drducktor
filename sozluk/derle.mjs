@@ -139,7 +139,8 @@ function wordnet() {
   const lits = (id) => byId.get(id)?.lit ?? [];
   // Konu kökü anlamlarının bütün alt kavramları (anlam düzeyinde: "et" kelimesinin öbür anlamları karışmaz)
   for (const [konu, t] of Object.entries(KONULAR)) {
-    const yigin = t.kok.map((x) => `TUR10-${x}`), gor = new Set();
+    // haric: konuya girmeyecek alt dallar (aletin altındaki silahlar, çalgılar); örnek kavramlar (Mozart, iPhone) da alınmaz
+    const yigin = t.kok.map((x) => `TUR10-${x}`), gor = new Set((t.haric ?? []).map((x) => `TUR10-${x}`));
     while (yigin.length) {
       const id = yigin.pop();
       if (gor.has(id)) continue;
@@ -147,7 +148,7 @@ function wordnet() {
       const s = byId.get(id);
       if (!s) continue;
       for (const w of s.ana) ekle(madde(w), 'konuWn', konu);
-      for (const r of s.sr) if (r.t === 'HYPONYM' || r.t === 'INSTANCE_HYPONYM') yigin.push(r.id);
+      for (const r of s.sr) if (r.t === 'HYPONYM') yigin.push(r.id);
     }
   }
   for (const s of ss) {
@@ -325,7 +326,7 @@ export const KONULAR = {
   spor: { ad: 'Spor', kok: ['0708190'], alan: ['spor', 'sports', 'football'] },
   muzik: { ad: 'Müzik', kok: ['0556740', '0567430', '1214020', '0781750'], alan: ['müzik', 'music'] },
   bilim: { ad: 'Bilim', kok: ['0242800'], alan: ['fizik', 'kimya', 'matematik', 'biyoloji', 'gök bilimi', 'chemistry', 'physics', 'mathematics'] },
-  teknoloji: { ad: 'Teknoloji', kok: ['0026580', '0520700'], alan: ['bilişim', 'computing'] },
+  teknoloji: { ad: 'Teknoloji', kok: ['0026580', '0520700'], haric: ['0692060', '1214020'], alan: ['bilişim', 'computing'] },
   ev: { ad: 'Ev ve giyim', kok: ['0551430', '1213410', '1213420', '0176380'], alan: [] },
   hukuk: { ad: 'Hukuk ve ekonomi', kok: ['0143900', '0817570', '0411070', '0613400'], alan: ['hukuk', 'ekonomi', 'law', 'economics', 'finance'] },
   argo: { ad: 'Argo ve sokak dili', kok: [], alan: [], usl: ['argo'] },
@@ -370,7 +371,14 @@ function yaz() {
   // Oyun için: argo dışındaki konularda yalnız isimler ve güncel kelimeler (fiil, sıfat ve eskimiş kelime konu oyununda tuhaf durur)
   // Küfür ve hakaret kökleri (etiketsiz kalanlar için ek süzgeç): oyunda botlar da söyleyebildiği için konu listelerine girmez
   const KUFUR = /^(am|amcık|göt|götveren|götlek|tavukgötü|sik(mek|tir|ik|indirik|iş|ici)[a-zçğıöşü]*|yarr?ak[a-zçğıöşü]*|dalyarak|taşak[a-zçğıöşü]*|orospu[a-zçğıöşü]*|ibne[a-zçğıöşü]*|lubunya|kaltak[a-zçğıöşü]*|pezevenk[a-zçğıöşü]*|gavat[a-zçğıöşü]*|kahpe[a-zçğıöşü]*|piç[a-zçğıöşü]*|sıç(mak|tı|an|ıp)[a-zçğıöşü]*|mıhsıçtı|fuck[a-zçğıöşü]*|puşt[a-zçğıöşü]*)$/;
-  const oyunaUygun = (m, k) => !KUFUR.test(m.k) && !m.usl?.has('kaba') && !m.usl?.has('hakaret') && !(m.dil?.has('İngilizce') && !m.kay?.has('tdk')) && (k === 'argo' || ((!m.tur?.size || m.tur.has('isim')) && !m.usl?.has('eskimiş') && !/(mak|mek)$/.test(m.k)));
+  // Yalnız WordNet/Vikisözlük'ten gelen bilimsel Latince adlar (hyaenidae, lepidoptera), kısaltmalar (ekg, dvd) ve sınıflama terimleri
+  const LATIN = /(idae|inae|aceae|ales|formes|phyta|ptera|poda|opsida|ia|ii)$|ae|ph|th|ch|rh|cc|[qwx]/;
+  const SINIF = /^(alt|üst|ara)?(familya|takım|sınıf|şube|alem|cins|bölüm|tür|oymak|kabile)$/;
+  const tdkte = (m) => m.kay?.has('tdk') || m.kay?.has('imla');
+  // WordNet'te besteci adları müziğin alt kavramı olarak duruyor
+  const AD = new Set(['mozart', 'bach', 'brahms', 'handel', 'haydn', 'beethoven', 'chopin', 'wagner', 'verdi', 'vivaldi']);
+  const tuhaf = (m) => AD.has(m.k) || SINIF.test(m.k) || (!tdkte(m) && (LATIN.test(m.k) || m.k.length <= 4));
+  const oyunaUygun = (m, k) => !KUFUR.test(m.k) && !tuhaf(m) && !m.usl?.has('kaba') && !m.usl?.has('hakaret') && !(m.dil?.has('İngilizce') && !m.kay?.has('tdk')) && (k === 'argo' || ((!m.tur?.size || m.tur.has('isim')) && !m.usl?.has('eskimiş') && !/(mak|mek)$/.test(m.k)));
   for (const m of sirala) if (m.konu && TEK.test(m.k) && m.k.length >= 3) for (const k of m.konu) if (oyunaUygun(m, k)) konu[k].push(m.k);
   fs.writeFileSync(path.join(KOK, '..', 'public', 'sozluk-konu.json'), JSON.stringify(konu));
   log('Konu listeleri:', Object.entries(konu).map(([k, l]) => `${k} ${l.length}`).join(' · '));
