@@ -2,7 +2,8 @@
 import { Hand, KeyRound, Lightbulb, Lock, MessageSquare, Pencil, Radio, Star, Timer, Trophy, Vote } from 'lucide-react';
 import { Akis, Kunye } from './gorsel';
 import { FREKANS_CIFTLER } from '../../../services/masa/motor/frekansCiftler';
-import { KILITLI_ODALAR } from '../../../services/masa/motor/kilitliOdalar';
+/** Oda sayısı elle yazılı: oda verisi (şifreler) istemci paketine girmesin */
+const KILITLI_ODA_SAYISI = 4;
 
 export function SessizKurallar() {
   return (
@@ -69,7 +70,7 @@ export function HikayeKurallar() {
 export function KilitliKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
-      <Kunye tur="kilitli" malzeme={`${KILITLI_ODALAR.length} oda, her odada 3 kilit`} amac="süre bitmeden üç kilidi açıp odadan çıkmak" />
+      <Kunye tur="kilitli" malzeme={`${KILITLI_ODA_SAYISI} oda, her odada 3 kilit`} amac="süre bitmeden üç kilidi açıp odadan çıkmak" />
       <p className="mk-kural-giris">2–6 gerçek oyuncu; bot yoktur. Her bulmacanın 4 ipucu parçası oyunculara dağıtılır: <b>herkes farklı parça görür</b>, kimse tek başına çözemez. Parçaları masa sohbetinde ya da sesli paylaşın.</p>
       <Akis adimlar={[
         { ikon: <MessageSquare size={18} />, ad: 'Paylaş', metin: 'Kendi parçalarını oku, öbürlerine anlat.' },
