@@ -10,7 +10,7 @@ export const KATEGORILER: Kategori[] = [
   { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti', 'batak'] },
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'kurtgecesi', 'isimsehir'] },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri'] },
-  { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox'] },
+  { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox', 'dama', 'satranc'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
 export const kategoriAdi = (tur: OyunTur) => KATEGORILER.find((k) => k.turler.includes(tur))?.ad || 'Oyun';
@@ -38,6 +38,8 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   bilgi: 'Herkes aynı soruyu aynı anda cevaplar; hızlı ve doğru olan kazanır. Botlarla ya da 10 kişiye kadar arkadaşla.',
   cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 2–10 kişi.',
   tabu: 'Takımına kelimeyi anlat ama yasak kelimeleri söyleme! Yazılı ya da sesli; 2–3 kişide ortak kip, 4–10 kişide takımlar.',
+  dama: 'Türk daması: taşlar düz ilerler, alma zorunlu, en çok alan yol oynanır; son sıraya varan dama olur.',
+  satranc: 'Klasik satranç: rok, geçerken alma, terfi; bota karşı üç zorlukta, istersen süreli.',
   xox: 'Klasik üçlü dizi; 4×4’ten 6×6’ya büyük tahtalarda dörtlü, beşli dizi.',
 };
 

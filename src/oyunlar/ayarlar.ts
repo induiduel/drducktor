@@ -34,6 +34,8 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   kelimezinciri: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Can ve başlangıç süresi kurulumda ve lobide seçilir.' },
   kurtgecesi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Gündüz tartışma süresi kurulumda ve lobide seçilir.' },
   go: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
+  dama: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
+  satranc: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü ve süre kurulumda ve lobide seçilir.' },
   cizgi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Yol uzunluğu ve mod kurulumda seçilir.' },
   xox: {
     cihaz: ['ses', 'anlatici', 'titresim'],

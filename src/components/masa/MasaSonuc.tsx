@@ -43,7 +43,7 @@ function Yildizlar() {
 export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; sonuc: ElSonuc; macBitti: boolean; macaGec: () => void }) {
   const benim = sonuc.satirlar.find((s) => s.id === oda.ben);
   // Elini bitirerek kazanılan oyunlar (okey türleri, remi, kastet, domino, Uno); öbürlerinde (Batak, Pişti, Tavla…) eli kazanan yazılır
-  const bitirmeli = (['yedili', 'takim', 'yuzbir', 'duz', 'remi', 'kastet', 'domino', 'uno', 'go', 'cizgi', 'xox'] as OyunTur[]).includes(oda.tur);
+  const bitirmeli = (['yedili', 'takim', 'yuzbir', 'duz', 'remi', 'kastet', 'domino', 'uno', 'go', 'cizgi', 'xox', 'dama', 'satranc'] as OyunTur[]).includes(oda.tur);
   // Puanla biten oyunlarda (Pişti'de deste biter) kazananı olan el nötr değildir
   const notr = (bitirmeli && sonuc.neden !== 'bitti') || !sonuc.kazananlar.length;
   const kazandim = !notr && !!benim?.kazandi;
@@ -61,7 +61,7 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
     else if (hal === 'kaybetti') { sesCal('kaybet'); titret(60); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tahta = oda.tur === 'go' || oda.tur === 'cizgi' || oda.tur === 'xox';
+  const tahta = oda.tur === 'go' || oda.tur === 'cizgi' || oda.tur === 'xox' || oda.tur === 'dama' || oda.tur === 'satranc';
   const kalanVar = bitirmeli && !tahta;
   const takimKazandi = !!sonuc.kazananTakim && sonuc.kazananlar.length > 1;
   const kazananlarAd = sonuc.kazananlar.filter((id) => id !== oda.ben).map(ad).join(' ve ');

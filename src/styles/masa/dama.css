@@ -1,0 +1,31 @@
+/* Dama ve Satranç masası: ahşap 8×8 tahta (ortak), taşlar, seçim ve hamle izleri. Satranç ekleri satranc.css'te. */
+.ds-kok { background: radial-gradient(120% 90% at 50% 30%, #4a3020, #24150c); }
+.ds-sahne { position: relative; z-index: 1; flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+.ds-tahta { width: min(100cqw, 100cqh, 600px); height: auto; aspect-ratio: 1; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ds-cerceve { fill: #5b3418; stroke: #2a160a; stroke-width: 4; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .45)); }
+.ds-kare.is-acik { fill: #ecd9b4; }
+.ds-kare.is-koyu { fill: #a8774a; }
+.ds-kare.is-son.is-acik { fill: #f2df7a; }
+.ds-kare.is-son.is-koyu { fill: #c9a640; }
+.ds-secili { fill: none; stroke: #2ec4b6; stroke-width: 6; }
+.ds-hedef { fill: #1b7572; fill-opacity: .75; pointer-events: none; }
+.ds-zorunlu { fill: none; stroke: #ffd166; stroke-width: 5; stroke-dasharray: 10 8; pointer-events: none; }
+.ds-alindi { stroke: #9b2226; stroke-opacity: .7; stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+
+.ds-tas { pointer-events: none; }
+.ds-tas-govde { stroke-width: 3; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .45)); }
+.ds-tas-halka { fill: none; stroke-width: 3; }
+.ds-tas.is-beyaz .ds-tas-govde { fill: #f6efe0; stroke: #8c7a5a; }
+.ds-tas.is-beyaz .ds-tas-halka { stroke: #cdbb98; }
+.ds-tas.is-siyah .ds-tas-govde { fill: #2a1a12; stroke: #0d0805; }
+.ds-tas.is-siyah .ds-tas-halka { stroke: #4b3427; }
+.ds-tas-tac { fill: #e8a400; stroke: #7a5200; stroke-width: 2; stroke-linejoin: round; }
+
+.ds-ikon { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0, 0, 0, .5); vertical-align: -1px; }
+.ds-ikon.is-beyaz { background: #f6efe0; }
+.ds-ikon.is-siyah { background: #2a1a12; border-color: rgba(255, 255, 255, .5); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-hedef { animation: ds-nabiz 1.4s ease-in-out infinite; }
+}
+@keyframes ds-nabiz { 50% { fill-opacity: .45; } }
