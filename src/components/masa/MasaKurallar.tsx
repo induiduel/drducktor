@@ -14,6 +14,7 @@ import PistiKurallar from './kurallar/PistiKurallar';
 import TavlaKurallar from './kurallar/TavlaKurallar';
 import BatakKurallar from './kurallar/BatakKurallar';
 import KelimeKurallar from './kurallar/KelimeKurallar';
+import { BlofKurallar, EmojiKurallar, KelimeAviKurallar, YakinKurallar } from './kurallar/YeniKurallar';
 import KurtKurallar from './kurallar/KurtKurallar';
 import DominoKurallar from './kurallar/DominoKurallar';
 import { CizgiKurallar, GoKurallar, XoxKurallar } from './kurallar/TahtaKurallar';
@@ -242,6 +243,10 @@ export default function MasaKurallar({ ilk = 'yedili', renkler }: { ilk?: KuralS
       {sekme === 'batak' && <BatakKurallar />}
       {sekme === 'kelimezinciri' && <KelimeKurallar />}
       {sekme === 'kurtgecesi' && <KurtKurallar />}
+      {sekme === 'emoji' && <EmojiKurallar />}
+      {sekme === 'yakin' && <YakinKurallar />}
+      {sekme === 'blof' && <BlofKurallar />}
+      {sekme === 'kelimeavi' && <KelimeAviKurallar />}
 
       {sekme === 'go' && <GoKurallar />}
       {sekme === 'cizgi' && <CizgiKurallar />}

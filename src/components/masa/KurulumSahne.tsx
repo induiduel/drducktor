@@ -15,6 +15,7 @@ const SAHNE: Record<OyunTur, SahneTuru> = {
   go: 'go', xox: 'xox', cizgi: 'cizgi', tavla: 'tavla',
   kurtgecesi: 'gece', kelimezinciri: 'kagit', isimsehir: 'kagit', tabu: 'sahne', cizbil: 'kagit', zincir: 'kagit',
   bilgi: 'sahne', yabanci: 'sahne', harita: 'harita',
+  emoji: 'sahne', yakin: 'sahne', blof: 'cuha', kelimeavi: 'kagit',
 };
 
 const ALT_YAZI: Record<SahneTuru, string> = {

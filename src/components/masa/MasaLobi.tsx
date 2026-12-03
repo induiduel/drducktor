@@ -13,6 +13,7 @@ import BilgiAyar from './bilgi/BilgiAyar';
 import HaritaAyar from './harita/HaritaAyar';
 import YabanciAyar from './yabanci/YabanciAyar';
 import KelimeAyar from './kelimezinciri/KelimeAyar';
+import YeniOyunAyar, { YENI_OYUN } from './YeniOyunAyar';
 import KurtAyar from './kurtgecesi/KurtAyar';
 import IsimAyar from './isimsehir/IsimAyar';
 import { kategoriAdi, oyuncuYazi } from './oyunKatalog';
@@ -38,6 +39,10 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  emoji: ['Ekranda bir emoji dizisi çıkar: film/dizi, şarkı, atasözü ya da deyim. Herkes aynı anda yazarak tahmin eder.', 'Yazım esnektir: büyük/küçük harf, noktalama ve tek harf hatası sorun değil. Süre ilerledikçe harfler açılır.', 'Erken bilen çok puan alır; ilk bilen +30. Bilmeceler bitince en çok puanı alan kazanır.'],
+  yakin: ['Herkes aynı sayısal soruyu (Galata Kulesi kaç metre?) gizlice tahmin eder.', 'Süre bitince tahminler açılır ve sayı doğrusunda yakınlığa göre dizilir.', 'En yakın 100, sonrakiler 60 · 35 · 20 · 10; tam isabet +50, %10 içinde kalan +15. Son soru çift puan.'],
+  blof: ['Sırayla A, 2, 3 … K istenir. Sıran gelince 1–4 kartı kapalı koyar, “şu kadar <istenen>” dersin; blöf serbest.', 'Öbürleri 6 sn içinde “Yalan!” diyebilir: kartlar açılır; yalansa koyan, doğruysa itiraz eden ortadaki bütün yığını alır.', 'Elini ilk bitiren kazanır (son kartlarına itiraz gelmeyince ya da itiraz boşa çıkınca).'],
+  kelimeavi: ['Harf ızgarasında komşu karelerden (çapraz dahil) kelime oluştur; bir kare bir kelimede bir kez, en az 3 harf.', 'Herkes aynı anda bulur; bulduklarını yalnız sen görürsün. Süre bitince kelimeler açılır.', 'Uzun kelime çok puan (3–4 harf 1 … 8+ harf 11). Klasik kural açıksa birden çok kişinin bulduğu kelime 0 puan.'],
   kelimezinciri: ['Sıran gelince önceki kelimenin son harfiyle başlayan bir kelime yaz (ğ ile biterse ondan önceki harf).', 'En az 3 harf; bu oyunda söylenen kelime tekrar edilmez. Süre her tur kısalır.', 'Konu seçersen (tıp, yemek, spor…) kelimeler o konudan olmalı. Sözlükte ya da konu listesinde olmayan kelimeyi öbür oyuncular oylar; yalnız botlarla oynarken reddedilir. Süresi dolan ya da kelimesi reddedilen bir can kaybeder; son kalan kazanır.'],
   kurtgecesi: ['Herkese gizli bir rol düşer: Kurt, Kâhin, Doktor ya da Köylü. Kurtlar birbirini bilir.', 'Gece kurtlar bir kurban seçer, kâhin birinin kurt olup olmadığını öğrenir, doktor birini korur.', 'Gündüz sohbette tartışın, sonra oylayın: en çok oyu alan idam edilir. Kurtlar ölürse köy, kurtlar çoğalırsa kurtlar kazanır.'],
   tavla: ['2 kişi, 15’er pul. Zar at, pullarını kendi evine doğru ilerlet; çift gelirse dört kez oynarsın.', 'İki pulun durduğu hane kapıdır, rakip oraya giremez. Tek duran pul kırılabilir; kırılan pul önce oyuna girer.', 'Bütün pullar evdeyken toplanır. İlk toplayan 1 puan; rakip hiç toplayamadıysa mars: 2 puan.'],
@@ -219,12 +224,13 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
           {oda.tur === 'yabanci' && <YabanciAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'kelimezinciri' && <KelimeAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'kurtgecesi' && <KurtAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
+          {YENI_OYUN.includes(oda.tur) && <YeniOyunAyar tur={oda.tur} ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'harita' && <HaritaAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'bilgi' && <BilgiAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'cizbil' && <CizbilAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'tabu' && <TabuAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
-          {((!tahta && !botsuz(oda.tur) && oda.tur !== 'bilgi' && oda.tur !== 'harita') || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
+          {((!tahta && !botsuz(oda.tur) && oda.tur !== 'bilgi' && oda.tur !== 'harita' && !YENI_OYUN.includes(oda.tur)) || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
 
           {oda.tur === 'takim' && (
             <div className="mk-alan">
@@ -271,7 +277,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             );
           })()}
           {/* Pişti kendi kart görünümünü kullanır: Uno/okey temaları burada anlamsız */}
-          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && oda.tur !== 'kelimezinciri' && oda.tur !== 'kurtgecesi' && <div className="mk-alan">
+          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && oda.tur !== 'kelimezinciri' && oda.tur !== 'kurtgecesi' && !YENI_OYUN.includes(oda.tur) && <div className="mk-alan">
             <span className="mk-alan-ad">Tema</span>
             <div className="mk-temalar" role="radiogroup" aria-label="Tema">
               {temalar.map((t) => (

@@ -8,8 +8,8 @@ export const KATEGORILER: Kategori[] = [
   { id: 'okey', ad: 'Okey', alt: 'Istakalı klasikler: per aç, taş işle ya da çek-at.', turler: ['yedili', 'takim', 'duz', 'yuzbir'] },
   { id: 'acik', ad: 'Açık masa', alt: 'Taş atılmaz; okey taşları masada dizilir, yeniden kurulur.', turler: ['kastet', 'remi', 'domino'] },
   { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti', 'batak'] },
-  { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'kurtgecesi', 'isimsehir'] },
-  { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri'] },
+  { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'kurtgecesi', 'isimsehir', 'emoji', 'yakin', 'blof'] },
+  { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri', 'kelimeavi'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
@@ -38,6 +38,10 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   bilgi: 'Herkes aynı soruyu aynı anda cevaplar; hızlı ve doğru olan kazanır. Botlarla ya da 10 kişiye kadar arkadaşla.',
   cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 2–10 kişi.',
   tabu: 'Takımına kelimeyi anlat ama yasak kelimeleri söyleme! Yazılı ya da sesli; 2–3 kişide ortak kip, 4–10 kişide takımlar.',
+  emoji: 'Film, şarkı, atasözü ya da deyim yalnız emojiyle: herkes aynı anda tahmin eder, harfler zamanla açılır, erken bilen kazanır. 2–10 kişi.',
+  yakin: 'Galata Kulesi kaç metre? Herkes gizlice tahmin eder, tahminler sayı doğrusunda açılır; en yakın en çok puanı alır. 2–10 kişi.',
+  blof: 'Kartını kapalı koy, istenen değer olduğunu söyle; inanırlarsa geçer, “Yalan!” diyen haklıysa yığın senin. Elini ilk bitiren kazanır. 2–8 kişi.',
+  kelimeavi: 'Harf ızgarasında komşu karelerden kelime avla; süre bitince kelimeler açılır, uzun ve kimsenin bulamadığı kelime çok puan getirir. 2–6 kişi.',
   xox: 'Klasik üçlü dizi; 4×4’ten 6×6’ya büyük tahtalarda dörtlü, beşli dizi.',
 };
 
