@@ -22,7 +22,7 @@ const ALT_YAZI: Record<SahneTuru, string> = {
   cuha: 'Yeşil çuha, 52’lik deste', uno: 'Renkli deste, hızlı el', istaka: 'Ahşap masa, ıstakalar hazır', domino: 'Taşlar yüzüstü karıştırıldı',
   go: 'Tahta ve taşlar', xox: 'Izgara çizildi', cizgi: 'Yarış yolu çizildi', tavla: 'Pullar dizildi',
   gece: 'Köyde gece çöküyor…', kagit: 'Kâğıt kalem hazır', sahne: 'Sahne ışıkları yandı', harita: 'Harita açıldı',
-  dort: 'Pullar hazır', mangala: 'Kuyularda dörder taş',
+  dort: 'Pullar hazır', mangala: 'Kuyularda dörder taş', dama: 'Taşlar dizildi', satranc: 'Taşlar yerinde',
 };
 
 export interface SahneSecim { tur: OyunTur; kip: 'bot' | 'arkadas'; botN: number; esli?: boolean; renk?: string }
