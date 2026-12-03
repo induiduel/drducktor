@@ -7,7 +7,7 @@
 import type { CSSProperties } from 'react';
 import { OYUNCU_SINIR, type OyunTur } from '../../services/masa/tipler';
 
-export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'cizgi' | 'tavla' | 'gece' | 'kagit' | 'sahne' | 'harita' | 'dort' | 'mangala' | 'dama' | 'satranc';
+export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'cizgi' | 'tavla' | 'gece' | 'kagit' | 'sahne' | 'harita' | 'dort' | 'mangala' | 'dama' | 'satranc' | 'kilit';
 
 const SAHNE: Record<OyunTur, SahneTuru> = {
   yedili: 'istaka', takim: 'istaka', yuzbir: 'istaka', duz: 'istaka', remi: 'istaka', kastet: 'istaka', domino: 'domino',
@@ -16,7 +16,7 @@ const SAHNE: Record<OyunTur, SahneTuru> = {
   kurtgecesi: 'gece', kelimezinciri: 'kagit', isimsehir: 'kagit', tabu: 'sahne', cizbil: 'kagit', zincir: 'kagit',
   bilgi: 'sahne', yabanci: 'sahne', harita: 'harita',
   emoji: 'sahne', yakin: 'sahne', blof: 'cuha', kelimeavi: 'kagit',
-  sessizsira: 'cuha', frekans: 'sahne', hikaye: 'kagit', kilitli: 'gece',
+  sessizsira: 'cuha', frekans: 'sahne', hikaye: 'kagit', kilitli: 'kilit',
   dortbagla: 'dort', mangala: 'mangala', sayi: 'kagit',
 };
 
@@ -24,7 +24,7 @@ const ALT_YAZI: Record<SahneTuru, string> = {
   cuha: 'Yeşil çuha, 52’lik deste', uno: 'Renkli deste, hızlı el', istaka: 'Ahşap masa, ıstakalar hazır', domino: 'Taşlar yüzüstü karıştırıldı',
   go: 'Tahta ve taşlar', xox: 'Izgara çizildi', cizgi: 'Yarış yolu çizildi', tavla: 'Pullar dizildi',
   gece: 'Köyde gece çöküyor…', kagit: 'Kâğıt kalem hazır', sahne: 'Sahne ışıkları yandı', harita: 'Harita açıldı',
-  dort: 'Pullar hazır', mangala: 'Kuyularda dörder taş', dama: 'Taşlar dizildi', satranc: 'Taşlar yerinde',
+  dort: 'Pullar hazır', mangala: 'Kuyularda dörder taş', dama: 'Taşlar dizildi', satranc: 'Taşlar yerinde', kilit: 'Kapı kilitli, ipuçları dağıtıldı',
 };
 
 export interface SahneSecim { tur: OyunTur; kip: 'bot' | 'arkadas'; botN: number; esli?: boolean; renk?: string }
@@ -136,6 +136,8 @@ function Zemin({ sahne, cx, cy, rx, ry }: { sahne: SahneTuru; cx: number; cy: nu
       return <g>{oval}<circle className="mk-ks-ay" cx={cx + 60} cy={cy - 30} r="12" /><text className="mk-ks-emoji" x={cx} y={cy + 8} textAnchor="middle">🐺</text></g>;
     case 'kagit':
       return <g><rect className="mk-ks-kagit" x={cx - 60} y={cy - 38} width="120" height="76" rx="3" transform={`rotate(-3 ${cx} ${cy})`} />{[0, 1, 2].map((i) => <line key={i} className="mk-ks-satir" x1={cx - 46} x2={cx + 30 - i * 14} y1={cy - 18 + i * 16} y2={cy - 18 + i * 16} style={{ animationDelay: `${i * 200}ms` }} />)}</g>;
+    case 'kilit':
+      return <g>{oval}<text className="mk-ks-emoji" x={cx} y={cy + 8} textAnchor="middle">🔐</text></g>;
     case 'harita':
       return <g>{oval}<path className="mk-ks-ulke" d={`M${cx - 50} ${cy} q20 -30 50 -14 q30 -20 46 10 q-10 26 -46 20 q-34 12 -50 -16z`} /></g>;
     default:
