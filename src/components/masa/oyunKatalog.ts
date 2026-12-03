@@ -11,6 +11,7 @@ export const KATEGORILER: Kategori[] = [
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'kurtgecesi', 'isimsehir'] },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox'] },
+  { id: 'birlikte', ad: 'Birlikte', alt: 'Herkes aynı takımda: birlikte kazanır, birlikte kaybedersiniz.', turler: ['sessizsira', 'frekans', 'hikaye', 'kilitli'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
 export const kategoriAdi = (tur: OyunTur) => KATEGORILER.find((k) => k.turler.includes(tur))?.ad || 'Oyun';
@@ -38,6 +39,10 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   bilgi: 'Herkes aynı soruyu aynı anda cevaplar; hızlı ve doğru olan kazanır. Botlarla ya da 10 kişiye kadar arkadaşla.',
   cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 2–10 kişi.',
   tabu: 'Takımına kelimeyi anlat ama yasak kelimeleri söyleme! Yazılı ya da sesli; 2–3 kişide ortak kip, 4–10 kişide takımlar.',
+  sessizsira: 'Konuşmadan, sırasız: herkes gizli sayılarını hep birlikte küçükten büyüğe masaya bırakır. Seviye atladıkça sayı artar. 2–8 kişi, botlarla da.',
+  frekans: 'İki zıt kavram arasında gizli bir nokta: ipucuyla takımını oraya yaklaştır, ibrelerin ortalaması puanı belirler. 2–10 kişi, botlarla da.',
+  hikaye: 'Sırayla birer cümle yazın; herkesin iki gizli kelimesi var. Hikâye bitmeden hepsini doğal biçimde yerleştirin. 2–8 kişi.',
+  kilitli: 'Herkes farklı ipucu parçası görür; konuşarak üç şifreyi çözün, süre bitmeden odadan çıkın. 2–6 kişi.',
   xox: 'Klasik üçlü dizi; 4×4’ten 6×6’ya büyük tahtalarda dörtlü, beşli dizi.',
 };
 

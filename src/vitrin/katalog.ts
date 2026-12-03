@@ -43,10 +43,10 @@ export const OYUNLAR: OyunKarti[] = [
   yakinda('blof', 'Blöf', 'parti', '#f4a261', '2–8 kişi', 'Kartını kapalı söyle; inanan kazanır, yakalanan alır.'),
   yakinda('yakin', 'Kim Daha Yakın?', 'parti', '#219ebc', '2–10 kişi', 'Galata Kulesi kaç metre? En yakın tahmin puanı alır; uzaklık kadar puan kaybı.'),
   /* ---- birlikte (ortak, co-op) ---- */
-  yakinda('kilitli', 'Kilitli Oda', 'birlikte', '#2a9d8f', '2–6 kişi', 'Her oyuncu farklı ipucunu görür; konuşarak şifreleri çözün, süre bitmeden odadan çıkın.', ['Ortak']),
-  yakinda('sessizsira', 'Sessiz Sıra', 'birlikte', '#6a994e', '2–8 kişi', 'Konuşmadan, sırayla değil: elindeki sayıları hep birlikte küçükten büyüğe masaya bırakın.', ['Ortak']),
-  yakinda('frekans', 'Aynı Frekans', 'birlikte', '#8ecae6', '2–10 kişi', 'İki uç arasında gizli nokta: ipucuyla takımını oraya yaklaştır.', ['Ortak']),
-  yakinda('hikaye', 'Ortak Hikâye', 'birlikte', '#a7c957', '2–8 kişi', 'Sırayla birer cümle; herkesin gizli kelimesi var. Hikâye kopmadan hepsini yerleştirin.', ['Ortak']),
+  oyna('sessizsira', 'birlikte', '#6a994e', '10–20 dk', ['Yeni', 'Ortak', 'Botla da']),
+  oyna('frekans', 'birlikte', '#219ebc', '10–15 dk', ['Yeni', 'Ortak', 'Botla da']),
+  oyna('hikaye', 'birlikte', '#a7c957', '10–20 dk', ['Yeni', 'Ortak']),
+  oyna('kilitli', 'birlikte', '#2a9d8f', '15 dk', ['Yeni', 'Ortak', 'Bulmaca']),
   /* ---- bilgi ve strateji ---- */
   oyna('harita', 'zeka', '#005f73', '10–30 dk', ['Yeni', '81 il', 'Bil ve fethet']),
   oyna('bilgi', 'zeka', '#0077b6', '5–10 dk', ['Yeni', 'Botla da']),

@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'sessizsira', 'frekans', 'hikaye', 'kilitli'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' || tur === 'sessizsira' || tur === 'frekans' || tur === 'hikaye' || tur === 'kilitli' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -225,6 +225,38 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
             <g key={i}><rect x={(x as number) - (t as string).length * 6} y={(y as number) - 15} width={(t as string).length * 12} height="22" rx="6" fill={z as string} /><text x={x as number} y={(y as number) + 1} fill={r as string}>{t}</text></g>
           ))}
           <path d="M76 36 Q86 44 76 48" fill="none" stroke="#ffd166" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      )}
+      {tur === 'sessizsira' && (
+        <g fontFamily="inherit" fontWeight="900" textAnchor="middle">
+          {[[30, 58, '7', -8], [56, 50, '23', -3], [82, 44, '58', 3], [106, 36, '91', 8]].map(([x, y, s, a], i) => (
+            <g key={i} transform={`rotate(${a} ${x} ${y})`}><rect x={(x as number) - 11} y={(y as number) - 16} width="22" height="30" rx="4" fill="#fffaf0" stroke="#1d4426" strokeWidth="1.5" /><text x={x as number} y={(y as number) + 4} fontSize="11" fill="#1d4426">{s}</text></g>
+          ))}
+          <path d="M22 78 Q66 66 114 50" fill="none" stroke="#ffd166" strokeWidth="2" strokeDasharray="3 4" />
+        </g>
+      )}
+      {tur === 'frekans' && (
+        <g>
+          <path d="M18 66 A48 48 0 0 1 114 66" fill="none" stroke="#8ecae6" strokeWidth="12" />
+          <path d="M70 19 A48 48 0 0 1 92 26" fill="none" stroke="#fb8500" strokeWidth="12" />
+          <path d="M66 66 L84 26" stroke="#e63946" strokeWidth="4" strokeLinecap="round" /><circle cx="66" cy="66" r="6" fill="#1d2b2a" />
+        </g>
+      )}
+      {tur === 'hikaye' && (
+        <g>
+          <path d="M66 18 C52 10 32 10 18 16 V72 C32 66 52 66 66 74 C80 66 100 66 114 72 V16 C100 10 80 10 66 18Z" fill="#fffaf0" stroke="#2b2d42" strokeWidth="2" />
+          <path d="M66 18 V74" stroke="#2b2d42" strokeWidth="1.5" />
+          {[28, 38, 48, 58].map((y) => <g key={y}><line x1="26" x2="58" y1={y} y2={y} stroke="#2b2d42" strokeOpacity=".3" /><line x1="74" x2="106" y1={y} y2={y} stroke="#2b2d42" strokeOpacity=".3" /></g>)}
+          <rect x="78" y="34" width="24" height="9" rx="3" fill="#ffd166" />
+        </g>
+      )}
+      {tur === 'kilitli' && (
+        <g>
+          <rect x="34" y="10" width="64" height="68" rx="4" fill="#7a4a2a" stroke="#2a2226" strokeWidth="2" />
+          <rect x="56" y="40" width="22" height="18" rx="3" fill="#ffd166" stroke="#2a2226" strokeWidth="1.5" />
+          <path d="M60 40 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#2a2226" strokeWidth="3" />
+          <circle cx="67" cy="49" r="2.5" fill="#2a2226" />
+          <text x="108" y="30" fontSize="16" fontWeight="900" fill="#2a9d8f" fontFamily="inherit">?</text>
         </g>
       )}
       {tur === 'kurtgecesi' && (

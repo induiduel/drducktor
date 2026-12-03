@@ -58,6 +58,10 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
     ozel: [{ id: 'gizle', ad: 'Kelimemi gizle', alt: 'Kelime basılı tutunca görünür (yanındakiler görmesin)', varsayilan: false }],
     kurallar: 'Kelime paketi ve ipucu turu sayısı kurulumda ve lobide seçilir.',
   },
+  sessizsira: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Ayar yok: seviye sayısı oyuncu sayısına göre belirlenir.' },
+  frekans: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Ayar yok: tur sayısı oyuncu sayısına göre (6–10).' },
+  hikaye: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Ayar yok: cümle sayısı oyuncu sayısına göre belirlenir.' },
+  kilitli: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Ayar yok: oda her elde değişir, süre 15 dakikadır.' },
   harita: {
     cihaz: ['ses', 'anlatici', 'titresim'],
     ozel: [

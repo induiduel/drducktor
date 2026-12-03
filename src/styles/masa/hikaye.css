@@ -1,0 +1,30 @@
+/* Ortak Hikâye */
+.hk { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; box-sizing: border-box; }
+.hk-ust { display: flex; align-items: center; gap: 10px; }
+.hk-evre { flex: 1; font-weight: 800; }
+.hk-sn { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hk-sn.is-az { color: #fca5a5; }
+.hk-kelimeler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hk-kelimeler small { font-weight: 700; opacity: .8; }
+.hk-kelimeler span { display: inline-flex; align-items: center; gap: 3px; padding: 4px 12px; border-radius: 999px; background: #ffd166; color: #1d2b2a; font-weight: 800; }
+.hk-kelimeler span.is-tamam { background: #52b788; }
+.hk-hikaye { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: #fffaf0; color: #2b2d42; font-family: Georgia, 'Times New Roman', serif; line-height: 1.5; }
+.hk-hikaye p { margin: 0; overflow-wrap: anywhere; }
+.hk-baslangic { font-style: italic; }
+.hk-cumle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 4px 6px; border-radius: 8px; }
+.hk-cumle > b { font-family: system-ui, sans-serif; font-size: .75rem; color: #6c757d; }
+.hk-cumle > span { flex: 1 1 200px; min-width: 0; }
+.hk-cumle.is-eniyi { background: #ffe8a3; }
+.hk-cumle.is-oyum { box-shadow: inset 0 0 0 2px #219ebc; }
+.hk-yerlesen { font-family: system-ui, sans-serif; color: #2d6a4f; font-weight: 700; }
+.hk-oy { font-family: system-ui, sans-serif; font-weight: 800; color: #9a6700; }
+.hk-cumle .mk-cip { font-family: system-ui, sans-serif; }
+.hk-bekle { color: #6c757d; font-family: system-ui, sans-serif; font-size: .9rem; }
+.hk-yaz { display: flex; gap: 8px; align-items: stretch; }
+.hk-yaz textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; }
+.hk-durum { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: .88rem; }
+.hk-not { margin: 0; font-size: .85rem; opacity: .85; }
+.hk-sonuc { padding: 14px; border-radius: 16px; background: #9b2335; }
+.hk-sonuc.is-kazan { background: #2d6a4f; }
+.hk-sonuc h3 { margin: 0 0 6px; }
+.hk-sonuc ul { margin: 0; padding-left: 18px; }
