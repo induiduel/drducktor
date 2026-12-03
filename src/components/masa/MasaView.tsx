@@ -39,6 +39,7 @@ const EmojiMasa = guvenliLazy(() => import('./emoji/EmojiMasa'));
 const YakinMasa = guvenliLazy(() => import('./yakin/YakinMasa'));
 const BlofMasa = guvenliLazy(() => import('./blof/BlofMasa'));
 const KelimeAviMasa = guvenliLazy(() => import('./kelimeavi/KelimeAviMasa'));
+const MinikMasa = guvenliLazy(() => import('../minik/MinikMasa'));
 const KurtMasa = guvenliLazy(() => import('./kurtgecesi/KurtMasa'));
 const DominoMasa = guvenliLazy(() => import('./domino/DominoMasa'));
 const GoMasa = guvenliLazy(() => import('./go/GoMasa'));
@@ -130,7 +131,7 @@ export default function MasaView() {
     try { sessionStorage.removeItem(DAVET_KEY); } catch { /* yok */ }
     // Bota karşı: masa kurulunca botlar eklenir ve oyun hemen başlar
     if (botPlan.current && oda.asama === 'lobi' && oda.kurucu === oda.ben && oda.oyuncular.length === 1) {
-      const n = botPlan.current;
+      const n = Math.max(0, botPlan.current); // -1: tek başına (bot yok) hemen başla
       botPlan.current = 0;
       for (let i = 0; i < n; i++) masa.botEkle();
       masa.baslat();
@@ -277,7 +278,7 @@ function MasaOyun({ oda, baglanti, gecikme, ucanlar, kurallarAc, istatAc, merkez
   const kurucu = oda.kurucu === oda.ben;
   const { bekliyor: bekleyen } = useMasa();
   const bekliyor = bekleyen?.ne === 'Hamlen gönderiliyor';
-  const Masa = oda.tur === 'emoji' ? EmojiMasa : oda.tur === 'yakin' ? YakinMasa : oda.tur === 'blof' ? BlofMasa : oda.tur === 'kelimeavi' ? KelimeAviMasa : oda.tur === 'dama' ? DamaMasa : oda.tur === 'satranc' ? SatrancMasa : oda.tur === 'dortbagla' ? DortMasa : oda.tur === 'mangala' ? MangalaMasa : oda.tur === 'sayi' ? SayiMasa : oda.tur === 'kelimezinciri' ? KelimeMasa : oda.tur === 'kurtgecesi' ? KurtMasa : oda.tur === 'tavla' ? TavlaMasa : oda.tur === 'batak' ? BatakMasa : oda.tur === 'king' ? KingMasa : oda.tur === 'gozkarari' ? GozKarariMasa : oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : oda.tur === 'bilgi' ? BilgiMasa : oda.tur === 'harita' ? HaritaMasa : oda.tur === 'yabanci' ? YabanciMasa : oda.tur === 'isimsehir' ? IsimMasa : oda.tur === 'zincir' ? ZincirMasa : oda.tur === 'sessizsira' ? SessizMasa : oda.tur === 'frekans' ? FrekansMasa : oda.tur === 'hikaye' ? HikayeMasa : oda.tur === 'kilitli' ? KilitliMasa : OkeyMasa;
+  const Masa = oda.tur === 'minik' ? MinikMasa : oda.tur === 'emoji' ? EmojiMasa : oda.tur === 'yakin' ? YakinMasa : oda.tur === 'blof' ? BlofMasa : oda.tur === 'kelimeavi' ? KelimeAviMasa : oda.tur === 'dama' ? DamaMasa : oda.tur === 'satranc' ? SatrancMasa : oda.tur === 'dortbagla' ? DortMasa : oda.tur === 'mangala' ? MangalaMasa : oda.tur === 'sayi' ? SayiMasa : oda.tur === 'kelimezinciri' ? KelimeMasa : oda.tur === 'kurtgecesi' ? KurtMasa : oda.tur === 'tavla' ? TavlaMasa : oda.tur === 'batak' ? BatakMasa : oda.tur === 'king' ? KingMasa : oda.tur === 'gozkarari' ? GozKarariMasa : oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : oda.tur === 'bilgi' ? BilgiMasa : oda.tur === 'harita' ? HaritaMasa : oda.tur === 'yabanci' ? YabanciMasa : oda.tur === 'isimsehir' ? IsimMasa : oda.tur === 'zincir' ? ZincirMasa : oda.tur === 'sessizsira' ? SessizMasa : oda.tur === 'frekans' ? FrekansMasa : oda.tur === 'hikaye' ? HikayeMasa : oda.tur === 'kilitli' ? KilitliMasa : OkeyMasa;
   const az = azHareket();
 
   return createPortal(

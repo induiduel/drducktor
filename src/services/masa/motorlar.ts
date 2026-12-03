@@ -28,6 +28,7 @@ import { emojiMotor } from './motor/emoji';
 import { yakinMotor } from './motor/yakin';
 import { blofMotor } from './motor/blof';
 import { kelimeAviMotor } from './motor/kelimeAvi';
+import { minikMotor } from './motor/minik';
 import { sessizMotor } from './motor/sessizSira';
 import { frekansMotor } from './motor/frekans';
 import { hikayeMotor } from './motor/hikaye';
@@ -37,4 +38,4 @@ import { satrancMotor } from './motor/satranc';
 import { kingMotor } from './motor/king';
 import { gozKarariMotor } from './motor/gozKarari';
 
-export const MOTORLAR: Record<OyunTur, Motor> = { yedili: yediliMotor, takim: takimMotor, yuzbir: yuzbirMotor, uno: unoMotor, go: goMotor, cizgi: cizgiMotor, xox: xoxMotor, remi: remiMotor, kastet: kastetMotor, duz: duzMotor, pisti: pistiMotor, domino: dominoMotor, tabu: tabuMotor, cizbil: cizbilMotor, bilgi: bilgiMotor, harita: haritaMotor, yabanci: yabanciMotor, isimsehir: isimsehirMotor, zincir: zincirMotor, tavla: tavlaMotor, batak: batakMotor, kelimezinciri: kelimeMotor, kurtgecesi: kurtMotor, dortbagla: dortMotor, mangala: mangalaMotor, sayi: sayiMotor, king: kingMotor, gozkarari: gozKarariMotor, dama: damaMotor, satranc: satrancMotor, sessizsira: sessizMotor, frekans: frekansMotor, hikaye: hikayeMotor, kilitli: kilitliMotor, emoji: emojiMotor, yakin: yakinMotor, blof: blofMotor, kelimeavi: kelimeAviMotor };
+export const MOTORLAR: Record<OyunTur, Motor> = { yedili: yediliMotor, takim: takimMotor, yuzbir: yuzbirMotor, uno: unoMotor, go: goMotor, cizgi: cizgiMotor, xox: xoxMotor, remi: remiMotor, kastet: kastetMotor, duz: duzMotor, pisti: pistiMotor, domino: dominoMotor, tabu: tabuMotor, cizbil: cizbilMotor, bilgi: bilgiMotor, harita: haritaMotor, yabanci: yabanciMotor, isimsehir: isimsehirMotor, zincir: zincirMotor, tavla: tavlaMotor, batak: batakMotor, kelimezinciri: kelimeMotor, kurtgecesi: kurtMotor, dortbagla: dortMotor, mangala: mangalaMotor, sayi: sayiMotor, king: kingMotor, gozkarari: gozKarariMotor, dama: damaMotor, satranc: satrancMotor, sessizsira: sessizMotor, frekans: frekansMotor, hikaye: hikayeMotor, kilitli: kilitliMotor, emoji: emojiMotor, yakin: yakinMotor, blof: blofMotor, kelimeavi: kelimeAviMotor, minik: minikMotor };

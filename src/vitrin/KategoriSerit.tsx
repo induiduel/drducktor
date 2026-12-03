@@ -4,13 +4,14 @@
  * Ayrıca "Ne oynasak?" hızlı seçimleri (2 kişilik, kalabalık, botla, hızlı).
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Brain, ChevronLeft, ChevronRight, Grid3x3, HeartHandshake, LayoutGrid, PartyPopper, Spade, UsersRound, Zap, type LucideIcon } from 'lucide-react';
+import { Baby, Bot, Brain, ChevronLeft, ChevronRight, Grid3x3, HeartHandshake, LayoutGrid, PartyPopper, Spade, UsersRound, Zap, type LucideIcon } from 'lucide-react';
 import { BOTSUZ, OYUNCU_SINIR } from '../services/masa/tipler';
 import { KATEGORILER, OYUNLAR, type KategoriId, type OyunKarti } from './katalog';
 import OyunGorsel from './OyunGorsel';
 
-const IKON: Record<KategoriId, LucideIcon> = { parti: PartyPopper, birlikte: HeartHandshake, zeka: Brain, okey: LayoutGrid, kart: Spade, tahta: Grid3x3 };
+const IKON: Record<KategoriId, LucideIcon> = { minik: Baby, parti: PartyPopper, birlikte: HeartHandshake, zeka: Brain, okey: LayoutGrid, kart: Spade, tahta: Grid3x3 };
 const TANIT: Record<KategoriId, string> = {
+  minik: '6–8 yaş: örüntü, gölge, ayna, küp, hafıza… BİLSEM tarzı resimli zekâ oyunları.',
   parti: 'Anlat, çiz, blöf yap: kalabalık masaların kahkaha oyunları.',
   birlikte: 'Herkes aynı takımda; birlikte düşün, birlikte kazan.',
   zeka: 'Bilgi yarışmaları ve haritada toprak savaşları.',

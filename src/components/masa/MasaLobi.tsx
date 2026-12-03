@@ -39,6 +39,7 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  minik: ['6–8 yaş için resimli zekâ soruları: örüntü, eksik parça, gölge, ayna, küp, hafıza ve daha fazlası.', 'Herkes aynı anda bir resme dokunur; doğru cevap 10 puan, hızlı olana 5 puana kadar ek. Yanlışta ceza yok.', 'Soru türü, zorluk ve kip (düello, hızlı 10, hayatta kal, deneme sınavı, günün soruları) seçilir.'],
   emoji: ['Ekranda bir emoji dizisi çıkar: film/dizi, şarkı, atasözü ya da deyim. Herkes aynı anda yazarak tahmin eder.', 'Yazım esnektir: büyük/küçük harf, noktalama ve tek harf hatası sorun değil. Süre ilerledikçe harfler açılır.', 'Erken bilen çok puan alır; ilk bilen +30. Bilmeceler bitince en çok puanı alan kazanır.'],
   yakin: ['Herkes aynı sayısal soruyu (Galata Kulesi kaç metre?) gizlice tahmin eder.', 'Süre bitince tahminler açılır ve sayı doğrusunda yakınlığa göre dizilir.', 'En yakın 100, sonrakiler 60 · 35 · 20 · 10; tam isabet +50, %10 içinde kalan +15. Son soru çift puan.'],
   blof: ['Sırayla A, 2, 3 … K istenir. Sıran gelince 1–4 kartı kapalı koyar, “şu kadar <istenen>” dersin; blöf serbest.', 'Öbürleri 6 sn içinde “Yalan!” diyebilir: kartlar açılır; yalansa koyan, doğruysa itiraz eden ortadaki bütün yığını alır.', 'Elini ilk bitiren kazanır (son kartlarına itiraz gelmeyince ya da itiraz boşa çıkınca).'],

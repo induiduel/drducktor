@@ -2,7 +2,7 @@
  * Vitrin: oyun menüsü görünümlü ana sayfa + oyun sayfası. Masa kabuğu (MasaView) oda yokken bunu çizer.
  * Yollar: `/` ana sayfa, `/oyun/:id` tanıtım + kurulum + ayarlar.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BarChart3, BookOpen, Download, Sparkles, LogIn, Pause, Pencil, Play, RefreshCw, Search, Share, Users, WifiOff, X } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
 import { OYUN_ADI, type OdaOzet, type OyunTur } from '../services/masa/tipler';
@@ -21,13 +21,15 @@ import { adr, bagTikla, git, useYol } from './yol';
 import { useYukle, yukle } from './yukle';
 import '../styles/vitrin.css';
 
+const MinikSayfa = lazy(() => import('../components/minik/MinikSayfa'));
+
 export interface VitrinOzellik {
   baglanti: string; ayrik: boolean; kalici: { mesaj: string; kod: string } | null;
   kur: KurFn; katil: (kod: string) => void; kurallarAc: (s?: KuralSekme) => void; istatAc: () => void;
 }
 
 /** Tek dokunuşla bota karşı: her oyunun en yaygın ayarı */
-export const hizliBot: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0, emoji: 3, yakin: 3, blof: 3, kelimeavi: 2 };
+export const hizliBot: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0, emoji: 3, yakin: 3, blof: 3, kelimeavi: 2, minik: 1 };
 
 export default function Vitrin(p: VitrinOzellik) {
   const yol = useYol();
@@ -50,7 +52,8 @@ export default function Vitrin(p: VitrinOzellik) {
         </div>
       )}
       {!p.kalici && p.baglanti === 'koptu' && <div className="vt-uyari" role="status"><WifiOff size={16} /> Oyun sunucusuna yeniden bağlanılıyor…</div>}
-      {yol.startsWith('/arkadaslar') ? <Arkadaslar /> : yol.startsWith('/ayarlar') ? <AyarlarSayfa /> : yol.startsWith('/gecmis') ? <Gecmis />
+      {yol === '/minik' || yol.startsWith('/minik/') ? <Suspense fallback={<p className="vt-bos">Minik Dâhiler yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
+        : yol.startsWith('/arkadaslar') ? <Arkadaslar /> : yol.startsWith('/ayarlar') ? <AyarlarSayfa /> : yol.startsWith('/gecmis') ? <Gecmis />
         : oyun ? <OyunSayfa oyun={oyun} kur={kur} kurallarAc={p.kurallarAc} bekle={bekle} /> : <Ana {...p} kur={kur} katil={katil} bekle={bekle} />}
     </div>
   );

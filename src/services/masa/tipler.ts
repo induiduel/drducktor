@@ -29,6 +29,7 @@ import type { EmojiGorunum, EmojiHamle } from './motor/emoji';
 import type { YakinGorunum, YakinHamle } from './motor/yakin';
 import type { BlofGorunum, BlofHamle } from './motor/blof';
 import type { AvGorunum, AvHamle } from './motor/kelimeAvi';
+import type { MinikGorunum, MinikHamle } from './motor/minik';
 import type { SessizGorunum, SessizHamle } from './motor/sessizSira';
 import type { FrekansGorunum, FrekansHamle } from './motor/frekans';
 import type { HikayeGorunum, HikayeHamle } from './motor/hikaye';
@@ -36,7 +37,7 @@ import type { KilitliGorunum, KilitliHamle } from './motor/kilitli';
 import type { DamaGorunum, DamaHamle } from './motor/dama';
 import type { SatrancGorunum, SatrancHamle } from './motor/satranc';
 
-export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil' | 'bilgi' | 'harita' | 'yabanci' | 'isimsehir' | 'zincir' | 'tavla' | 'batak' | 'kelimezinciri' | 'kurtgecesi' | 'dortbagla' | 'mangala' | 'sayi' | 'king' | 'gozkarari' | 'dama' | 'satranc' | 'sessizsira' | 'frekans' | 'hikaye' | 'kilitli' | 'emoji' | 'yakin' | 'blof' | 'kelimeavi';
+export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil' | 'bilgi' | 'harita' | 'yabanci' | 'isimsehir' | 'zincir' | 'tavla' | 'batak' | 'kelimezinciri' | 'kurtgecesi' | 'dortbagla' | 'mangala' | 'sayi' | 'king' | 'gozkarari' | 'dama' | 'satranc' | 'sessizsira' | 'frekans' | 'hikaye' | 'kilitli' | 'emoji' | 'yakin' | 'blof' | 'kelimeavi' | 'minik';
 /** Bot oturamayan oyunlar (yalnız gerçek oyuncularla) */
 export const BOTSUZ: readonly OyunTur[] = ['tabu', 'cizbil', 'yabanci', 'isimsehir', 'zincir', 'kilitli'];
 export const botsuz = (t: OyunTur) => BOTSUZ.includes(t);
@@ -767,8 +768,8 @@ export interface ZincirGorunum {
   begeni: Record<number, { sayi: Record<number, number>; benim: number | null }> | null;
 }
 
-export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum | IsimGorunum | ZincirGorunum | TavlaGorunum | BatakGorunum | KelimeGorunum | KurtGorunum | DortGorunum | MangalaGorunum | SayiGorunum | KingGorunum | GkGorunum | DamaGorunum | SatrancGorunum | SessizGorunum | FrekansGorunum | HikayeGorunum | KilitliGorunum | EmojiGorunum | YakinGorunum | BlofGorunum | AvGorunum;
-export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle | BilgiHamle | HaritaHamle | YabanciHamle | IsimHamle | ZincirHamle | TavlaHamle | BatakHamle | KelimeHamle | KurtHamle | DortHamle | MangalaHamle | SayiHamle | KingHamle | GkHamle | DamaHamle | SatrancHamle | SessizHamle | FrekansHamle | HikayeHamle | KilitliHamle | EmojiHamle | YakinHamle | BlofHamle | AvHamle;
+export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum | IsimGorunum | ZincirGorunum | TavlaGorunum | BatakGorunum | KelimeGorunum | KurtGorunum | DortGorunum | MangalaGorunum | SayiGorunum | KingGorunum | GkGorunum | DamaGorunum | SatrancGorunum | SessizGorunum | FrekansGorunum | HikayeGorunum | KilitliGorunum | EmojiGorunum | YakinGorunum | BlofGorunum | AvGorunum | MinikGorunum;
+export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle | BilgiHamle | HaritaHamle | YabanciHamle | IsimHamle | ZincirHamle | TavlaHamle | BatakHamle | KelimeHamle | KurtHamle | DortHamle | MangalaHamle | SayiHamle | KingHamle | GkHamle | DamaHamle | SatrancHamle | SessizHamle | FrekansHamle | HikayeHamle | KilitliHamle | EmojiHamle | YakinHamle | BlofHamle | AvHamle | MinikHamle;
 
 /* ------------------------------------------------------------------ olaylar ------------------------------------------------------------------ */
 
@@ -952,6 +953,11 @@ export interface OdaAyar {
   avSure?: number;
   avTur?: number;
   avTekil?: boolean;
+  /** Minik Dâhiler: soru türü ('karisik' ya da 18 türden biri), zorluk (1–3), kip; minikSorular yalnız tek kişilik sayfalarda (seviye yolu) */
+  minikMod?: string;
+  minikZorluk?: number;
+  minikKip?: string;
+  minikSorular?: string[];
   /** Satranç: kişi başı süre (dakika; 0 = süresiz) */
   satrancSure?: number;
 }
@@ -1045,10 +1051,10 @@ export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', 
 export const HAREKETLI_CIKARTMA = ['h:ordek', 'h:kahkaha', 'h:aglama', 'h:gg', 'h:bravo', 'h:ates', 'h:dusunce', 'h:masa', 'h:kalp', 'h:hadi', 'h:kart', 'h:zar', 'h:tac', 'h:roket'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
-export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Bulmaca', king: 'King', gozkarari: 'Göz Kararı', dama: 'Dama', satranc: 'Satranç', sessizsira: 'Sessiz Sıra', frekans: 'Aynı Frekans', hikaye: 'Ortak Hikâye', kilitli: 'Kilitli Oda', emoji: 'Emoji Bilmece', yakin: 'Kim Daha Yakın?', blof: 'Blöf', kelimeavi: 'Kelime Avı' };
+export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Bulmaca', king: 'King', gozkarari: 'Göz Kararı', dama: 'Dama', satranc: 'Satranç', sessizsira: 'Sessiz Sıra', frekans: 'Aynı Frekans', hikaye: 'Ortak Hikâye', kilitli: 'Kilitli Oda', emoji: 'Emoji Bilmece', yakin: 'Kim Daha Yakın?', blof: 'Blöf', kelimeavi: 'Kelime Avı', minik: 'Minik Dâhiler' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
-export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10], tavla: [2, 2], batak: [2, 4], kelimezinciri: [2, 10], kurtgecesi: [4, 12], dortbagla: [2, 2], mangala: [2, 2], sayi: [2, 2], king: [4, 4], gozkarari: [2, 8], dama: [2, 2], satranc: [2, 2], sessizsira: [2, 8], frekans: [2, 10], hikaye: [2, 8], kilitli: [2, 6], emoji: [2, 10], yakin: [2, 10], blof: [2, 8], kelimeavi: [2, 6] };
+export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10], tavla: [2, 2], batak: [2, 4], kelimezinciri: [2, 10], kurtgecesi: [4, 12], dortbagla: [2, 2], mangala: [2, 2], sayi: [2, 2], king: [4, 4], gozkarari: [2, 8], dama: [2, 2], satranc: [2, 2], sessizsira: [2, 8], frekans: [2, 10], hikaye: [2, 8], kilitli: [2, 6], emoji: [2, 10], yakin: [2, 10], blof: [2, 8], kelimeavi: [2, 6], minik: [1, 8] };
 
 /* ------------------------------------------------------------------ istatistik (GET /api/masa/istatistik) ------------------------------------------------------------------ */
 

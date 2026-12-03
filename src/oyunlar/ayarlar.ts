@@ -35,6 +35,7 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   emoji: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Bilmece sayısı ve bot gücü kurulumda ve lobide seçilir.' },
   yakin: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Soru sayısı, süre ve bot gücü kurulumda ve lobide seçilir.' },
   blof: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
+  minik: { cihaz: ['ses', 'titresim'], ozel: [{ id: 'sesliOku', ad: 'Soruyu sesli oku', alt: 'Her yeni soruda soru cümlesi kendiliğinden okunur (tarayıcının Türkçe sesiyle)', varsayilan: true }], kurallar: 'Soru türü, zorluk, kip ve bot gücü kurulumda ve lobide seçilir.' },
   kelimeavi: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Izgara boyu, tur süresi, tur sayısı, ortak kelime kuralı ve bot gücü kurulumda ve lobide seçilir.' },
   king: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Maç 20 eldir; bot gücü kurulumda ve lobide seçilir.' },
   gozkarari: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir; bir el desteyi bitirene dek sürer.' },

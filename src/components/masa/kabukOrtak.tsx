@@ -17,8 +17,8 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi'] as string[]).includes(tur);
-export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' || tur === 'king' || tur === 'gozkarari' || tur === 'blof' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' || tur === 'sessizsira' || tur === 'frekans' || tur === 'hikaye' || tur === 'kilitli' || tur === 'emoji' || tur === 'yakin' || tur === 'kelimeavi' ? 'puan' : 'taş');
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik'] as string[]).includes(tur);
+export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' || tur === 'king' || tur === 'gozkarari' || tur === 'blof' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' || tur === 'sessizsira' || tur === 'frekans' || tur === 'hikaye' || tur === 'kilitli' || tur === 'emoji' || tur === 'yakin' || tur === 'kelimeavi' || tur === 'minik' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
 
@@ -242,6 +242,14 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
         </g>
       )}
       {tur === 'blof' && [kartCiz(44, 46, -12, '#1d1d1f', '?', 0), kartCiz(66, 42, 0, '#1d1d1f', '?', 1), kartCiz(88, 46, 12, '#d62839', 'A', 2)]}
+      {tur === 'minik' && (
+        <g>
+          <ellipse cx="66" cy="50" rx="24" ry="28" fill="#a0785a" /><ellipse cx="66" cy="58" rx="15" ry="17" fill="#f1dcc0" />
+          <circle cx="56" cy="38" r="9" fill="#fff" /><circle cx="76" cy="38" r="9" fill="#fff" /><circle cx="57" cy="39" r="4" fill="#222" /><circle cx="75" cy="39" r="4" fill="#222" />
+          <path d="M62 46l4 6 4-6z" fill="#f59f00" /><path d="M44 26l8 8M88 26l-8 8" stroke="#a0785a" strokeWidth="6" strokeLinecap="round" />
+          <path d="M100 18l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#ffd43b" /><circle cx="28" cy="62" r="7" fill="#4dabf7" /><rect x="98" y="56" width="14" height="14" rx="3" fill="#ff6b6b" />
+        </g>
+      )}
       {tur === 'kelimeavi' && (
         <g fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="13" textAnchor="middle">
           {'KALEMİTAŞOYUNRBE'.split('').map((h, i) => { const x = 38 + (i % 4) * 19, y = 6 + Math.floor(i / 4) * 19; const yol = [0, 1, 2, 3].includes(i); return <g key={i}><rect x={x} y={y} width="17" height="17" rx="4" fill={yol ? '#ffd166' : '#fffaf0'} /><text x={x + 8.5} y={y + 13} fill="#1d2b2a">{h}</text></g>; })}

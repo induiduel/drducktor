@@ -11,12 +11,14 @@ export const KATEGORILER: Kategori[] = [
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'kurtgecesi', 'isimsehir', 'emoji', 'yakin', 'blof'] },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri', 'sayi', 'kelimeavi'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox', 'dortbagla', 'mangala', 'dama', 'satranc'] },
+  { id: 'minik', ad: 'Minik Dâhiler (6–8 yaş)', alt: 'BİLSEM tarzı resimli zekâ oyunları.', turler: ['minik'] },
   { id: 'birlikte', ad: 'Birlikte', alt: 'Herkes aynı takımda: birlikte kazanır, birlikte kaybedersiniz.', turler: ['sessizsira', 'frekans', 'hikaye', 'kilitli'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
 export const kategoriAdi = (tur: OyunTur) => KATEGORILER.find((k) => k.turler.includes(tur))?.ad || 'Oyun';
 
 export const OYUN_CUMLE: Record<OyunTur, string> = {
+  minik: '6–8 yaş için resimli zekâ soruları: örüntü, eksik parça, gölge, ayna, küp, hafıza… Tek başına, botlarla ya da arkadaşlarla. 1–8 kişi.',
   yedili: 'Yedi taşla başla, per aç, masadaki perlere işle; elini ilk bitiren kazanır.',
   takim: 'Yedili’nin eşli hâli: karşındaki ortağınla aynı perlere işle, birlikte bitir.',
   duz: 'Çek, at, elini perlere ya da yedi çifte ayırıp son taşla bitir: herkesin bildiği okey.',

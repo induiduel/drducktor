@@ -13,6 +13,7 @@ import { TABU_PAKETLER } from './motor/tabuKelime';
 import { KATEGORI_AD } from './motor/sorular';
 import { YABANCI_PAKETLER } from './motor/yabanciKelime';
 import { ISIM_KATEGORI, VARSAYILAN_KAT } from './motor/isimsehir';
+import { minikKipGecerli, minikModGecerli } from './motor/minik';
 import { KELIME_KONULARI,
   EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, SOHBET_CIKARTMA, HAREKETLI_CIKARTMA, SOHBET_MAKS, TEPKILER, UNO_TEMALAR, VARSAYILAN_RENKLER, UNO_MODLAR, GO_SURELER, unoModTanim, unoOyuncuUygun,
   type ElOzet, type ElSonuc, type Istatistik, type IstemciMesaj, type OdaAsama, type OdaAyar, type OdaGorunum, type OdaOzet,
@@ -53,7 +54,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -382,6 +383,9 @@ export class MasaCekirdek {
       avSure: kilit ? (kilit.avSure ?? 90) : [60, 90, 120].includes(Number(a.avSure)) ? Number(a.avSure) : 90,
       avTur: kilit ? (kilit.avTur ?? 2) : [1, 2, 3].includes(Number(a.avTur)) ? Number(a.avTur) : 2,
       avTekil: kilit ? kilit.avTekil !== false : a.avTekil !== false,
+      minikMod: kilit ? (kilit.minikMod ?? 'karisik') : minikModGecerli(a.minikMod),
+      minikZorluk: kilit ? (kilit.minikZorluk ?? 1) : [1, 2, 3].includes(Number(a.minikZorluk)) ? Number(a.minikZorluk) : 1,
+      minikKip: kilit ? (kilit.minikKip ?? 'duello') : (() => { const k = minikKipGecerli(a.minikKip); return k === 'seviye' ? 'duello' : k; })(),
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
     };
   }
