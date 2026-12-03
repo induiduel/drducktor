@@ -20,8 +20,8 @@ import { oyunBul } from '../../vitrin/katalog';
 import '../../styles/masa/lobi.css';
 import '../../styles/masa/kurulum-sahne.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
 interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number; esli?: boolean }
@@ -93,12 +93,12 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
             {tur === 'uno' && botSecenek.length < BOT_SECENEK.uno.length && <small className="mk-alan-not">{unoModTanim(unoMod).cift ? `${unoModTanim(unoMod).ad} modu ikişerli takımlarla oynanır: sen ve ${botN} bot, ${(botN + 1) / 2} takım.` : `${unoModTanim(unoMod).ad} modu en çok ${unoModTanim(unoMod).enCok} oyuncuyla oynanır.`}</small>}
             {tur === 'takim' && <small className="mk-alan-not">Takımlar eşit olsun diye bot sayısı tektir; ortağın da bot olur.</small>}
           </div>}
-          <div className="mk-alan">
+          {tur !== 'king' && <div className="mk-alan">
             <span className="mk-alan-ad">Kaç el</span>
             <div className="mk-dilim" role="radiogroup" aria-label="El sayısı">
               {EL_SECENEK.map((n) => <button key={n} type="button" role="radio" aria-checked={elN === n} className={elN === n ? 'is-on' : ''} onClick={() => setElN(n)}>{n === 0 ? 'Bitirene dek' : n}</button>)}
             </div>
-          </div>
+          </div>}
           {HEDEFLER[tur] && <div className="mk-alan">
             <span className="mk-alan-ad">Hedef puan</span>
             <div className="mk-dilim" role="radiogroup" aria-label="Hedef puan">

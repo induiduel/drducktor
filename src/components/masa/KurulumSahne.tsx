@@ -11,7 +11,7 @@ export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'c
 
 const SAHNE: Record<OyunTur, SahneTuru> = {
   yedili: 'istaka', takim: 'istaka', yuzbir: 'istaka', duz: 'istaka', remi: 'istaka', kastet: 'istaka', domino: 'domino',
-  uno: 'uno', pisti: 'cuha', batak: 'cuha',
+  uno: 'uno', pisti: 'cuha', batak: 'cuha', king: 'cuha', gozkarari: 'sahne',
   go: 'go', xox: 'xox', cizgi: 'cizgi', tavla: 'tavla',
   kurtgecesi: 'gece', kelimezinciri: 'kagit', isimsehir: 'kagit', tabu: 'sahne', cizbil: 'kagit', zincir: 'kagit',
   bilgi: 'sahne', yabanci: 'sahne', harita: 'harita',
