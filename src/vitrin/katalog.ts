@@ -52,7 +52,7 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('bilgi', 'zeka', '#0077b6', '5–10 dk', ['Yeni', 'Botla da']),
   yakinda('kelime', 'Kelime Avı', 'zeka', '#2a9d8f', '2–6 kişi', 'Harf ızgarasında süre bitmeden en çok kelimeyi bul.'),
   oyna('kelimezinciri', 'zeka', '#48cae4', '5–10 dk', ['Yeni', 'Hızlı']),
-  yakinda('sayi', 'Sayı Bulmaca', 'zeka', '#5cc8f2', '2 kişi', 'Rakibin gizli sayısını artı-eksi ipuçlarıyla bul.'),
+  oyna('sayi', 'zeka', '#5cc8f2', '5–10 dk', ['Yeni', 'Botla da']),
   /* ---- okey ve taş ---- */
   oyna('yedili', 'okey', '#1f6feb', '10–20 dk', ['Popüler']),
   oyna('duz', 'okey', '#d62839', '10–15 dk', ['Klasik']),
@@ -74,8 +74,8 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('tavla', 'tahta', '#7a3b1d', '5–15 dk', ['Yeni', 'Zar']),
   yakinda('dama', 'Dama', 'tahta', '#3d3d3d', '2 kişi', 'Türk daması: düz ilerle, zorunlu al, dama ol.'),
   yakinda('satranc', 'Satranç', 'tahta', '#1d2b2a', '2 kişi', 'Süreli ya da süresiz klasik satranç.'),
-  yakinda('dortbagla', 'Dört Bağla', 'tahta', '#d62839', '2 kişi', 'Pulu bırak, dört tanesini yan yana diz.'),
-  yakinda('mangala', 'Mangala', 'tahta', '#b07d48', '2 kişi', 'Kuyulardan taş dağıt, hazineni doldur.'),
+  oyna('dortbagla', 'tahta', '#d62839', '2–5 dk', ['Yeni', 'Hızlı']),
+  oyna('mangala', 'tahta', '#b07d48', '5–10 dk', ['Yeni', 'Geleneksel']),
 ];
 
 export const oyunBul = (id: string) => OYUNLAR.find((o) => o.id === id);

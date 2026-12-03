@@ -6,7 +6,7 @@ import React from 'react';
 import { GO_SURELER, XOX_HEDEF, type BotZorluk, type OdaAyar, type OdaGorunum, type OyunTur } from '../../../services/masa/tipler';
 import { Avatar, sadeAd } from '../kabukOrtak';
 
-export const TAHTA: readonly OyunTur[] = ['go', 'cizgi', 'xox'];
+export const TAHTA: readonly OyunTur[] = ['go', 'cizgi', 'xox', 'dortbagla', 'mangala', 'sayi'];
 export const tahtaMi = (tur: OyunTur) => TAHTA.includes(tur);
 
 const CIZGI_MOD: { kare: 32 | 64 | 96 | 128; ad: string }[] = [
@@ -28,7 +28,8 @@ export function TahtaAyar({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar
     </div>
   );
   const zorluk = dilim<BotZorluk>('Bot gücü', [{ v: 'kolay', ad: 'Kolay' }, { v: 'orta', ad: 'Orta' }, { v: 'zor', ad: 'Zor' }], ayar.botZorluk ?? 'orta', (v) => degistir({ botZorluk: v }),
-    (ayar.botZorluk ?? 'orta') === 'kolay' ? 'Bot sık hata yapar; öğrenmek için.' : (ayar.botZorluk ?? 'orta') === 'orta' ? 'Bot ara sıra tehlikeyi kaçırır; yenilebilir.' : 'Bot hata yapmaz (XOX 3×3\'te yenilmez).');
+    (ayar.botZorluk ?? 'orta') === 'kolay' ? 'Bot sık hata yapar; öğrenmek için.' : (ayar.botZorluk ?? 'orta') === 'orta' ? 'Bot ara sıra tehlikeyi kaçırır; yenilebilir.' : (tur === 'xox' ? 'Bot hata yapmaz (XOX 3×3\'te yenilmez).' : 'Bot hata yapmaz; en güçlü hâli.'));
+  if (tur === 'dortbagla' || tur === 'mangala' || tur === 'sayi') return zorluk;
   if (tur === 'go') {
     const h = ayar.goHandikap ?? 0;
     return (

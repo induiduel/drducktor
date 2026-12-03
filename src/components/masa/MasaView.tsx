@@ -36,6 +36,9 @@ const DominoMasa = guvenliLazy(() => import('./domino/DominoMasa'));
 const GoMasa = guvenliLazy(() => import('./go/GoMasa'));
 const CizgiMasa = guvenliLazy(() => import('./cizgi/CizgiMasa'));
 const XoxMasa = guvenliLazy(() => import('./xox/XoxMasa'));
+const DortMasa = guvenliLazy(() => import('./dortbagla/DortMasa'));
+const MangalaMasa = guvenliLazy(() => import('./mangala/MangalaMasa'));
+const SayiMasa = guvenliLazy(() => import('./sayi/SayiMasa'));
 const TabuMasa = guvenliLazy(() => import('./tabu/TabuMasa'));
 const CizbilMasa = guvenliLazy(() => import('./cizbil/CizbilMasa'));
 const BilgiMasa = guvenliLazy(() => import('./bilgi/BilgiMasa'));
@@ -262,7 +265,7 @@ function MasaOyun({ oda, baglanti, gecikme, ucanlar, kurallarAc, istatAc, merkez
   const kurucu = oda.kurucu === oda.ben;
   const { bekliyor: bekleyen } = useMasa();
   const bekliyor = bekleyen?.ne === 'Hamlen gönderiliyor';
-  const Masa = oda.tur === 'kelimezinciri' ? KelimeMasa : oda.tur === 'kurtgecesi' ? KurtMasa : oda.tur === 'tavla' ? TavlaMasa : oda.tur === 'batak' ? BatakMasa : oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : oda.tur === 'bilgi' ? BilgiMasa : oda.tur === 'harita' ? HaritaMasa : oda.tur === 'yabanci' ? YabanciMasa : oda.tur === 'isimsehir' ? IsimMasa : oda.tur === 'zincir' ? ZincirMasa : OkeyMasa;
+  const Masa = oda.tur === 'dortbagla' ? DortMasa : oda.tur === 'mangala' ? MangalaMasa : oda.tur === 'sayi' ? SayiMasa : oda.tur === 'kelimezinciri' ? KelimeMasa : oda.tur === 'kurtgecesi' ? KurtMasa : oda.tur === 'tavla' ? TavlaMasa : oda.tur === 'batak' ? BatakMasa : oda.tur === 'pisti' ? PistiMasa : oda.tur === 'domino' ? DominoMasa : oda.tur === 'uno' ? UnoMasa : oda.tur === 'go' ? GoMasa : oda.tur === 'cizgi' ? CizgiMasa : oda.tur === 'xox' ? XoxMasa : oda.tur === 'tabu' ? TabuMasa : oda.tur === 'cizbil' ? CizbilMasa : oda.tur === 'bilgi' ? BilgiMasa : oda.tur === 'harita' ? HaritaMasa : oda.tur === 'yabanci' ? YabanciMasa : oda.tur === 'isimsehir' ? IsimMasa : oda.tur === 'zincir' ? ZincirMasa : OkeyMasa;
   const az = azHareket();
 
   return createPortal(

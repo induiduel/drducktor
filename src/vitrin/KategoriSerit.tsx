@@ -16,7 +16,7 @@ const TANIT: Record<KategoriId, string> = {
   zeka: 'Bilgi yarışmaları ve haritada toprak savaşları.',
   okey: 'Istakalı klasikler: Yedili, 101, Düz Okey ve açık masa oyunları.',
   kart: 'Uno’nun 16 modu ve klasik Pişti.',
-  tahta: 'İki kişilik strateji: Go, XOX, Çizgi Yarışı.',
+  tahta: 'İki kişilik strateji: Go, XOX, Dört Bağla, Mangala.',
 };
 
 /** "Ne oynasak?" hızlı seçimleri */

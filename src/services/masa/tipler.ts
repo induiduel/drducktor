@@ -24,7 +24,7 @@ import type { KelimeGorunum, KelimeHamle } from './motor/kelimeZinciri';
 import type { KurtGorunum, KurtHamle } from './motor/kurtGecesi';
 import type { DominoGorunum, DominoHamle } from './motor/domino';
 
-export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil' | 'bilgi' | 'harita' | 'yabanci' | 'isimsehir' | 'zincir' | 'tavla' | 'batak' | 'kelimezinciri' | 'kurtgecesi';
+export type OyunTur = 'yedili' | 'takim' | 'yuzbir' | 'uno' | 'go' | 'cizgi' | 'xox' | 'remi' | 'kastet' | 'duz' | 'pisti' | 'domino' | 'tabu' | 'cizbil' | 'bilgi' | 'harita' | 'yabanci' | 'isimsehir' | 'zincir' | 'tavla' | 'batak' | 'kelimezinciri' | 'kurtgecesi' | 'dortbagla' | 'mangala' | 'sayi';
 /** Bot oturamayan oyunlar (yalnız gerçek oyuncularla) */
 export const BOTSUZ: readonly OyunTur[] = ['tabu', 'cizbil', 'yabanci', 'isimsehir', 'zincir'];
 export const botsuz = (t: OyunTur) => BOTSUZ.includes(t);
@@ -500,6 +500,67 @@ export interface XoxGorunum {
 /** Boyut → yan yana hedef (3×3 klasik; büyük tahtalarda berabereliği azaltmak için) */
 export const XOX_HEDEF: Record<XoxBoyut, number> = { 3: 3, 4: 4, 5: 4, 6: 5 };
 
+/* ------------------------------------------------------------------ dört bağla ------------------------------------------------------------------ */
+
+/** Dört Bağla: 7 sütun × 6 satır; tahta dizini satır*7+sütun, satır 0 en üst */
+export type DortHamle = { t: 'birak'; s: number } | { t: 'teslim' };
+export interface DortGorunum {
+  tur: 'dortbagla';
+  elNo: number;
+  tahta: ('' | 'K' | 'S')[];
+  sira: string;
+  /** oyuncu → pul rengi (K kırmızı başlar, S sarı) */
+  renkler: Record<string, 'K' | 'S'>;
+  son: number | null;
+  /** Kazanan dörtlü (ya da daha uzun) dizi */
+  cizgi: number[] | null;
+  bitti: boolean;
+}
+export const DORT_SUTUN = 7;
+export const DORT_SATIR = 6;
+
+/* ------------------------------------------------------------------ mangala ------------------------------------------------------------------ */
+
+/** Mangala: kuyular 0–5 birinci oyuncunun, 6 onun hazinesi; 7–12 ikincinin, 13 onun hazinesi. Hamle `k`: kendi kuyunun 0–5 sırası. */
+export type MangalaHamle = { t: 'oyna'; k: number } | { t: 'teslim' };
+export interface MangalaGorunum {
+  tur: 'mangala';
+  elNo: number;
+  kuyular: number[];
+  /** oyuncu → taraf (0: kuyular 0–6, 1: kuyular 7–13) */
+  taraflar: Record<string, 0 | 1>;
+  sira: string;
+  /** Son hamle: başladığı ve son taşın düştüğü kuyu (genel dizin), ne oldu */
+  son: { bas: number; bitis: number; olay: 'ekstra' | 'cift' | 'bos' | null } | null;
+  bitti: boolean;
+}
+
+/* ------------------------------------------------------------------ sayı bulmaca ------------------------------------------------------------------ */
+
+export type SayiHamle = { t: 'sec'; sayi: string } | { t: 'tahmin'; sayi: string } | { t: 'teslim' };
+export interface SayiTahmin { o: string; sayi: string; arti: number; eksi: number }
+export interface SayiGorunum {
+  tur: 'sayi';
+  elNo: number;
+  asama: 'secim' | 'tahmin' | 'bitti';
+  /** tahmin aşamasında sıradaki; seçimde boş */
+  sira: string;
+  /** Tahmin sırası: ilk tahmin eden önce */
+  sirali: [string, string];
+  /** Kim gizli sayısını seçti */
+  secti: Record<string, boolean>;
+  /** Bakanın kendi gizli sayısı (izleyiciye ve rakibe gösterilmez) */
+  benim: string | null;
+  /** El bitince herkesin sayısı açılır */
+  acik: Record<string, string> | null;
+  tahminler: SayiTahmin[];
+  /** İlk oyuncu buldu, ikinciye son hak */
+  sonHak: boolean;
+  /** Oyuncu başına en çok tahmin */
+  sinir: number;
+  bitti: boolean;
+}
+
 /* ---- Tabu ---- */
 export type TabuKip = 'yazili' | 'sesli';
 export type TabuHamle =
@@ -694,8 +755,8 @@ export interface ZincirGorunum {
   begeni: Record<number, { sayi: Record<number, number>; benim: number | null }> | null;
 }
 
-export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum | IsimGorunum | ZincirGorunum | TavlaGorunum | BatakGorunum | KelimeGorunum | KurtGorunum;
-export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle | BilgiHamle | HaritaHamle | YabanciHamle | IsimHamle | ZincirHamle | TavlaHamle | BatakHamle | KelimeHamle | KurtHamle;
+export type OyunGorunum = OkeyGorunum | UnoGorunum | GoGorunum | CizgiGorunum | XoxGorunum | PistiGorunum | DominoGorunum | TabuGorunum | CizbilGorunum | BilgiGorunum | HaritaGorunum | YabanciGorunum | IsimGorunum | ZincirGorunum | TavlaGorunum | BatakGorunum | KelimeGorunum | KurtGorunum | DortGorunum | MangalaGorunum | SayiGorunum;
+export type Hamle = OkeyHamle | UnoHamle | GoHamle | CizgiHamle | XoxHamle | PistiHamle | DominoHamle | TabuHamle | CizbilHamle | BilgiHamle | HaritaHamle | YabanciHamle | IsimHamle | ZincirHamle | TavlaHamle | BatakHamle | KelimeHamle | KurtHamle | DortHamle | MangalaHamle | SayiHamle;
 
 /* ------------------------------------------------------------------ olaylar ------------------------------------------------------------------ */
 
@@ -960,10 +1021,10 @@ export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', 
 export const HAREKETLI_CIKARTMA = ['h:ordek', 'h:kahkaha', 'h:aglama', 'h:gg', 'h:bravo', 'h:ates', 'h:dusunce', 'h:masa', 'h:kalp', 'h:hadi', 'h:kart', 'h:zar', 'h:tac', 'h:roket'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
-export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi' };
+export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Bulmaca' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
-export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10], tavla: [2, 2], batak: [2, 4], kelimezinciri: [2, 10], kurtgecesi: [4, 12] };
+export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10], tavla: [2, 2], batak: [2, 4], kelimezinciri: [2, 10], kurtgecesi: [4, 12], dortbagla: [2, 2], mangala: [2, 2], sayi: [2, 2] };
 
 /* ------------------------------------------------------------------ istatistik (GET /api/masa/istatistik) ------------------------------------------------------------------ */
 

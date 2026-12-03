@@ -53,3 +53,10 @@
 .mk-ks-ulke { fill: #7fb069; stroke: #2f5d2a; stroke-width: 2; }
 
 @media (prefers-reduced-motion: reduce) { .mk-ks * { animation: none !important; } }
+/* Dört Bağla ve Mangala */
+.mk-ks-dort { fill: #1f4fa8; stroke: #0f2a5c; stroke-width: 3; }
+.mk-ks-dort-bos { fill: #0f2a5c; }
+.mk-ks-dort-k { fill: #e63946; animation: mk-ks-dagit .45s ease-out both; transform-box: fill-box; }
+.mk-ks-dort-s { fill: #f2c230; animation: mk-ks-dagit .45s .15s ease-out both; transform-box: fill-box; }
+.mk-ks-kuyu { fill: #7a4e26; }
+.mk-ks-cakil { fill: #eae3d2; }

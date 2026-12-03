@@ -7,7 +7,7 @@
 import type { CSSProperties } from 'react';
 import { OYUNCU_SINIR, type OyunTur } from '../../services/masa/tipler';
 
-export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'cizgi' | 'tavla' | 'gece' | 'kagit' | 'sahne' | 'harita';
+export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'cizgi' | 'tavla' | 'gece' | 'kagit' | 'sahne' | 'harita' | 'dort' | 'mangala';
 
 const SAHNE: Record<OyunTur, SahneTuru> = {
   yedili: 'istaka', takim: 'istaka', yuzbir: 'istaka', duz: 'istaka', remi: 'istaka', kastet: 'istaka', domino: 'domino',
@@ -15,12 +15,14 @@ const SAHNE: Record<OyunTur, SahneTuru> = {
   go: 'go', xox: 'xox', cizgi: 'cizgi', tavla: 'tavla',
   kurtgecesi: 'gece', kelimezinciri: 'kagit', isimsehir: 'kagit', tabu: 'sahne', cizbil: 'kagit', zincir: 'kagit',
   bilgi: 'sahne', yabanci: 'sahne', harita: 'harita',
+  dortbagla: 'dort', mangala: 'mangala', sayi: 'kagit',
 };
 
 const ALT_YAZI: Record<SahneTuru, string> = {
   cuha: 'Yeşil çuha, 52’lik deste', uno: 'Renkli deste, hızlı el', istaka: 'Ahşap masa, ıstakalar hazır', domino: 'Taşlar yüzüstü karıştırıldı',
   go: 'Tahta ve taşlar', xox: 'Izgara çizildi', cizgi: 'Yarış yolu çizildi', tavla: 'Pullar dizildi',
   gece: 'Köyde gece çöküyor…', kagit: 'Kâğıt kalem hazır', sahne: 'Sahne ışıkları yandı', harita: 'Harita açıldı',
+  dort: 'Pullar hazır', mangala: 'Kuyularda dörder taş',
 };
 
 export interface SahneSecim { tur: OyunTur; kip: 'bot' | 'arkadas'; botN: number; esli?: boolean; renk?: string }
@@ -101,6 +103,21 @@ function Zemin({ sahne, cx, cy, rx, ry }: { sahne: SahneTuru; cx: number; cy: nu
         <g><rect className="mk-ks-tahta" x={cx - 90} y={cy - 46} width="180" height="92" rx="5" />
           {Array.from({ length: 12 }, (_, i) => { const x = cx - 84 + i * 14 + (i >= 6 ? 6 : 0); return <g key={i}><path className={i % 2 ? 'mk-ks-ucgen' : 'mk-ks-ucgen is-koyu'} d={`M${x} ${cy - 44} l7 34 l7 -34z`} /><path className={i % 2 ? 'mk-ks-ucgen is-koyu' : 'mk-ks-ucgen'} d={`M${x} ${cy + 44} l7 -34 l7 34z`} /></g>; })}
           <circle className="mk-ks-beyaz" cx={cx - 70} cy={cy + 36} r="5" /><circle className="mk-ks-siyah" cx={cx + 70} cy={cy - 36} r="5" />
+        </g>
+      );
+    case 'dort':
+      return (
+        <g><rect className="mk-ks-dort" x={cx - 56} y={cy - 46} width="112" height="92" rx="8" />
+          {Array.from({ length: 24 }, (_, i) => { const x = i % 6, y = Math.floor(i / 6); const v = [20, 21, 15, 14, 22].indexOf(i);
+            return <circle key={i} className={v < 0 ? 'mk-ks-dort-bos' : v % 2 ? 'mk-ks-dort-s' : 'mk-ks-dort-k'} cx={cx - 42 + x * 17} cy={cy - 30 + y * 20} r="7" />; })}
+        </g>
+      );
+    case 'mangala':
+      return (
+        <g><rect className="mk-ks-tahta" x={cx - 96} y={cy - 36} width="192" height="72" rx="30" />
+          <ellipse className="mk-ks-kuyu" cx={cx - 82} cy={cy} rx="9" ry="26" /><ellipse className="mk-ks-kuyu" cx={cx + 82} cy={cy} rx="9" ry="26" />
+          {Array.from({ length: 12 }, (_, i) => <circle key={i} className="mk-ks-kuyu" cx={cx - 55 + (i % 6) * 22} cy={cy + (i < 6 ? -16 : 16)} r="9" />)}
+          {Array.from({ length: 12 }, (_, i) => <circle key={i} className="mk-ks-cakil" cx={cx - 57 + (i % 6) * 22 + (i % 2) * 4} cy={cy + (i < 6 ? -17 : 15)} r="2.6" />)}
         </g>
       );
     case 'gece':
