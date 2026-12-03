@@ -38,6 +38,10 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  sessizsira: ['Ortak oyun: herkes aynı takımda. Seviye N’de herkese 1–100 arası N gizli sayı düşer.', 'Sıra yok, konuşmak yok: doğru anı sezen en küçük sayısını masaya bırakır.', 'Masadakinden küçük bir sayı birinin elinde kaldıysa 1 can gider. Yıldız: herkes onaylarsa en küçükler açılır.'],
+  frekans: ['Ortak oyun. Sıradaki oyuncu iki zıt kavram arasındaki gizli noktayı görür ve tek bir ipucu yazar.', 'Diğerleri ibresini ayarlayıp kilitler; ibrelerin ortalaması takımın tahminidir.', 'Hedefe yakınlığa göre 0–4 puan. Toplamın yarısı ve üstü: kazandınız.'],
+  hikaye: ['Ortak oyun. Sırayla hikâyeye birer cümle eklersiniz.', 'Herkesin 2 gizli kelimesi var; kendi cümlelerinde doğal biçimde geçirmeli (ekli hâli de sayılır).', 'Sonda en iyi cümleyi oylayın. Bütün kelimeler yerleştiyse takım kazanır.'],
+  kilitli: ['Ortak oyun, bot yok. Herkes bulmacanın farklı parçalarını görür.', 'Parçaları sohbette paylaşın, kodu herkes girebilir. Yanlış kod 45 sn, ipucu 90 sn götürür.', '15 dakikada 3 kilidi açın.'],
   dama: ['2 kişi, 16’şar taş. Beyaz başlar; taş bir kare ileri ya da yana gider, geri gitmez.', 'Alma zorunlu: yatay ya da dikey atlarsın; en çok taş alan yol oynanır.', 'Son sıraya varan taş dama olur ve istediği kadar gider.', 'Taşı biten ya da oynayamayan kaybeder.'],
   satranc: ['2 kişi. Beyaz başlar; amaç rakibin şahını mat etmek.', 'Rok, geçerken alma ve terfi (vezir, kale, fil ya da at) vardır.', 'Pat, üç kez aynı konum, 50 hamle kuralı ve yetersiz taş berabere.', 'Süreli oyunda süresi biten kaybeder.'],
   dortbagla: ['7 sütun, 6 satır. Sırayla bir sütuna pul bırakırsınız; pul en alttaki boş yere düşer.', 'Yatay, dikey ya da çapraz dört pulu yan yana getiren kazanır.', 'Tahta dolar da dizi çıkmazsa berabere.'],

@@ -71,10 +71,10 @@ Kısa turlu, sunucu tek soru yayınlar; cevaplar gizli toplanır, aynı anda aç
 
 ## 2. Birlikte (herkes aynı takım)
 
-- **Kilitli Oda (2–6)**: Her oyuncu bulmacanın farklı parçasını görür (asimetrik bilgi); sohbetle şifre çözülür. Bölümler JSON ile eklenir.
-- **Sessiz Sıra (2–8)**: Herkesin gizli sayıları var; konuşmadan, hep birlikte artan sırada bırakın. Hata = can kaybı. Seviye atladıkça kart artar.
-- **Aynı Frekans (2–10)**: Gizli hedef bir yelpazede; ipucu veren tek kelime söyler, takım ibreyi ayarlar. Yakınlığa göre puan.
-- **Ortak Hikâye (3–8)**: Sırayla cümle; her oyuncunun gizli 2 kelimesi var, hikâye bitene dek hepsi doğal biçimde geçmeli. Oylamayla "en iyi cümle".
+- **Kilitli Oda (2–6)** — ✅ oynanabilir (4 oda, bot yok): Her oyuncu bulmacanın farklı parçasını görür (asimetrik bilgi); sohbetle şifre çözülür. Bölümler `motor/kilitliOdalar.ts` veri dosyasına eklenir.
+- **Sessiz Sıra (2–8)** — ✅ oynanabilir (botlarla da): Herkesin gizli sayıları var; konuşmadan, hep birlikte artan sırada bırakın. Hata = can kaybı. Seviye atladıkça kart artar.
+- **Aynı Frekans (2–10)** — ✅ oynanabilir (122 çift, ibre ortalaması; botlarla da): Gizli hedef bir yelpazede; ipucu veren tek kelime söyler, takım ibreyi ayarlar. Yakınlığa göre puan.
+- **Ortak Hikâye (2–8)** — ✅ oynanabilir (botlarla da): Sırayla cümle; her oyuncunun gizli 2 kelimesi var, hikâye bitene dek hepsi doğal biçimde geçmeli. Oylamayla "en iyi cümle".
 
 ## 3. Bilgi ve strateji
 

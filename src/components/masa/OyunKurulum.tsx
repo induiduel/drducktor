@@ -20,8 +20,8 @@ import { oyunBul } from '../../vitrin/katalog';
 import '../../styles/masa/lobi.css';
 import '../../styles/masa/kurulum-sahne.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7], dama: [1], satranc: [1] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7], dama: [1], satranc: [1], sessizsira: [1, 2, 3, 4, 5, 6, 7], frekans: [1, 2, 3, 4, 5, 6, 7, 8, 9], hikaye: [1, 2, 3, 4, 5, 6, 7], kilitli: [] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0 };
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
 interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number; esli?: boolean }
@@ -68,7 +68,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
       <KurulumSahne tur={tur} kip={botYok ? 'arkadas' : kip} botN={botN} esli={esli} renk={oyunBul(tur)?.renk} />
       {botYok ? (
         <>
-          <p className="mk-alan-not">{tur === 'tabu' ? 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2–3 kişide ortak kip; 4+ kişide lobide takımları seçersiniz.' : 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2 kişiyle de oynanır.'}</p>
+          <p className="mk-alan-not">{tur === 'tabu' ? 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2–3 kişide ortak kip; 4+ kişide lobide takımları seçersiniz.' : tur === 'kilitli' ? 'Arkadaşlarla oynanır (bot yok): her oyuncu farklı ipucu parçası görür, masa sohbetinde ya da sesli paylaşırsınız. 2–6 kişi.' : 'Arkadaşlarla oynanır: masayı kur, kodu ya da bağlantıyı paylaş. 2 kişiyle de oynanır.'}</p>
           {tur === 'tabu' && <TabuAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'isimsehir' && <IsimAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'yabanci' && <YabanciAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}

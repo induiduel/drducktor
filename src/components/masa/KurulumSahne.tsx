@@ -15,6 +15,7 @@ const SAHNE: Record<OyunTur, SahneTuru> = {
   go: 'go', xox: 'xox', cizgi: 'cizgi', tavla: 'tavla', dama: 'dama', satranc: 'satranc',
   kurtgecesi: 'gece', kelimezinciri: 'kagit', isimsehir: 'kagit', tabu: 'sahne', cizbil: 'kagit', zincir: 'kagit',
   bilgi: 'sahne', yabanci: 'sahne', harita: 'harita',
+  sessizsira: 'cuha', frekans: 'sahne', hikaye: 'kagit', kilitli: 'gece',
   dortbagla: 'dort', mangala: 'mangala', sayi: 'kagit',
 };
 

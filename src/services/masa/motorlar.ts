@@ -24,9 +24,13 @@ import { haritaMotor } from './motor/harita';
 import { yabanciMotor } from './motor/yabanci';
 import { isimsehirMotor } from './motor/isimsehir';
 import { zincirMotor } from './motor/zincir';
+import { sessizMotor } from './motor/sessizSira';
+import { frekansMotor } from './motor/frekans';
+import { hikayeMotor } from './motor/hikaye';
+import { kilitliMotor } from './motor/kilitli';
 import { damaMotor } from './motor/dama';
 import { satrancMotor } from './motor/satranc';
 import { kingMotor } from './motor/king';
 import { gozKarariMotor } from './motor/gozKarari';
 
-export const MOTORLAR: Record<OyunTur, Motor> = { yedili: yediliMotor, takim: takimMotor, yuzbir: yuzbirMotor, uno: unoMotor, go: goMotor, cizgi: cizgiMotor, xox: xoxMotor, remi: remiMotor, kastet: kastetMotor, duz: duzMotor, pisti: pistiMotor, domino: dominoMotor, tabu: tabuMotor, cizbil: cizbilMotor, bilgi: bilgiMotor, harita: haritaMotor, yabanci: yabanciMotor, isimsehir: isimsehirMotor, zincir: zincirMotor, tavla: tavlaMotor, batak: batakMotor, kelimezinciri: kelimeMotor, kurtgecesi: kurtMotor, dortbagla: dortMotor, mangala: mangalaMotor, sayi: sayiMotor, king: kingMotor, gozkarari: gozKarariMotor, dama: damaMotor, satranc: satrancMotor };
+export const MOTORLAR: Record<OyunTur, Motor> = { yedili: yediliMotor, takim: takimMotor, yuzbir: yuzbirMotor, uno: unoMotor, go: goMotor, cizgi: cizgiMotor, xox: xoxMotor, remi: remiMotor, kastet: kastetMotor, duz: duzMotor, pisti: pistiMotor, domino: dominoMotor, tabu: tabuMotor, cizbil: cizbilMotor, bilgi: bilgiMotor, harita: haritaMotor, yabanci: yabanciMotor, isimsehir: isimsehirMotor, zincir: zincirMotor, tavla: tavlaMotor, batak: batakMotor, kelimezinciri: kelimeMotor, kurtgecesi: kurtMotor, dortbagla: dortMotor, mangala: mangalaMotor, sayi: sayiMotor, king: kingMotor, gozkarari: gozKarariMotor, dama: damaMotor, satranc: satrancMotor, sessizsira: sessizMotor, frekans: frekansMotor, hikaye: hikayeMotor, kilitli: kilitliMotor };

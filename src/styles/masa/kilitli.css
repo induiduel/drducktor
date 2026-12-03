@@ -1,0 +1,29 @@
+/* Kilitli Oda */
+.ko { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 700px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; box-sizing: border-box; }
+.ko-ust { display: flex; align-items: center; gap: 10px; }
+.ko-oda { flex: 1; min-width: 0; font-weight: 900; font-size: 1.15rem; }
+.ko-saat { padding: 4px 12px; border-radius: 10px; background: #0b1d26; font-size: 1.4rem; font-weight: 900; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
+.ko-saat.is-az { color: #fca5a5; }
+.ko-giris { margin: 0; opacity: .9; font-style: italic; }
+.ko-kilitler { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ko-kilitler li { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); font-size: .9rem; overflow-wrap: anywhere; }
+.ko-kilitler li.is-simdi { box-shadow: inset 0 0 0 2px #ffd166; }
+.ko-kilitler li.is-acik { background: #2d6a4f; }
+.ko-parcalar { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: #f4ecd8; color: #2b2d42; }
+.ko-parcalar h3 { margin: 0; }
+.ko-parcalar h3 small { font-weight: 600; color: #6c757d; }
+.ko-parca { display: flex; gap: 10px; margin: 0; padding: 10px; border-radius: 10px; background: #fffaf0; box-shadow: 0 1px 0 rgba(0, 0, 0, .12); }
+.ko-parca b { flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #2a9d8f; color: #fff; }
+.ko-parca span { min-width: 0; overflow-wrap: anywhere; }
+.ko-not { margin: 0; font-size: .8rem; color: #6c757d; }
+.ko-ipucu { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: #ffd166; color: #1d2b2a; font-weight: 700; }
+.ko-kod { display: flex; flex-wrap: wrap; gap: 8px; }
+.ko-kod form { flex: 1 1 240px; display: flex; gap: 8px; min-width: 0; }
+.ko-kod .mk-giris { flex: 1; min-width: 0; font-size: 1.1rem; letter-spacing: .08em; text-transform: uppercase; }
+.ko-denemeler { margin: 0; padding: 0; list-style: none; font-size: .85rem; opacity: .9; }
+.ko-denemeler li.is-dogru { color: #95d5b2; }
+.ko-sonuc { padding: 14px; border-radius: 16px; background: #9b2335; }
+.ko-sonuc.is-kazan { background: #2d6a4f; }
+.ko-sonuc h3 { margin: 0 0 8px; }
+.ko-sonuc details { margin: 4px 0; }
+.ko-sonuc ol { margin: 4px 0; padding-left: 22px; font-size: .88rem; }
