@@ -41,6 +41,8 @@ const OZET: Record<OyunTur, string[]> = {
   kelimezinciri: ['Sıran gelince önceki kelimenin son harfiyle başlayan bir kelime yaz (ğ ile biterse ondan önceki harf).', 'En az 3 harf; bu oyunda söylenen kelime tekrar edilmez. Süre her tur kısalır.', 'Konu seçersen (tıp, yemek, spor…) kelimeler o konudan olmalı. Sözlükte ya da konu listesinde olmayan kelimeyi öbür oyuncular oylar; yalnız botlarla oynarken reddedilir. Süresi dolan ya da kelimesi reddedilen bir can kaybeder; son kalan kazanır.'],
   kurtgecesi: ['Herkese gizli bir rol düşer: Kurt, Kâhin, Doktor ya da Köylü. Kurtlar birbirini bilir.', 'Gece kurtlar bir kurban seçer, kâhin birinin kurt olup olmadığını öğrenir, doktor birini korur.', 'Gündüz sohbette tartışın, sonra oylayın: en çok oyu alan idam edilir. Kurtlar ölürse köy, kurtlar çoğalırsa kurtlar kazanır.'],
   tavla: ['2 kişi, 15’er pul. Zar at, pullarını kendi evine doğru ilerlet; çift gelirse dört kez oynarsın.', 'İki pulun durduğu hane kapıdır, rakip oraya giremez. Tek duran pul kırılabilir; kırılan pul önce oyuna girer.', 'Bütün pullar evdeyken toplanır. İlk toplayan 1 puan; rakip hiç toplayamadıysa mars: 2 puan.'],
+  king: ['4 kişi, 20 el. Sırası gelen elin oyununu seçer ve ilk kartı atar; herkes 3 ceza ve 2 koz seçer, her ceza maçta en çok 2 kez oynanır.', 'Renge uymak zorunlu. Rengin yoksa koz elinde koz, ceza elinde ceza kartı (kupa, ♥K, papaz/vale, kız) atmak zorunlu.', 'El almaz −50/el, kupa −30, erkek −60, kız −100, rıfkı −320, son iki −180/el; koz +50/el. 20 el sonunda en yüksek toplam kazanır.'],
+  gozkarari: ['2–8 kişi, herkes aynı anda oynar. Her iki kartın tam bir ortak simgesi vardır.', 'Ortadaki kartla kendi üst kartının ortak simgesine dokun: ilk doğru dokunan kartı alır.', 'Yanlış dokunuş 1 saniye bekletir. Deste bitince en çok kart toplayan kazanır.'],
   batak: ['2–4 kişi. İhalede kaç el alacağını söylersin; en yüksek sözü veren kozu seçer ve başlar.', 'Renge uymak zorunlu; uyarken yerdeki en büyüğü geçebiliyorsan geçersin. Rengin yoksa koz atarsın.', 'Koz açılmadan kozla başlanmaz. İhaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale puan alır; öbürleri aldıkları el kadar.', 'Eşli (4 kişi): karşılıklı oturanlar ortak; ihale takımın toplam eliyle tutar, puanı takım alır.'],
   zincir: ['Herkes aynı anda oynar: önce kendi kelimeni çizersin.', 'Çizimin bir sonraki oyuncuya geçer; o ne olduğunu yazar. Yazı da bir sonrakine geçer; o çizer…', 'Herkes her zincire bir kez katkı yapınca zincirler tek tek gösterilir. Bakalım kelime nereye vardı!', 'Başlangıç kelimesini bilen tahmine ve onu çizene 10’ar puan.'],
   isimsehir: ['Her turda bir harf açılır; seçili kategorilere o harfle başlayan kelimeler yazarsın.', 'Bütün kutuları dolduran “Bitti!” der: herkese 10 saniye kalır.', 'Sonra cevaplar açılır; şehir ve ülke listeyle denetlenir, diğerlerine itiraz edilebilir (çoğunluk geçersiz sayar).', 'Kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5 puan.'],
@@ -200,7 +202,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             {!kurucu && <small className="mk-salt">Yalnız kurucu değiştirir</small>}
           </div>
 
-          <div className="mk-alan">
+          {oda.tur !== 'king' && <div className="mk-alan">
             <span className="mk-alan-ad">Kaç el oynanacak</span>
             <div className="mk-dilim" role="radiogroup" aria-label="El sayısı">
               {EL_SECENEK.map((n) => (
@@ -209,7 +211,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             </div>
             {oda.ayar.elSayisi === 0 && <small className="mk-alan-not">Maç, kurucu menüden “Oyunu bitir” diyene dek sürer.</small>}
             {oda.tur === 'uno' && unoModTanim(oda.ayar.unoMod).hedef > 0 && <small className="mk-alan-not">Bu modda maç <b>{unoModTanim(oda.ayar.unoMod).hedef} puana</b> ulaşılınca da biter.</small>}
-          </div>
+          </div>}
 
           {tahta && <TahtaAyar tur={oda.tur} ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
@@ -271,7 +273,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             );
           })()}
           {/* Pişti kendi kart görünümünü kullanır: Uno/okey temaları burada anlamsız */}
-          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && oda.tur !== 'kelimezinciri' && oda.tur !== 'kurtgecesi' && <div className="mk-alan">
+          {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && oda.tur !== 'kelimezinciri' && oda.tur !== 'kurtgecesi' && oda.tur !== 'king' && oda.tur !== 'gozkarari' && <div className="mk-alan">
             <span className="mk-alan-ad">Tema</span>
             <div className="mk-temalar" role="radiogroup" aria-label="Tema">
               {temalar.map((t) => (

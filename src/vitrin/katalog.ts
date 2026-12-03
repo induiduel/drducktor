@@ -65,8 +65,8 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('uno', 'kart', '#d8323c', '5–15 dk', ['Popüler', '16 mod']),
   oyna('pisti', 'kart', '#1d1d1f', '10 dk', ['Klasik']),
   oyna('batak', 'kart', '#264653', '15–25 dk', ['Yeni', 'İhaleli']),
-  yakinda('king', 'King', 'kart', '#6a4c93', '4 kişi', 'Ceza ve koz elleriyle uzun soluklu klasik.'),
-  yakinda('gozkarari', 'Göz Kararı', 'kart', '#ef476f', '2–8 kişi', 'Ortadaki kartla elindeki kartın ortak simgesini ilk gören kapar. Saf refleks.'),
+  oyna('king', 'kart', '#6a4c93', '40–60 dk', ['Yeni', '20 el']),
+  oyna('gozkarari', 'kart', '#ef476f', '3–5 dk', ['Yeni', 'Refleks']),
   /* ---- tahta ---- */
   oyna('go', 'tahta', '#8a5a34', '10–40 dk', ['Strateji']),
   oyna('cizgi', 'tahta', '#e76f51', '5 dk', ['Hızlı', 'Zar']),

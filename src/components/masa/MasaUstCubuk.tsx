@@ -70,7 +70,7 @@ export default function MasaUstCubuk({ oda, baglanti, gecikme, kurallarAc, merke
       </div>
       <span className="mk-cubuk-el">{elMetni}</span>
       <span className={`mk-cubuk-sira${bende ? ' is-ben' : ''}`} aria-live="polite">
-        {oda.asama === 'bitti' ? 'Maç bitti' : oda.asama === 'elSonu' ? 'El bitti' : oda.durdu ? 'Durduruldu' : bende ? 'Sıra sende' : sira ? <><small>Sıra</small> {sadeAd(oyuncuAdi(oda, sira))}</> : oda.tur === 'kurtgecesi' ? 'Herkes oynuyor' : ''}
+        {oda.asama === 'bitti' ? 'Maç bitti' : oda.asama === 'elSonu' ? 'El bitti' : oda.durdu ? 'Durduruldu' : bende ? 'Sıra sende' : sira ? <><small>Sıra</small> {sadeAd(oyuncuAdi(oda, sira))}</> : oda.tur === 'kurtgecesi' || oda.tur === 'gozkarari' ? 'Herkes oynuyor' : ''}
       </span>
       <span className="mk-cubuk-bosluk" />
 
@@ -114,7 +114,7 @@ export default function MasaUstCubuk({ oda, baglanti, gecikme, kurallarAc, merke
             <label className="mk-anahtar-satir is-menu"><span><b><Vibrate size={18} /> Titreşim</b></span>
               <input type="checkbox" className="mk-anahtar" checked={tercih.titresim} onChange={(e) => tercihYaz({ titresim: e.target.checked })} /></label>
           </li>
-          {oda.tur !== 'uno' && oda.tur !== 'pisti' && oda.tur !== 'domino' && !['go', 'cizgi', 'xox', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi'].includes(oda.tur) && (
+          {oda.tur !== 'uno' && oda.tur !== 'pisti' && oda.tur !== 'domino' && !['go', 'cizgi', 'xox', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'king', 'gozkarari'].includes(oda.tur) && (
             <li>
               <label className="mk-anahtar-satir is-menu"><span><b><ArrowDownUp size={18} /> Istakayı otomatik sırala</b><small>Çektiğin taş sırasına yerleşir</small></span>
                 <input type="checkbox" className="mk-anahtar" checked={tercih.otoSira} onChange={(e) => tercihYaz({ otoSira: e.target.checked })} /></label>

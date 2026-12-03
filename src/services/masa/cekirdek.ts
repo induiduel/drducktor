@@ -53,7 +53,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'king', 'gozkarari'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -332,7 +332,8 @@ export class MasaCekirdek {
     const renkler = Array.isArray(a.renkler) && a.renkler.length === 4 && a.renkler.every((r) => typeof r === 'string' && HEX.test(r))
       && new Set(a.renkler.map((r) => r.toLowerCase())).size === 4 ? a.renkler.map((r) => r.toLowerCase()) : [...VARSAYILAN_RENKLER];
     return {
-      elSayisi: kilit ? kilit.elSayisi : (EL_SECENEK as readonly number[]).includes(Number(a.elSayisi)) ? Number(a.elSayisi) : 3,
+      // King: bir maç (20 el) tek motor elidir
+      elSayisi: tur === 'king' ? 1 : kilit ? kilit.elSayisi : (EL_SECENEK as readonly number[]).includes(Number(a.elSayisi)) ? Number(a.elSayisi) : 3,
       asistan: kilit ? kilit.asistan : a.asistan !== false,
       tasSayisi: kilit ? (kilit.tasSayisi === 14 ? 14 : 7) : Number(a.tasSayisi) === 14 ? 14 : 7,
       unoMod: kilit ? (kilit.unoMod ?? 'klasik') : UNO_MODLAR.some((m) => m.id === a.unoMod) ? a.unoMod : 'klasik',
@@ -628,7 +629,7 @@ export class MasaCekirdek {
       const guncel = this.odalar.get(oda.kod);
       if (guncel !== oda || oda.asama !== 'oyun' || oda.durdu) return;
       const s = sec();
-      if (!s) return;
+      if (!s) return this.botPlanla(oda); // durum değişti (ör. kart başkasına gitti): yeniden planla
       if (!this.hamle(oda, s.id, s.h)) console.error('[Masa] bot hamlesi reddedildi:', oda.tur, JSON.stringify(s.h)); // döngüye girmesin: yeniden planlanmaz
     }));
   }

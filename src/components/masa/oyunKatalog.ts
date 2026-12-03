@@ -7,7 +7,7 @@ export interface Kategori { id: string; ad: string; alt: string; turler: OyunTur
 export const KATEGORILER: Kategori[] = [
   { id: 'okey', ad: 'Okey', alt: 'Istakalı klasikler: per aç, taş işle ya da çek-at.', turler: ['yedili', 'takim', 'duz', 'yuzbir'] },
   { id: 'acik', ad: 'Açık masa', alt: 'Taş atılmaz; okey taşları masada dizilir, yeniden kurulur.', turler: ['kastet', 'remi', 'domino'] },
-  { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti', 'batak'] },
+  { id: 'kart', ad: 'Kart oyunları', alt: 'Uno destesi ve 52’lik iskambil.', turler: ['uno', 'pisti', 'batak', 'king', 'gozkarari'] },
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar için takım oyunları.', turler: ['tabu', 'cizbil', 'zincir', 'yabanci', 'kurtgecesi', 'isimsehir'] },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox'] },
@@ -27,6 +27,8 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   pisti: 'Yerdeki kartı eşle, Vale ile topla, tek karta pişti yap: klasik Pişti 2 ya da 4 kişiyle.',
   kelimezinciri: 'Önceki kelimenin son harfiyle yeni kelime söyle; süre her tur kısalır, tekrar eden ya da duran can yakar. 2–10 kişi.',
   kurtgecesi: 'Gece kurtlar avlanır, kâhin bakar, doktor korur; gündüz köy tartışıp oylar. Gizli roller, 4–12 kişi (botlarla).',
+  king: 'Yirmi el: her oyuncu üç ceza, iki koz seçer. El almaz, kupa almaz, erkek, kız, rıfkı, son iki ve koz. 4 kişi, botlarla da.',
+  gozkarari: 'Ortadaki kartla kendi kartının tek ortak simgesini ilk gören kapar. Yanlış dokunuş bir saniye bekletir. 2–8 kişi.',
   batak: 'İhaleyi al, kozu seç, sözünü tuttur: renge uy, büyükse geç, yoksa kes. 2–4 kişi.',
   tavla: 'Zarı at, pulları kapı kapı ilerlet, açık pulu kır, hepsini topla. Mars iki sayar.',
   go: 'Ahşap tahtada alan kapma: taşlarla çevir, grupları al. 9×9, 13×13, 19×19; handikap ve süre.',
