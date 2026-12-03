@@ -53,7 +53,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -375,6 +375,13 @@ export class MasaCekirdek {
       isimTur: [3, 5, 7].includes(Number(a.isimTur)) ? Number(a.isimTur) : 5,
       tabuPaketler: (() => { const l = Array.isArray(a.tabuPaketler) ? [...new Set(a.tabuPaketler.map(String))].filter((x) => TABU_PAKETLER.some((p) => p.id === x)) : []; return l.length ? l : ['genel']; })(),
       tabuTur: kilit ? (kilit.tabuTur ?? 3) : [2, 3, 4, 5].includes(Number(a.tabuTur)) ? Number(a.tabuTur) : 3,
+      emojiTur: kilit ? (kilit.emojiTur ?? 10) : [10, 15, 20].includes(Number(a.emojiTur)) ? Number(a.emojiTur) : 10,
+      yakinSoru: kilit ? (kilit.yakinSoru ?? 10) : [10, 15, 20].includes(Number(a.yakinSoru)) ? Number(a.yakinSoru) : 10,
+      yakinSure: kilit ? (kilit.yakinSure ?? 20) : [15, 20, 30].includes(Number(a.yakinSure)) ? Number(a.yakinSure) : 20,
+      avBoyut: kilit ? (kilit.avBoyut ?? 4) : Number(a.avBoyut) === 5 ? 5 : 4,
+      avSure: kilit ? (kilit.avSure ?? 90) : [60, 90, 120].includes(Number(a.avSure)) ? Number(a.avSure) : 90,
+      avTur: kilit ? (kilit.avTur ?? 2) : [1, 2, 3].includes(Number(a.avTur)) ? Number(a.avTur) : 2,
+      avTekil: kilit ? kilit.avTekil !== false : a.avTekil !== false,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
     };
   }

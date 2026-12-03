@@ -141,3 +141,40 @@ export function harfleBaslayan(h: string): string[] {
   }
   return harfOnbellek.get(h) ?? [];
 }
+
+/* ---- Kelime Avı için: önek ve kök bakışı (ızgarada derinlemesine arama) ---- */
+let onekTemel: Set<string> | null = null;
+/**
+ * Büyük sözlükte `w`'den büyük-eşit ilk kelime ve çekimli mi ('~'). Dayanaklarda ikili arama, sonra en çok bir blok çözülür.
+ * Sözlük yüklü değilse null.
+ */
+function ilkBuyukEsit(w: string): { x: string; cekimli: boolean } | null {
+  if (bekleyen) { dizinKur(bekleyen); bekleyen = null; }
+  const d = dayanak;
+  if (!d || !d.length) return null;
+  const tam = (i: number) => veriMetin.slice(i + 1, satirSonu(i)).replace('~', '');
+  let lo = 0, hi = d.length - 1, blok = 0;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (tam(d[m]) <= w) { blok = m; lo = m + 1; } else hi = m - 1; }
+  let i = d[blok], onceki = '';
+  for (let k = 0; k <= BLOK && i < veriMetin.length; k++) {
+    const son = satirSonu(i);
+    const ham = veriMetin.slice(i + 1, son);
+    const x = onceki.slice(0, veriMetin.charCodeAt(i) - 48) + ham.replace('~', '');
+    if (x >= w) return { x, cekimli: ham.endsWith('~') };
+    onceki = x; i = son + 1;
+  }
+  return null;
+}
+/** Bu harflerle başlayan bir sözlük kelimesi var mı (temel liste ya da büyük sözlük) */
+export function onekVar(p: string): boolean {
+  if (!onekTemel) { onekTemel = new Set(); for (const w of SOZLUK()) for (let i = 1; i <= w.length; i++) onekTemel.add(w.slice(0, i)); }
+  if (onekTemel.has(p)) return true;
+  const r = ilkBuyukEsit(p);
+  return !!r && r.x.startsWith(p);
+}
+/** Kelime yalın (çekimsiz) biçimde sözlükte mi: botlar yalnız bunları söyler */
+export function kokSozlukte(w: string): boolean {
+  if (SOZLUK().has(w)) return true;
+  const r = ilkBuyukEsit(w);
+  return !!r && r.x === w && !r.cekimli;
+}

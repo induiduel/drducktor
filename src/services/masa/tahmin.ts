@@ -16,7 +16,7 @@ const kopya = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 export function hamleTahmini(oda: OdaGorunum, h: Hamle): OdaGorunum | null {
   const g = oda.oyun;
-  if (!g || g.tur === 'tabu' || g.tur === 'cizbil' || g.tur === 'bilgi' || g.tur === 'harita' || g.tur === 'yabanci' || g.tur === 'isimsehir' || g.tur === 'zincir' || g.tur === 'kelimezinciri' || g.tur === 'kurtgecesi' || g.tur === 'sessizsira' || g.tur === 'frekans' || g.tur === 'hikaye' || g.tur === 'kilitli' || oda.asama !== 'oyun' || oda.durdu || oda.izliyor || g.bitti || g.sira !== oda.ben) return null;
+  if (!g || g.tur === 'tabu' || g.tur === 'cizbil' || g.tur === 'bilgi' || g.tur === 'harita' || g.tur === 'yabanci' || g.tur === 'isimsehir' || g.tur === 'zincir' || g.tur === 'kelimezinciri' || g.tur === 'kurtgecesi' || g.tur === 'sessizsira' || g.tur === 'frekans' || g.tur === 'hikaye' || g.tur === 'kilitli' || g.tur === 'emoji' || g.tur === 'yakin' || g.tur === 'blof' || g.tur === 'kelimeavi' || oda.asama !== 'oyun' || oda.durdu || oda.izliyor || g.bitti || g.sira !== oda.ben) return null;
   const ben = oda.ben;
   try {
     const oyun = tahmin(g as any, h as any, ben);

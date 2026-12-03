@@ -39,9 +39,9 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('yabanci', 'parti', '#3d405b', '8–15 dk', ['Yeni', 'Blöf']),
   oyna('kurtgecesi', 'parti', '#2b2d42', '10–25 dk', ['Yeni', 'Gizli rol']),
   oyna('isimsehir', 'parti', '#e07a2e', '10–20 dk', ['Yeni', 'Klasik']),
-  yakinda('emoji', 'Emoji Bilmece', 'parti', '#ffb703', '2–10 kişi', 'Film, şarkı ya da atasözünü yalnız emojiyle anlat; ilk bilen kazanır.'),
-  yakinda('blof', 'Blöf', 'parti', '#f4a261', '2–8 kişi', 'Kartını kapalı söyle; inanan kazanır, yakalanan alır.'),
-  yakinda('yakin', 'Kim Daha Yakın?', 'parti', '#219ebc', '2–10 kişi', 'Galata Kulesi kaç metre? En yakın tahmin puanı alır; uzaklık kadar puan kaybı.'),
+  oyna('emoji', 'parti', '#ffb703', '8–15 dk', ['Yeni', 'Botla da']),
+  oyna('blof', 'parti', '#f4a261', '5–15 dk', ['Yeni', 'Blöf']),
+  oyna('yakin', 'parti', '#219ebc', '5–10 dk', ['Yeni', 'Botla da']),
   /* ---- birlikte (ortak, co-op) ---- */
   oyna('sessizsira', 'birlikte', '#6a994e', '10–20 dk', ['Yeni', 'Ortak', 'Botla da']),
   oyna('frekans', 'birlikte', '#219ebc', '10–15 dk', ['Yeni', 'Ortak', 'Botla da']),
@@ -50,7 +50,7 @@ export const OYUNLAR: OyunKarti[] = [
   /* ---- bilgi ve strateji ---- */
   oyna('harita', 'zeka', '#005f73', '10–30 dk', ['Yeni', '81 il', 'Bil ve fethet']),
   oyna('bilgi', 'zeka', '#0077b6', '5–10 dk', ['Yeni', 'Botla da']),
-  yakinda('kelime', 'Kelime Avı', 'zeka', '#2a9d8f', '2–6 kişi', 'Harf ızgarasında süre bitmeden en çok kelimeyi bul.'),
+  oyna('kelimeavi', 'zeka', '#2a9d8f', '3–8 dk', ['Yeni', 'Kelime']),
   oyna('kelimezinciri', 'zeka', '#48cae4', '5–10 dk', ['Yeni', 'Hızlı']),
   oyna('sayi', 'zeka', '#5cc8f2', '5–10 dk', ['Yeni', 'Botla da']),
   /* ---- okey ve taş ---- */

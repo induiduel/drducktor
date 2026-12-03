@@ -66,8 +66,11 @@ Kalan: hayvan/bitki/eşya için öneri sözlüğü, botlar.
 #### İlk plan
 Rastgele harf, kategoriler (kurucu seçer), süre. Aynı cevap yarım puan, geçersiz cevaba oyuncular itiraz oylaması. Türkçe sözlük ile ön denetim (şehir/ülke listesi).
 
-### Emoji Bilmece · Kim Daha Yakın? · Blöf
+### Emoji Bilmece · Kim Daha Yakın? · Blöf — ✅ oynanabilir (botlarla da)
 Kısa turlu, sunucu tek soru yayınlar; cevaplar gizli toplanır, aynı anda açılır (oyun hissi: "geri sayım + açılış").
+- **Emoji Bilmece (2–10)**: ~170 bilmece (motor/emojiBilmece.ts), esnek eşleşme (Türkçe harf, noktalama, tek harf hatası), zamanla açılan harf ipucu, hız puanı.
+- **Kim Daha Yakın? (2–10)**: Bilgi Düellosu sayısal soruları + 80 Türkiye sorusu (motor/yakinSorular.ts), sayı doğrusu açılışı.
+- **Blöf (2–8)**: kapalı kart + istenen değer, “Yalan!” itirazı; botlar kart sayar.
 
 ## 2. Birlikte (herkes aynı takım)
 
@@ -109,6 +112,7 @@ Kalan (v2): 5–6 kişi ve takım kipi, kategori seçme, yardım kartları (50:5
 161 soru (122 çoktan seçmeli + 39 sayısal, 7 kategori), eşzamanlı gizli cevap, hız bonusu, her 5. soru sayısal, kategori seçimi, düşünme süreli botlar (`Motor.botZamani`), 9 sınama + uçtan uca betik.
 
 ### Kelime Avı · Kelime Zinciri · Sayı Bulmaca
+Kelime Avı ✅ (2–6): 4×4/5×5 ağırlıklı harf ızgarası, sözlük denetimi, klasik “ortak kelime 0” kuralı (seçmeli), ızgarada önek budamalı arama yapan botlar.
 Harita Hâkimi'nin soru bankası ve "aynı anda cevap" altyapısı Bilgi Düellosu'nda da kullanılır (önce bu çıkarsa altyapı hazır olur).
 
 ## 4. Mevcut oyunlar için çok oyunculu geliştirmeler

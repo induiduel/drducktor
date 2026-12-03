@@ -1,0 +1,137 @@
+/* Emoji Bilmece (em-), Kim Daha Yakın? (yk-), Blöf (bf-), Kelime Avı (av-) ve ortak parçalar (yo-). 375 px'te yatay kaydırma yok. */
+.yo { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); box-sizing: border-box; color: #f6efdf; min-width: 0; overflow-x: hidden; }
+.yo *, .yo *::before, .yo *::after { box-sizing: border-box; }
+.yo-ust { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.yo-no { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.yo-no.is-final { color: #ffd166; }
+.yo-etiket { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: .8rem; font-weight: 700; }
+.yo-sure { position: relative; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.yo-sure i { position: absolute; inset: 0; background: #48cae4; transform-origin: left; transition: transform .1s linear; }
+.yo-sure.is-az i { background: #ef476f; }
+.yo-sure b { position: relative; display: block; text-align: center; font-size: .8rem; line-height: 22px; font-variant-numeric: tabular-nums; }
+.yo-kart { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #fffaf0; color: #1d2b2a; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .7); min-width: 0; }
+.yo-kart .yo-sure { background: #e6e0d0; }
+.yo-soru { margin: 0; font-size: clamp(1.1rem, 3.6vw, 1.45rem); line-height: 1.35; overflow-wrap: anywhere; }
+.yo-durum { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; min-height: 1.4em; color: #52615f; font-size: .9rem; text-align: center; }
+.yo-durum.is-iyi { color: #15803d; font-weight: 800; }
+.yo-yaz { display: flex; gap: 8px; min-width: 0; }
+.yo-yaz .mk-giris { flex: 1; min-width: 0; min-height: 52px; font-size: 1.1rem; font-weight: 700; }
+.yo-yaz .mk-dugme { flex: none; min-width: 48px; min-height: 52px; }
+.yo-yaz.is-sars { animation: yo-sars .3s; }
+@keyframes yo-sars { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.yo-not { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -4px 0 0; font-size: .85rem; opacity: .85; text-align: center; }
+.yo-not.is-yakin { color: #ffd166; font-weight: 800; opacity: 1; }
+.yo-not.is-iyi { color: #8ff0b8; opacity: 1; }
+.yo-arti { font-style: normal; font-weight: 900; color: #16a34a; white-space: nowrap; }
+.yo-tablo { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.yo-tablo li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(0, 0, 0, .25); min-width: 0; }
+.yo-tablo li > i { width: 1.4em; font-style: normal; font-weight: 800; opacity: .7; text-align: center; }
+.yo-tablo li.is-ben { box-shadow: inset 0 0 0 2px #48cae4; }
+.yo-tablo li.is-vurgu { background: rgba(22, 163, 74, .25); }
+.yo-tablo li > b { margin-left: auto; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.yo-tablo .yo-arti { color: #8ff0b8; }
+.yo-ad { min-width: 0; flex: 0 1 auto; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yo-ek { font-size: .75rem; opacity: .75; white-space: nowrap; }
+
+/* ---- Emoji Bilmece ---- */
+.em-kart { align-items: center; text-align: center; }
+.em-emoji { margin: 0; font-size: clamp(2.6rem, 14vw, 4.2rem); line-height: 1.15; letter-spacing: .06em; overflow-wrap: anywhere; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; animation: em-gel .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes em-gel { from { transform: scale(.4); opacity: 0; } }
+.em-kalip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; max-width: 100%; }
+.em-harf { display: grid; place-items: center; width: 26px; height: 32px; border-radius: 6px; background: #efe8d6; font-weight: 900; font-size: 1.05rem; }
+.em-harf.is-gizli { background: transparent; border-bottom: 3px solid #1d2b2a; border-radius: 0; }
+.em-kalip.is-acik .em-harf { background: #dcfce7; animation: em-ac .3s ease-out; }
+@keyframes em-ac { from { transform: rotateX(90deg); } }
+.em-bosluk { width: 12px; }
+.em-tahminler { display: flex; flex-wrap: wrap; gap: 6px; max-height: 128px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.em-tahminler li { max-width: 100%; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); font-size: .85rem; overflow-wrap: anywhere; }
+.em-tahminler li span { margin-right: 6px; font-weight: 800; opacity: .7; }
+
+/* ---- Kim Daha Yakın? ---- */
+.yk-sayi { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.yk-sayi .mk-giris { flex: 1; min-width: 0; min-height: 56px; font-size: 1.35rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.yk-sayi .mk-dugme { flex: none; min-width: 48px; min-height: 52px; }
+.yk-birim { flex: none; max-width: 30%; font-weight: 800; color: #52615f; overflow-wrap: anywhere; }
+.yk-dogru-yazi { font-size: 1.05rem; text-align: center; }
+.yk-cizgi { position: relative; height: 92px; margin: 0 14px; }
+.yk-eksen { position: absolute; left: 0; right: 0; bottom: 14px; height: 3px; border-radius: 2px; background: #1d2b2a; }
+.yk-igne { position: absolute; bottom: 4px; width: 4px; height: 84px; margin-left: -2px; border-radius: 2px; background: #16a34a; animation: yk-igne .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.yk-igne::after { content: '✓'; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #16a34a; color: #fff; font-size: .7rem; font-weight: 900; }
+@keyframes yk-igne { from { transform: scaleY(0); transform-origin: bottom; } }
+.yk-nokta { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; margin-left: -13px; border: 2px solid #fffaf0; border-radius: 50%; color: #1d2b2a; font-size: .75rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); animation: yk-in .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes yk-in { from { transform: translateY(-40px) scale(.3); opacity: 0; } }
+.yk-sira { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.yk-sira li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #f3efe4; flex-wrap: wrap; animation: yk-satir .35s ease-out both; }
+.yk-sira li:first-child { background: #dcfce7; }
+.yk-sira li > i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #1d2b2a; font-style: normal; font-weight: 900; font-size: .75rem; }
+.yk-sira .yk-ad { flex: 1; min-width: 4em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yk-sira li b { font-variant-numeric: tabular-nums; }
+.yk-sira li small { color: #52615f; }
+@keyframes yk-satir { from { opacity: 0; transform: translateX(-12px); } }
+
+/* ---- Blöf ---- */
+.bf-rakipler { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bf-rakipler li { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 14px; background: rgba(0, 0, 0, .25); max-width: 100%; }
+.bf-rakipler li.is-sira { box-shadow: inset 0 0 0 2px #f4a261; background: rgba(244, 162, 97, .2); }
+.bf-rakipler li.is-gecti { opacity: .6; }
+.bf-rakipler small { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; }
+.bf-rakipler .yo-ad { max-width: 7em; }
+.bf-orta { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; background: #1f5f3f; color: #f6efdf; }
+.bf-orta > :nth-child(n + 3) { grid-column: 1 / -1; justify-self: stretch; }
+.bf-orta.is-yalan { box-shadow: 0 0 0 3px #ef476f; }
+.bf-orta.is-dogru { box-shadow: 0 0 0 3px #06d6a0; }
+.bf-orta .yo-durum { color: #f6efdf; font-weight: 700; }
+.bf-orta .yo-sure { background: rgba(0, 0, 0, .25); }
+.bf-yigin, .bf-istenen { display: flex; flex-direction: column; align-items: center; }
+.bf-yigin > b { font-size: 1.6rem; line-height: 1; }
+.bf-yigin small, .bf-istenen small { font-size: .75rem; opacity: .8; }
+.bf-deste { position: relative; width: 44px; height: 60px; margin-bottom: 4px; }
+.bf-deste i { position: absolute; inset: 0; border: 2px solid #fffaf0; border-radius: 6px; background: repeating-linear-gradient(45deg, #b23a48 0 6px, #8c2a37 6px 12px); }
+.bf-istenen b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: #f4a261; color: #1d2b2a; font-size: 2rem; font-weight: 900; animation: em-gel .35s cubic-bezier(.3, 1.6, .5, 1); }
+.bf-acilis { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.bf-acilis .bf-kart { animation: bf-don .4s ease-out both; }
+@keyframes bf-don { from { transform: rotateY(90deg); } }
+.bf-itiraz { display: flex; gap: 8px; }
+.bf-itiraz .mk-dugme { flex: 1; min-height: 52px; font-weight: 800; }
+.bf-yalan { background: #ef476f !important; color: #fff !important; }
+.bf-gecmis { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .78rem; }
+.bf-gecmis li { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.bf-gecmis li.is-yalan { background: rgba(239, 71, 111, .35); }
+.bf-gecmis li.is-dogru { background: rgba(6, 214, 160, .3); }
+.bf-el { display: flex; flex-direction: column; gap: 10px; }
+.bf-kartlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.bf-kart { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 42px; height: 60px; padding: 0; border: 2px solid rgba(29, 43, 42, .25); border-radius: 7px; background: #fff; color: #1d1d1f; font: inherit; line-height: 1; cursor: default; transition: transform .12s ease, box-shadow .12s ease; }
+button.bf-kart { cursor: pointer; }
+.bf-kart b { font-size: 1.05rem; font-weight: 900; }
+.bf-kart span { font-size: 1.1rem; }
+.bf-kart.is-kirmizi { color: #d62839; }
+.bf-kart.is-secili { transform: translateY(-8px); box-shadow: 0 0 0 3px #f4a261; }
+.bf-kart.is-kucuk { width: 36px; height: 50px; }
+.bf-koy { min-height: 52px; }
+
+/* ---- Kelime Avı ---- */
+.av-izgara { display: grid; gap: 6px; width: min(100%, 420px); margin: 0 auto; padding: 8px; border-radius: 18px; background: #0f4c45; touch-action: none; user-select: none; -webkit-user-select: none; }
+.av-izgara.is-4 { grid-template-columns: repeat(4, 1fr); }
+.av-izgara.is-5 { grid-template-columns: repeat(5, 1fr); }
+.av-harf { aspect-ratio: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 12px; background: #fffaf0; color: #1d2b2a; font: inherit; font-size: clamp(1.2rem, 7vw, 2rem); font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #c9bfa6; transition: transform .08s ease, background .1s ease; }
+.av-izgara.is-5 .av-harf { font-size: clamp(1rem, 5.6vw, 1.7rem); }
+.av-harf.is-secili { background: #ffd166; transform: scale(.94); box-shadow: 0 1px 0 #c9a24a; }
+.av-harf.is-son { background: #f4a261; }
+.av-harf:disabled { cursor: default; }
+.av-izgara.is-kilit .av-harf { opacity: .85; }
+.av-giris { text-transform: uppercase; letter-spacing: .08em; text-align: center; }
+.av-listem h3, .av-acilis h3 { margin: 0 0 6px; font-size: .95rem; }
+.av-listem ul, .av-oyuncu ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.av-listem li, .av-oyuncu li { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .12); font-weight: 700; overflow-wrap: anywhere; }
+.av-listem li small, .av-oyuncu li small { font-size: .7rem; opacity: .75; }
+.av-oyuncu li.is-ortak { text-decoration: line-through; opacity: .6; }
+.av-acilis { display: flex; flex-direction: column; gap: 10px; }
+.av-oyuncu { padding: 10px; border-radius: 14px; background: rgba(0, 0, 0, .22); }
+.av-oyuncu.is-ben { box-shadow: inset 0 0 0 2px #48cae4; }
+.av-oyuncu .yo-arti { color: #8ff0b8; }
+.av-kacan { padding: 10px; border-radius: 14px; background: rgba(255, 209, 102, .15); }
+.av-kacan p { margin: 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .em-emoji, .em-harf, .yk-igne, .yk-nokta, .yk-sira li, .bf-istenen b, .bf-acilis .bf-kart, .yo-yaz { animation: none !important; }
+}

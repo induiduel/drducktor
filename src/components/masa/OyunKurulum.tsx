@@ -12,6 +12,7 @@ import YabanciAyar from './yabanci/YabanciAyar';
 import KelimeAyar from './kelimezinciri/KelimeAyar';
 import KurtAyar from './kurtgecesi/KurtAyar';
 import IsimAyar from './isimsehir/IsimAyar';
+import YeniOyunAyar from './YeniOyunAyar';
 import type { KuralSekme } from './MasaKurallar';
 import { profilOku } from '../../services/auth';
 import { ayarKaydet } from '../../hesap/depo';
@@ -20,8 +21,10 @@ import { oyunBul } from '../../vitrin/katalog';
 import '../../styles/masa/lobi.css';
 import '../../styles/masa/kurulum-sahne.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7], dama: [1], satranc: [1], sessizsira: [1, 2, 3, 4, 5, 6, 7], frekans: [1, 2, 3, 4, 5, 6, 7, 8, 9], hikaye: [1, 2, 3, 4, 5, 6, 7], kilitli: [] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7], dama: [1], satranc: [1], sessizsira: [1, 2, 3, 4, 5, 6, 7], frekans: [1, 2, 3, 4, 5, 6, 7, 8, 9], hikaye: [1, 2, 3, 4, 5, 6, 7], kilitli: [], emoji: [1, 2, 3, 4, 5, 6, 7, 8, 9], yakin: [1, 2, 3, 4, 5, 6, 7, 8, 9], blof: [1, 2, 3, 4, 5, 6, 7], kelimeavi: [1, 2, 3, 4, 5] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0, emoji: 3, yakin: 3, blof: 3, kelimeavi: 2 };
+/** Kurulumda kendi ayarı olan yeni oyunlar (Emoji Bilmece, Kim Daha Yakın?, Blöf, Kelime Avı) */
+const YENI_AYARLI: OyunTur[] = ['emoji', 'yakin', 'blof', 'kelimeavi'];
 const botSecenekBul = (t: OyunTur, m: UnoMod) => (t === 'uno' ? BOT_SECENEK.uno.filter((b) => !unoOyuncuUygun(m, b + 1)) : BOT_SECENEK[t]);
 
 interface Secim { kip: 'arkadas' | 'bot'; botN: number; elN: number; tahta: Partial<OdaAyar>; asistan: boolean; unoMod: UnoMod; tasN: 7 | 14; hedef?: number; esli?: boolean }
@@ -57,8 +60,8 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
 
   const baslat = () => {
     const eski = (profilOku()?.ayarlar?.oyun as Record<string, unknown>) || {};
-    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef, esli } satisfies Secim } });
-    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? tabu : {};
+    ayarKaydet({ oyun: { ...eski, [tur]: { kip, botN, elN, tahta: tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' || YENI_AYARLI.includes(tur) ? tabu : tahtaAyar, asistan, unoMod, tasN, hedef, esli } satisfies Secim } });
+    const t = tahtaMi(tur) ? tahtaAyar : tur === 'tabu' || tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' || YENI_AYARLI.includes(tur) ? tabu : {};
     if (botYok) { kur(tur, 0, t); return; }
     kur(tur, kip === 'bot' ? botN : 0, kip === 'bot' ? { ...t, elSayisi: elN, asistan, unoMod, tasSayisi: tasN, ...(tur === 'pisti' ? { pistiHedef: hedef } : tur === 'domino' ? { dominoHedef: hedef } : tur === 'tavla' ? { tavlaHedef: hedef } : tur === 'batak' ? { batakEsli: botN === 3 && esli } : {}) } : tahtaMi(tur) ? t : undefined);
   };
@@ -115,6 +118,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
           </div>}
           {tur === 'kelimezinciri' && <KelimeAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'kurtgecesi' && <KurtAyar ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
+          {YENI_AYARLI.includes(tur) && <YeniOyunAyar tur={tur} ayar={tabu} degistir={(a) => setTabu((x) => ({ ...x, ...a }))} />}
           {tur === 'uno' && <UnoModu mod={unoMod} sec={setUnoMod} kurallarAc={(m) => kurallarAc(`uno:${m}`)} />}
           {tur === 'takim' && botN <= 3 && <div className="mk-alan">
             <span className="mk-alan-ad">Kişi başı taş</span>
@@ -122,7 +126,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip }: {
               {([7, 14] as const).map((n) => <button key={n} type="button" role="radio" aria-checked={tasN === n} className={tasN === n ? 'is-on' : ''} onClick={() => setTasN(n)}>{n} taş</button>)}
             </div>
           </div>}
-          {((!tahtaMi(tur) && tur !== 'bilgi' && tur !== 'harita') || tur === 'go') && <OyunModu tur={tur} asistan={asistan} sec={setAsistan} />}
+          {((!tahtaMi(tur) && tur !== 'bilgi' && tur !== 'harita' && !YENI_AYARLI.includes(tur)) || tur === 'go') && <OyunModu tur={tur} asistan={asistan} sec={setAsistan} />}
         </>
       ) : (
         <p className="mk-alan-not">{tahtaMi(tur) ? 'Arkadaşın kodla katılır; ayarları lobide de değiştirebilirsin.' : <>El sayısını, {tur === 'uno' ? 'Uno modunu, ' : ''}zorluğu ve temayı lobide ayarlarsın.</>}</p>
