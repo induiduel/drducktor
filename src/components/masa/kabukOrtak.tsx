@@ -17,7 +17,7 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari'] as string[]).includes(tur);
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc'] as string[]).includes(tur);
 export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' || tur === 'king' || tur === 'gozkarari' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
@@ -330,6 +330,15 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           </g>
           <circle cx="104" cy="22" r="13" fill="#e4572e" stroke="#fff" strokeWidth="2.5" />
           <path d="M98 16l12 12M110 16l-12 12" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+      {(tur === 'dama' || tur === 'satranc') && (
+        <g>
+          <rect x="30" y="4" width="76" height="76" rx="5" fill="#6b3d1f" />
+          {Array.from({ length: 16 }, (_, i) => <rect key={i} x={34 + (i % 4) * 17} y={8 + Math.floor(i / 4) * 17} width="17" height="17" fill={(i + Math.floor(i / 4)) % 2 ? '#8a5a34' : '#ecd9b4'} />)}
+          {tur === 'dama'
+            ? [[42, 33, '#f6efe0'], [59, 33, '#f6efe0'], [76, 50, '#2a1a12'], [93, 67, '#2a1a12']].map(([x, y, r], i) => <circle key={i} cx={x as number} cy={y as number} r="6.5" fill={r as string} stroke="#000" strokeOpacity=".35" />)
+            : <><text x="51" y="40" textAnchor="middle" fontSize="24" fill="#f6efe0" stroke="#2a1a12" strokeWidth="1">♞</text><text x="85" y="72" textAnchor="middle" fontSize="24" fill="#2a1a12">♛</text></>}
         </g>
       )}
       {tur === 'xox' && (

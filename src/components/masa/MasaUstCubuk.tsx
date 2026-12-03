@@ -114,7 +114,7 @@ export default function MasaUstCubuk({ oda, baglanti, gecikme, kurallarAc, merke
             <label className="mk-anahtar-satir is-menu"><span><b><Vibrate size={18} /> Titreşim</b></span>
               <input type="checkbox" className="mk-anahtar" checked={tercih.titresim} onChange={(e) => tercihYaz({ titresim: e.target.checked })} /></label>
           </li>
-          {oda.tur !== 'uno' && oda.tur !== 'pisti' && oda.tur !== 'domino' && !['go', 'cizgi', 'xox', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari'].includes(oda.tur) && (
+          {oda.tur !== 'uno' && oda.tur !== 'pisti' && oda.tur !== 'domino' && !['go', 'cizgi', 'xox', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc'].includes(oda.tur) && (
             <li>
               <label className="mk-anahtar-satir is-menu"><span><b><ArrowDownUp size={18} /> Istakayı otomatik sırala</b><small>Çektiğin taş sırasına yerleşir</small></span>
                 <input type="checkbox" className="mk-anahtar" checked={tercih.otoSira} onChange={(e) => tercihYaz({ otoSira: e.target.checked })} /></label>

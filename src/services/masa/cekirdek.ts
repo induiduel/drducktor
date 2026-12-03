@@ -53,7 +53,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -355,6 +355,7 @@ export class MasaCekirdek {
       pistiHedef: kilit ? (kilit.pistiHedef ?? 0) : [101, 151].includes(Number(a.pistiHedef)) ? Number(a.pistiHedef) : 0,
       dominoHedef: kilit ? (kilit.dominoHedef ?? 0) : [100, 200].includes(Number(a.dominoHedef)) ? Number(a.dominoHedef) : 0,
       xoxMod: kilit ? (kilit.xoxMod ?? 'klasik') : a.xoxMod === 'kaybolan' ? 'kaybolan' : 'klasik',
+      satrancSure: kilit ? (kilit.satrancSure ?? 0) : [0, 3, 5, 10, 15].includes(Number(a.satrancSure)) ? Number(a.satrancSure) : 0,
       xoxBoyut: kilit ? kilit.xoxBoyut : ([3, 4, 5, 6] as const).find((n) => n === Number(a.xoxBoyut)) ?? 3,
       tabuKip: a.tabuKip === 'sesli' ? 'sesli' : 'yazili',
       tabuSure: [60, 90, 120].includes(Number(a.tabuSure)) ? Number(a.tabuSure) : 60,

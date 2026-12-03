@@ -72,8 +72,8 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('cizgi', 'tahta', '#e76f51', '5 dk', ['Hızlı', 'Zar']),
   oyna('xox', 'tahta', '#2b6cb0', '1–3 dk', ['Hızlı']),
   oyna('tavla', 'tahta', '#7a3b1d', '5–15 dk', ['Yeni', 'Zar']),
-  yakinda('dama', 'Dama', 'tahta', '#3d3d3d', '2 kişi', 'Türk daması: düz ilerle, zorunlu al, dama ol.'),
-  yakinda('satranc', 'Satranç', 'tahta', '#1d2b2a', '2 kişi', 'Süreli ya da süresiz klasik satranç.'),
+  oyna('dama', 'tahta', '#3d3d3d', '10–20 dk', ['Yeni']),
+  oyna('satranc', 'tahta', '#1d2b2a', '10–40 dk', ['Yeni', 'Strateji']),
   oyna('dortbagla', 'tahta', '#d62839', '2–5 dk', ['Yeni', 'Hızlı']),
   oyna('mangala', 'tahta', '#b07d48', '5–10 dk', ['Yeni', 'Geleneksel']),
 ];

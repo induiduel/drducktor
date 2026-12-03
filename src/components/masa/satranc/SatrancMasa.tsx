@@ -1,0 +1,156 @@
+/**
+ * Satranç masası: ahşap 8×8 tahta (SVG, dama ile ortak görünüm), dokun-seç-dokun-oyna, yasal kareler, son hamle,
+ * çekilen şah, terfi seçimi, alınan taşlar, hamle kaydı ve (süreliyse) saat. Kurallar motor/satranc.ts.
+ */
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Flag } from 'lucide-react';
+import type { OdaGorunum } from '../../../services/masa/tipler';
+import type { SatrancAdim, SatrancGorunum, SatrancRenk, Terfi } from '../../../services/masa/motor/satranc';
+import { masa } from '../../../services/masa/istemci';
+import { sesCal, titret } from '../ortak';
+import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
+import '../../../styles/masa/tahta.css';
+import '../../../styles/masa/dama.css';
+import '../../../styles/masa/satranc.css';
+
+const S = 100;
+/** Dolu glifler; FE0E emoji görünümünü engeller */
+const GLIF: Record<string, string> = { K: '♚︎', Q: '♛︎', R: '♜︎', B: '♝︎', N: '♞︎', P: '♟︎' };
+const AD: Record<string, string> = { K: 'şah', Q: 'vezir', R: 'kale', B: 'fil', N: 'at', P: 'piyon' };
+const renkOf = (p: string): SatrancRenk => (p === p.toUpperCase() ? 'w' : 'b');
+const kareAd = (i: number) => `${String.fromCharCode(97 + (i % 8))}${8 - Math.floor(i / 8)}`;
+
+export default function SatrancMasa({ oda }: { oda: OdaGorunum }) {
+  const g = (oda.oyun as unknown as SatrancGorunum | undefined)?.tur === 'satranc' ? (oda.oyun as unknown as SatrancGorunum) : null;
+  if (!g) return null;
+  return <Tahta oda={oda} g={g} />;
+}
+
+function Tas({ p, x, y }: { p: string; x: number; y: number }) {
+  return <text x={x} y={y + S * 0.33} textAnchor="middle" className={`ss-tas ${renkOf(p) === 'w' ? 'is-beyaz' : 'is-siyah'}`}>{GLIF[p.toUpperCase()]}</text>;
+}
+
+/** Kalan süre; sırası gelen için yerel olarak geri sayar */
+function Saat({ g, renk }: { g: SatrancGorunum; renk: SatrancRenk }) {
+  const aktif = !g.bitti && g.renkler[g.sira] === renk;
+  const alindi = useRef(Date.now());
+  const [, setT] = useState(0);
+  useEffect(() => { alindi.current = Date.now(); }, [g]);
+  useEffect(() => { if (!aktif || !g.saat) return; const i = setInterval(() => setT((x) => x + 1), 250); return () => clearInterval(i); }, [aktif, g.saat]);
+  if (!g.saat) return null;
+  const ms = Math.max(0, g.saat.kalan[renk] - (aktif ? g.saat.gecen + (Date.now() - alindi.current) : 0));
+  const sn = Math.ceil(ms / 1000);
+  const metin = `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
+  return <span className={`tm-saat${aktif ? ' is-aktif' : ''}${aktif && ms < 20_000 ? ' is-az' : ''}`} role="timer" aria-label={`Kalan süre ${metin}`}>{metin}</span>;
+}
+
+function Alinan({ taslar }: { taslar: string[] }) {
+  if (!taslar.length) return null;
+  return <span className="ss-alinan" aria-label={`Alınan: ${taslar.map((p) => AD[p.toUpperCase()]).join(', ')}`}>{taslar.map((p) => GLIF[p.toUpperCase()]).join('')}</span>;
+}
+
+function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
+  const ben = oda.ben, rakip = rakipId(oda), oyuncu = benOyuncuMu(oda);
+  const benRenk: SatrancRenk = g.renkler[ben] ?? 'w';
+  const rakipRenk: SatrancRenk = benRenk === 'w' ? 'b' : 'w';
+  const ters = benRenk === 'b';
+  const etkin = oyuncu && oda.asama === 'oyun' && !oda.durdu && !g.bitti;
+  const siraBende = etkin && g.sira === ben;
+  const [secili, setSecili] = useState<number | null>(null);
+  const [terfi, setTerfi] = useState<SatrancAdim | null>(null);
+  const kayitRef = useRef<HTMLOListElement>(null);
+
+  const n = g.kayit.length;
+  const onceki = useRef(n);
+  useEffect(() => {
+    if (n > onceki.current) {
+      const son = g.kayit[n - 1] ?? '';
+      sesCal(son.includes('x') ? 'ac' : 'tas');
+      if (son.includes('+') && g.sira === ben) titret([30, 30]);
+    }
+    onceki.current = n;
+    setSecili(null); setTerfi(null);
+    kayitRef.current?.scrollTo({ left: kayitRef.current.scrollWidth });
+  }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const yasal = siraBende ? g.yasal : [];
+  const oynayabilen = useMemo(() => new Set(yasal.map((m) => m.k)), [yasal]);
+  const hedefler = useMemo(() => new Set(secili == null ? [] : yasal.filter((m) => m.k === secili).map((m) => m.h)), [yasal, secili]);
+
+  const yer = (i: number) => {
+    const r = Math.floor(i / 8), c = i % 8;
+    return ters ? { r: 7 - r, c: 7 - c } : { r, c };
+  };
+  const oyna = (m: SatrancAdim) => { masa.hamle({ t: 'oyna', k: m.k, h: m.h, ...(m.terfi ? { terfi: m.terfi } : {}) }); titret(10); setSecili(null); setTerfi(null); };
+  const dokun = (i: number) => {
+    if (!siraBende) return;
+    setTerfi(null);
+    if (secili != null && hedefler.has(i)) {
+      const ms = yasal.filter((m) => m.k === secili && m.h === i);
+      if (ms.length > 1) setTerfi({ k: secili, h: i }); else oyna(ms[0]);
+      return;
+    }
+    if (oynayabilen.has(i)) { setSecili(i === secili ? null : i); return; }
+    if (g.tahta[i] && renkOf(g.tahta[i]) === benRenk) sesCal('hata');
+    setSecili(null);
+  };
+
+  const sonK = new Set(g.son ? [g.son.k, g.son.h] : []);
+  const ikon = (r: SatrancRenk) => <span className={`ds-ikon is-${r === 'w' ? 'beyaz' : 'siyah'}`} aria-hidden="true" />;
+  const durum = g.bitti ? (g.aciklama ?? 'Oyun bitti.')
+    : siraBende ? (g.sah != null ? 'Şah! Şahını kurtar.' : secili == null ? 'Oynatmak istediğin taşa dokun.' : 'Gideceği kareye dokun.')
+      : 'Rakip düşünüyor…';
+
+  return (
+    <div className="tm-kok ds-kok">
+      <OyuncuSerit oda={oda} id={rakip} isaret={<>{ikon(rakipRenk)} <Alinan taslar={g.alinan[benRenk]} /></>} sag={<Saat g={g} renk={rakipRenk} />} />
+      <div className="ds-sahne">
+        <svg className="ds-tahta" viewBox={`-14 -14 ${8 * S + 28} ${8 * S + 28}`} role="grid" aria-label="Satranç tahtası">
+          <rect x="-14" y="-14" width={8 * S + 28} height={8 * S + 28} rx="16" className="ds-cerceve" />
+          {Array.from({ length: 64 }, (_, i) => {
+            const { r, c } = yer(i), x = c * S, y = r * S, p = g.tahta[i];
+            const hedef = hedefler.has(i);
+            return (
+              <g key={i}>
+                <rect x={x} y={y} width={S} height={S} className={`ds-kare ${(r + c) % 2 ? 'is-koyu' : 'is-acik'}${sonK.has(i) ? ' is-son' : ''}`} />
+                {g.sah === i && <rect x={x} y={y} width={S} height={S} className="ss-sah" />}
+                {c === 0 && <text x={x + 6} y={y + 22} className={`ss-koord ${(r + c) % 2 ? 'is-acik' : 'is-koyu'}`}>{8 - Math.floor(i / 8)}</text>}
+                {r === 7 && <text x={x + S - 6} y={y + S - 7} textAnchor="end" className={`ss-koord ${(r + c) % 2 ? 'is-acik' : 'is-koyu'}`}>{String.fromCharCode(97 + (i % 8))}</text>}
+                {p && <Tas p={p} x={x + S / 2} y={y + S / 2} />}
+                {secili === i && <rect x={x + 3} y={y + 3} width={S - 6} height={S - 6} rx="8" className="ds-secili" />}
+                {hedef && (p ? <circle cx={x + S / 2} cy={y + S / 2} r={S * 0.45} className="ss-hedef-al" /> : <circle cx={x + S / 2} cy={y + S / 2} r={S * 0.14} className="ds-hedef" />)}
+                <rect x={x} y={y} width={S} height={S} fill="transparent" role="gridcell"
+                  aria-label={`${kareAd(i)}${p ? ` ${renkOf(p) === 'w' ? 'beyaz' : 'siyah'} ${AD[p.toUpperCase()]}` : ' boş'}${hedef ? ', gidilebilir' : ''}`}
+                  style={{ cursor: siraBende && (hedef || oynayabilen.has(i)) ? 'pointer' : 'default' }}
+                  onClick={() => dokun(i)} />
+              </g>
+            );
+          })}
+        </svg>
+        {terfi && (
+          <div className="ss-terfi" role="dialog" aria-label="Terfi: taş seç">
+            {(['Q', 'R', 'B', 'N'] as Terfi[]).map((t) => (
+              <button key={t} type="button" className="ss-terfi-dugme" aria-label={AD[t]} onClick={() => oyna({ ...terfi, terfi: t })}>
+                <span className={`ss-terfi-glif ${benRenk === 'w' ? 'is-beyaz' : 'is-siyah'}`}>{GLIF[t]}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <OyuncuSerit oda={oda} id={ben} alt isaret={<>{ikon(benRenk)} <Alinan taslar={g.alinan[rakipRenk]} /></>} sag={<Saat g={g} renk={benRenk} />} />
+      {n > 0 && (
+        <ol className="ss-kayit" ref={kayitRef} aria-label="Hamle kaydı">
+          {Array.from({ length: Math.ceil(n / 2) }, (_, k) => (
+            <li key={k}><b>{k + 1}.</b> {g.kayit[2 * k]} {g.kayit[2 * k + 1] ?? ''}</li>
+          ))}
+        </ol>
+      )}
+      {oyuncu && (
+        <div className="tm-eylem">
+          <p className={`tm-not${!g.bitti && siraBende && g.sah != null ? ' is-uyari' : ''}`}>{durum}</p>
+          <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => masa.hamle({ t: 'teslim' })} aria-label="Teslim ol" title="Teslim ol"><Flag size={18} /></button>
+        </div>
+      )}
+    </div>
+  );
+}

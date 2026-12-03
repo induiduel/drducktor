@@ -6,7 +6,7 @@ import React from 'react';
 import { GO_SURELER, XOX_HEDEF, type BotZorluk, type OdaAyar, type OdaGorunum, type OyunTur } from '../../../services/masa/tipler';
 import { Avatar, sadeAd } from '../kabukOrtak';
 
-export const TAHTA: readonly OyunTur[] = ['go', 'cizgi', 'xox', 'dortbagla', 'mangala', 'sayi'];
+export const TAHTA: readonly OyunTur[] = ['go', 'cizgi', 'xox', 'dortbagla', 'mangala', 'sayi', 'dama', 'satranc'];
 export const tahtaMi = (tur: OyunTur) => TAHTA.includes(tur);
 
 const CIZGI_MOD: { kare: 32 | 64 | 96 | 128; ad: string }[] = [
@@ -44,6 +44,12 @@ export function TahtaAyar({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar
           (ayar.goSure ?? 'yok') === 'yok' ? 'Süre sınırı yok.' : 'Ana süre bitince byo-yomi başlar: her hamle aralık içinde yapılmalı; aşan bir hak yer, haklar biterse oyun kaybedilir.')}
       </>
     );
+  }
+  if (tur === 'dama') return zorluk;
+  if (tur === 'satranc') {
+    const dk = ayar.satrancSure ?? 0;
+    return <>{zorluk}{dilim('Süre', [0, 3, 5, 10, 15].map((n) => ({ v: n, ad: n ? `${n} dk` : 'Süresiz' })), dk, (v) => degistir({ satrancSure: v }),
+      dk ? `Herkesin ${dk} dakikası var; süresi biten kaybeder.` : 'Süre sınırı yok.')}</>;
   }
   if (tur === 'cizgi') {
     const k = ayar.cizgiKare ?? 64;

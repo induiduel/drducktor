@@ -1,0 +1,22 @@
+/* Satranç masası ekleri (tahta, kareler ve seçim dama.css'te ortak) */
+.ss-tas { font-size: 88px; pointer-events: none; font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; paint-order: stroke; stroke-linejoin: round; }
+.ss-tas.is-beyaz { fill: #fbf6ea; stroke: #2a1a12; stroke-width: 4; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .4)); }
+.ss-tas.is-siyah { fill: #1b120c; stroke: #e9dcc0; stroke-width: 2; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .4)); }
+.ss-sah { fill: #d62839; fill-opacity: .55; pointer-events: none; }
+.ss-hedef-al { fill: none; stroke: #1b7572; stroke-opacity: .85; stroke-width: 7; pointer-events: none; }
+.ss-koord { font-size: 19px; font-weight: 700; pointer-events: none; }
+.ss-koord.is-acik { fill: #ecd9b4; }
+.ss-koord.is-koyu { fill: #a8774a; }
+
+.ss-alinan { font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-size: .95rem; letter-spacing: -1px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+
+.ss-terfi { position: absolute; inset: auto 0 auto 0; top: 50%; transform: translateY(-50%); margin: 0 auto; width: max-content; display: flex; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(20, 12, 6, .92); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); z-index: 2; }
+.ss-terfi-dugme { width: 56px; height: 56px; border-radius: 10px; border: 0; background: #ecd9b4; cursor: pointer; display: grid; place-items: center; }
+.ss-terfi-dugme:focus-visible { outline: 3px solid #2ec4b6; outline-offset: 2px; }
+.ss-terfi-glif { font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-size: 40px; line-height: 1; }
+.ss-terfi-glif.is-beyaz { color: #fbf6ea; -webkit-text-stroke: 1.5px #2a1a12; }
+.ss-terfi-glif.is-siyah { color: #1b120c; }
+
+.ss-kayit { position: relative; z-index: 1; margin: 0; padding: 4px 8px; list-style: none; display: flex; gap: 12px; overflow-x: auto; white-space: nowrap; font-size: .8rem; font-variant-numeric: tabular-nums; opacity: .85; scrollbar-width: none; max-width: 100%; }
+.ss-kayit::-webkit-scrollbar { display: none; }
+.ss-kayit b { opacity: .6; font-weight: 600; }

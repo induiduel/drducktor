@@ -36,6 +36,8 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   gozkarari: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir; bir el desteyi bitirene dek sürer.' },
   kurtgecesi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Gündüz tartışma süresi kurulumda ve lobide seçilir.' },
   go: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Tahta boyu, komi, handikap, süre ve zorluk kurulumda seçilir.' },
+  dama: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
+  satranc: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü ve süre kurulumda ve lobide seçilir.' },
   dortbagla: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
   mangala: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
   sayi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },

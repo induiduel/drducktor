@@ -38,6 +38,8 @@ const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
 const OZET: Record<OyunTur, string[]> = {
+  dama: ['2 kişi, 16’şar taş. Beyaz başlar; taş bir kare ileri ya da yana gider, geri gitmez.', 'Alma zorunlu: yatay ya da dikey atlarsın; en çok taş alan yol oynanır.', 'Son sıraya varan taş dama olur ve istediği kadar gider.', 'Taşı biten ya da oynayamayan kaybeder.'],
+  satranc: ['2 kişi. Beyaz başlar; amaç rakibin şahını mat etmek.', 'Rok, geçerken alma ve terfi (vezir, kale, fil ya da at) vardır.', 'Pat, üç kez aynı konum, 50 hamle kuralı ve yetersiz taş berabere.', 'Süreli oyunda süresi biten kaybeder.'],
   dortbagla: ['7 sütun, 6 satır. Sırayla bir sütuna pul bırakırsınız; pul en alttaki boş yere düşer.', 'Yatay, dikey ya da çapraz dört pulu yan yana getiren kazanır.', 'Tahta dolar da dizi çıkmazsa berabere.'],
   mangala: ['Her kuyuda 4 taş. Kendi kuyundan taşları al, ilkini aynı kuyuya bırakarak sağa doğru birer dağıt.', 'Son taş hazinene düşerse bir daha oynarsın. Rakip kuyusunu çift yaparsa o kuyunun taşlarını alırsın; kendi boş kuyuna düşerse karşısındakilerle birlikte alırsın.', 'Kuyuları ilk boşalan rakibin kuyularındaki taşları da alır. Hazinesi dolu olan kazanır.'],
   sayi: ['İkiniz de rakamları farklı, 0 ile başlamayan 4 basamaklı gizli bir sayı seçersiniz.', 'Sırayla rakibin sayısını tahmin edin: + doğru yerdeki, − yanlış yerdeki doğru rakamdır.', 'İlk bulan kazanır; ilk oynayan bulursa rakibe son bir hak kalır, o da bulursa berabere.'],

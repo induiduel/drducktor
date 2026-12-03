@@ -22,6 +22,7 @@ import { DortKurallar, MangalaKurallar, SayiKurallar } from './kurallar/IkiliKur
 import { CizgiKurallar, GoKurallar, XoxKurallar } from './kurallar/TahtaKurallar';
 import { BilgiKurallar, CizbilKurallar, HaritaKurallar, IsimKurallar, TabuKurallar, YabanciKurallar, ZincirKurallar } from './kurallar/PartiKurallar';
 import { Akis, Kunye, TanitSatir, TasTanitim } from './kurallar/gorsel';
+import { DamaKurallar, SatrancKurallar } from './kurallar/DamaSatrancKurallar';
 import { KATEGORILER } from './oyunKatalog';
 
 /** `uno:<mod>`: Uno sekmesini o modun sayfasıyla açar (lobi ve merkezdeki "Kartları ve kuralları gör") */
@@ -251,6 +252,8 @@ export default function MasaKurallar({ ilk = 'yedili', renkler }: { ilk?: KuralS
       {sekme === 'go' && <GoKurallar />}
       {sekme === 'cizgi' && <CizgiKurallar />}
       {sekme === 'xox' && <XoxKurallar />}
+      {sekme === 'dama' && <DamaKurallar />}
+      {sekme === 'satranc' && <SatrancKurallar />}
       {sekme === 'dortbagla' && <DortKurallar />}
       {sekme === 'mangala' && <MangalaKurallar />}
       {sekme === 'sayi' && <SayiKurallar />}

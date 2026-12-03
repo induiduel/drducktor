@@ -7,12 +7,12 @@
 import type { CSSProperties } from 'react';
 import { OYUNCU_SINIR, type OyunTur } from '../../services/masa/tipler';
 
-export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'cizgi' | 'tavla' | 'gece' | 'kagit' | 'sahne' | 'harita' | 'dort' | 'mangala';
+export type SahneTuru = 'cuha' | 'uno' | 'istaka' | 'domino' | 'go' | 'xox' | 'cizgi' | 'tavla' | 'gece' | 'kagit' | 'sahne' | 'harita' | 'dort' | 'mangala' | 'dama' | 'satranc';
 
 const SAHNE: Record<OyunTur, SahneTuru> = {
   yedili: 'istaka', takim: 'istaka', yuzbir: 'istaka', duz: 'istaka', remi: 'istaka', kastet: 'istaka', domino: 'domino',
   uno: 'uno', pisti: 'cuha', batak: 'cuha', king: 'cuha', gozkarari: 'sahne',
-  go: 'go', xox: 'xox', cizgi: 'cizgi', tavla: 'tavla',
+  go: 'go', xox: 'xox', cizgi: 'cizgi', tavla: 'tavla', dama: 'dama', satranc: 'satranc',
   kurtgecesi: 'gece', kelimezinciri: 'kagit', isimsehir: 'kagit', tabu: 'sahne', cizbil: 'kagit', zincir: 'kagit',
   bilgi: 'sahne', yabanci: 'sahne', harita: 'harita',
   dortbagla: 'dort', mangala: 'mangala', sayi: 'kagit',
@@ -103,6 +103,16 @@ function Zemin({ sahne, cx, cy, rx, ry }: { sahne: SahneTuru; cx: number; cy: nu
         <g><rect className="mk-ks-tahta" x={cx - 90} y={cy - 46} width="180" height="92" rx="5" />
           {Array.from({ length: 12 }, (_, i) => { const x = cx - 84 + i * 14 + (i >= 6 ? 6 : 0); return <g key={i}><path className={i % 2 ? 'mk-ks-ucgen' : 'mk-ks-ucgen is-koyu'} d={`M${x} ${cy - 44} l7 34 l7 -34z`} /><path className={i % 2 ? 'mk-ks-ucgen is-koyu' : 'mk-ks-ucgen'} d={`M${x} ${cy + 44} l7 -34 l7 34z`} /></g>; })}
           <circle className="mk-ks-beyaz" cx={cx - 70} cy={cy + 36} r="5" /><circle className="mk-ks-siyah" cx={cx + 70} cy={cy - 36} r="5" />
+        </g>
+      );
+    case 'dama':
+    case 'satranc':
+      return (
+        <g><rect className="mk-ks-tahta" x={cx - 48} y={cy - 48} width="96" height="96" rx="4" />
+          {Array.from({ length: 64 }, (_, i) => { const r = Math.floor(i / 8), c = i % 8; return (r + c) % 2 ? <rect key={i} className="mk-ks-ucgen is-koyu" x={cx - 44 + c * 11} y={cy - 44 + r * 11} width="11" height="11" /> : null; })}
+          {sahne === 'dama'
+            ? [1, 2, 5, 6].flatMap((r) => [1, 4, 6].map((c) => <circle key={`${r}${c}`} className={r < 4 ? 'mk-ks-siyah' : 'mk-ks-beyaz'} cx={cx - 38.5 + c * 11} cy={cy - 38.5 + r * 11} r="4.2" />))
+            : <><text className="mk-ks-emoji" x={cx - 16} y={cy + 6} textAnchor="middle">♞</text><text className="mk-ks-emoji" x={cx + 16} y={cy + 6} textAnchor="middle">♛</text></>}
         </g>
       );
     case 'dort':

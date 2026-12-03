@@ -24,7 +24,7 @@
 .mk-ks.is-cuha { --zemin: #0b3d2a; --masa: #17714a; --kenar: #5b3a1e; }
 .mk-ks.is-uno { --zemin: #1d0f2e; --masa: #b3122e; --kenar: #f5c542; }
 .mk-ks.is-istaka, .mk-ks.is-domino { --zemin: #3a2414; --masa: #1f6f5c; --kenar: #a8733f; }
-.mk-ks.is-go, .mk-ks.is-tavla, .mk-ks.is-xox, .mk-ks.is-cizgi { --zemin: #2a1d12; }
+.mk-ks.is-go, .mk-ks.is-tavla, .mk-ks.is-xox, .mk-ks.is-cizgi, .mk-ks.is-dama, .mk-ks.is-satranc { --zemin: #2a1d12; }
 .mk-ks.is-gece { --zemin: #0b1030; --masa: #1c2350; --kenar: #39407a; background: radial-gradient(circle at 80% 10%, #3a3f80, transparent 55%), #0b1030; }
 .mk-ks.is-kagit { --zemin: #f3ead6; --yazi: #3b2f22; }
 .mk-ks.is-kagit .mk-ks-k.is-bos circle { stroke: #8a7a63; } .mk-ks.is-kagit .mk-ks-k.is-bos text { fill: #8a7a63; }
