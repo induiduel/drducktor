@@ -17,7 +17,10 @@ import fs from 'fs';
 
 try { sozlukKur(fs.readFileSync(new URL('../public/sozluk-oyun.txt', import.meta.url), 'utf8')); } catch (e: any) { console.warn('[Sözlük] public/sozluk-oyun.txt okunamadı:', e?.message); }
 try { konuKur(JSON.parse(fs.readFileSync(new URL('../public/sozluk-konu.json', import.meta.url), 'utf8'))); } catch (e: any) { console.warn('[Sözlük] public/sozluk-konu.json okunamadı:', e?.message); }
+import { ebeveynYollari } from './ebeveyn';
+import { yonetimYollari } from './yonetim';
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
+import { profilEkYollari } from './profilEk';
 
 const KOK = process.cwd();
 const PORT = Number(process.env.PORT || 5180);
@@ -30,7 +33,12 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '32kb' }));
 
 /* ---------- hesap, arkadaş, bildirim (sunucu/hesap.ts) ---------- */
+// Koruma katmanı (engel, sohbet bayrağı, ebeveyn ayarı) hesap yollarından ÖNCE kurulmalı
+yonetimYollari(app);
+ebeveynYollari(app);
 hesapYollari(app);
+/* ---------- genişletilmiş profil, arkadaş bulma, engel, sıralama (sunucu/profilEk.ts) ---------- */
+profilEkYollari(app);
 app.get('/api/saglik', (_req, res) => { res.json({ ok: true, vt: 'sqlite', surum: process.env.npm_package_version || 'dev' }); });
 
 masaSunucu.registerRoutes(app);

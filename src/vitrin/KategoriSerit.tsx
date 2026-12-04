@@ -4,12 +4,12 @@
  * Ayrıca "Ne oynasak?" hızlı seçimleri (2 kişilik, kalabalık, botla, hızlı).
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Baby, Bot, Brain, ChevronLeft, ChevronRight, Grid3x3, HeartHandshake, LayoutGrid, PartyPopper, Spade, UsersRound, Zap, type LucideIcon } from 'lucide-react';
+import { Baby, Bot, Brain, ChevronLeft, ChevronRight, Grid3x3, HeartHandshake, LayoutGrid, PartyPopper, Spade, TreePine, UsersRound, Zap, type LucideIcon } from 'lucide-react';
 import { BOTSUZ, OYUNCU_SINIR } from '../services/masa/tipler';
 import { KATEGORILER, OYUNLAR, type KategoriId, type OyunKarti } from './katalog';
 import OyunGorsel from './OyunGorsel';
 
-const IKON: Record<KategoriId, LucideIcon> = { minik: Baby, parti: PartyPopper, birlikte: HeartHandshake, zeka: Brain, okey: LayoutGrid, kart: Spade, tahta: Grid3x3 };
+const IKON: Record<KategoriId, LucideIcon> = { minik: Baby, parti: PartyPopper, birlikte: HeartHandshake, zeka: Brain, okey: LayoutGrid, kart: Spade, tahta: Grid3x3, yilbasi: TreePine };
 const TANIT: Record<KategoriId, string> = {
   minik: '6–8 yaş: BİLSEM tarzı resimli zekâ soruları, 18 soru türü.',
   parti: 'Anlat, çiz, blöf yap: kalabalık masaların kahkaha oyunları.',
@@ -18,6 +18,7 @@ const TANIT: Record<KategoriId, string> = {
   okey: 'Istakalı klasikler: Yedili, 101, Düz Okey ve açık masa oyunları.',
   kart: 'Uno’nun 16 modu ve klasik Pişti.',
   tahta: 'İki kişilik strateji: Go, XOX, Dört Bağla, Mangala.',
+  yilbasi: 'Ağaç Süsleme ve Hediye Avı: Fındık ile Leblebi’yle mevsimlik oyunlar.',
 };
 
 /** "Ne oynasak?" hızlı seçimleri */

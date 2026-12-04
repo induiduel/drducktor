@@ -5,7 +5,7 @@
 import { OYUNCU_SINIR, OYUN_ADI, type OdaAyar, type OyunTur } from '../services/masa/tipler';
 import { OYUN_CUMLE } from '../components/masa/oyunKatalog';
 
-export type KategoriId = 'parti' | 'birlikte' | 'okey' | 'kart' | 'tahta' | 'zeka' | 'minik';
+export type KategoriId = 'parti' | 'birlikte' | 'okey' | 'kart' | 'tahta' | 'zeka' | 'minik' | 'yilbasi';
 export interface Kategori { id: KategoriId; ad: string; alt: string; renk: string }
 export interface OyunKarti {
   id: string; ad: string; cumle: string; kategori: KategoriId; renk: string;
@@ -26,6 +26,7 @@ export const KATEGORILER: Kategori[] = [
   { id: 'okey', ad: 'Okey ve taş', alt: 'Istakalı klasikler ve açık masa oyunları', renk: '#e8b04a' },
   { id: 'kart', ad: 'Kart', alt: 'Uno destesi ve 52’lik iskambil', renk: '#e4572e' },
   { id: 'tahta', ad: 'Tahta', alt: 'İki kişilik strateji', renk: '#c9a27a' },
+  { id: 'yilbasi', ad: 'Yılbaşı ve Noel', alt: 'Fındık ile Leblebi’yle mevsimlik oyunlar', renk: '#b42330' },
   { id: 'birlikte', ad: 'Birlikte', alt: 'Herkes aynı takımda; birlikte kazan', renk: '#7fb069' },
 ];
 
@@ -83,6 +84,8 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('satranc', 'tahta', '#1d2b2a', '10–40 dk', ['Strateji']),
   oyna('dortbagla', 'tahta', '#d62839', '2–5 dk', ['Hızlı']),
   oyna('mangala', 'tahta', '#b07d48', '5–10 dk', ['Geleneksel']),
+  oyna('agac', 'yilbasi', '#1e6b48', '5–10 dk', ['Yeni', 'Mevsimlik']),
+  oyna('hediye', 'yilbasi', '#b42330', '5–10 dk', ['Yeni', 'Mevsimlik']),
 ];
 
 export const oyunBul = (id: string) => OYUNLAR.find((o) => o.id === id);

@@ -12,6 +12,7 @@ import path from 'path';
 import type express from 'express';
 import { DatabaseSync } from 'node:sqlite';
 import { erisimJetonuDogrula, jetonUret, yeniUid } from '../src/services/kimlikDogrulama';
+import { istekKontrol } from './profilEk';
 
 const VERI = path.resolve(process.cwd(), 'data');
 fs.mkdirSync(VERI, { recursive: true });
@@ -37,6 +38,20 @@ db.exec(`
   );
   create index if not exists bildirim_uid on bildirim(uid, okundu);
   create unique index if not exists bildirim_anahtar on bildirim(uid, anahtar) where anahtar is not null;
+  create table if not exists sohbet (
+    id text primary key, tur text not null check (tur in ('kisi','grup')), ad text, renk text, ikili text unique,
+    kurucu text references hesap(uid) on delete set null, olusturma integer not null, guncel integer not null
+  );
+  create table if not exists sohbet_uye (
+    sohbet_id text not null references sohbet(id) on delete cascade, uid text not null references hesap(uid) on delete cascade,
+    okundu integer not null default 0, primary key (sohbet_id, uid)
+  );
+  create index if not exists sohbet_uye_uid on sohbet_uye(uid);
+  create table if not exists sohbet_mesaj (
+    id integer primary key autoincrement, sohbet_id text not null references sohbet(id) on delete cascade,
+    uid text not null references hesap(uid) on delete cascade, metin text not null, zaman integer not null
+  );
+  create index if not exists sohbet_mesaj_sohbet on sohbet_mesaj(sohbet_id, zaman desc);
 `);
 
 const CEREZ = 'oturum';
@@ -219,7 +234,7 @@ export function hesapYollari(app: express.Express) {
     const bildirimler = db.prepare(`select id, tur, baslik, mesaj, baglanti, zaman from bildirim where uid = ? and okundu = 0 order by id desc limit 20`).all(uid);
     const istek = (db.prepare(`select count(*) n from arkadas where (a = ? or b = ?) and durum = 'istek' and gonderen != ?`).get(uid, uid, uid) as unknown as { n: number }).n;
     const cevrimiciArkadas = arkadasListesi(uid).arkadaslar.filter((a) => a.cevrimici).length;
-    res.json({ bildirimler, istek, cevrimiciArkadas });
+    res.json({ bildirimler, istek, cevrimiciArkadas, sohbetOkunmamis: sohbetOkunmamis(uid) });
   });
 
   app.post('/api/bildirim/okundu', (req, res) => {
@@ -253,7 +268,8 @@ export function hesapYollari(app: express.Express) {
       return res.json({ ok: true, durum: 'kabul', mesaj: `${hedef.ad} ile artık arkadaşsınız.` });
     }
     if (var_) return res.json({ ok: true, durum: 'istek', mesaj: 'İstek zaten gönderildi.' });
-    if (!hedef.istek_acik) return res.status(403).json({ error: 'Bu oyuncu arkadaşlık isteklerini kapatmış.' });
+    const izin = istekKontrol(uid, hedef.uid);
+    if (izin) return res.status(403).json({ error: izin });
     db.prepare(`insert into arkadas (a, b, gonderen, durum, zaman) values (?, ?, ?, 'istek', ?)`).run(a, b, uid, Date.now());
     bildirimYaz(hedef.uid, { type: 'arkadas', title: 'Arkadaşlık isteği', message: `${ben.ad} seni arkadaş olarak eklemek istiyor.`, deepLinkUrl: '/arkadaslar', dedupeKey: `istek:${uid}` });
     res.json({ ok: true, durum: 'istek', mesaj: `${hedef.ad} adlı oyuncuya istek gönderildi.` });
@@ -278,5 +294,105 @@ export function hesapYollari(app: express.Express) {
     const o = uidBul(String(req.body?.kimlik || ''));
     if (o) { const [a, b] = cift(uid, o); db.prepare('delete from arkadas where a = ? and b = ?').run(a, b); }
     res.json({ ok: true, ...arkadasListesi(uid) });
+  });
+
+  /* ----------- sohbet (oyun dışı, arkadaşlar ve gruplar) ----------- */
+  app.get('/api/sohbet', (req, res) => { const uid = kim(req, res); if (uid) res.json({ sohbetler: sohbetListesi(uid) }); });
+
+  app.get('/api/sohbet/:id', (req, res) => {
+    const uid = kim(req, res); if (!uid) return;
+    const id = String(req.params.id);
+    if (!uyeMi(id, uid)) return res.status(403).json({ error: 'Bu sohbete erişimin yok.' });
+    const once = Number(req.query.once) || Number.MAX_SAFE_INTEGER;
+    const satir = db.prepare(`select m.id, m.metin, m.zaman, h.kimlik, h.ad, h.renk from sohbet_mesaj m join hesap h on h.uid = m.uid
+      where m.sohbet_id = ? and m.zaman < ? order by m.zaman desc, m.id desc limit 50`).all(id, once) as unknown as MesajSatir[];
+    res.json({ mesajlar: satir.reverse().map(mesajGorunum) });
+  });
+
+  app.post('/api/sohbet/gonder', (req, res) => {
+    const uid = kim(req, res); if (!uid) return;
+    if (!hizSinir('sohbet:' + uid, 30, 60_000)) return res.status(429).json({ error: 'Çok hızlı yazıyorsun; biraz bekle.' });
+    const metin = metinTemiz(req.body?.metin);
+    if (!metin) return res.status(400).json({ error: 'Mesaj boş ya da çok uzun (en çok 1000 harf).' });
+    let id = req.body?.id ? String(req.body.id) : '';
+    if (id) { if (!uyeMi(id, uid)) return res.status(403).json({ error: 'Bu sohbete erişimin yok.' }); }
+    else {
+      const o = uidBul(String(req.body?.kime || ''));
+      if (!o || o === uid) return res.status(404).json({ error: 'Oyuncu bulunamadı.' });
+      if (!arkadasMi(uid, o)) return res.status(403).json({ error: 'Yalnız arkadaşlarınla sohbet edebilirsin.' });
+      id = kisiSohbeti(uid, o);
+    }
+    const z = Date.now();
+    const r = db.prepare('insert into sohbet_mesaj (sohbet_id, uid, metin, zaman) values (?, ?, ?, ?)').run(id, uid, metin, z);
+    db.prepare('update sohbet set guncel = ? where id = ?').run(z, id);
+    db.prepare('update sohbet_uye set okundu = ? where sohbet_id = ? and uid = ?').run(z, id, uid);
+    const h = hesapAl(uid)!;
+    res.json({ sohbetId: id, mesaj: mesajGorunum({ id: Number(r.lastInsertRowid), metin, zaman: z, kimlik: h.kimlik, ad: h.ad, renk: h.renk }) });
+  });
+
+  app.post('/api/sohbet/grup', (req, res) => {
+    const uid = kim(req, res); if (!uid) return;
+    if (!hizSinir('grup:' + uid, 20, 3_600_000)) return res.status(429).json({ error: 'Çok fazla grup kurdun; biraz bekle.' });
+    const ad = String(req.body?.ad ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!ad) return res.status(400).json({ error: 'Grup adı gerekli.' });
+    const liste = Array.isArray(req.body?.uyeler) ? [...new Set(req.body.uyeler.map(String))].slice(0, 31) as string[] : [];
+    if (!liste.length || liste.length > 30) return res.status(400).json({ error: 'Gruba 1–30 arkadaş ekle.' });
+    const uidler: string[] = [];
+    for (const k of liste) { const o = uidBul(k); if (!o || o === uid || !arkadasMi(uid, o)) return res.status(403).json({ error: 'Gruba yalnız arkadaşlarını ekleyebilirsin.' }); uidler.push(o); }
+    const id = 'g' + crypto.randomBytes(9).toString('base64url'), z = Date.now();
+    db.prepare(`insert into sohbet (id, tur, ad, renk, kurucu, olusturma, guncel) values (?, 'grup', ?, ?, ?, ?, ?)`).run(id, ad, RENKLER[crypto.randomInt(RENKLER.length)], uid, z, z);
+    const uye = db.prepare('insert or ignore into sohbet_uye (sohbet_id, uid, okundu) values (?, ?, ?)');
+    uye.run(id, uid, z); for (const o of uidler) uye.run(id, o, 0);
+    res.json({ id });
+  });
+
+  app.post('/api/sohbet/okundu', (req, res) => {
+    const uid = kim(req, res); if (!uid) return;
+    const id = String(req.body?.id || '');
+    if (!uyeMi(id, uid)) return res.status(403).json({ error: 'Bu sohbete erişimin yok.' });
+    db.prepare('update sohbet_uye set okundu = ? where sohbet_id = ? and uid = ?').run(Date.now(), id, uid);
+    res.json({ ok: true });
+  });
+}
+
+/* ------------------------------------------------------------------ sohbet yardımcıları ------------------------------------------------------------------ */
+
+interface MesajSatir { id: number; metin: string; zaman: number; kimlik: string; ad: string; renk: string }
+const mesajGorunum = (m: MesajSatir) => ({ id: String(m.id), uid: m.kimlik, ad: m.ad, renk: m.renk, metin: m.metin, zaman: Number(m.zaman) });
+const metinTemiz = (s: unknown) => { const t = String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim(); return t.length >= 1 && t.length <= 1000 ? t : ''; };
+const uyeMi = (id: string, uid: string) => !!db.prepare('select 1 from sohbet_uye where sohbet_id = ? and uid = ?').get(id, uid);
+
+function kisiSohbeti(x: string, y: string): string {
+  const [a, b] = cift(x, y), ikili = `${a}:${b}`;
+  const var_ = db.prepare('select id from sohbet where ikili = ?').get(ikili) as unknown as { id: string } | undefined;
+  if (var_) return var_.id;
+  const id = 'k' + crypto.randomBytes(9).toString('base64url'), z = Date.now();
+  db.prepare(`insert into sohbet (id, tur, ikili, olusturma, guncel) values (?, 'kisi', ?, ?, ?)`).run(id, ikili, z, z);
+  const uye = db.prepare('insert or ignore into sohbet_uye (sohbet_id, uid, okundu) values (?, ?, 0)');
+  uye.run(id, a); uye.run(id, b);
+  return id;
+}
+
+function sohbetOkunmamis(uid: string): number {
+  return (db.prepare(`select count(*) n from sohbet_mesaj m join sohbet_uye u on u.sohbet_id = m.sohbet_id
+    where u.uid = ? and m.uid != ? and m.zaman > u.okundu`).get(uid, uid) as unknown as { n: number }).n;
+}
+
+function sohbetListesi(uid: string) {
+  const satir = db.prepare(`select s.*, u.okundu from sohbet s join sohbet_uye u on u.sohbet_id = s.id where u.uid = ? order by s.guncel desc limit 200`).all(uid) as unknown as
+    { id: string; tur: 'kisi' | 'grup'; ad: string | null; renk: string | null; okundu: number }[];
+  const uyeler = db.prepare('select h.kimlik, h.ad, h.renk, h.uid from sohbet_uye u join hesap h on h.uid = u.uid where u.sohbet_id = ?');
+  const son = db.prepare('select m.metin, m.zaman, h.kimlik from sohbet_mesaj m join hesap h on h.uid = m.uid where m.sohbet_id = ? order by m.zaman desc, m.id desc limit 1');
+  const okunmamis = db.prepare('select count(*) n from sohbet_mesaj where sohbet_id = ? and uid != ? and zaman > ?');
+  return satir.map((s) => {
+    const u = uyeler.all(s.id) as unknown as { kimlik: string; ad: string; renk: string; uid: string }[];
+    const o = s.tur === 'kisi' ? u.find((x) => x.uid !== uid) : undefined;
+    const sm = son.get(s.id) as unknown as { metin: string; zaman: number; kimlik: string } | undefined;
+    return {
+      id: s.id, tur: s.tur, ad: o?.ad || s.ad || 'Sohbet', renk: o?.renk || s.renk || '#5cc8f2',
+      uyeler: u.map((x) => ({ uid: x.kimlik, ad: x.ad, renk: x.renk })),
+      son: sm ? { metin: sm.metin, zaman: Number(sm.zaman), uid: sm.kimlik } : null,
+      okunmamis: (okunmamis.get(s.id, uid, s.okundu) as unknown as { n: number }).n,
+    };
   });
 }

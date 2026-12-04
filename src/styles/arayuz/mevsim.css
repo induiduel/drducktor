@@ -1,0 +1,20 @@
+/* Mevsim katmanı (Yılbaşı). Yalnız --a-* jetonları. Görünür olduğu an: html[data-mevsim="yilbasi"]. */
+.ms-isik { position: fixed; z-index: 40; top: 0; left: 0; width: 100%; height: 14px; pointer-events: none; }
+.ms-ampul.is-0 { fill: var(--a-sezon); } .ms-ampul.is-1 { fill: var(--a-isik); } .ms-ampul.is-2 { fill: var(--a-cam); }
+.ms-kar { position: fixed; inset: 0; z-index: 39; pointer-events: none; overflow: hidden; }
+.ms-kar i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: var(--a-kar);
+  box-shadow: 0 0 0 1px var(--a-cizgi); opacity: .9; animation: ms-dus 3s linear forwards; }
+@keyframes ms-dus { to { transform: translate3d(12px, 105vh, 0); opacity: 0; } }
+.ms-selam { position: fixed; z-index: 60; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
+  background: linear-gradient(var(--a-sezon-yumusak), var(--a-sezon-yumusak)), var(--a-yuzey); color: var(--a-yazi); border: 1px solid var(--a-cizgi);
+  border-radius: var(--a-r); box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: .9rem; }
+.ms-selam b { color: var(--a-sezon); }
+.ms-selam-ikili { display: flex; align-items: flex-end; flex: none; }
+.ms-selam .a-dugme { flex: none; min-height: var(--a-hedef); }
+.ms-kapat { flex: none; width: var(--a-hedef); height: var(--a-hedef); display: grid; place-items: center; border: 0; background: none;
+  color: var(--a-yazi-2); border-radius: var(--a-r-kucuk); cursor: pointer; }
+.ms-kapat:focus-visible { outline: 3px solid var(--a-vurgu); }
+@media (min-width: 760px) { .ms-selam { bottom: 24px; } }
+@media (max-width: 420px) { .ms-selam .a-dugme { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ms-kar { display: none; } }

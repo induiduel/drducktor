@@ -7,6 +7,8 @@
  */
 import { kanal, kimlikUret } from './jeton.ts';
 import { arkadasMi, bildirimYaz, gorundu, hesapYolu, jetonUid, uidBul } from './hesapPg.ts';
+import { ebeveynYolu } from './ebeveynPg.ts';
+import { yonetimYolu } from './yonetimPg.ts';
 import { elAdimlari, gecmis, istatistik, macDetay } from './depoPg.ts';
 import { Cakisma, EdgeMasa, kodAdaylari, sozlukHazir, type Istek } from './masaEdge.ts';
 import { OYUN_ADI, type OyunTur, type SunucuMesaj } from '../src/services/masa/tipler.ts';
@@ -129,10 +131,15 @@ Deno.serve(async (r: Request) => {
       try { govde = ham ? JSON.parse(ham) : {}; } catch { return json(r, 400, { error: 'JSON geçersiz.' }); }
       if (!govde || typeof govde !== 'object' || Array.isArray(govde)) govde = {};
     }
+    if (r.method === 'GET') govde = Object.fromEntries(new URL(r.url).searchParams);
     const jeton = r.headers.get('x-jeton') || '';
     const ip = (r.headers.get('x-forwarded-for') || '').split(',')[0].trim();
-    const h = await hesapYolu(r.method, yol, govde, jeton, ip);
-    if (h) return json(r, h.durum, h.govde);
+    // /yonetim, /bayraklar, /ebeveyn ve korunan sohbet/arkadaş yolları (engel, bayrak, ebeveyn ayarı) önce
+    const h = (await yonetimYolu(r.method, yol, govde, jeton)) || (await ebeveynYolu(r.method, yol, govde, jeton)) || (await hesapYolu(r.method, yol, govde, jeton, ip));
+    if (h) {
+      if (h.yayin) await yayinla(await Promise.all(h.yayin.uidler.map(async (u) => ({ topic: await kanal('u', u), event: h.yayin!.event, payload: h.yayin!.payload }))));
+      return json(r, h.durum, h.govde);
+    }
     const m = await masaYolu(r, r.method, yol, govde, jeton);
     if (m) return m;
     return json(r, 404, { error: 'Yol yok.' });

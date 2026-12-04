@@ -109,3 +109,7 @@
 .bs-yol-dolu { background: color-mix(in srgb, var(--bl-ana) 14%, #fbf7ee); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bl-ana) 25%, #e6dcc6); }
 .bs-yol-verili .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #2f3a33; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .bs-yol-cizgi line { stroke-linecap: round; opacity: .85; }
+/* Oyuncunun yazdığı sayı: yol çizgisinin üstünde, kendi rozetinde (yeşil yazı yeşil çizgide kayboluyordu) */
+.bs-yol-dolu { color: #0b5e44; }
+.bs-yol-dolu .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #fff; color: #0b5e44; font-weight: 800; box-shadow: 0 0 0 3px var(--yol-renk), 0 2px 0 3px rgba(0,0,0,.18); }
+.bs-yol-oneri { position: relative; z-index: 2; display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--bl-ana); opacity: 1; }

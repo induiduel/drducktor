@@ -54,7 +54,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -386,6 +386,7 @@ export class MasaCekirdek {
       minikMod: kilit ? (kilit.minikMod ?? 'karisik') : minikModGecerli(a.minikMod),
       minikZorluk: kilit ? (kilit.minikZorluk ?? 1) : [1, 2, 3, 4].includes(Number(a.minikZorluk)) ? Number(a.minikZorluk) : 1,
       minikKip: kilit ? (kilit.minikKip ?? 'duello') : (() => { const k = minikKipGecerli(a.minikKip); return k === 'seviye' ? 'duello' : k; })(),
+      agacBoy: Number(a.agacBoy) === 4 ? 4 : 5,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
     };
   }

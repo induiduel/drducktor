@@ -1,0 +1,64 @@
+/* masa-tahta: Açık arayüz masa katmanı (bkz. DESIGN.md, tuval) */
+
+/* Kapsam: Açık/varsayılan arayüz + oyunun varsayılan (klasik) masa teması. Kullanıcı temaları dokunulmaz. */
+
+/* Kökler: koyu dış zemin → açık sayfa; tahta kendi malzemesinde kalır */
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tm-go, .tm-cz, .tm-xox, .ds-kok, .ik-dort, .ik-mg, .ik-sy, .tv-kok, .gk-kok, .kg.is-gece, .kg.is-gunduz, .kg.is-oy) {
+  background: var(--a-zemin); color: var(--a-yazi); font-family: var(--a-font);
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tm-kok, .dm-kok) { color: var(--a-yazi); font-family: var(--a-font); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-go-ahsap { opacity: 0; }
+
+/* Oyuncu şeritleri, sayaçlar, çipler → beyaz kartlar */
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tm-serit, .tv-oyuncu, .gk-cip, .dm-rakip, .kg-kisi, .kg-gunluk, .ik-sy-liste) {
+  background: var(--a-yuzey); color: var(--a-yazi); border: 1px solid var(--a-cizgi); box-shadow: none;
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tm-serit.is-sira, .tv-oyuncu.is-sira) {
+  background: var(--a-yuzey); box-shadow: 0 0 0 2px var(--a-vurgu);
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .gk-cip.is-ben { background: var(--a-vurgu-yumusak); color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .kg-kisi.is-secilebilir { background: var(--a-yuzey); border: 2px solid var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .kg-kisi.is-secilebilir:hover { border-color: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .kg-kisi.is-secili { border-color: var(--a-vurgu); background: var(--a-vurgu-yumusak); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-liste li:nth-child(odd) { background: var(--a-alan); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-liste li.is-buldu { background: var(--a-camgobegi-yumusak); color: var(--a-camgobegi); }
+
+/* Hap rozetleri, skor ve saat kutuları → #ECF0F4 hap, koyu yazı */
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tm-go-sayim, .tm-saat, .ik-mg-skor, .ik-sy-acik, .ik-sy-gizli, .ik-sy-ipucu .is-sifir, .kg-etiketler em, .tm-cz-pist) {
+  background: var(--a-alan); color: var(--a-yazi);
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-saat.is-aktif { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-saat.is-az { background: var(--a-hata); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-sira-hap,
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .dm-rakip-say { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .kg-etiketler em.is-kotu { background: var(--a-hata-yumusak); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .kg-etiketler em.is-iyi { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-ipucu .is-arti { background: var(--a-ok); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-ipucu .is-eksi { background: var(--a-hata); color: var(--a-vurgu-ustune); }
+
+/* Düğmeler: ikincil hap + birincil mavi */
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tv-dugme, .ik-sy-tus button) {
+  background: var(--a-alan); color: var(--a-yazi); border: 0; border-radius: var(--a-r);
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tv-dugme:hover { background: var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tv-zar-at, .ik-sy .mk-dugme.is-on) {
+  background: var(--a-vurgu); color: var(--a-vurgu-ustune); box-shadow: 0 3px 0 var(--a-vurgu-golge);
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tv-zar-at:hover { background: var(--a-vurgu-golge); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-tus button.is-elendi { background: var(--a-cizgi-yumusak); color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-tus button.is-var { background: var(--a-camgobegi-yumusak); color: var(--a-camgobegi); box-shadow: inset 0 0 0 2px var(--a-camgobegi); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ik-sy-giris span { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: inset 0 0 0 2px var(--a-cizgi-2); }
+
+/* Balon/duyuru: koyu kart üzerinde açık yazı korunur (koyu jeton) */
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) :is(.tv-balon, .tv-duyuru, .gk-duyuru, .ss-terfi) {
+  background: var(--a-koyu); color: var(--a-koyu-yazi); border-color: transparent;
+}
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .gk-duyuru.is-iyi { background: var(--a-ok); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-cz-flas.is-iyi { background: var(--a-ok); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-cz-flas.is-kotu { background: var(--a-hata); color: var(--a-vurgu-ustune); }
+
+/* Açık zeminde görünür kalsın: domino boş yuvası, çizgi yarış izi */
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .dm-yuva { border-color: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-cz-yaris-iz { background: var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-cz-yaris-orta { background: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ds-ikon.is-siyah { border-color: var(--a-cizgi-2); }

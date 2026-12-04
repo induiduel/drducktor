@@ -477,6 +477,31 @@ export const TANITIM: Record<OyunTur, Tanitim> = {
     kazan: ['Dört pulu yan yana getiren kazanır; tahta dolarsa berabere.'],
     ipucu: ['Ortadaki sütun en çok dörtlüye katılır.', 'Rakibin altına bırakacağı pulun neyi açacağını düşün.'],
   },
+  agac: {
+    amac: 'Çama süs asarak en çok puanı toplamak.',
+    ag: { t: 'puan', p: [['Fındık', 14], ['Leblebi', 11]], alt: 'Ağaç dolunca puanlar karşılaştırılır' },
+    kurulum: ['2–4 kişi (botlarla da).', 'Ağaç 10 ya da 15 dal; her oyuncunun elinde 3 süs.'],
+    adim: [
+      ['As', 'Elindeki süslerden birini boş bir dala as; torbadan yenisini çek.'],
+      ['Komşu', 'Aynı renk her komşu süs +1 puan getirir.'],
+      ['Sıra', 'Bir sırayı tek renkle doldurursan +2.'],
+      ['Yıldız', 'Son dalı dolduran yıldızı takar: +3.'],
+    ],
+    kazan: ['Ağaç dolunca en çok puanı olan kazanır.'],
+    ipucu: ['Rakibe tek renkli sırayı bitirme fırsatı bırakma.', 'Son dallara doğru yıldızı hesapla.'],
+  },
+  hediye: {
+    amac: 'Karlı bahçede rakiplerinden çok hediye toplamak.',
+    ag: { t: 'puan', p: [['Leblebi', 9], ['Fındık', 7]], alt: 'Hediyeler 1–3 puan' },
+    kurulum: ['2–4 kişi (botlarla da).', '7×7 bahçe, 8 kar yığını, 9 hediye; herkes bir köşeden başlar.'],
+    adim: [
+      ['Yürü', 'Sıran gelince en çok 2 kare yürü (yatay ya da dikey) ya da yerinde kal.'],
+      ['Engel', 'Kar yığınlarından ve başka oyuncunun üstünden geçilmez.'],
+      ['Topla', 'Durduğun karedeki hediye senin.'],
+    ],
+    kazan: ['Hediyeler bitince ya da 20 tur sonunda en çok puanı olan kazanır.'],
+    ipucu: ['Rakibin önüne geçip yolunu kapat.', 'Uzaktaki 3 puanlık yerine yakındaki iki hediye çoğu zaman iyidir.'],
+  },
   mangala: {
     amac: 'Kuyulardaki taşları dağıtıp hazinende rakibinden çok taş toplamak.',
     ag: { t: 'kuyu', k: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], v: [0], alt: 'Her kuyuda 4 taş' },

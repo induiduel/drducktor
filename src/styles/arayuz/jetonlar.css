@@ -1,0 +1,49 @@
+/* Arayüz jetonları — kaynak: DESIGN.md §2 ve tasarım tuvali. Ham renk yalnız burada. */
+:root, [data-arayuz="acik"] {
+  --a-zemin: #F4F6F9; --a-yuzey: #FFFFFF; --a-alan: #ECF0F4;
+  --a-cizgi: #DDE3EA; --a-cizgi-yumusak: #E9EDF2; --a-cizgi-2: #B4BFCC;
+  --a-yazi: #121A24; --a-yazi-2: #384554; --a-yazi-3: #566475;
+  --a-koyu: #1B2633; --a-koyu-yazi: #FFFFFF; --a-koyu-vurgu: #9BC7FF;
+  --a-vurgu: #1A5FB4; --a-vurgu-golge: #154E95; --a-vurgu-yumusak: #E1EBF8; --a-vurgu-ustune: #FFFFFF;
+  --a-ok: #1D6E3E; --a-ok-yumusak: #DFF0E5;
+  --a-uyari: #8C500C; --a-uyari-yumusak: #F7E9D3;
+  --a-hata: #BE3036; --a-hata-yumusak: #F9E2E2;
+  --a-mor: #7A3BA0; --a-mor-yumusak: #F1E6F8;
+  --a-camgobegi: #00706A; --a-camgobegi-yumusak: #D9F2EF;
+  --a-isaret: #FFE58A;
+  --a-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --a-font-kod: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --a-r-kucuk: 12px; --a-r: 16px; --a-r-kart: 20px; --a-r-buyuk: 26px; --a-r-hap: 999px;
+  --a-hedef: 44px; --a-kenar: 16px; --a-sure: 160ms;
+  /* Mevsim (Yılbaşı): her zaman tanımlı; görünür süsler yalnız data-mevsim="yilbasi" iken çizilir */
+  --a-sezon: #B42330; --a-sezon-yumusak: #FBE6E4; --a-cam: #1E6B48; --a-cam-yumusak: #DDF0E4;
+  --a-isik: #E2A21B; --a-kar: #FFFFFF; --a-sezon-zemin: #FFF6F1;
+  --a-sus-k: #B42330; --a-sus-a: #E2A21B; --a-sus-m: #2F6FD0; --a-sus-g: #9AA3AE;
+  --a-kedi: #E07A2E; --a-fare: #9AA0A8;
+  color-scheme: light;
+}
+[data-arayuz="klasik"] {
+  --a-zemin: #0f3d2e; --a-yuzey: #16523d; --a-alan: #0f4c4d;
+  --a-cizgi: rgba(244,239,227,.14); --a-cizgi-yumusak: rgba(244,239,227,.08); --a-cizgi-2: rgba(244,239,227,.3);
+  --a-yazi: #f4efe3; --a-yazi-2: #d6ccb2; --a-yazi-3: #b5ab92;
+  --a-koyu: #0b2a20; --a-koyu-yazi: #f4efe3; --a-koyu-vurgu: #e0b04a;
+  --a-vurgu: #e0b04a; --a-vurgu-golge: #a87a1c; --a-vurgu-yumusak: rgba(224,176,74,.18); --a-vurgu-ustune: #2a1c00;
+  --a-ok: #6fd39a; --a-ok-yumusak: rgba(111,211,154,.16);
+  --a-uyari: #f0c27a; --a-uyari-yumusak: rgba(240,194,122,.16);
+  --a-hata: #ff8a8f; --a-hata-yumusak: rgba(255,138,143,.16);
+  --a-mor: #d4a8f0; --a-mor-yumusak: rgba(212,168,240,.16);
+  --a-camgobegi: #7fd8cf; --a-camgobegi-yumusak: rgba(127,216,207,.16);
+  --a-sezon: #FF9A8E; --a-sezon-yumusak: rgba(255,154,142,.16); --a-cam: #9ED9B6; --a-cam-yumusak: rgba(158,217,182,.14);
+  --a-isik: #F3C969; --a-kar: #f4efe3; --a-sezon-zemin: #134a37;
+  --a-sus-k: #FF8A8F; --a-sus-a: #F3C969; --a-sus-m: #8DB8FF; --a-sus-g: #D6DCE3;
+  --a-kedi: #F0A060; --a-fare: #C4C9D0;
+  color-scheme: dark;
+}
+/* Kategori tonu: data-kat="okey|acik|kart|parti|zeka|tahta|minik|birlikte|yilbasi" */
+[data-kat="okey"] { --a-kat: var(--a-vurgu-yumusak); --a-kat-renk: var(--a-vurgu); }
+[data-kat="acik"] { --a-kat: var(--a-camgobegi-yumusak); --a-kat-renk: var(--a-camgobegi); }
+[data-kat="kart"] { --a-kat: var(--a-hata-yumusak); --a-kat-renk: var(--a-hata); }
+[data-kat="parti"] { --a-kat: var(--a-mor-yumusak); --a-kat-renk: var(--a-mor); }
+[data-kat="zeka"], [data-kat="tahta"] { --a-kat: var(--a-uyari-yumusak); --a-kat-renk: var(--a-uyari); }
+[data-kat="minik"], [data-kat="birlikte"] { --a-kat: var(--a-ok-yumusak); --a-kat-renk: var(--a-ok); }
+[data-kat="yilbasi"] { --a-kat: var(--a-sezon-yumusak); --a-kat-renk: var(--a-sezon); }

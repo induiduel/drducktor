@@ -48,7 +48,7 @@ export default function UstCubuk() {
         {sekme('/ayarlar', 'Ayarlar', <Settings size={18} />)}
       </nav>
       <div className="su-sag" ref={panel}>
-        <button type="button" className="su-zil" aria-label={`Bildirimler${bildirimler.length ? ` (${bildirimler.length} yeni)` : ''}`} aria-expanded={ac} onClick={() => setAc((x) => !x)}>
+        <button type="button" className="su-zil" aria-label={`Bildirimler${bildirimler.length ? ` (${bildirimler.length} yeni)` : ''}`} aria-expanded={ac} onClick={() => git('/bildirimler')}>
           <Bell size={20} />{!!bildirimler.length && <i className="su-rozet">{bildirimler.length > 9 ? '9+' : bildirimler.length}</i>}
         </button>
         {profil && <a href={adr('/ayarlar')} onClick={bagTikla} className="su-avatar" style={{ background: profil.renk }} aria-label={`Profil: ${profil.ad}`}>{profil.ad.slice(0, 1).toLocaleUpperCase('tr-TR')}</a>}

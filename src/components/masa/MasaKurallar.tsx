@@ -21,6 +21,7 @@ import MinikKurallar from '../minik/MinikKurallar';
 import KurtKurallar from './kurallar/KurtKurallar';
 import DominoKurallar from './kurallar/DominoKurallar';
 import { DortKurallar, MangalaKurallar, SayiKurallar } from './kurallar/IkiliKurallar';
+import { AgacKurallar, HediyeKurallar } from './kurallar/YilbasiKurallar';
 import { CizgiKurallar, GoKurallar, XoxKurallar } from './kurallar/TahtaKurallar';
 import { BilgiKurallar, CizbilKurallar, HaritaKurallar, IsimKurallar, TabuKurallar, YabanciKurallar, ZincirKurallar } from './kurallar/PartiKurallar';
 import { Akis, Kunye, TanitSatir, TasTanitim } from './kurallar/gorsel';
@@ -264,6 +265,8 @@ export default function MasaKurallar({ ilk = 'yedili', renkler }: { ilk?: KuralS
       {sekme === 'satranc' && <SatrancKurallar />}
       {sekme === 'dortbagla' && <DortKurallar />}
       {sekme === 'mangala' && <MangalaKurallar />}
+      {sekme === 'agac' && <AgacKurallar />}
+      {sekme === 'hediye' && <HediyeKurallar />}
       {sekme === 'sayi' && <SayiKurallar />}
       {sekme === 'tabu' && <TabuKurallar />}
       {sekme === 'cizbil' && <CizbilKurallar />}

@@ -9,6 +9,8 @@ export default defineConfig({
     // Pages SPA: bilinmeyen yollar 404.html'e düşer → aynı uygulama açılsın
     name: 'spa-404', apply: 'build', closeBundle() { try { copyFileSync('dist/index.html', 'dist/404.html'); } catch { /* yok */ } },
   }],
+  // Ajan çalışma kopyaları (.claude/worktrees) ve veri izlenmez: aksi hâlde sistemin dosya izleyici sınırı dolar
+  server: { watch: { ignored: ['**/.claude/**', '**/data/**', '**/dist/**', '**/veri/**', '**/sozluk/**'] } },
   build: {
     target: 'es2020',
     cssCodeSplit: true,

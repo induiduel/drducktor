@@ -1,0 +1,92 @@
+/* masa-kart: Açık arayüz masa katmanı (bkz. DESIGN.md, tuval) */
+
+/* ================= UNO (yalnız varsayılan "klasik" masa teması; Flip koyu yüz hariç) ================= */
+html:not([data-arayuz="klasik"]) .um-kok.um-t-klasik:not(.um-koyu) {
+  color: var(--a-yazi);
+  --um-vurgu: var(--a-vurgu);
+  --um-vurgu-yari: color-mix(in srgb, var(--a-vurgu) 35%, transparent);
+}
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-zemin { background: var(--a-zemin); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-zemin-doku { background: none; }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-zemin-oval { background: var(--a-vurgu-yumusak); border: 1px solid var(--a-cizgi); box-shadow: none; }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-halka-nabiz { border-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-hedef-cember { border-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-renk-etiket { background: var(--a-yuzey); color: var(--a-yazi); font-weight: 700; box-shadow: 0 2px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-deste.um-bos { box-shadow: inset 0 0 0 2px var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-deste-sayi,
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-sayi:not(.um-cok):not(.um-tehlike) { background: var(--a-yuzey); border-color: var(--a-cizgi-2); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-deste-yazi,
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-sayi.um-cok,
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-sirada .um-ad,
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-durum.um-bende,
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-dugme.um-basili:not(.um-dugme-uno) { background: var(--a-vurgu); color: var(--a-vurgu-ustune); border-color: var(--a-vurgu-golge); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-avatar { background: var(--a-alan); color: var(--a-yazi); border-color: var(--a-yuzey); box-shadow: 0 2px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-sirada .um-avatar { border-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-ad { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 1px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-renk-izi { background: var(--a-alan); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-renk-izi i::after { background: var(--a-yazi); }
+/* düğmeler: hap #ECF0F4, birincil Oyna mavi */
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-dugme:not(.um-dugme-uno):not(.um-basili) { background: var(--a-alan); color: var(--a-yazi); border-color: transparent; }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-dugme-oyna:not(.um-basili) { background: var(--a-vurgu); color: var(--a-vurgu-ustune); box-shadow: 0 3px 0 var(--a-vurgu-golge); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-dugme-gec:not(.um-basili) { background: var(--a-yuzey); border-color: var(--a-cizgi); box-shadow: 0 3px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-durum:not(.um-bende) { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-durum:not(.um-bende) .um-durum-uno { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-balon,
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-gorev { background: var(--a-yuzey); color: var(--a-yazi); border: 1px solid var(--a-cizgi); box-shadow: 0 4px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .um-t-klasik:not(.um-koyu) .um-cark-baslik { color: var(--a-yazi); text-shadow: none; }
+
+/* ================= PİŞTİ / BATAK / KING (ortak pm- düzeni; tek varsayılan masa teması) ================= */
+html:not([data-arayuz="klasik"]) .pm-kok {
+  background: var(--a-zemin); color: var(--a-yazi);
+  --pm-vurgu: var(--a-vurgu);
+}
+html:not([data-arayuz="klasik"]) .pm-kok::before { display: none; }
+html:not([data-arayuz="klasik"]) .pm-orta { background: var(--a-vurgu-yumusak); border-radius: var(--a-r-buyuk); padding: 8px; }
+html:not([data-arayuz="klasik"]) .pm-kok .pk-kart:not(.pk-arka) { border-color: var(--a-cizgi); box-shadow: 0 4px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .pm-kok .pk-arka { box-shadow: 0 4px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .pm-bos { background: transparent; border-color: var(--a-cizgi-2); color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .pm-koltuk.is-sira,
+html:not([data-arayuz="klasik"]) .pm-ben.is-sira { background: var(--a-vurgu-yumusak); box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .pm-koltuk.is-ortak .pm-ad { color: var(--a-camgobegi); }
+html:not([data-arayuz="klasik"]) .pm-sayac { color: var(--a-yazi-3); opacity: 1; }
+html:not([data-arayuz="klasik"]) .pm-yer.is-hazir { box-shadow: 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .pm-yer.is-hedef { background: var(--a-yuzey); box-shadow: 0 0 0 3px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .pm-rozet { background: var(--a-koyu); color: var(--a-koyu-yazi); border-color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .pm-ipucu { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .pm-ipucu:hover { background: var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .pm-balon { background: var(--a-yuzey); color: var(--a-yazi); border-color: var(--a-cizgi); box-shadow: 0 4px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .pm-pisti b { text-shadow: 0 4px 0 var(--a-vurgu-golge); }
+html:not([data-arayuz="klasik"]) .pm-pisti span { color: var(--a-yazi); text-shadow: none; }
+html:not([data-arayuz="klasik"]) .pm-sayaci { background: var(--a-yuzey); box-shadow: 0 2px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .pm-sayaci span { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .pm-sayaci .is-vale { box-shadow: inset 0 0 0 1.5px var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .pm-sayaci .is-son { background: var(--a-uyari-yumusak); }
+
+/* ---- Batak (King de bt-kok taşır) ---- */
+html:not([data-arayuz="klasik"]) .pm-kok.bt-kok { background: var(--a-zemin); }
+html:not([data-arayuz="klasik"]) .bt-bilgi > span { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 2px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .bt-koz b { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .bt-koz.is-kirmizi b,
+html:not([data-arayuz="klasik"]) .bt-renk.is-kirmizi b { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .bt-alan-ad { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 1px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .bt-panel { background: var(--a-yuzey); color: var(--a-yazi); border-color: var(--a-cizgi); box-shadow: 0 4px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .bt-dugme { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .bt-dugme:hover:not(:disabled) { background: var(--a-vurgu-yumusak); }
+html:not([data-arayuz="klasik"]) .bt-dugme.is-oneri { box-shadow: 0 0 0 3px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .bt-pas { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: inset 0 0 0 1.5px var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .bt-pas:hover:not(:disabled) { background: var(--a-alan); }
+html:not([data-arayuz="klasik"]) .bt-duyuru { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+
+/* ---- King ---- */
+html:not([data-arayuz="klasik"]) .pm-kok.bt-kok.kg-kok { background: var(--a-zemin); }
+html:not([data-arayuz="klasik"]) .kg-cizelge-dugme { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .kg-cizelge-dugme:hover { background: var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .kg-koz { background: var(--a-uyari-yumusak); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .kg-cizelge { background: var(--a-yuzey); color: var(--a-yazi); border-color: var(--a-cizgi); box-shadow: 0 4px 0 var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .kg-cizelge-bas button { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .kg-tablo th,
+html:not([data-arayuz="klasik"]) .kg-tablo td { border-bottom-color: var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .kg-tablo tfoot th { border-top-color: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .kg-tablo small { color: var(--a-yazi-3); opacity: 1; }
+html:not([data-arayuz="klasik"]) .kg-tablo .is-eksi { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .kg-tablo .is-arti { color: var(--a-ok); }

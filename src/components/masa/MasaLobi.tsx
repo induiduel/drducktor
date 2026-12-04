@@ -41,6 +41,8 @@ const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseI
 
 /** Her oyunun kısa "nasıl oynanır" adımları: lobide ve oyun sayfasındaki kurulumda gösterilir */
 export const OZET: Record<OyunTur, string[]> = {
+  agac: ['Çam dalları üçgen dizilir. Sıran gelince elindeki üç süsten birini boş bir dala as, torbadan yenisini çek.', 'Aynı renk her komşu süs +1, bir sırayı tek renkle doldurmak +2, son dalı dolduran yıldızı takar: +3.', 'Ağaç dolunca en çok puanı olan kazanır.'],
+  hediye: ['Karlı bahçe 7×7; kar yığınlarından ve başka oyuncudan geçilmez.', 'Sıran gelince en çok 2 kare yürü ya da yerinde kal. Durduğun karedeki hediye senin (1–3 puan).', 'Hediyeler bitince ya da 20 tur sonunda en çok puanı olan kazanır.'],
   minik: ['6–8 yaş için BİLSEM tarzı resimli zekâ soruları: 5 beceri alanında 18 soru türü.', 'Herkes aynı anda bir resme dokunur; doğru cevap 10 puan, hızlı olana 5 puana kadar ek. Yanlışta ceza yok.', 'Kip, soru türleri ve zorluk seçilir.'],
   emoji: ['Ekranda bir emoji dizisi çıkar: film/dizi, şarkı, atasözü ya da deyim. Herkes aynı anda yazarak tahmin eder.', 'Yazım esnektir: büyük/küçük harf, noktalama ve tek harf hatası sorun değil. Süre ilerledikçe harfler açılır.', 'Erken bilen çok puan alır; ilk bilen +30. Bilmeceler bitince en çok puanı alan kazanır.'],
   yakin: ['Herkes aynı sayısal soruyu (Galata Kulesi kaç metre?) gizlice tahmin eder.', 'Süre bitince tahminler açılır ve sayı doğrusunda yakınlığa göre dizilir.', 'En yakın 100, sonrakiler 60 · 35 · 20 · 10; tam isabet +50, %10 içinde kalan +15. Son soru çift puan.'],

@@ -2,6 +2,16 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/temel.css';
+import './styles/arayuz/jetonlar.css';
+import './styles/arayuz/bilesen.css';
+import './styles/arayuz/gecis.css';
+import './styles/arayuz/masa.css';
+import './styles/arayuz/masa-kart.css';
+import './styles/arayuz/masa-tahta.css';
+import './styles/arayuz/masa-parti.css';
+import { arayuzUygula, kayitliArayuz } from './temalar/arayuz';
+
+arayuzUygula(kayitliArayuz());
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
 

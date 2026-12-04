@@ -9,7 +9,7 @@ import { masa } from '../services/masa/istemci';
 import { tercihOku, tercihYaz } from '../components/masa/ortak';
 
 export interface Bildirim { id: number; tur: string; baslik: string; mesaj: string; baglanti?: string; zaman: number }
-interface Nabiz { bildirimler: Bildirim[]; istek: number; cevrimiciArkadas: number }
+interface Nabiz { bildirimler: Bildirim[]; istek: number; cevrimiciArkadas: number; sohbetOkunmamis?: number }
 
 let nabiz: Nabiz = { bildirimler: [], istek: 0, cevrimiciArkadas: 0 };
 const aboneler = new Set<() => void>();

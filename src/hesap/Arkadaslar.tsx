@@ -4,6 +4,7 @@ import { Check, Copy, Share2, UserMinus, UserPlus, X } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
 import { nabizAt } from './depo';
 import { zamanYaz } from './UstCubuk';
+import { adr, bagTikla } from '../vitrin/yol';
 
 interface Kisi { kimlik: string; ad: string; renk: string; cevrimici: boolean; sonGorulme: number }
 interface Liste { arkadaslar: Kisi[]; gelen: Kisi[]; giden: Kisi[]; kodum?: string }
@@ -56,7 +57,7 @@ export default function Arkadaslar() {
 
   return (
     <div className="hs">
-      <header className="hs-bas"><h1>Arkadaşlar</h1><p>Arkadaş ekle, kim çevrimiçi gör, masana çağır.</p></header>
+      <header className="hs-bas"><h1>Arkadaşlar</h1><p>Arkadaş ekle, kim çevrimiçi gör, masana çağır. <a href={adr('/arkadaslar/ekle')} onClick={bagTikla}>Kullanıcı adıyla ara, QR ve öneriler →</a></p></header>
       <div className="hs-izgara">
         <section className="vt-kutu hs-kodum">
           <small>Arkadaş kodun</small>

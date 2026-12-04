@@ -12,12 +12,15 @@ export const KATEGORILER: Kategori[] = [
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bilgi yarışmaları ve düellolar.', turler: ['harita', 'bilgi', 'kelimezinciri', 'sayi', 'kelimeavi'] },
   { id: 'tahta', ad: 'Tahta oyunları', alt: 'İki kişilik; arkadaşınla ya da bota karşı.', turler: ['tavla', 'go', 'cizgi', 'xox', 'dortbagla', 'mangala', 'dama', 'satranc'] },
   { id: 'minik', ad: 'Çocuk (6–8 yaş)', alt: 'BİLSEM tarzı resimli zekâ soruları.', turler: ['minik'] },
+  { id: 'yilbasi', ad: 'Yılbaşı ve Noel', alt: 'Fındık ile Leblebi’yle mevsimlik oyunlar.', turler: ['agac', 'hediye'] },
   { id: 'birlikte', ad: 'Birlikte', alt: 'Herkes aynı takımda: birlikte kazanır, birlikte kaybedersiniz.', turler: ['sessizsira', 'frekans', 'hikaye', 'kilitli'] },
 ];
 export const OYUN_SIRA: OyunTur[] = KATEGORILER.flatMap((k) => k.turler);
 export const kategoriAdi = (tur: OyunTur) => KATEGORILER.find((k) => k.turler.includes(tur))?.ad || 'Oyun';
 
 export const OYUN_CUMLE: Record<OyunTur, string> = {
+  agac: 'Çama sırayla süs as: aynı renkleri yan yana getir, sırayı tek renkle doldur, son dalı takıp yıldızı kap. 2–4 kişi.',
+  hediye: 'Karlı bahçede iki adım yürü, hediyeleri rakibinden önce topla. Fındık ile Leblebi’nin yılbaşı kovalamacası. 2–4 kişi.',
   minik: '6–8 yaş için BİLSEM tarzı resimli zekâ soruları: 18 soru türü, deneme sınavları ve beceri raporu. Tek başına, botlarla ya da arkadaşlarla.',
   yedili: 'Yedi taşla başla, per aç, masadaki perlere işle; elini ilk bitiren kazanır.',
   takim: 'Yedili’nin eşli hâli: karşındaki ortağınla aynı perlere işle, birlikte bitir.',

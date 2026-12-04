@@ -1,0 +1,361 @@
+/* masa-parti: Açık arayüzde Parti, Yarışma ve Birlikte masaları (tuval: MasaParti, MasaYarisma, MasaBirlikte).
+   Yalnız varsayılan masa teması (Tabu'da kişisel tema "klasik"); seçilmiş temalar olduğu gibi kalır.
+   Koyu zemin için yazılmış açık yazılar koyu jetonlara çevrilir; oyuncu değerleri kendi zemininde, çizgi rengiyle karışmaz. */
+
+/* ===================== Zeminler ===================== */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="yabanci"], [data-tur="isimsehir"], [data-tur="emoji"], [data-tur="zincir"]) .mk-sahne,
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="tabu"] .mk-sahne:has(.tb[data-tema="klasik"]) { background: var(--a-mor-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"], [data-tur="kelimezinciri"], [data-tur="yakin"], [data-tur="sayi"]) .mk-sahne { background: var(--a-zemin); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) .mk-sahne { background: var(--a-ok-yumusak); }
+
+/* ===================== PARTİ ===================== */
+/* ---- Tabu ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] { --tb-a: var(--a-uyari); --tb-b: var(--a-vurgu); --tb-c: var(--a-ok); --tb-mor: var(--a-mor); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim { background: var(--a-yuzey); border-radius: 16px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-A { box-shadow: inset 0 4px 0 var(--tb-a); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-B { box-shadow: inset 0 4px 0 var(--tb-b); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-C { box-shadow: inset 0 4px 0 var(--tb-c); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-sirada.is-A { background: var(--a-uyari-yumusak); box-shadow: inset 0 4px 0 var(--tb-a), inset 0 0 0 2px var(--tb-a); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-sirada.is-B { background: var(--a-vurgu-yumusak); box-shadow: inset 0 4px 0 var(--tb-b), inset 0 0 0 2px var(--tb-b); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-sirada.is-C { background: var(--a-ok-yumusak); box-shadow: inset 0 4px 0 var(--tb-c), inset 0 0 0 2px var(--tb-c); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim-bas { opacity: 1; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-A .tb-takim-bas { color: var(--tb-a); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-B .tb-takim-bas { color: var(--tb-b); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim.is-C .tb-takim-bas { color: var(--tb-c); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-takim-bas i { color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-uyeler { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-uyeler .is-anlatici { color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-orta small { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-vs { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-sayac { border-radius: 50%; background: var(--a-yuzey); color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-sayac-iz { stroke: var(--a-mor-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-sayac-dolu { stroke: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-sayac.is-az .tb-sayac-dolu { stroke: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-sayac.is-az b { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart { border-radius: 28px; background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 6px 0 color-mix(in srgb, var(--a-mor) 22%, var(--a-mor-yumusak)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart-bas { padding: 22px 16px 8px; background: none; color: var(--a-yazi); letter-spacing: -0.02em; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart ul { gap: 6px; padding: 8px 16px 18px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart li { padding: 8px; border: 0; border-radius: 12px; background: var(--a-hata-yumusak); color: var(--a-hata); font-weight: 800; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart.is-kapali { background: var(--a-mor); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart.is-kapali span { text-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart.is-altin { box-shadow: 0 0 0 3px var(--a-isik), 0 6px 0 color-mix(in srgb, var(--a-mor) 22%, var(--a-mor-yumusak)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-kart.is-altin.is-kapali span { color: var(--a-isaret); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-altin-serit { background: var(--a-uyari-yumusak); color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-isik { color: var(--a-yuzey); box-shadow: 0 6px 0 color-mix(in srgb, var(--a-yazi) 18%, transparent); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-isik.is-dogru { background: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-isik.is-tabu { background: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-isik.is-pas { background: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-akis { background: var(--a-yuzey); border-radius: 16px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-ipucu { background: var(--a-mor-yumusak); color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-tahminler span { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-tahminler span.is-dogru { background: var(--a-ok-yumusak); color: var(--a-ok); box-shadow: inset 0 0 0 2px var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-hazir p { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-rozet { color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-tabu-dugme { border-radius: 16px; background: var(--a-hata); color: var(--a-yuzey); box-shadow: 0 4px 0 color-mix(in srgb, var(--a-hata) 70%, var(--a-yazi)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-tabu-dugme:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in srgb, var(--a-hata) 70%, var(--a-yazi)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-not { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-gecmis li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-gecmis li.is-dogru { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .tb[data-tema="klasik"] .tb-gecmis li.is-tabu { background: var(--a-hata-yumusak); color: var(--a-hata); }
+
+/* ---- Çiz Bil + Kulaktan Kulağa Çiz (araç çubuğu ortak) ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .zc { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-kelime { background: var(--a-yuzey); border-radius: 16px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-kelime small, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-onceki { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-acik { color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-sure { background: var(--a-yuzey); box-shadow: inset 0 0 0 4px var(--a-mor); color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-sure.is-az { box-shadow: inset 0 0 0 4px var(--a-hata); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-oyuncular li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-oyuncular .is-cizer { background: var(--a-mor); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-oyuncular .is-bildi { box-shadow: inset 0 0 0 2px var(--a-ok); }
+/* çizim alanı beyaz kalır; kenarı ince çizgi, tuvaldeki yumuşak alt gölge */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb-tuval, .zc-goster) { background: var(--a-yuzey); box-shadow: inset 0 0 0 1px var(--a-cizgi), 0 6px 0 color-mix(in srgb, var(--a-mor) 22%, var(--a-mor-yumusak)); border-radius: 20px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-araclar { background: var(--a-yuzey); border-radius: 16px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-renk { border-color: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-renk.is-on { outline-color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-kalinlik button { background: var(--a-alan); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-kalinlik button.is-on { background: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-kalinlik i { background: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-kalinlik button.is-on i { background: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-arac { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc) .cb-arac:hover { background: var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.cb, .zc, .yb, .is, .bd, .hh, .kz, .yo) :focus-visible { outline-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-sec { background: color-mix(in srgb, var(--a-yuzey) 94%, transparent); color: var(--a-yazi); border-radius: 20px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-duyuru { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-yakin { background: var(--a-uyari-yumusak); color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-akis { background: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-akis span { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-akis span.is-ben { background: var(--a-mor-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .cb-akis span.is-bildi { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) :is(.zc-bekle, .zc-zincir) { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .zc-oge b { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .zc-oge.is-kelime b { background: var(--a-mor-yumusak); color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .zc-oge small { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .zc-begen { border-color: var(--a-hata); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="cizbil"], [data-tur="zincir"]) .zc-begen.is-on { background: var(--a-hata); color: var(--a-yuzey); }
+
+/* ---- Yabancı (Casus) ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-paket { background: var(--a-yuzey); color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-sn.is-az { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-rol { border-radius: 28px; background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 6px 0 color-mix(in srgb, var(--a-mor) 22%, var(--a-mor-yumusak)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-rol.is-yabanci { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-kelime small, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-kelime em { color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-rol.is-yabanci .yb-kelime :is(small, em) { color: var(--a-koyu-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-adaylar { background: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-adaylar li > span { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-adaylar .is-dogru { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-adaylar .is-yanlis { background: var(--a-hata-yumusak); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-ipuclari li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-ipuclari li.is-bekle { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-ipuclari li.is-yabanci { box-shadow: inset 0 0 0 2px var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-oy { border-radius: 20px; background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-aday { border-color: var(--a-cizgi); background: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-aday small { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-aday.is-on { border-color: var(--a-mor); background: var(--a-mor-yumusak); box-shadow: inset 0 0 0 1px var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] :is(.yb-not, .yb-erken small) { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-sonuc { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-sonuc.is-yabanci { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .yb-sonuc ul { opacity: 1; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yabanci"] .mk-cip.is-erken { border-color: var(--a-uyari); color: var(--a-uyari); }
+
+/* ---- İsim Şehir ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-harf { background: var(--a-mor); color: var(--a-yuzey); box-shadow: 0 4px 0 color-mix(in srgb, var(--a-mor) 70%, var(--a-yazi)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-bilgi small { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-sn.is-az { color: var(--a-hata); }
+/* defter çizgileri kalkar: yazılan değer çizgi üstünde durmasın */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-form { border-radius: 28px; background: var(--a-yuzey); background-image: none; color: var(--a-yazi); box-shadow: 0 6px 0 color-mix(in srgb, var(--a-mor) 22%, var(--a-mor-yumusak)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kutu > span { color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kutu.is-uyari .mk-giris { border-color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kutu small { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] p.is-dolu, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-not { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-not { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat { border-radius: 20px; background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat h3 { color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat h3 small, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kim { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kim { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat li { background: var(--a-alan); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat li.is-gecerli { background: var(--a-ok-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat li.is-gecersiz .is-metin { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat em { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat li.is-gecerli em { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-kat em.is-sayi { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-itiraz { border-color: var(--a-hata); background: var(--a-yuzey); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-itiraz.is-on { border-color: var(--a-hata); background: var(--a-hata); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-puan.p20 { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-puan.p10 { color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-puan.p5 { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-puan.p0 { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-toplam li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-toplam li.is-ben { box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-toplam i { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-toplam small { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-bitti-sonuc.is-iyi { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="isimsehir"] .is-bitti-sonuc.is-kotu { background: var(--a-hata-yumusak); color: var(--a-hata); }
+
+/* ---- Ortak .yo parçaları: Emoji Bilmece (parti) + Tahmin Yarışı (yarışma) ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo { --yo-ton: var(--a-mor); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yo { --yo-ton: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-no.is-final { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-etiket { background: var(--a-yuzey); color: var(--a-yazi-2); }
+/* süre çubuğu: yazı dolgunun üstünde okunur kalsın diye dolgu orta ton */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-sure { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-sure i { background: color-mix(in srgb, var(--yo-ton) 30%, var(--a-yuzey)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-sure.is-az i { background: color-mix(in srgb, var(--a-hata) 30%, var(--a-yuzey)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-kart { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="emoji"] .yo-kart { border-radius: 28px; box-shadow: 0 6px 0 color-mix(in srgb, var(--a-mor) 22%, var(--a-mor-yumusak)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-durum { color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-durum.is-iyi { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-not { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-not.is-yakin { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-not.is-iyi, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-arti { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-tablo li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-tablo li > i, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-ek { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-tablo li.is-ben { box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-tablo li.is-vurgu { background: var(--a-ok-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="emoji"], [data-tur="yakin"]) .yo-tablo .yo-arti { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="emoji"] .em-harf { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="emoji"] .em-harf.is-gizli { background: transparent; border-bottom-color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="emoji"] .em-kalip.is-acik .em-harf { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="emoji"] .em-tahminler li { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="emoji"] .em-tahminler li span { opacity: 1; color: var(--a-yazi-3); }
+
+/* ===================== YARIŞMA ===================== */
+/* ---- Tahmin Yarışı (en yakın): koyu soru kartı ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yo-kart { padding: 0; background: none; box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yo-soru { padding: 20px; border-radius: 26px; background: var(--a-koyu); color: var(--a-koyu-yazi); font-size: 22px; line-height: 28px; font-weight: 800; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-birim { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-eksen { background: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-igne, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-igne::after { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-nokta { border-color: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 0 0 1px var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-sira li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-sira li:first-child { background: var(--a-ok-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-sira li > i { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="yakin"] .yk-sira li small { color: var(--a-yazi-3); }
+
+/* ---- Bilgi Yarışması (+ Harita'daki soru paneli) ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd, .hh) { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-kat { background: var(--a-yuzey); color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-sn, .hh-sn) { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-sn, .hh-sn).is-az { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-cubuk { height: 8px; border-radius: 999px; background: var(--a-alan); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-cubuk i { border-radius: 999px; background: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-cubuk i.is-az { background: var(--a-hata); }
+/* soru kartı koyu, şıklar zeminde ayrı beyaz düğmeler */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-soru, .hh-soru) { padding: 0; background: none; color: var(--a-yazi); box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-soru, .hh-soru) > h2 { margin: 0; padding: 20px; border-radius: 26px; background: var(--a-koyu); color: var(--a-koyu-yazi); font-size: 22px; line-height: 28px; font-weight: 800; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-kat { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik { min-height: 72px; border-color: transparent; border-radius: 18px; background: var(--a-yuzey); color: var(--a-yazi); font-size: 17px; font-weight: 800; box-shadow: 0 4px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik:hover:not(:disabled) { border-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-harf { background: var(--a-alan); color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik.is-secili { border-color: var(--a-vurgu); background: var(--a-vurgu-yumusak); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik.is-secili .bd-harf { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik.is-dogru { border-color: var(--a-ok); background: var(--a-ok-yumusak); color: var(--a-ok); box-shadow: inset 0 0 0 1px var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik.is-dogru .bd-harf { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik.is-yanlis { border-color: var(--a-hata); background: var(--a-hata-yumusak); color: var(--a-hata); box-shadow: inset 0 0 0 1px var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sik.is-yanlis .bd-harf { background: var(--a-hata); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-durum, .bd-birim, .bd-sayi-sonuc small) { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sayi-sonuc li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-sayi-sonuc li:first-child { background: var(--a-ok-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-sayi-sonuc em, .bd-tablo em, .bd-tablo li > svg) { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-tablo { padding: 6px 14px; border-radius: 20px; background: var(--a-yuzey); gap: 0; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-tablo li { padding: 8px 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--a-cizgi-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-tablo li:last-child { box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-tablo li.is-ben { margin: 0 -8px; padding: 8px; border-radius: 12px; background: var(--a-vurgu-yumusak); box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="bilgi"] .bd-tablo li > i { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-no.is-final { background: var(--a-uyari-yumusak); color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-joker { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-joker:hover, .bd-joker:focus-visible) { background: var(--a-vurgu-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) :is(.bd-joker.is-cift, .bd-cift-not) { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-seri { background: var(--a-uyari-yumusak); color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="bilgi"], [data-tur="harita"]) .bd-cift { background: var(--a-uyari); color: var(--a-yuzey); }
+
+/* ---- Harita Savaşı: harita çizimi (deniz, iller) olduğu gibi; çevresindeki paneller açık ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-evre { background: var(--a-vurgu-yumusak); color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-yukleniyor { opacity: 1; color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-ipucu { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] :is(.hh-bolgeler li, .hh-oyuncular li, .hh-duello, .hh-sonuc-satir) { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-bolgeler li.is-tam { background: var(--a-uyari-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-bolgeler li i { border-color: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] :is(.hh-bolgeler li small, .hh-oyuncular li small, .hh-oyuncular li .hh-il-sayi, .hh-duello small) { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] :is(.hh-ipucu-satir, .hh-kuyruk) { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-oyuncular li.is-ben { box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-oyuncular li.is-sira { background: var(--a-uyari-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-duello b { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="harita"] .hh-soru.is-sonuc p { color: var(--a-yazi-2); }
+
+/* ---- Kelime Zinciri ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-oyuncular li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-oyuncular li.is-sira { background: var(--a-vurgu-yumusak); box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-oyuncular small { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-can { color: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-can .is-dolu { color: var(--a-hata); fill: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-sahne { border-radius: 26px; background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 4px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-sahne.is-ben { box-shadow: 0 0 0 3px var(--a-vurgu), 0 4px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-harf { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-harf.is-serbest { background: var(--a-mor); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-sure { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-sure i { background: color-mix(in srgb, var(--a-vurgu) 30%, var(--a-yuzey)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-sure.is-az i { background: color-mix(in srgb, var(--a-hata) 30%, var(--a-yuzey)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-konu { background: var(--a-vurgu-yumusak); color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-oylama { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-oylama small { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-oy-dugmeler .is-on { box-shadow: 0 0 0 3px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-zincir { background: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-zincir li { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] :is(.kz-z-ad, .kz-zincir li small, .kz-bos) { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-ilk { color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-son { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-zincir li.is-ret { background: var(--a-hata-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-zincir li.is-ret b { opacity: 1; color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-zincir li.is-oylu { box-shadow: inset 0 0 0 1px var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-yaz .mk-giris.is-hatali { box-shadow: 0 0 0 2px var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kelimezinciri"] .kz-not { opacity: 1; color: var(--a-yazi-2); }
+
+/* ---- Sayı Avı ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .tm-kok.ik-sy { background: var(--a-zemin); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-liste { background: var(--a-yuzey); border-color: var(--a-cizgi); border-radius: 20px; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-liste h3 { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-liste li:nth-child(odd) { background: var(--a-zemin); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-liste li small { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-liste li.is-buldu { background: var(--a-ok-yumusak); color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-liste li.is-bos { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-ipucu .is-arti { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-ipucu .is-eksi { background: var(--a-hata); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-ipucu .is-sifir { background: var(--a-alan); color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-gizli { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-acik { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-giris span { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: inset 0 0 0 2px var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-tus button { border-color: transparent; background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 3px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-tus button.is-elendi { background: var(--a-alan); color: var(--a-yazi-3); box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sayi"] .ik-sy-tus button.is-var { border-color: var(--a-ok); background: var(--a-ok-yumusak); color: var(--a-ok); }
+
+/* ===================== BİRLİKTE ===================== */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss, .fq, .hk, .ko) { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss, .fq, .hk, .ko) .mk-dugme.is-ana { background: var(--a-ok); color: var(--a-yuzey); box-shadow: 0 4px 0 color-mix(in srgb, var(--a-ok) 70%, var(--a-yazi)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss, .fq, .hk, .ko) .mk-dugme.is-ana:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in srgb, var(--a-ok) 70%, var(--a-yazi)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss, .fq, .hk, .ko) :focus-visible { outline-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.fq-sn, .hk-sn).is-az { color: var(--a-hata); }
+/* büyük beyaz kart, yumuşak yeşil alt gölge */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss-masa, .fq-kadran, .hk-hikaye, .ko-parcalar) { border-radius: 28px; background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 6px 0 color-mix(in srgb, var(--a-ok) 22%, var(--a-ok-yumusak)); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss-sonuc, .fq-sonuc, .hk-sonuc, .ko-sonuc) { background: var(--a-hata-yumusak); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="sessizsira"], [data-tur="frekans"], [data-tur="hikaye"], [data-tur="kilitli"]) :is(.ss-sonuc, .fq-sonuc, .hk-sonuc, .ko-sonuc).is-kazan { background: var(--a-yuzey); color: var(--a-ok); box-shadow: inset 0 0 0 2px var(--a-ok); }
+
+/* ---- Sessiz Sıra ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-can { color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-yildiz { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-masa small { opacity: 1; color: var(--a-ok); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-masa > b.is-bos { opacity: 1; color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-dizi li { background: var(--a-alan); color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-bilgi { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-bilgi.is-hata { background: var(--a-hata-yumusak); color: var(--a-hata); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-oyuncular li { background: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-oyuncular li.is-ben { box-shadow: inset 0 0 0 2px var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-oyuncular i { background: var(--a-cizgi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-kart { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 3px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-kart.is-ilk { background: var(--a-ok-yumusak); color: var(--a-ok); box-shadow: inset 0 0 0 2px var(--a-ok), 0 3px 0 var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="sessizsira"] .ss-atilan { opacity: 1; color: var(--a-yazi-3); }
+
+/* ---- Frekans (Ortak Akıl): kadran açık; kişi ibreleri bantlardan ayrı renkte ve üstte ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-ipucu { color: var(--a-mor); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-serit { background: linear-gradient(90deg, var(--a-vurgu-yumusak), var(--a-yuzey) 50%, var(--a-uyari-yumusak)); box-shadow: inset 0 0 0 1px var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-bant.is-2 { background: color-mix(in srgb, var(--a-ok) 18%, transparent); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-bant.is-3 { background: color-mix(in srgb, var(--a-ok) 34%, transparent); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-bant.is-4 { background: color-mix(in srgb, var(--a-ok) 55%, transparent); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-hedef { background: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-ibre { z-index: 1; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-ibre.is-kisi { background: var(--a-yazi-2); opacity: 1; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-ibre.is-ort, html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-ibre.is-ben { z-index: 2; background: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-ibre.is-ort { box-shadow: 0 0 0 2px var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-range { accent-color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-not { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="frekans"] .fq-gecmis { background: var(--a-yuzey); }
+
+/* ---- Hikâye ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-kelimeler small { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-kelimeler span { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: inset 0 0 0 1px var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-kelimeler span.is-tamam { background: var(--a-ok); color: var(--a-yuzey); box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] :is(.hk-cumle > b, .hk-bekle) { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-cumle.is-eniyi { background: var(--a-uyari-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-cumle.is-oyum { box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-yerlesen { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-oy { color: var(--a-uyari); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="hikaye"] .hk-not { opacity: 1; color: var(--a-yazi-2); }
+
+/* ---- Kilitli Oda (Kaçış) ---- */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-saat { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-saat.is-az { background: var(--a-hata); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-giris { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-kilitler li { background: var(--a-yuzey); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-kilitler li.is-simdi { box-shadow: inset 0 0 0 2px var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-kilitler li.is-acik { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] :is(.ko-parcalar h3 small, .ko-not) { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-parca { background: var(--a-alan); box-shadow: none; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-parca b { background: var(--a-ok); color: var(--a-yuzey); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-ipucu { background: var(--a-uyari-yumusak); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-denemeler { opacity: 1; color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema]))[data-tur="kilitli"] .ko-denemeler li.is-dogru { color: var(--a-ok); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])):is([data-tur="yabanci"], [data-tur="isimsehir"], [data-tur="bilgi"], [data-tur="harita"], [data-tur="kelimezinciri"], [data-tur="emoji"], [data-tur="yakin"]) :is(.yb, .is, .bd, .hh, .kz, .yo) :focus-visible { outline-color: var(--a-vurgu); }

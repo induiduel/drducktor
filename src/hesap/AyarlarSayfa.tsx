@@ -8,6 +8,10 @@ import { oturumUygula, type Profil } from '../services/auth';
 import { masa } from '../services/masa/istemci';
 import { tercihYaz, useTercih } from '../components/masa/ortak';
 import { ayarKaydet, profilGuncelle, useProfil } from './depo';
+import { ARAYUZLER, useArayuz } from '../temalar/arayuz';
+import { useMevsim } from '../temalar/mevsim';
+import { adr, bagTikla } from '../vitrin/yol';
+import { AileBaglantilari } from '../ebeveyn/AileBaglantilari';
 
 const RENKLER = ['#e8b04a', '#e4572e', '#d62839', '#ff8fab', '#9b5de5', '#5cc8f2', '#2a9d8f', '#7fb069', '#f4a261', '#8a5a34'];
 
@@ -16,8 +20,10 @@ export default function AyarlarSayfa() {
   if (!profil) return <div className="hs"><p className="vt-bos">Hesap yükleniyor…</p></div>;
   return (
     <div className="hs">
-      <header className="hs-bas"><h1>Ayarlar</h1><p>Hesabına kaydedilir; başka cihazda da aynı ayarlarla oynarsın.</p></header>
+      <header className="hs-bas"><h1>Ayarlar</h1><p>Hesabına kaydedilir; başka cihazda da aynı ayarlarla oynarsın. <a href={adr('/profil')} onClick={bagTikla}>Kullanıcı adı, gizlilik ve profil →</a></p></header>
       <ProfilAyar profil={profil} />
+      <GorunumAyar />
+      <AileBaglantilari />
       <section className="vt-bolum"><h2 className="vt-baslik">Oyun</h2><div className="vt-panel"><CihazAyarlari /></div></section>
       <section className="vt-bolum">
         <h2 className="vt-baslik">Gizlilik</h2>
@@ -165,5 +171,33 @@ function HesapTasi({ profil }: { profil: Profil }) {
         </form>
       </div>
     </section>
+  );
+}
+
+/** Arayüz teması: Açık (varsayılan) ya da Klasik yeşil. Bu cihazda saklanır. DESIGN.md §1 */
+function GorunumAyar() {
+  const [arayuz, setArayuz] = useArayuz();
+  return (
+    <section className="vt-bolum">
+      <h2 className="vt-baslik">Görünüm</h2>
+      <div className="a-segment" role="tablist" aria-label="Arayüz teması">
+        {ARAYUZLER.map((t) => <button key={t.id} type="button" role="tab" aria-selected={arayuz === t.id} onClick={() => setArayuz(t.id)}>{t.ad}</button>)}
+      </div>
+      <MevsimAyar />
+    </section>
+  );
+}
+
+/** Yılbaşı süsü (1 Aralık – 6 Ocak): ışık dizisi, kısa kar, günlük karşılama. Bu cihazda saklanır. */
+function MevsimAyar() {
+  const [m, yaz, donem] = useMevsim();
+  return (
+    <div className="vt-panel hs-mevsim">
+      <Anahtar ad="Yılbaşı süsü" alt={donem ? 'Işık dizisi ve mevsim renkleri; 6 Ocak’ta kendiliğinden kalkar' : '1 Aralık – 6 Ocak arası görünür'} acik={m.acik} degis={() => yaz({ acik: !m.acik })} />
+      {m.acik && <>
+        <Anahtar ad="Kar yağışı" alt="Açılışta birkaç saniye; hareketi azalt ayarında hiç yağmaz" acik={m.kar} degis={() => yaz({ kar: !m.kar })} />
+        <Anahtar ad="Günlük karşılama" alt="Günde bir kez kısa bir not" acik={m.selam} degis={() => yaz({ selam: !m.selam })} />
+      </>}
+    </div>
   );
 }

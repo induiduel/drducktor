@@ -3,7 +3,7 @@ import type { OdaAyar, OyunTur } from '../../services/masa/tipler';
 import { BotGucu, Dilim } from './Dilim';
 import MinikAyar from '../minik/MinikAyar';
 
-export const YENI_OYUN: OyunTur[] = ['emoji', 'yakin', 'blof', 'kelimeavi', 'minik'];
+export const YENI_OYUN: OyunTur[] = ['emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye'];
 
 type Degistir = (a: Partial<OdaAyar>) => void;
 
@@ -15,6 +15,7 @@ export default function YeniOyunAyar({ tur, ayar, degistir, kilitli }: { tur: Oy
         <Dilim ad="Soru sayısı" secenek={[[10, '10'], [15, '15'], [20, '20']]} deger={ayar.yakinSoru || 10} sec={(v) => degistir({ yakinSoru: v })} kilitli={kilitli} not="Son soru çift puandır." />
         <Dilim ad="Süre" secenek={[[15, '15 sn'], [20, '20 sn'], [30, '30 sn']]} deger={ayar.yakinSure || 20} sec={(v) => degistir({ yakinSure: v })} kilitli={kilitli} />
       </>}
+      {tur === 'agac' && <Dilim ad="Ağaç boyu" secenek={[[4, '10 dal'], [5, '15 dal']]} deger={ayar.agacBoy === 4 ? 4 : 5} sec={(v) => degistir({ agacBoy: v as 4 | 5 })} kilitli={kilitli} not="Kısa ağaç hızlı biter." />}
       {tur === 'minik' && <MinikAyar ayar={ayar} degistir={degistir} kilitli={kilitli} />}
       {tur === 'kelimeavi' && <>
         <Dilim ad="Izgara" secenek={[[4, '4×4'], [5, '5×5']]} deger={ayar.avBoyut === 5 ? 5 : 4} sec={(v) => degistir({ avBoyut: v })} kilitli={kilitli} />

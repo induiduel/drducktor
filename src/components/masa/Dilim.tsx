@@ -53,11 +53,13 @@ const BOT_GUC: Partial<Record<OyunTur, GucNot>> = {
   yakin: { kolay: 'tahmini doğrudan epey uzak.', orta: 'tahmini doğruya yakın sayılır.', zor: 'tahmini çoğu zaman çok yakın.' },
   blof: { kolay: 'az blöf yapar, rastgele itiraz eder.', orta: 'ara sıra blöf yapar, kart sayar.', zor: 'sık blöf yapar, kart sayarak isabetli itiraz eder.' },
   kelimeavi: { kolay: 'birkaç kısa kelime bulur.', orta: 'orta sayıda kelime bulur.', zor: 'çok ve uzun kelime bulur.' },
+  agac: { kolay: 'süsleri çoğu zaman rastgele asar.', orta: 'en çok puan getiren dalı seçer.', zor: 'rakibe kolay sıra ve yıldız bırakmaz.' },
+  hediye: { kolay: 'sık rastgele yürür.', orta: 'en değerli yakın hediyeye gider.', zor: 'rakibin daha yakın olduğu hediyeyi bırakır.' },
   minik: { kolay: 'çocuk gibi sık yanılır.', orta: 'çoğu soruyu bilir.', zor: 'neredeyse hep bilir.' },
 };
 export const botGucNot = (tur: OyunTur, z: BotZorluk) => (BOT_GUC[tur] || GENEL)[z];
 /** Bot gücü motorda gerçekten kullanılan oyunlar */
-export const BOT_GUCLU: readonly OyunTur[] = ['xox', 'satranc', 'dama', 'go', 'dortbagla', 'mangala', 'sayi', 'tavla', 'batak', 'king', 'pisti', 'gozkarari', 'kelimezinciri', 'bilgi', 'harita', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik'];
+export const BOT_GUCLU: readonly OyunTur[] = ['xox', 'satranc', 'dama', 'go', 'dortbagla', 'mangala', 'sayi', 'tavla', 'batak', 'king', 'pisti', 'gozkarari', 'kelimezinciri', 'bilgi', 'harita', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye'];
 
 export function BotGucu({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar: Partial<OdaAyar>; degistir: (a: Partial<OdaAyar>) => void; kilitli?: boolean }) {
   const ad = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' } as const;

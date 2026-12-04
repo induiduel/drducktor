@@ -1,0 +1,82 @@
+/*
+ * Geçiş katmanı: eski paylaşılan sınıflar (vt-*, hs-*, su-*) yeni tasarım diline giydirilir.
+ * Ayarlar, Arkadaşlar, Geçmiş, oyun sayfası ve bildirim paneli böylece iki temada da tuvale uyar.
+ * Kural: buraya yalnız --a-* jetonları yazılır. Bir sayfa kendi bileşenlerine taşındıkça ilgili satırlar silinir.
+ */
+.a-kabuk .vt, .a-kabuk .hs { font-family: var(--a-font); color: var(--a-yazi); }
+.a-kabuk .hs { max-width: 880px; gap: 20px; }
+.a-kabuk .hs-bas { padding-right: 56px; }
+.a-kabuk .hs-bas h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.a-kabuk .hs-bas p, .a-kabuk .vt-bos, .a-kabuk .hs-not { color: var(--a-yazi-2); }
+
+.a-kabuk .vt-baslik { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--a-yazi-3); }
+.a-kabuk .vt-baslik svg { width: 16px; height: 16px; }
+.a-kabuk .vt-bolum { gap: 10px; }
+.a-kabuk .vt-ust-yazi { color: var(--a-vurgu); letter-spacing: .06em; }
+
+/* Kutular → düz beyaz kart */
+.a-kabuk .vt-kutu, .a-kabuk .vt-panel, .a-kabuk .vt-yakinda { background: var(--a-yuzey); color: var(--a-yazi); border: 0; border-radius: var(--a-r-kart); padding: 16px; box-shadow: none; }
+.a-kabuk .vt-panel-baslik { color: var(--a-yazi-3); opacity: 1; letter-spacing: .06em; font-size: 12px; }
+
+/* Düğmeler → basılabilir */
+.a-kabuk .vt-dugme { min-height: 48px; border: 0; border-radius: var(--a-r); background: var(--a-alan); color: var(--a-yazi); font: 800 15px/1 var(--a-font); text-decoration: none; box-shadow: none; }
+.a-kabuk .vt-dugme:hover:not(:disabled) { background: color-mix(in srgb, var(--a-alan) 80%, var(--a-yazi)); border: 0; }
+.a-kabuk .vt-dugme.is-ana { background: var(--a-vurgu); color: var(--a-vurgu-ustune); box-shadow: 0 4px 0 var(--a-vurgu-golge); }
+.a-kabuk .vt-dugme.is-ana:hover:not(:disabled) { background: var(--a-vurgu); filter: brightness(1.06); }
+.a-kabuk .vt-dugme.is-ana:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--a-vurgu-golge); }
+.a-kabuk .vt-dugme.is-ince { min-height: 44px; font-size: 14px; border-radius: var(--a-r-kucuk); }
+.a-kabuk .vt-dugme.is-ana.is-ince { box-shadow: 0 3px 0 var(--a-vurgu-golge); }
+.a-kabuk .hs-sil { background: var(--a-hata-yumusak); color: var(--a-hata); }
+.a-kabuk .vt-ikon { width: 44px; height: 44px; color: var(--a-yazi-2); }
+.a-kabuk .vt-ikon:hover { background: var(--a-alan); color: var(--a-yazi); }
+
+/* Girişler */
+.a-kabuk .vt-giris { height: 52px; border: 0; border-radius: var(--a-r); background: var(--a-alan); color: var(--a-yazi); font: 600 16px var(--a-font); padding: 0 14px; }
+.a-kabuk .vt-giris:focus { outline: 3px solid var(--a-vurgu); outline-offset: 0; }
+
+/* Anahtarlı ayar satırları */
+.a-kabuk .vt-ayar { min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--a-cizgi-yumusak); }
+.a-kabuk .vt-ayar:last-child { border-bottom: 0; }
+.a-kabuk .vt-ayar b { font-weight: 700; }
+.a-kabuk .vt-ayar small, .a-kabuk .vt-ayar-not { color: var(--a-yazi-3); }
+.a-kabuk .vt-ayar input { background: var(--a-cizgi-2); }
+.a-kabuk .vt-ayar input:checked { background: var(--a-vurgu); }
+
+/* Uyarılar */
+.a-kabuk .vt-uyari { border-radius: var(--a-r); background: var(--a-uyari-yumusak); color: var(--a-uyari); font-weight: 700; }
+.a-kabuk .vt-uyari.is-hata { background: var(--a-hata-yumusak); color: var(--a-hata); }
+.a-kabuk .hs-hata { color: var(--a-hata); }
+.a-kabuk .hs-tamam { color: var(--a-ok); }
+
+/* Hesap listeleri (arkadaşlar, geçmiş) */
+.a-kabuk .hs-liste { gap: 0; padding: 4px 16px; border-radius: var(--a-r-kart); background: var(--a-yuzey); }
+.a-kabuk .hs-liste li { min-height: 64px; padding: 10px 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--a-cizgi-yumusak); }
+.a-kabuk .hs-liste li:last-child { box-shadow: none; }
+.a-kabuk .hs-ad small { color: var(--a-yazi-3); }
+.a-kabuk .hs-avatar { border-radius: 50%; width: 44px; height: 44px; color: #fff; }
+.a-kabuk .hs-avatar.is-buyuk { width: 72px; height: 72px; }
+.a-kabuk .hs-avatar i, .a-kabuk .hs-nokta { background: var(--a-ok); border-color: var(--a-yuzey); box-shadow: none; }
+.a-kabuk .hs-sayi { background: var(--a-alan); color: var(--a-yazi-2); }
+.a-kabuk .hs-bos { border: 0; background: var(--a-yuzey); color: var(--a-yazi-2); border-radius: var(--a-r-kart); }
+.a-kabuk .hs-kod span, .a-kabuk .hs-anahtar-kod { background: var(--a-alan); color: var(--a-vurgu); box-shadow: none; font-family: var(--a-font-kod); }
+.a-kabuk .hs-anahtar small { color: var(--a-uyari); }
+.a-kabuk .hs-anahtar p, .a-kabuk .hs-kodum small, .a-kabuk .hs-etiket { color: var(--a-yazi-2); }
+.a-kabuk .hs-renkler button { width: 44px; height: 44px; border-radius: 50%; }
+.a-kabuk .hs-renkler button[aria-checked="true"] { outline-color: var(--a-vurgu); }
+.a-kabuk .gc-eller > li, .a-kabuk .gc-siralama li { background: var(--a-yuzey); box-shadow: none; border-radius: var(--a-r-kart); }
+.a-kabuk .gc-siralama li.is-ben { box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+.a-kabuk .gc-siralama li:first-child i { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+.a-kabuk .gc-kupa, .a-kabuk .gc-tablo tr.is-kazandi td:first-child, .a-kabuk .vt-profil-kod b { color: var(--a-vurgu); }
+
+/* Bildirim paneli ve davet kartı */
+.a-kabuk .su-zil { width: 44px; height: 44px; border-radius: 50%; background: var(--a-yuzey); color: var(--a-yazi); }
+.a-kabuk .su-zil .su-rozet, .a-kabuk .su-rozet { background: var(--a-hata); }
+.a-kabuk .su-panel { background: var(--a-yuzey); color: var(--a-yazi); border-radius: var(--a-r-kart); box-shadow: 0 0 0 1px var(--a-cizgi-yumusak), 0 20px 40px -16px rgba(18,26,36,.35); }
+.a-kabuk .su-panel-bas { border-bottom-color: var(--a-cizgi-yumusak); }
+.a-kabuk .su-panel-bas button { color: var(--a-vurgu); min-height: 44px; }
+.a-kabuk .su-bildirim { color: var(--a-yazi); min-height: 56px; }
+.a-kabuk .su-bildirim:hover { background: var(--a-alan); }
+.a-kabuk .su-bildirim span, .a-kabuk .su-bos, .a-kabuk .su-davet small { color: var(--a-yazi-2); }
+.a-kabuk .su-bildirim small { color: var(--a-yazi-3); }
+.a-kabuk .su-davet { background: var(--a-koyu); color: var(--a-koyu-yazi); border-radius: var(--a-r-kart); bottom: calc(100px + env(safe-area-inset-bottom)); }
+@container kabuk (min-width: 760px) { .a-kabuk .su-davet { bottom: 24px; } }

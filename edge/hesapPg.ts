@@ -4,6 +4,7 @@
  */
 import { sql } from './vt.ts';
 import { jetonDogrula, jetonUret, kimlikUret, ozet, yeniUid } from './jeton.ts';
+import { istekKontrol, profilEkYolu } from './profilEkPg.ts';
 
 const CEVRIMICI_MS = 90_000;
 const KOD_HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -11,7 +12,8 @@ const RENKLER = ['#e8b04a', '#e4572e', '#2a9d8f', '#5cc8f2', '#ff8fab', '#7fb069
 const AYAR_MAKS = 4096;
 
 export interface Hesap { uid: string; kimlik: string; ad: string; renk: string; arkadas_kodu: string; anahtar_ozet: string | null; ayarlar: Record<string, unknown>; istek_acik: boolean; olusturma: number; son_gorulme: number }
-export type Yanit = { durum: number; govde: unknown };
+/** yayin: yanıttan sonra bu hesapların kişisel kanalına gönderilecek olay (index.ts yayınlar) */
+export type Yanit = { durum: number; govde: unknown; yayin?: { uidler: string[]; event: string; payload: unknown } };
 const tamam = (govde: unknown): Yanit => ({ durum: 200, govde });
 const hata = (durum: number, error: string): Yanit => ({ durum, govde: { error } });
 
@@ -106,13 +108,15 @@ export async function hesapYolu(yontem: string, yol: string, govde: Record<strin
   }
   if (yontem === 'POST' && yol === '/hesap/cikis') return tamam({ ok: true });
 
-  const yetkili = /^\/(hesap|bildirim|arkadas)(\/|$)/.test(yol);
+  const yetkili = /^\/(hesap|bildirim|arkadas|sohbet|profil|siralama)(\/|$)/.test(yol);
   if (!yetkili) return null;
   const k = await jetonUid(jeton);
   if (!k) return hata(401, 'Oturum yok.');
   const uid = k.uid;
   await gorundu(uid);
 
+  const ek = await profilEkYolu(yontem, yol, govde, uid, uidBul);
+  if (ek) return ek;
   if (yontem === 'GET' && yol === '/hesap') return tamam({ profil: profil(k.h) });
   if (yontem === 'PATCH' && yol === '/hesap') {
     const b = govde;
@@ -136,7 +140,7 @@ export async function hesapYolu(yontem: string, yol: string, govde: Record<strin
     const bildirimler = await sql`select id, tur, baslik, mesaj, baglanti, zaman from bildirim where uid = ${uid} and not okundu order by id desc limit 20`;
     const [{ n }] = await sql<{ n: number }>`select count(*)::int n from arkadas where (a = ${uid} or b = ${uid}) and durum = 'istek' and gonderen <> ${uid}`;
     const cevrimiciArkadas = (await arkadasListesi(uid)).arkadaslar.filter((a) => a.cevrimici).length;
-    return tamam({ bildirimler: bildirimler.map((x) => ({ ...x, id: Number(x.id), zaman: Number(x.zaman) })), istek: n, cevrimiciArkadas });
+    return tamam({ bildirimler: bildirimler.map((x) => ({ ...x, id: Number(x.id), zaman: Number(x.zaman) })), istek: n, cevrimiciArkadas, sohbetOkunmamis: await sohbetOkunmamis(uid) });
   }
   if (yontem === 'POST' && yol === '/bildirim/okundu') {
     const idler = Array.isArray(govde.idler) ? govde.idler.map(Number).filter(Number.isFinite).slice(0, 50) : null;
@@ -161,7 +165,8 @@ export async function hesapYolu(yontem: string, yol: string, govde: Record<strin
       return tamam({ ok: true, durum: 'kabul', mesaj: `${hedef.ad} ile artık arkadaşsınız.` });
     }
     if (var_) return tamam({ ok: true, durum: 'istek', mesaj: 'İstek zaten gönderildi.' });
-    if (!hedef.istek_acik) return hata(403, 'Bu oyuncu arkadaşlık isteklerini kapatmış.');
+    const izin = await istekKontrol(uid, hedef.uid);
+    if (izin) return hata(403, izin);
     await sql`insert into arkadas (a, b, gonderen, durum, zaman) values (${a}, ${b}, ${uid}, 'istek', ${Date.now()}) on conflict do nothing`;
     await bildirimYaz(hedef.uid, { type: 'arkadas', title: 'Arkadaşlık isteği', message: `${k.h.ad} seni arkadaş olarak eklemek istiyor.`, deepLinkUrl: '/arkadaslar', dedupeKey: `istek:${uid}` });
     return tamam({ ok: true, durum: 'istek', mesaj: `${hedef.ad} adlı oyuncuya istek gönderildi.` });
@@ -182,6 +187,109 @@ export async function hesapYolu(yontem: string, yol: string, govde: Record<strin
     const o = await uidBul(String(govde.kimlik || ''));
     if (o) { const [a, b] = cift(uid, o); await sql`delete from arkadas where a = ${a} and b = ${b}`; }
     return tamam({ ok: true, ...(await arkadasListesi(uid)) });
+  }
+  if (yol === '/sohbet' || yol.startsWith('/sohbet/')) return sohbetYolu(yontem, yol, govde, uid, k.h);
+  return hata(404, 'Yol yok.');
+}
+
+/* ------------------------------------------------------------------ sohbet (oyun dışı) ------------------------------------------------------------------ */
+
+type MesajSatir = { id: number | string; metin: string; zaman: number | string; kimlik: string; ad: string; renk: string };
+const mesajGorunum = (m: MesajSatir) => ({ id: String(m.id), uid: m.kimlik, ad: m.ad, renk: m.renk, metin: m.metin, zaman: Number(m.zaman) });
+const metinTemiz = (x: unknown) => { const t = String(x ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim(); return t.length >= 1 && t.length <= 1000 ? t : ''; };
+const rastgeleId = (on: string) => { const a = new Uint8Array(9); crypto.getRandomValues(a); return on + btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function uyeMi(id: string, uid: string) { const [r] = await sql`select 1 from sohbet_uye where sohbet_id = ${id} and uid = ${uid}`; return !!r; }
+async function uyeUidleri(id: string) { return (await sql<{ uid: string }>`select uid from sohbet_uye where sohbet_id = ${id}`).map((r) => r.uid); }
+
+async function kisiSohbeti(x: string, y: string): Promise<string> {
+  const [a, b] = cift(x, y), ikili = `${a}:${b}`, z = Date.now();
+  const [yeni] = await sql<{ id: string }>`insert into sohbet (id, tur, ikili, olusturma, guncel) values (${rastgeleId('k')}, 'kisi', ${ikili}, ${z}, ${z})
+    on conflict (ikili) do nothing returning id`;
+  if (yeni) { await sql`insert into sohbet_uye (sohbet_id, uid) values (${yeni.id}, ${a}), (${yeni.id}, ${b}) on conflict do nothing`; return yeni.id; }
+  const [var_] = await sql<{ id: string }>`select id from sohbet where ikili = ${ikili}`;
+  return var_.id;
+}
+
+async function sohbetOkunmamis(uid: string): Promise<number> {
+  const [{ n }] = await sql<{ n: number }>`select count(*)::int n from sohbet_mesaj m join sohbet_uye u on u.sohbet_id = m.sohbet_id
+    where u.uid = ${uid} and m.uid <> ${uid} and m.zaman > u.okundu`;
+  return n;
+}
+
+async function sohbetListesi(uid: string) {
+  const satir = await sql<{ id: string; tur: 'kisi' | 'grup'; ad: string | null; renk: string | null; guncel: number; okundu: number }>`
+    select s.id, s.tur, s.ad, s.renk, s.guncel, u.okundu from sohbet s join sohbet_uye u on u.sohbet_id = s.id where u.uid = ${uid} order by s.guncel desc limit 200`;
+  if (!satir.length) return [];
+  const idler = satir.map((s) => s.id);
+  const uyeler = await sql<{ sohbet_id: string; uid: string; kimlik: string; ad: string; renk: string }>`
+    select u.sohbet_id, h.uid, h.kimlik, h.ad, h.renk from sohbet_uye u join hesap h on h.uid = u.uid where u.sohbet_id = any(${idler}::text[])`;
+  const sonlar = await sql<{ sohbet_id: string; metin: string; zaman: number; kimlik: string }>`
+    select distinct on (m.sohbet_id) m.sohbet_id, m.metin, m.zaman, h.kimlik from sohbet_mesaj m join hesap h on h.uid = m.uid
+    where m.sohbet_id = any(${idler}::text[]) order by m.sohbet_id, m.zaman desc, m.id desc`;
+  const sayilar = await sql<{ sohbet_id: string; n: number }>`
+    select m.sohbet_id, count(*)::int n from sohbet_mesaj m join sohbet_uye u on u.sohbet_id = m.sohbet_id and u.uid = ${uid}
+    where m.sohbet_id = any(${idler}::text[]) and m.uid <> ${uid} and m.zaman > u.okundu group by m.sohbet_id`;
+  return satir.map((s) => {
+    const u = uyeler.filter((x) => x.sohbet_id === s.id);
+    const o = s.tur === 'kisi' ? u.find((x) => x.uid !== uid) : undefined;
+    const sm = sonlar.find((x) => x.sohbet_id === s.id);
+    return {
+      id: s.id, tur: s.tur, ad: o?.ad || s.ad || 'Sohbet', renk: o?.renk || s.renk || '#5cc8f2',
+      uyeler: u.map((x) => ({ uid: x.kimlik, ad: x.ad, renk: x.renk })),
+      son: sm ? { metin: sm.metin, zaman: Number(sm.zaman), uid: sm.kimlik } : null,
+      okunmamis: sayilar.find((x) => x.sohbet_id === s.id)?.n || 0,
+    };
+  });
+}
+
+async function sohbetYolu(yontem: string, yol: string, govde: Record<string, any>, uid: string, ben: Hesap): Promise<Yanit> {
+  if (yontem === 'GET' && yol === '/sohbet') return tamam({ sohbetler: await sohbetListesi(uid) });
+  if (yontem === 'POST' && yol === '/sohbet/gonder') {
+    if (!hizSinir('sohbet:' + uid, 30, 60_000)) return hata(429, 'Çok hızlı yazıyorsun; biraz bekle.');
+    const metin = metinTemiz(govde.metin);
+    if (!metin) return hata(400, 'Mesaj boş ya da çok uzun (en çok 1000 harf).');
+    let id = govde.id ? String(govde.id) : '';
+    if (id) { if (!(await uyeMi(id, uid))) return hata(403, 'Bu sohbete erişimin yok.'); }
+    else {
+      const o = await uidBul(String(govde.kime || ''));
+      if (!o || o === uid) return hata(404, 'Oyuncu bulunamadı.');
+      if (!(await arkadasMi(uid, o))) return hata(403, 'Yalnız arkadaşlarınla sohbet edebilirsin.');
+      id = await kisiSohbeti(uid, o);
+    }
+    const z = Date.now();
+    const [m] = await sql<{ id: number }>`insert into sohbet_mesaj (sohbet_id, uid, metin, zaman) values (${id}, ${uid}, ${metin}, ${z}) returning id`;
+    await sql`update sohbet set guncel = ${z} where id = ${id}`;
+    await sql`update sohbet_uye set okundu = ${z} where sohbet_id = ${id} and uid = ${uid}`;
+    return { ...tamam({ sohbetId: id, mesaj: mesajGorunum({ id: m.id, metin, zaman: z, kimlik: ben.kimlik, ad: ben.ad, renk: ben.renk }) }), yayin: { uidler: await uyeUidleri(id), event: 'sohbet', payload: { id } } };
+  }
+  if (yontem === 'POST' && yol === '/sohbet/grup') {
+    if (!hizSinir('grup:' + uid, 20, 3_600_000)) return hata(429, 'Çok fazla grup kurdun; biraz bekle.');
+    const ad = String(govde.ad ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!ad) return hata(400, 'Grup adı gerekli.');
+    const liste = Array.isArray(govde.uyeler) ? [...new Set(govde.uyeler.map(String))] as string[] : [];
+    if (!liste.length || liste.length > 30) return hata(400, 'Gruba 1–30 arkadaş ekle.');
+    const uidler: string[] = [];
+    for (const k of liste) { const o = await uidBul(k); if (!o || o === uid || !(await arkadasMi(uid, o))) return hata(403, 'Gruba yalnız arkadaşlarını ekleyebilirsin.'); uidler.push(o); }
+    const id = rastgeleId('g'), z = Date.now();
+    await sql`insert into sohbet (id, tur, ad, renk, kurucu, olusturma, guncel) values (${id}, 'grup', ${ad}, ${RENKLER[rastgele(RENKLER.length)]}, ${uid}, ${z}, ${z})`;
+    await sql`insert into sohbet_uye (sohbet_id, uid, okundu) values (${id}, ${uid}, ${z}) on conflict do nothing`;
+    for (const o of uidler) await sql`insert into sohbet_uye (sohbet_id, uid) values (${id}, ${o}) on conflict do nothing`;
+    return { ...tamam({ id }), yayin: { uidler, event: 'sohbet', payload: { id } } };
+  }
+  if (yontem === 'POST' && yol === '/sohbet/okundu') {
+    const id = String(govde.id || '');
+    if (!(await uyeMi(id, uid))) return hata(403, 'Bu sohbete erişimin yok.');
+    await sql`update sohbet_uye set okundu = ${Date.now()} where sohbet_id = ${id} and uid = ${uid}`;
+    return tamam({ ok: true });
+  }
+  const m = yol.match(/^\/sohbet\/([A-Za-z0-9_-]{1,40})$/);
+  if (yontem === 'GET' && m) {
+    const id = m[1];
+    if (!(await uyeMi(id, uid))) return hata(403, 'Bu sohbete erişimin yok.');
+    const once = Number(govde.once) || Number.MAX_SAFE_INTEGER;
+    const satir = await sql<MesajSatir>`select m.id, m.metin, m.zaman, h.kimlik, h.ad, h.renk from sohbet_mesaj m join hesap h on h.uid = m.uid
+      where m.sohbet_id = ${id} and m.zaman < ${once} order by m.zaman desc, m.id desc limit 50`;
+    return tamam({ mesajlar: satir.reverse().map(mesajGorunum) });
   }
   return hata(404, 'Yol yok.');
 }

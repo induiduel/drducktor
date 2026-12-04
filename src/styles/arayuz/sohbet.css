@@ -1,0 +1,81 @@
+/* Sohbet — tuval: Sohbet.dc.html, tablet/TSohbet.dc.html. Yalnız --a-* jetonları. */
+.sh { display: flex; gap: 16px; font-family: var(--a-font); color: var(--a-yazi); }
+.sh-sol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.sh-sag { display: none; }
+.sh.is-icerde .sh-sol { display: none; }
+.sh.is-icerde .sh-sag { display: flex; flex: 1; min-width: 0; }
+.a-kabuk.is-sohbet .a-icerik { padding: 0; }
+.a-kabuk.is-sohbet .site-ust { display: none; }
+
+.sh-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 56px; }
+.sh-bas h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.sh-ara { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: var(--a-r); background: var(--a-yuzey); color: var(--a-yazi-3); }
+.sh-ara:focus-within { box-shadow: inset 0 0 0 2px var(--a-vurgu); }
+.sh-ara input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--a-yazi); font: 600 15px var(--a-font); }
+.sh-suzgec { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.sh-not { color: var(--a-yazi-3); text-align: center; padding: 20px 8px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sh-not p { margin: 0; }
+
+.sh-liste { list-style: none; margin: 0; padding: 4px 8px; border-radius: var(--a-r-kart); background: var(--a-yuzey); }
+.sh-satir { position: relative; display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px; border-radius: 16px; color: inherit; text-decoration: none; cursor: pointer; }
+.sh-satir:hover { background: var(--a-alan); }
+.sh-satir[aria-current="true"] { background: var(--a-vurgu-yumusak); }
+.sh-satir .a-avatar { width: 48px; height: 48px; }
+.sh-satir-orta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sh-satir-orta b { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-satir-orta small { color: var(--a-yazi-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-satir-sag { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sh-satir-sag time { color: var(--a-yazi-3); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sh-rozet { min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--a-r-hap); background: var(--a-vurgu); color: var(--a-vurgu-ustune); font: 800 12px/22px var(--a-font); font-style: normal; text-align: center; }
+
+.sh-hizli { display: flex; gap: 14px; overflow-x: auto; max-width: 100%; padding: 4px; scrollbar-width: none; }
+.sh-hizli-kisi { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--a-yazi-2); font: 700 12px var(--a-font); cursor: pointer; }
+.sh-hizli-kisi .a-avatar { width: 56px; height: 56px; }
+.sh-cevrim { position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--a-ok); box-shadow: 0 0 0 2px var(--a-zemin); }
+
+.sh-bos-sag { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--a-yazi-3); text-align: center; }
+.sh-bos-sag b { color: var(--a-yazi); font-size: 18px; }
+
+/* Konuşma: telefonda tam ekran, üst başlık + kayan mesajlar + alt yazma alanı */
+.sh-konusma { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100dvh; background: var(--a-zemin); }
+.sh-konusma-bas { flex: none; display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: var(--a-yuzey); box-shadow: 0 1px 0 var(--a-cizgi-yumusak); }
+.sh-konusma-bas .a-ikon { background: var(--a-alan); }
+.sh-konusma-ad { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sh-konusma-ad b { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-konusma-ad small { color: var(--a-yazi-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-mesajlar { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; }
+.sh-balon { align-self: flex-start; max-width: min(78%, 520px); padding: 8px 12px 6px; border-radius: 18px 18px 18px 6px; background: var(--a-yuzey); display: flex; flex-direction: column; gap: 2px; }
+.sh-balon.is-devam { margin-top: -3px; border-top-left-radius: 6px; }
+.sh-balon.is-ben { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+.sh-balon.is-ben.is-devam { border-top-right-radius: 6px; border-top-left-radius: 18px; }
+.sh-balon b { font-size: 12px; font-weight: 800; }
+.sh-balon p { margin: 0; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sh-balon time { align-self: flex-end; font-size: 11px; opacity: .7; font-variant-numeric: tabular-nums; }
+.sh-hata { margin: 0; padding: 8px 16px; background: var(--a-hata-yumusak); color: var(--a-hata); font-weight: 700; font-size: 14px; }
+.sh-yaz { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px max(10px, env(safe-area-inset-bottom)); background: var(--a-yuzey); box-shadow: 0 -1px 0 var(--a-cizgi-yumusak); }
+.sh-yaz input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--a-r-hap); background: var(--a-alan); color: var(--a-yazi); font: 500 16px var(--a-font); }
+.sh-yaz input:focus { outline: 2px solid var(--a-vurgu); outline-offset: 0; }
+.sh-gonder { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--a-vurgu); color: var(--a-vurgu-ustune); cursor: pointer; transition: transform var(--a-sure) ease-out; }
+.sh-gonder:active { transform: scale(.92); }
+.sh-gonder:disabled { background: var(--a-alan); color: var(--a-yazi-3); cursor: default; }
+
+.sh-grup { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; }
+.sh-etiket { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--a-yazi-3); }
+.sh-girdi { min-height: 52px; padding: 0 14px; border: 0; border-radius: var(--a-r); background: var(--a-yuzey); color: var(--a-yazi); font: 600 16px var(--a-font); }
+.sh-girdi:focus { outline: 2px solid var(--a-vurgu); }
+.sh-onay { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sh-onay-kutu { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--a-cizgi-2); color: transparent; flex: none; }
+.sh-onay:checked + .sh-onay-kutu { background: var(--a-vurgu); box-shadow: none; color: var(--a-vurgu-ustune); }
+.sh-onay:focus-visible + .sh-onay-kutu { outline: 3px solid var(--a-vurgu); outline-offset: 2px; }
+.sh-grup-alt { flex: none; padding: 10px 12px max(14px, env(safe-area-inset-bottom)); background: var(--a-yuzey); }
+.sh-grup-alt .a-dugme { width: 100%; }
+
+/* Tablet: iki bölme */
+@container kabuk (min-width: 760px) {
+  .a-kabuk.is-sohbet .a-icerik { padding: 20px 24px 24px; }
+  .sh { height: calc(100dvh - 44px); }
+  .sh-sol, .sh.is-icerde .sh-sol { display: flex; flex: 0 0 340px; overflow-y: auto; }
+  .sh-sag, .sh.is-icerde .sh-sag { display: flex; flex: 1; min-width: 0; border-radius: 24px; overflow: hidden; background: var(--a-yuzey); }
+  .sh-konusma { height: auto; }
+  .sh-geri { display: none; }
+}
