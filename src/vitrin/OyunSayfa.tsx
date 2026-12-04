@@ -42,7 +42,7 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
           <div className="vt-panel">
             {/* Kurulum sekme değişince de yerinde kalır: seçimler sıfırlanmaz */}
             <div hidden={sekme !== 'oyna'}><OyunKurulum key={oyun.id} tur={oyun.tur} kur={kur} kurallarAc={kurallarAc} bekle={bekle} onAyar={oyun.ayar} /></div>
-            {oyun.tur === 'minik' && sekme === 'oyna' && <p className="mk-alan-not"><a href={adr('/minik')} onClick={bagTikla}>Tüm sorular, tek kişilik kipler (Hızlı 10, Hayatta Kal, Deneme Sınavı, Günün Soruları, Seviye Yolu) →</a></p>}
+            {oyun.tur === 'minik' && sekme === 'oyna' && <p className="mk-alan-not"><a href={adr('/zeka')} onClick={bagTikla}>Tek başına çöz: deneme sınavları ve tüm sorular →</a></p>}
             {sekme === 'ayar' && <><h3 className="vt-panel-baslik">Tema</h3><TemaSecici oyun={oyun.id} /><h3 className="vt-panel-baslik">Bu oyunun ayarları</h3><CihazAyarlari oyun={oyun.id} /></>}
           </div>
         </div>

@@ -953,7 +953,7 @@ export interface OdaAyar {
   avSure?: number;
   avTur?: number;
   avTekil?: boolean;
-  /** Minik Dâhiler: soru türü ('karisik' ya da 18 türden biri), zorluk (1–3), kip; minikSorular yalnız tek kişilik sayfalarda (seviye yolu) */
+  /** Zekâ Soruları: soru türü ('karisik', bir beceri alanı 'b:<beceri>' ya da 18 türden biri), zorluk (1–3), kip; minikSorular yalnız tek kişilik sayfalarda (seviye yolu) */
   minikMod?: string;
   minikZorluk?: number;
   minikKip?: string;
@@ -1051,7 +1051,7 @@ export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', 
 export const HAREKETLI_CIKARTMA = ['h:ordek', 'h:kahkaha', 'h:aglama', 'h:gg', 'h:bravo', 'h:ates', 'h:dusunce', 'h:masa', 'h:kalp', 'h:hadi', 'h:kart', 'h:zar', 'h:tac', 'h:roket'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
-export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Bulmaca', king: 'King', gozkarari: 'Göz Kararı', dama: 'Dama', satranc: 'Satranç', sessizsira: 'Sessiz Sıra', frekans: 'Aynı Frekans', hikaye: 'Ortak Hikâye', kilitli: 'Kilitli Oda', emoji: 'Emoji Bilmece', yakin: 'Kim Daha Yakın?', blof: 'Blöf', kelimeavi: 'Kelime Avı', minik: 'Minik Dâhiler' };
+export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Bulmaca', king: 'King', gozkarari: 'Göz Kararı', dama: 'Dama', satranc: 'Satranç', sessizsira: 'Sessiz Sıra', frekans: 'Aynı Frekans', hikaye: 'Ortak Hikâye', kilitli: 'Kilitli Oda', emoji: 'Emoji Bilmece', yakin: 'Kim Daha Yakın?', blof: 'Blöf', kelimeavi: 'Kelime Avı', minik: 'Zekâ Soruları (6–8 yaş)' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
 export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10], tavla: [2, 2], batak: [2, 4], kelimezinciri: [2, 10], kurtgecesi: [4, 12], dortbagla: [2, 2], mangala: [2, 2], sayi: [2, 2], king: [4, 4], gozkarari: [2, 8], dama: [2, 2], satranc: [2, 2], sessizsira: [2, 8], frekans: [2, 10], hikaye: [2, 8], kilitli: [2, 6], emoji: [2, 10], yakin: [2, 10], blof: [2, 8], kelimeavi: [2, 6], minik: [1, 8] };

@@ -243,11 +243,14 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
       )}
       {tur === 'blof' && [kartCiz(44, 46, -12, '#1d1d1f', '?', 0), kartCiz(66, 42, 0, '#1d1d1f', '?', 1), kartCiz(88, 46, 12, '#d62839', 'A', 2)]}
       {tur === 'minik' && (
+        /* 3×3 matris sorusu: satır kuralı şekil, sütun kuralı renk; son hücre boş */
         <g>
-          <ellipse cx="66" cy="50" rx="24" ry="28" fill="#a0785a" /><ellipse cx="66" cy="58" rx="15" ry="17" fill="#f1dcc0" />
-          <circle cx="56" cy="38" r="9" fill="#fff" /><circle cx="76" cy="38" r="9" fill="#fff" /><circle cx="57" cy="39" r="4" fill="#222" /><circle cx="75" cy="39" r="4" fill="#222" />
-          <path d="M62 46l4 6 4-6z" fill="#f59f00" /><path d="M44 26l8 8M88 26l-8 8" stroke="#a0785a" strokeWidth="6" strokeLinecap="round" />
-          <path d="M100 18l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#ffd43b" /><circle cx="28" cy="62" r="7" fill="#4dabf7" /><rect x="98" y="56" width="14" height="14" rx="3" fill="#ff6b6b" />
+          <rect x="40" y="4" width="52" height="76" rx="6" fill="#fff" opacity=".95" />
+          {[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => {
+            const x = 44 + c * 16, y = 10 + r * 23, renk = ['#3b5bdb', '#e8590c', '#2b8a3e'][c];
+            if (r === 2 && c === 2) return <g key="s"><rect x={x} y={y} width="12" height="12" rx="2" fill="none" stroke="#adb5bd" strokeDasharray="2 2" /><text x={x + 6} y={y + 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#868e96">?</text></g>;
+            return r === 0 ? <circle key={`${r}${c}`} cx={x + 6} cy={y + 6} r="6" fill={renk} /> : r === 1 ? <rect key={`${r}${c}`} x={x} y={y} width="12" height="12" rx="1.5" fill={renk} /> : <path key={`${r}${c}`} d={`M${x + 6} ${y}l6 12h-12z`} fill={renk} />;
+          }))}
         </g>
       )}
       {tur === 'kelimeavi' && (

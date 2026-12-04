@@ -1,5 +1,5 @@
 /**
- * Minik Dâhiler (6–8 yaş) soru sözleşmesi. Soru = çizilecek görseller (G) + seçenekler + doğru şık.
+ * Zekâ Soruları (6–8 yaş) soru sözleşmesi. Soru = çizilecek görseller (G) + seçenekler + doğru şık.
  * Sorular saf üreteçlerle (minik/uretec.ts) tohumdan üretilir; katalog (minik/katalog.ts) her soruya kalıcı kimlik verir.
  * Arayüz (components/minik/Gorsel.tsx) G'yi SVG / fotoğraf / emoji olarak çizer. Okuma neredeyse yok: `istem` sesli okunur.
  */
@@ -9,7 +9,13 @@ export const MINIK_TURLER = [
   'labirent', 'sayma', 'yon', 'fark', 'saat', 'para',
 ] as const;
 export type MinikTur = (typeof MINIK_TURLER)[number];
-export type MinikMod = 'karisik' | MinikTur;
+/** Soru türü seçimi: 'karisik' (tümü) ya da virgülle ayrılmış türler (ör. 'oruntu' ya da 'golge,ayna,kup') */
+export type MinikMod = string;
+/** Seçimin türleri; geçersiz ya da boşsa tüm türler */
+export function modTurler(mod: string | undefined): MinikTur[] {
+  const l = String(mod || '').split(',').filter((t): t is MinikTur => (MINIK_TURLER as readonly string[]).includes(t));
+  return l.length ? MINIK_TURLER.filter((t) => l.includes(t)) : [...MINIK_TURLER];
+}
 export type Zorluk = 1 | 2 | 3;
 
 /** Oyun kipleri: düello (çok oyunculu), hızlı 10, hayatta kal, deneme sınavları (1–3. sınıf), günün soruları, seviye yolu (yalnız tek kişilik) */
@@ -29,27 +35,32 @@ export const KIP_AYAR: Record<MinikKip, { ad: string; soru: number; sure: number
 export type Beceri = 'akil' | 'uzamsal' | 'dikkat' | 'hafiza' | 'sayisal';
 export const BECERI_AD: Record<Beceri, string> = { akil: 'Akıl yürütme', uzamsal: 'Görsel-uzamsal', dikkat: 'Dikkat', hafiza: 'Hafıza', sayisal: 'Sayısal' };
 
-export interface TurBilgi { ad: string; emoji: string; renk: string; beceri: Beceri; kisa: string; ornek: string }
+export interface TurBilgi { ad: string; beceri: Beceri; aciklama: string }
+/** Soru türleri (konu): sade adlar; beceri alanı arayüzdeki gruplamayı belirler */
 export const TUR_BILGI: Record<MinikTur, TurBilgi> = {
-  oruntu: { ad: 'Örüntü Treni', emoji: '🚂', renk: '#ff6b6b', beceri: 'akil', kisa: 'Sıradaki vagonda ne var?', ornek: 'Şekil, renk, boy, dönme ve sayı örüntüleri' },
-  matris: { ad: 'Eksik Parça', emoji: '🧩', renk: '#4dabf7', beceri: 'akil', kisa: 'Tablodaki boş kareye ne gelir?', ornek: '3×3 tablo: satır ve sütun kuralları' },
-  golge: { ad: 'Gölge Avcısı', emoji: '🌑', renk: '#495057', beceri: 'uzamsal', kisa: 'Bu resmin gölgesi hangisi?', ornek: 'Resim ↔ gölge eşleme' },
-  ayna: { ad: 'Ayna Ayna', emoji: '🪞', renk: '#74c0fc', beceri: 'uzamsal', kisa: 'Aynadaki görüntü hangisi?', ornek: 'Ayna görüntüsü ve simetri tamamlama' },
-  kup: { ad: 'Küp Kulesi', emoji: '🧊', renk: '#ffa94d', beceri: 'uzamsal', kisa: 'Kaç küp var?', ornek: 'Görünmeyen destek küpleri de sayılır' },
-  farkli: { ad: 'Farklı Olanı Bul', emoji: '🔍', renk: '#da77f2', beceri: 'dikkat', kisa: 'Hangisi diğerlerine benzemiyor?', ornek: 'Kategori ve şekil kuralı' },
-  hafiza: { ad: 'Hafıza Kutusu', emoji: '📦', renk: '#38d9a9', beceri: 'hafiza', kisa: 'İyi bak, sonra hatırla!', ornek: '3–6 resim, birkaç saniye' },
-  renk: { ad: 'Renk Tuzağı', emoji: '🎨', renk: '#f06595', beceri: 'dikkat', kisa: 'Yazının BOYASI ne renk?', ornek: 'Yazıyı değil, rengini seç' },
-  terazi: { ad: 'Terazi', emoji: '⚖️', renk: '#94d82d', beceri: 'akil', kisa: 'Hangisi en ağır?', ornek: 'Terazilerden çıkarım' },
-  parca: { ad: 'Parça-Bütün', emoji: '🧱', renk: '#ff922b', beceri: 'uzamsal', kisa: 'Hangi parçalar şekli yapar?', ornek: 'Parçaları birleştir' },
-  dondur: { ad: 'Döndür Bakalım', emoji: '🔄', renk: '#5c7cfa', beceri: 'uzamsal', kisa: 'Hangisi döndürülmüş hâli?', ornek: 'Ters çevrilmiş olan tuzak!' },
-  benzerlik: { ad: 'Benzerlik Köprüsü', emoji: '🌉', renk: '#20c997', beceri: 'akil', kisa: 'Bu ona ise, şu neye?', ornek: 'Kuş : yuva = arı : ?' },
-  labirent: { ad: 'Yol Bulmaca', emoji: '🧶', renk: '#e8590c', beceri: 'dikkat', kisa: 'Bu yol nereye çıkıyor?', ornek: 'Karışık ipleri takip et' },
-  sayma: { ad: 'Say Bakalım', emoji: '🔢', renk: '#fab005', beceri: 'sayisal', kisa: 'Kaç tane var?', ornek: 'Sayma ve sayı eşleme' },
-  yon: { ad: 'Ok Yolu', emoji: '🧭', renk: '#1c7ed6', beceri: 'dikkat', kisa: 'Okları izle, nereye vardın?', ornek: 'Yön yönergeleri' },
-  fark: { ad: 'Farkı Bul', emoji: '👀', renk: '#be4bdb', beceri: 'dikkat', kisa: 'Kaç fark var?', ornek: 'İki resmi karşılaştır' },
-  saat: { ad: 'Saat Kaç?', emoji: '🕒', renk: '#0ca678', beceri: 'sayisal', kisa: 'Saat kaçı gösteriyor?', ornek: 'Tam, buçuk ve çeyrek' },
-  para: { ad: 'Kumbara', emoji: '🪙', renk: '#f59f00', beceri: 'sayisal', kisa: 'Kaç lira eder?', ornek: 'Bozuk para ve banknot sayma' },
+  oruntu: { ad: 'Örüntü', beceri: 'akil', aciklama: 'Şekil, renk, boy, yön ve sayı dizilerinde sıradaki öğeyi bulma.' },
+  matris: { ad: 'Matris (Eksik Parça)', beceri: 'akil', aciklama: '3×3 tabloda satır ve sütun kuralını bulup boş kareyi tamamlama.' },
+  terazi: { ad: 'Terazi (Denge)', beceri: 'akil', aciklama: 'Terazilerden en ağır ya da en hafif nesneyi, eşit ağırlıkları çıkarma.' },
+  benzerlik: { ad: 'Benzetme (İlişki)', beceri: 'akil', aciklama: 'İki resim arasındaki ilişkiyi (yaşadığı yer, yediği, birlikte kullanılan) yeni resme uygulama.' },
+  golge: { ad: 'Gölge Eşleme', beceri: 'uzamsal', aciklama: 'Resmi gölgesiyle, gölgeyi resmiyle eşleştirme.' },
+  ayna: { ad: 'Ayna Görüntüsü', beceri: 'uzamsal', aciklama: 'Şeklin aynadaki görüntüsünü bulma ve simetriyi tamamlama.' },
+  kup: { ad: 'Küp Sayma', beceri: 'uzamsal', aciklama: 'Görünmeyen destek küpleri de sayarak yapıdaki küpleri sayma.' },
+  parca: { ad: 'Parça–Bütün', beceri: 'uzamsal', aciklama: 'Birleşince verilen şekli oluşturan parçaları seçme.' },
+  dondur: { ad: 'Döndürme', beceri: 'uzamsal', aciklama: 'Şeklin döndürülmüş hâlini, ayna görüntüsünden ayırarak bulma.' },
+  farkli: { ad: 'Farklı Olanı Bulma', beceri: 'dikkat', aciklama: 'Kategori ya da şekil kuralına uymayan resmi bulma.' },
+  renk: { ad: 'Renk–Kelime (Dikkat)', beceri: 'dikkat', aciklama: 'Yazının anlamını değil, yazıldığı rengi seçme (Stroop).' },
+  labirent: { ad: 'İp Takibi', beceri: 'dikkat', aciklama: 'Karışan ipleri gözle izleyip ucunu bulma.' },
+  yon: { ad: 'Yön Takibi', beceri: 'dikkat', aciklama: 'Ok yönergelerini sırayla izleyip varılan kareyi bulma.' },
+  fark: { ad: 'Fark Bulma', beceri: 'dikkat', aciklama: 'İki resim arasındaki farkları sayma.' },
+  hafiza: { ad: 'Görsel Hafıza', beceri: 'hafiza', aciklama: 'Kısa süre gösterilen resimleri hatırlama.' },
+  sayma: { ad: 'Sayı–Miktar Eşleme', beceri: 'sayisal', aciklama: 'Nesneleri sayma, sayıyı miktarla eşleme, seçerek sayma.' },
+  saat: { ad: 'Saat Okuma', beceri: 'sayisal', aciklama: 'Tam, buçuk ve çeyrek saatleri okuma ve kurma.' },
+  para: { ad: 'Para Sayma', beceri: 'sayisal', aciklama: 'Bozuk para ve banknotların toplamını bulma.' },
 };
+/** Beceri alanı → türler (arayüzdeki sıra) */
+export const BECERI_TURLER: Record<Beceri, MinikTur[]> = Object.fromEntries(
+  (Object.keys(BECERI_AD) as Beceri[]).map((b) => [b, MINIK_TURLER.filter((t) => TUR_BILGI[t].beceri === b)]),
+) as Record<Beceri, MinikTur[]>;
 
 export type Renk = 'k' | 'm' | 's' | 'y' | 't' | 'p' | 'e' | 'h';
 export const RENK_HEX: Record<Renk, string> = { k: '#e03131', m: '#1c7ed6', s: '#fcc419', y: '#2f9e44', t: '#f76707', p: '#7048e8', e: '#f06595', h: '#868e96' };

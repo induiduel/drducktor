@@ -1,6 +1,6 @@
 /**
- * Minik Dâhiler ortak oyun yüzü: soru kartı (istem + 🔊, sahne, ezber, 2×2 büyük resim şıkları), ilerleme yıldızları,
- * süre çubuğu, canlar, doğru/yanlış Lottie geri bildirimi, puan şeridi ve bitiş ekranı (yıldızlar + beceri raporu).
+ * Zekâ Soruları ortak oyun yüzü: soru kartı (tür + istem + ses düğmesi, sahne, ezber, 2×2 büyük resim şıkları), ilerleme yıldızları,
+ * süre çubuğu, canlar, küçük doğru/yanlış geri bildirimi, puan şeridi ve bitiş ekranı (yıldızlar + beceri raporu).
  * Çok oyunculu masa (MinikMasa) ve tek kişilik sayfalar (MinikSayfa) aynı bileşeni kullanır; yalnız `gonder` ve saat farklıdır.
  */
 import React, { useEffect, useRef, useState } from 'react';
@@ -15,15 +15,6 @@ import { oku, sesVar, sus } from './ses';
 import '../../styles/minik.css';
 
 const HARF = ['A', 'B', 'C', 'D'];
-
-export function Baykus({ konus, kucuk }: { konus?: string; kucuk?: boolean }) {
-  return (
-    <div className={`mn-baykus${kucuk ? ' is-kucuk' : ''}`}>
-      <Lottie src="/lottie/baykus.json" dongu className="mn-baykus-resim" etiket="Baykuş Bilge" yedek={<span className="mn-baykus-yedek" aria-hidden="true">🦉</span>} />
-      {konus && <p className="mn-balon">{konus}</p>}
-    </div>
-  );
-}
 
 export function SesDugme({ metin }: { metin: string }) {
   if (!sesVar()) return null;
@@ -40,13 +31,12 @@ export function SoruKart({ soru, ezberde, secim, benim, dogru, sec, kilit, isare
   return (
     <section className="mn-kart" aria-live="polite">
       <header className="mn-istem">
-        <span className="mn-tur-rozet" style={{ background: TUR_BILGI[soru.tur].renk }} aria-hidden="true">{TUR_BILGI[soru.tur].emoji}</span>
-        <h2>{soru.istem}</h2>
+        <div><small className="mn-istem-tur">{TUR_BILGI[soru.tur].ad}</small><h2>{soru.istem}</h2></div>
         <SesDugme metin={soru.istem} />
       </header>
       {ezberde && soru.ezber ? (
         <div className="mn-ezber">
-          <p className="mn-ezber-not">İyi bak! {kalanEzber !== undefined && <b>{Math.ceil(kalanEzber / 1000)}</b>}</p>
+          <p className="mn-ezber-not">Resimlere iyi bak {kalanEzber !== undefined && <b>{Math.ceil(kalanEzber / 1000)}</b>}</p>
           <div className="mn-ezber-kutu">{soru.ezber.map((g, i) => <motion.span key={i} className="mn-ezber-oge" initial={az ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: i * 0.12 }}><Gorsel g={g} /></motion.span>)}</div>
         </div>
       ) : (
@@ -90,8 +80,8 @@ function Yildizlar({ n, buyuk }: { n: number; buyuk?: boolean }) {
   );
 }
 
-const OVGU = ['Harika!', 'Süpersin!', 'Bravo!', 'Aferin!', 'Çok iyi!'];
-const TESELLI = ['Olsun, bir dahakine!', 'Az kaldı!', 'Tekrar deneyelim!'];
+const OVGU = ['Doğru!', 'Aferin!', 'Çok iyi!'];
+const TESELLI = ['Olsun, sıradakine!', 'Bu sefer olmadı.'];
 
 export interface TahtaOzellik {
   g: MinikGorunum; ben: string; gonder: (i: number) => void; saat: () => number;
@@ -130,16 +120,16 @@ export default function MinikTahta({ g, ben, gonder, saat, ad, tekKisi, sonButon
         <span className="mn-ilerleme" aria-label={`Soru ${g.no} / ${g.toplam}`}>
           <b>{g.no}</b>/{g.toplam}
         </span>
-        <span className="mn-kip">{KIP_AYAR[g.kip].ad}</span>
+        <span className="mn-kip">{tekKisi ? null : KIP_AYAR[g.kip].ad}</span>
         {g.can && oyuncu && <span className="mn-canlar" aria-label={`${g.can[ben]} can`}>{[0, 1, 2].map((i) => <span key={i} className={i < (g.can![ben] || 0) ? 'is-dolu' : ''}>♥</span>)}</span>}
-        <span className="mn-puan" aria-label={`${g.puan[ben] || 0} puan`}>⭐ {g.puan[ben] || 0}</span>
+        <span className="mn-puan" aria-label={`${g.puan[ben] || 0} puan`}>{g.puan[ben] || 0} puan</span>
       </header>
       <div className="mn-sure" aria-hidden="true"><i style={{ transform: `scaleX(${acik ? 0 : oran})` }} className={!acik && kalan < 5000 ? 'is-az' : ''} /></div>
       <SoruKart soru={g.soru} ezberde={g.asama === 'ezber'} kalanEzber={kalan} benim={g.benim} dogru={g.dogru}
         kilit={g.asama !== 'soru' || g.benim !== null || !oyuncu || elendi} sec={(i) => gonder(i)}
         isaret={!tekKisi && acik && g.cevaplar ? secenIsaret(g, ad) : undefined} />
       <p className="mn-durum" role="status">
-        {elendi ? 'Canların bitti; arkadaşlarını izliyorsun.' : g.asama === 'ezber' ? 'Resimleri aklında tut!' : acik ? (g.benim === null ? 'Süre bitti.' : g.benim === g.dogru ? `${OVGU[g.no % OVGU.length]} +${g.kazanc?.[ben] || 0}` : TESELLI[g.no % TESELLI.length])
+        {elendi ? 'Canların bitti; arkadaşlarını izliyorsun.' : g.asama === 'ezber' ? 'Resimleri aklında tut.' : acik ? (g.benim === null ? 'Süre bitti.' : g.benim === g.dogru ? `${OVGU[g.no % OVGU.length]} +${g.kazanc?.[ben] || 0}` : TESELLI[g.no % TESELLI.length])
           : g.benim !== null ? (tekKisi ? 'Bakalım…' : `Cevabın alındı. ${g.cevapladi.length}/${g.oyuncular.length}`) : `${Math.ceil(kalan / 1000)} saniye`}
       </p>
       <AnimatePresence>
@@ -183,8 +173,7 @@ function Bitis({ g, ben, ad, tekKisi, sonButon }: { g: MinikGorunum; ben: string
   const deneme = g.kip.startsWith('deneme');
   return (
     <div className="mn-bitis">
-      <Lottie src="/lottie/konfeti.json" className="mn-konfeti" />
-      <Baykus konus={y === 3 ? 'Muhteşemsin! Üç yıldız!' : y === 2 ? 'Çok iyi gidiyorsun!' : 'Her denemede daha da güçleniyorsun!'} />
+      <h2 className="mn-bitis-baslik">{deneme ? 'Deneme bitti' : 'Oyun bitti'}</h2>
       <Yildizlar n={y} buyuk />
       <p className="mn-bitis-ozet"><b>{g.dogruSayisi[ben] || 0}</b> doğru · <b>{g.puan[ben] || 0}</b> puan</p>
       {(deneme || Object.keys(rapor).length > 1) && (

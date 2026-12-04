@@ -3,7 +3,6 @@
  * Yeni oyun: `OYUNLAR`'a ekle → oynanabilir ise `tur` masa motorundaki `OyunTur` olmalı (docs/OYUN_EKLEME.md).
  */
 import { OYUNCU_SINIR, OYUN_ADI, type OdaAyar, type OyunTur } from '../services/masa/tipler';
-import { MINIK_TURLER, TUR_BILGI } from '../minik/tipler';
 import { OYUN_CUMLE } from '../components/masa/oyunKatalog';
 
 export type KategoriId = 'parti' | 'birlikte' | 'okey' | 'kart' | 'tahta' | 'zeka' | 'minik';
@@ -13,7 +12,7 @@ export interface OyunKarti {
   oyuncu: string; sure: string; etiket?: string[];
   /** Oynanabilir ise masa motoru türü; yoksa "yakında" kartı (plan: docs/OYUN_FIKIRLERI.md) */
   tur?: OyunTur;
-  /** Kartın ön seçili masa ayarı (ör. Minik Dâhiler türü); kurulumda başlangıç değeri olur */
+  /** Kartın ön seçili masa ayarı (ör. Zekâ Soruları türü); kurulumda başlangıç değeri olur */
   ayar?: Partial<OdaAyar>;
   /** Kartın kendi küçük resmi (emoji); yoksa oyunun çizimi */
   simge?: string;
@@ -22,7 +21,7 @@ export interface OyunKarti {
 /** Sıra: kalabalık ve ortak oynanan oyunlar önde (en çok 10 kişi) */
 export const KATEGORILER: Kategori[] = [
   { id: 'parti', ad: 'Parti', alt: 'Kalabalık masalar: takımlar, anlatma, blöf', renk: '#ff8fab' },
-  { id: 'minik', ad: 'Minik Dâhiler (6–8 yaş)', alt: 'BİLSEM tarzı resimli zekâ oyunları; okuma gerekmez', renk: '#ffa94d' },
+  { id: 'minik', ad: 'Çocuk (6–8 yaş)', alt: 'BİLSEM hazırlığı: resimli zekâ soruları', renk: '#4c6ef5' },
   { id: 'zeka', ad: 'Bilgi ve strateji', alt: 'Bil, fethet, kelime ve sayı düelloları', renk: '#5cc8f2' },
   { id: 'okey', ad: 'Okey ve taş', alt: 'Istakalı klasikler ve açık masa oyunları', renk: '#e8b04a' },
   { id: 'kart', ad: 'Kart', alt: 'Uno destesi ve 52’lik iskambil', renk: '#e4572e' },
@@ -37,16 +36,9 @@ const oyna = (tur: OyunTur, kategori: KategoriId, renk: string, sure: string, et
 
 const yakinda = (id: string, ad: string, kategori: KategoriId, renk: string, oyuncu: string, cumle: string, etiket?: string[]): OyunKarti => ({ id, ad, kategori, renk, oyuncu, sure: '', cumle, etiket });
 
-/** Minik Dâhiler: her soru türü ayrı kart, hepsi aynı masa motorunu (`minik`) o tür seçili açar */
-const minikKart = (mod: (typeof MINIK_TURLER)[number]): OyunKarti => ({
-  id: `minik${mod}`, tur: 'minik', ad: TUR_BILGI[mod].ad, cumle: `${TUR_BILGI[mod].kisa} ${TUR_BILGI[mod].ornek}. 6–8 yaş; tek başına ya da arkadaşlarla.`,
-  kategori: 'minik', renk: TUR_BILGI[mod].renk, oyuncu: oyuncuYazi(OYUNCU_SINIR.minik), sure: '5 dk', etiket: ['Yeni', '6–8 yaş'], ayar: { minikMod: mod, minikKip: 'duello' }, simge: TUR_BILGI[mod].emoji,
-});
-
 export const OYUNLAR: OyunKarti[] = [
-  /* ---- minik dâhiler ---- */
-  { ...oyna('minik', 'minik', '#ffa94d', '10–30 dk', ['Yeni', '6–8 yaş', 'Sınav']), ad: 'Karışık Deneme', ayar: { minikMod: 'karisik', minikKip: 'deneme1' } },
-  ...MINIK_TURLER.map(minikKart),
+  /* ---- çocuk: tek oyun, 18 soru türü oyunun içinde ---- */
+  oyna('minik', 'minik', '#4c6ef5', '5–30 dk', ['6–8 yaş', 'BİLSEM']),
   /* ---- parti (hepsi 2–10) ---- */
   oyna('tabu', 'parti', '#7c3aed', '15–30 dk', ['Yeni', 'Takım']),
   oyna('cizbil', 'parti', '#ff6b9a', '10–25 dk', ['Çizim']),

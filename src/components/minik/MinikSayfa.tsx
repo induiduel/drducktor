@@ -1,125 +1,120 @@
 /**
- * Minik Dâhiler tek kişilik sayfaları (sunucu gerekmez; motor tarayıcıda çalışır, doğru şık yalnız burada istemcide hesaplanır):
- *  /minik                 merkez: kipler, türler ve soru sayıları
- *  /minik/<tur>           türün soruları (zorluk sekmeli, sayfalı, küçük resimli)
- *  /minik/soru/<kimlik>   tek soru: çöz, cevabı gör, önceki/sonraki
- *  /minik/oyna/<kip>      Hızlı 10, Hayatta Kal, Deneme 1–3, Günün Soruları (?mod=&z=)
- *  /minik/seviye[/<no>]   Seviye Yolu (yıldızlar tarayıcıda saklanır)
- * Çok oyunculu Düello: /oyun/minik (masa sunucusu).
+ * Zekâ Soruları (6–8 yaş) tek kişilik sayfaları (sunucu gerekmez; motor tarayıcıda çalışır):
+ *  /zeka                 merkez: kipler, beceri alanlarına göre soru türleri, sayılar
+ *  /zeka/<tur>           türün soruları (zorluk filtreli numaralı ızgara)
+ *  /zeka/soru/<kimlik>   tek soru: çöz, cevabı göster, önceki/sonraki
+ *  /zeka/oyna/<kip>      Hızlı 10, Hayatta Kal, Deneme 1–3, Günün Soruları (?mod=&z=)
+ *  /zeka/seviye[/<no>]   Seviye Yolu (yıldızlar tarayıcıda saklanır)
+ * Eski /minik/... adresleri /zeka/...'ya yönlenir. Çok oyunculu: /oyun/minik (masa sunucusu).
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Lock, Play, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Lock, Users } from 'lucide-react';
 import { minikMotor, KIP_AYAR, type MinikDurum, type MinikGorunum } from '../../services/masa/motor/minik';
-import { MINIK_TURLER, TUR_BILGI, type MinikKip, type MinikTur, type Soru, type Zorluk } from '../../minik/tipler';
+import { BECERI_AD, BECERI_TURLER, MINIK_TURLER, TUR_BILGI, modTurler, type Beceri, type MinikKip, type MinikTur, type Zorluk } from '../../minik/tipler';
 import { kova, soruGetir, tumSorular, ZORLUKLAR } from '../../minik/katalog';
-import { adr, bagTikla } from '../../vitrin/yol';
-import MinikTahta, { Baykus, SoruKart } from './MinikOyun';
-import Gorsel from './Gorsel';
-import Lottie, { hareketAz } from './Lottie';
+import { adr, bagTikla, git } from '../../vitrin/yol';
+import MinikTahta, { SoruKart } from './MinikOyun';
 import '../../styles/minik.css';
 
+const KOK = '/zeka';
+const ZORLUK_AD = ['Kolay', 'Orta', 'Zor'];
+const ALANLAR = Object.keys(BECERI_AD) as Beceri[];
 const Bag = ({ to, children, className, label }: { to: string; children: React.ReactNode; className?: string; label?: string }) => (
   <a href={adr(to)} onClick={bagTikla} className={className} aria-label={label}>{children}</a>
 );
-const zorAd = (z: number) => '⭐'.repeat(z);
+const turSay = (t: MinikTur) => ZORLUKLAR.reduce((a, z) => a + kova(t, z).length, 0);
 
 export default function MinikSayfa({ yol }: { yol: string }) {
-  const p = yol.replace(/\/+$/, '').split('/').slice(2); // ['', 'minik', ...]
+  const eski = yol === '/minik' || yol.startsWith('/minik/');
+  useEffect(() => { if (eski) git(KOK + yol.slice('/minik'.length) + location.search, true); }, [eski, yol]);
+  if (eski) return null;
+  const p = yol.replace(/\/+$/, '').split('/').slice(2);
   let ic: React.ReactNode;
   if (!p.length) ic = <Merkez />;
   else if (p[0] === 'soru' && p[1]) ic = <TekSoru key={p[1]} id={p[1]} />;
   else if (p[0] === 'oyna' && p[1]) ic = <Oyna key={yol + location.search} kip={p[1] as MinikKip} />;
   else if (p[0] === 'seviye') ic = p[1] ? <SeviyeOyna key={p[1]} no={Number(p[1])} /> : <SeviyeYolu />;
   else if ((MINIK_TURLER as readonly string[]).includes(p[0])) ic = <TurListe key={p[0]} tur={p[0] as MinikTur} />;
-  else ic = <p className="mn-bos">Sayfa bulunamadı. <Bag to="/minik">Minik Dâhiler</Bag></p>;
+  else ic = <p className="mn-bos">Sayfa bulunamadı. <Bag to={KOK}>Zekâ Soruları</Bag></p>;
   return <div className="mn-sayfa">{ic}</div>;
 }
 
 /* ------------------------------------------------------------------ merkez ------------------------------------------------------------------ */
+const KIP_LISTE: [string, MinikKip][] = [
+  ['/oyna/hizli', 'hizli'], ['/oyna/hayatta', 'hayatta'], ['/oyna/gunun', 'gunun'], ['/seviye', 'seviye'],
+  ['/oyna/deneme1', 'deneme1'], ['/oyna/deneme2', 'deneme2'], ['/oyna/deneme3', 'deneme3'],
+];
+
 function Merkez() {
-  const [z, setZ] = useState<Zorluk>(1);
-  const az = hareketAz();
-  const say = useMemo(() => Object.fromEntries(MINIK_TURLER.map((t) => [t, ZORLUKLAR.reduce((a, zz) => a + kova(t, zz).length, 0)])), []);
-  const toplam = Object.values(say).reduce((a, b) => a + b, 0);
-  const KIPLER: [string, string, string, string][] = [
-    ['/minik/oyna/hizli', '⚡', 'Hızlı 10', '10 soru, 20’şer saniye'],
-    ['/minik/oyna/hayatta', '❤️', 'Hayatta Kal', '3 canla en uzağa'],
-    ['/minik/oyna/gunun', '📅', 'Günün Soruları', 'Bugünün 5 sorusu'],
-    ['/minik/seviye', '🗺️', 'Seviye Yolu', 'Yıldız topla, seviye aç'],
-    ['/minik/oyna/deneme1', '📝', 'Deneme · 1. sınıf', '40 soru + rapor'],
-    ['/minik/oyna/deneme2', '📝', 'Deneme · 2. sınıf', '60 soru + rapor'],
-    ['/minik/oyna/deneme3', '📝', 'Deneme · 3. sınıf', '70 soru + rapor'],
-  ];
+  const toplam = useMemo(() => MINIK_TURLER.reduce((a, t) => a + turSay(t), 0), []);
   return (
     <>
       <Bag to="/" className="vt-geri"><ArrowLeft size={18} /> Oyunlar</Bag>
-      <header className="mn-merkez-bas">
-        <Baykus konus="Merhaba! Ben Baykuş Bilge. Birlikte bulmaca çözelim mi?" />
-        <div>
-          <h1>Minik Dâhiler</h1>
-          <p>6–8 yaş için resimli zekâ oyunları. {toplam} soru, {MINIK_TURLER.length} tür. Okumak gerekmez: 🔊 soruyu okur.</p>
-          <Bag to="/oyun/minik" className="mn-dugme is-ikinci"><Users size={18} /> Arkadaşlarla düello</Bag>
-        </div>
+      <header className="mn-bas">
+        <h1>Zekâ Soruları <small>6–8 yaş</small></h1>
+        <p>BİLSEM tarzı resimli sorular: {ALANLAR.length} beceri alanı, {MINIK_TURLER.length} soru türü, {toplam} soru. Sorular sesli okunabilir.</p>
       </header>
-      <h2 className="mn-baslik">Oyun kipleri</h2>
-      <div className="mn-kipler">
-        {KIPLER.map(([to, e, ad, alt], i) => (
-          <motion.a key={to} href={adr(to)} onClick={bagTikla} className="mn-kip-kart" initial={az ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.05 }}>
-            <span aria-hidden="true">{e}</span><b>{ad}</b><small>{alt}</small>
-          </motion.a>
-        ))}
-      </div>
-      <h2 className="mn-baslik">Soru türleri</h2>
-      <div className="mn-zorluk" role="radiogroup" aria-label="Hızlı oyun zorluğu">
-        {ZORLUKLAR.map((x) => <button key={x} type="button" role="radio" aria-checked={z === x} className={z === x ? 'is-on' : ''} onClick={() => setZ(x)}>{zorAd(x)} {['Kolay', 'Orta', 'Zor'][x - 1]}</button>)}
-      </div>
-      <div className="mn-turler">
-        {MINIK_TURLER.map((t, i) => (
-          <motion.div key={t} className="mn-tur-kart" style={{ '--r': TUR_BILGI[t].renk } as React.CSSProperties} initial={az ? false : { scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: i * 0.03 }}>
-            <Bag to={`/minik/${t}`} className="mn-tur-ust" label={`${TUR_BILGI[t].ad}: ${say[t]} soru`}><span className="mn-tur-emoji" aria-hidden="true">{TUR_BILGI[t].emoji}</span><b>{TUR_BILGI[t].ad}</b><small>{say[t]} soru</small></Bag>
-            <Bag to={`/minik/oyna/hizli?mod=${t}&z=${z}`} className="mn-tur-oyna" label={`${TUR_BILGI[t].ad} oyna`}><Play size={16} fill="currentColor" /> Oyna</Bag>
-          </motion.div>
-        ))}
-      </div>
+
+      <section className="mn-bolum" aria-labelledby="mn-kip-b">
+        <h2 id="mn-kip-b">Kipler</h2>
+        <ul className="mn-satirlar">
+          {KIP_LISTE.map(([to, k]) => (
+            <li key={k}><Bag to={KOK + to} className="mn-satir">
+              <span><b>{KIP_AYAR[k].ad}</b><small>{KIP_AYAR[k].not}</small></span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Bag></li>
+          ))}
+          <li><Bag to="/oyun/minik" className="mn-satir">
+            <span><b><Users size={15} aria-hidden="true" /> Arkadaşlarla oyna</b><small>1–8 kişi; herkes aynı soruyu aynı anda cevaplar. Botlarla da oynanır.</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Bag></li>
+        </ul>
+      </section>
+
+      <section className="mn-bolum" aria-labelledby="mn-tur-b">
+        <h2 id="mn-tur-b">Soru türleri</h2>
+        <div className="mn-alanlar">
+          {ALANLAR.map((b) => (
+            <div key={b} className="mn-alan">
+              <h3>{BECERI_AD[b]} <small>{BECERI_TURLER[b].reduce((a, t) => a + turSay(t), 0)} soru</small></h3>
+              <ul className="mn-satirlar is-sik">
+                {BECERI_TURLER[b].map((t) => (
+                  <li key={t}><Bag to={`${KOK}/${t}`} className="mn-satir">
+                    <span><b>{TUR_BILGI[t].ad}</b></span><em>{turSay(t)}</em><ChevronRight size={16} aria-hidden="true" />
+                  </Bag></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </>
   );
 }
 
-/* ------------------------------------------------------------------ tür listesi ------------------------------------------------------------------ */
-const SAYFA = 24;
-function Kucuk({ s }: { s: Soru }) {
-  const g = s.sahne[0] || s.ezber?.[0] || s.secenek[0];
-  return <span className="mn-kucuk" aria-hidden="true"><span className="mn-kucuk-ic"><Gorsel g={g} /></span></span>;
-}
+/* ------------------------------------------------------------------ tür sayfası ------------------------------------------------------------------ */
 function TurListe({ tur }: { tur: MinikTur }) {
   const q = new URLSearchParams(location.search);
   const [z, setZ] = useState<Zorluk>(([1, 2, 3] as const).find((x) => x === Number(q.get('z'))) || 1);
-  const [sayfa, setSayfa] = useState(Math.max(0, Number(q.get('s')) || 0));
   const l = kova(tur, z);
-  const sayfaSay = Math.ceil(l.length / SAYFA);
   const b = TUR_BILGI[tur];
+  const zSec = (x: Zorluk) => { setZ(x); history.replaceState(history.state, '', adr(`${KOK}/${tur}?z=${x}`)); };
   return (
     <>
-      <Bag to="/minik" className="vt-geri"><ArrowLeft size={18} /> Minik Dâhiler</Bag>
-      <header className="mn-liste-bas" style={{ '--r': b.renk } as React.CSSProperties}>
-        <span className="mn-tur-emoji" aria-hidden="true">{b.emoji}</span>
-        <div><h1>{b.ad}</h1><p>{b.kisa} {b.ornek}.</p></div>
-        <Bag to={`/minik/oyna/hizli?mod=${tur}&z=${z}`} className="mn-dugme"><Play size={18} fill="currentColor" /> Hızlı 10</Bag>
+      <nav className="mn-yol-iz" aria-label="Konum"><Bag to={KOK}>Zekâ Soruları</Bag><ChevronRight size={14} aria-hidden="true" /><span>{BECERI_AD[b.beceri]}</span></nav>
+      <header className="mn-bas">
+        <h1>{b.ad}</h1>
+        <p>{b.aciklama}</p>
       </header>
-      <div className="mn-zorluk" role="tablist" aria-label="Zorluk">
-        {ZORLUKLAR.map((x) => <button key={x} type="button" role="tab" aria-selected={z === x} className={z === x ? 'is-on' : ''} onClick={() => { setZ(x); setSayfa(0); }}>{zorAd(x)} ({kova(tur, x).length})</button>)}
+      <div className="mn-arac">
+        <div className="mn-dilim" role="radiogroup" aria-label="Zorluk">
+          {ZORLUKLAR.map((x) => <button key={x} type="button" role="radio" aria-checked={z === x} className={z === x ? 'is-on' : ''} onClick={() => zSec(x)}>{ZORLUK_AD[x - 1]} <small>{kova(tur, x).length}</small></button>)}
+        </div>
+        <Bag to={`${KOK}/oyna/hizli?mod=${tur}&z=${z}`} className="mn-dugme">10 soru çöz</Bag>
       </div>
-      <ul className="mn-liste">
-        {l.slice(sayfa * SAYFA, (sayfa + 1) * SAYFA).map((s, i) => (
-          <li key={s.id}><Bag to={`/minik/soru/${s.id}`} className="mn-liste-oge" label={`Soru ${sayfa * SAYFA + i + 1}`}><Kucuk s={s} /><span>#{sayfa * SAYFA + i + 1}</span></Bag></li>
-        ))}
-      </ul>
-      {sayfaSay > 1 && (
-        <nav className="mn-sayfalar" aria-label="Sayfalar">
-          {Array.from({ length: sayfaSay }, (_, i) => <button key={i} type="button" aria-current={i === sayfa ? 'page' : undefined} className={i === sayfa ? 'is-on' : ''} onClick={() => setSayfa(i)}>{i + 1}</button>)}
-        </nav>
-      )}
+      <ol className="mn-numaralar" aria-label={`${b.ad}, ${ZORLUK_AD[z - 1]}: ${l.length} soru`}>
+        {l.map((s, i) => <li key={s.id}><Bag to={`${KOK}/soru/${s.id}`} label={`Soru ${i + 1}`}>{i + 1}</Bag></li>)}
+      </ol>
     </>
   );
 }
@@ -131,25 +126,27 @@ function TekSoru({ id }: { id: string }) {
   const [ezber, setEzber] = useState(!!s?.ezber);
   useEffect(() => { if (!ezber || !s?.ezber) return; const t = setTimeout(() => setEzber(false), 2500 + s.ezber.length * 900); return () => clearTimeout(t); }, [ezber, s]);
   const liste = useMemo(() => tumSorular(), []);
-  if (!s) return <p className="mn-bos">Soru bulunamadı. <Bag to="/minik">Minik Dâhiler</Bag></p>;
+  if (!s) return <p className="mn-bos">Soru bulunamadı. <Bag to={KOK}>Zekâ Soruları</Bag></p>;
   const i = liste.findIndex((x) => x.id === s.id);
   const onceki = liste[i - 1], sonraki = liste[i + 1];
   const no = Number(s.id.slice(-4)) + 1;
   const acik = secim !== null;
+  const b = TUR_BILGI[s.tur];
   return (
     <>
-      <nav className="mn-ust-yol">
-        <Bag to={`/minik/${s.tur}?z=${s.z}&s=${Math.floor((no - 1) / SAYFA)}`} className="vt-geri"><ArrowLeft size={18} /> {TUR_BILGI[s.tur].ad}</Bag>
-        <span className="mn-kimlik">{zorAd(s.z)} · #{no} · <code>{s.id}</code></span>
+      <nav className="mn-yol-iz" aria-label="Konum">
+        <Bag to={KOK}>Zekâ Soruları</Bag><ChevronRight size={14} aria-hidden="true" />
+        <Bag to={`${KOK}/${s.tur}?z=${s.z}`}>{b.ad}</Bag><ChevronRight size={14} aria-hidden="true" />
+        <span>{ZORLUK_AD[s.z - 1]} · {no}/{kova(s.tur, s.z).length}</span>
+        <code className="mn-kimlik">{s.id}</code>
       </nav>
       <SoruKart soru={s} ezberde={ezber} secim={secim} benim={secim} dogru={acik ? s.d : null} kilit={acik || ezber} sec={setSecim} />
-      <p className="mn-durum" role="status">{!acik ? (ezber ? 'Resimleri aklında tut!' : 'Bir resme dokun.') : secim === s.d ? 'Harika! Doğru bildin.' : 'Doğru cevap yeşil olan. Bir daha dene!'}</p>
-      {acik && secim === s.d && <Lottie src="/lottie/dogru.json" className="mn-tek-lottie" />}
+      <p className="mn-durum" role="status">{!acik ? (ezber ? 'Resimlere iyi bak.' : '') : secim === -1 ? 'Doğru cevap yeşil işaretli.' : secim === s.d ? 'Doğru.' : 'Yanlış. Doğru cevap yeşil işaretli.'}</p>
       <div className="mn-gezinti">
-        {onceki ? <Bag to={`/minik/soru/${onceki.id}`} className="mn-dugme is-ikinci"><ArrowLeft size={18} /> Önceki</Bag> : <span />}
-        {acik ? <button type="button" className="mn-dugme is-ikinci" onClick={() => { setSecim(null); setEzber(!!s.ezber); }}>Tekrar</button>
+        {onceki ? <Bag to={`${KOK}/soru/${onceki.id}`} className="mn-dugme is-ikinci" label="Önceki soru"><ArrowLeft size={18} /> Önceki</Bag> : <span />}
+        {acik ? <button type="button" className="mn-dugme is-ikinci" onClick={() => { setSecim(null); setEzber(!!s.ezber); }}>Tekrar çöz</button>
           : <button type="button" className="mn-dugme is-ikinci" onClick={() => setSecim(-1)}>Cevabı göster</button>}
-        {sonraki ? <Bag to={`/minik/soru/${sonraki.id}`} className="mn-dugme">Sonraki <ArrowRight size={18} /></Bag> : <span />}
+        {sonraki ? <Bag to={`${KOK}/soru/${sonraki.id}`} className="mn-dugme" label="Sonraki soru">Sonraki <ArrowRight size={18} /></Bag> : <span />}
       </div>
     </>
   );
@@ -179,21 +176,23 @@ function YerelOyun({ ayar, baslik, geri, bitince }: { ayar: Record<string, unkno
   useEffect(() => { if (g.asama === 'bitti') bitince?.(g); }, [g.asama]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <nav className="mn-ust-yol"><Bag to={geri} className="vt-geri"><ArrowLeft size={18} /> Geri</Bag><span className="mn-kimlik">{baslik}</span></nav>
+      <nav className="mn-yol-iz" aria-label="Konum"><Bag to={geri}><ArrowLeft size={14} aria-hidden="true" /> Geri</Bag><span>{baslik}</span></nav>
       <MinikTahta g={g} ben="ben" gonder={gonder} saat={Date.now} ad={() => 'Sen'} tekKisi
-        sonButon={<div className="mn-gezinti"><button type="button" className="mn-dugme" onClick={yeniden}>Yeniden oyna</button><Bag to={geri} className="mn-dugme is-ikinci">Bitir</Bag></div>} />
+        sonButon={<div className="mn-gezinti"><button type="button" className="mn-dugme" onClick={yeniden}>Yeniden başla</button><Bag to={geri} className="mn-dugme is-ikinci">Bitir</Bag></div>} />
       {g.asama === 'acik' && <div className="mn-gezinti"><button type="button" className="mn-dugme" onClick={ileri} autoFocus>Sonraki <ArrowRight size={18} /></button></div>}
     </>
   );
 }
 
 function Oyna({ kip }: { kip: MinikKip }) {
-  if (!(kip in KIP_AYAR) || kip === 'seviye' || kip === 'duello') return <p className="mn-bos">Bilinmeyen kip. <Bag to="/minik">Minik Dâhiler</Bag></p>;
+  if (!(kip in KIP_AYAR) || kip === 'seviye' || kip === 'duello') return <p className="mn-bos">Bilinmeyen kip. <Bag to={KOK}>Zekâ Soruları</Bag></p>;
   const q = new URLSearchParams(location.search);
   const mod = q.get('mod') || 'karisik';
   const z = Number(q.get('z')) || 1;
-  const tur = (MINIK_TURLER as readonly string[]).includes(mod) ? TUR_BILGI[mod as MinikTur].ad : 'Karışık';
-  return <YerelOyun ayar={{ minikKip: kip, minikMod: mod, minikZorluk: z }} baslik={`${KIP_AYAR[kip].ad}${kip === 'hizli' || kip === 'hayatta' ? ` · ${tur} · ${zorAd(z)}` : ''}`} geri="/minik" />;
+  const turler = modTurler(mod);
+  const tur = turler.length === 1 ? TUR_BILGI[turler[0]].ad : 'Tüm türler';
+  const geri = turler.length === 1 ? `${KOK}/${turler[0]}?z=${z}` : KOK;
+  return <YerelOyun ayar={{ minikKip: kip, minikMod: mod, minikZorluk: z }} baslik={`${KIP_AYAR[kip].ad}${kip === 'hizli' || kip === 'hayatta' ? ` · ${tur} · ${ZORLUK_AD[z - 1] || ''}` : ''}`} geri={geri} />;
 }
 
 /* ------------------------------------------------------------------ seviye yolu ------------------------------------------------------------------ */
@@ -214,26 +213,28 @@ function SeviyeYolu() {
   const toplam = Object.values(l).reduce((a, b) => a + b, 0);
   return (
     <>
-      <Bag to="/minik" className="vt-geri"><ArrowLeft size={18} /> Minik Dâhiler</Bag>
-      <header className="mn-merkez-bas"><Baykus konus={`${toplam} yıldızın var! Her seviyede en az bir yıldız al, sonraki açılsın.`} kucuk /><div><h1>Seviye Yolu</h1><p>{SEVIYELER.length} seviye · her biri 5 soru.</p></div></header>
-      <ol className="mn-yol">
-        {SEVIYELER.map((s, i) => {
-          const acik = acikMi(i, l);
-          return (
-            <li key={i} className={`${acik ? '' : 'is-kilitli'}${i % 2 ? ' is-sag' : ''}`}>
-              {acik ? <Bag to={`/minik/seviye/${i}`} className="mn-yol-dugum" label={`Seviye ${i + 1}: ${TUR_BILGI[s.tur].ad}, ${l[i] || 0} yıldız`}>
-                <span aria-hidden="true">{TUR_BILGI[s.tur].emoji}</span><b>{i + 1}</b><small>{'★'.repeat(l[i] || 0)}{'☆'.repeat(3 - (l[i] || 0))}</small>
-              </Bag> : <span className="mn-yol-dugum" aria-label={`Seviye ${i + 1} kilitli`}><Lock size={18} aria-hidden="true" /><b>{i + 1}</b></span>}
-            </li>
-          );
-        })}
-      </ol>
+      <nav className="mn-yol-iz" aria-label="Konum"><Bag to={KOK}>Zekâ Soruları</Bag></nav>
+      <header className="mn-bas"><h1>Seviye Yolu</h1><p>{SEVIYELER.length} seviye, her biri 5 soru. Bir seviyeden en az 1 yıldız alınca sonraki açılır. Toplam: {toplam} yıldız.</p></header>
+      {ZORLUKLAR.map((z) => (
+        <section key={z} className="mn-bolum">
+          <h2>{ZORLUK_AD[z - 1]}</h2>
+          <ol className="mn-seviyeler">
+            {SEVIYELER.map((s, i) => ({ s, i })).filter(({ s }) => s.z === z).map(({ s, i }) => {
+              const acik = acikMi(i, l);
+              const ic = <><b>{i + 1}</b><span>{TUR_BILGI[s.tur].ad}</span><small aria-hidden="true">{acik ? `${'★'.repeat(l[i] || 0)}${'☆'.repeat(3 - (l[i] || 0))}` : <Lock size={12} />}</small></>;
+              return <li key={i}>{acik
+                ? <Bag to={`${KOK}/seviye/${i}`} className="mn-seviye" label={`Seviye ${i + 1}: ${TUR_BILGI[s.tur].ad}, ${l[i] || 0} yıldız`}>{ic}</Bag>
+                : <span className="mn-seviye is-kilitli" aria-label={`Seviye ${i + 1} kilitli`}>{ic}</span>}</li>;
+            })}
+          </ol>
+        </section>
+      ))}
     </>
   );
 }
 function SeviyeOyna({ no }: { no: number }) {
   const s = SEVIYELER[no];
-  if (!s || !acikMi(no, yildizOku())) return <p className="mn-bos">Bu seviye henüz kilitli. <Bag to="/minik/seviye">Seviye Yolu</Bag></p>;
-  return <YerelOyun ayar={{ minikKip: 'seviye', minikSorular: seviyeSorulari(no) }} baslik={`Seviye ${no + 1} · ${TUR_BILGI[s.tur].ad}`} geri="/minik/seviye"
+  if (!s || !acikMi(no, yildizOku())) return <p className="mn-bos">Bu seviye henüz kilitli. <Bag to={`${KOK}/seviye`}>Seviye Yolu</Bag></p>;
+  return <YerelOyun ayar={{ minikKip: 'seviye', minikSorular: seviyeSorulari(no) }} baslik={`Seviye ${no + 1} · ${TUR_BILGI[s.tur].ad}`} geri={`${KOK}/seviye`}
     bitince={(g) => yildizYaz(no, g.yildiz?.ben ?? 1)} />;
 }

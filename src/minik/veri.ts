@@ -1,7 +1,10 @@
 /**
  * Minik Dâhiler resim verisi. Fotoğraflar public/minik/foto/<ad>.webp (Wikimedia Commons, açık lisans; kaynaklar.json).
- * Her fotoğrafın emoji yedeği vardır: dosya yoksa ya da veri tasarrufu açıksa emoji çizilir.
+ * Sorularda yalnız diski olan fotoğraflar kullanılır (FOTOLU): bir soruda fotoğraf ile emoji karışmaz.
+ * Emoji yedeği yalnız veri tasarrufu ya da yükleme hatası içindir.
  */
+
+import { FOTO_VAR } from './fotoListe';
 
 export type FotoKat = 'hayvan' | 'meyve' | 'sebze' | 'tasit' | 'esya' | 'giysi' | 'yuva' | 'yiyecek' | 'dogal';
 export interface FotoBilgi { e: string; ad: string; kat: FotoKat }
@@ -50,14 +53,19 @@ export const FOTO: Record<string, FotoBilgi> = {
   findik: { e: '🌰', ad: 'fındık', kat: 'yiyecek' },
 };
 
-export const fotoKat = (k: FotoKat) => Object.keys(FOTO).filter((a) => FOTO[a].kat === k);
+/** Fotoğrafı diskte olan adlar; üreteçler yalnız bunları kullanır */
+export const FOTOLU = Object.keys(FOTO).filter((a) => FOTO_VAR.has(a));
+export const fotoKat = (k: FotoKat) => FOTOLU.filter((a) => FOTO[a].kat === k);
 
 /** Benzerlik ilişkileri: [a, b] çiftleri (a'nın b'si) */
-export const ILISKI: Record<string, { ad: string; ciftler: [string, string][] }> = {
+const ILISKI_HAM: Record<string, { ad: string; ciftler: [string, string][] }> = {
   yuva: { ad: 'nerede yaşar', ciftler: [['kus', 'yuva'], ['ari', 'kovan'], ['kopek', 'kulube'], ['at', 'ahir'], ['tavuk', 'kumes'], ['balik', 'akvaryum'], ['orumcek', 'orumcekagi'], ['karinca', 'karincayuvasi'], ['ayi', 'magara']] },
   yemek: { ad: 'ne yer', ciftler: [['tavsan', 'havuc'], ['maymun', 'muz'], ['ari', 'cicek'], ['inek', 'ot'], ['kopek', 'kemik'], ['fare', 'peynir'], ['kedi', 'sut'], ['sincap', 'findik'], ['ayi', 'bal']] },
   arac: { ad: 'neyle kullanılır', ciftler: [['cekic', 'civi'], ['kalem', 'defter'], ['firca', 'boya'], ['kasik', 'tencere'], ['ayakkabi', 'corap'], ['discifircasi', 'tarak']] },
 };
+
+/** Yalnız iki ucunun da fotoğrafı olan çiftler */
+export const ILISKI = Object.fromEntries(Object.entries(ILISKI_HAM).map(([k, v]) => [k, { ...v, ciftler: v.ciftler.filter(([a, b]) => FOTO_VAR.has(a) && FOTO_VAR.has(b)) }]));
 
 /** Gölge/hafıza/sayma emojileri: gölgeleri birbirine benzeyen öbekler */
 export const EMOJI_OBEK: string[][] = [

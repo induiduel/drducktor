@@ -1,5 +1,5 @@
 /**
- * Minik Dâhiler (6–8 yaş) — saf kural motoru (1–8 oyuncu; tek başına, botlarla ya da arkadaşlarla).
+ * Zekâ Soruları (6–8 yaş) — saf kural motoru (1–8 oyuncu; tek başına, botlarla ya da arkadaşlarla).
  * BİLSEM tarzı görsel zekâ soruları (minik/: 18 tür, kataloglu 2000+ özgün soru). Herkes AYNI ANDA cevaplar (Bilgi Düellosu gibi);
  * cevaplar süre bitene ya da herkes cevaplayana dek gizlidir. Doğru: 10 + hıza göre en çok 5 puan. Yanlışta ceza yok.
  * Kipler: düello (10 soru), hızlı 10 (20 sn), hayatta kal (3 can), deneme sınavı 1/2/3. sınıf (40/60/70 soru, beceri raporu),
@@ -8,7 +8,7 @@
  * Doğru şık görünümde açılışa dek yoktur (sunucu otoritesi).
  */
 import type { ElSonuc, Motor, Olay, OdaAyar, Rng } from '../tipler';
-import { KIP_AYAR, MINIK_KIPLER, MINIK_TURLER, TUR_BILGI, type Beceri, type MinikKip, type MinikMod, type MinikTur, type SoruGorunum, type Zorluk } from '../../../minik/tipler';
+import { KIP_AYAR, MINIK_KIPLER, MINIK_TURLER, TUR_BILGI, type Beceri, type MinikKip, modTurler, type MinikMod, type MinikTur, type SoruGorunum, type Zorluk } from '../../../minik/tipler';
 import { kova, ozet, mulberry, soruGetir } from '../../../minik/katalog';
 import { karis } from '../../../minik/uretec';
 
@@ -73,13 +73,13 @@ export function soruPlani(kip: MinikKip, mod: MinikMod, zorluk: Zorluk, rng: Rng
   const n = KIP_AYAR[kip].soru;
   const r = kip === 'gunun' ? mulberry(ozet(`gun:${gunAnahtar(simdi)}`)) : rng;
   const deneme = kip.startsWith('deneme');
-  const tumTur = mod === 'karisik' || deneme || kip === 'gunun';
+  const secili = deneme || kip === 'gunun' ? [...MINIK_TURLER] : modTurler(mod);
   let turSira: MinikTur[] = [];
   const kul = new Set<string>();
   const l: string[] = [];
   for (let i = 0; i < n; i++) {
-    if (!turSira.length) turSira = karis(r, MINIK_TURLER);
-    const tur = tumTur ? turSira.pop()! : (mod as MinikTur);
+    if (!turSira.length) turSira = karis(r, secili);
+    const tur = turSira.pop()!;
     const oran = i / n;
     const z: Zorluk = kip === 'deneme1' ? (oran < 0.7 ? 1 : 2) : kip === 'deneme2' ? (oran < 0.34 ? 1 : oran < 0.75 ? 2 : 3) : kip === 'deneme3' ? (oran < 0.45 ? 2 : 3)
       : kip === 'gunun' ? ([1, 1, 2, 2, 3] as Zorluk[])[i % 5] : zorluk;
@@ -151,7 +151,7 @@ function dusunme(d: MinikDurum, o: string): number {
   return Math.round(d.sure * (0.2 + ((h >>> 0) % 1000) / 2000));
 }
 
-export const minikModGecerli = (m: unknown): MinikMod => (m === 'karisik' || (MINIK_TURLER as readonly unknown[]).includes(m) ? (m as MinikMod) : 'karisik');
+export const minikModGecerli = (m: unknown): MinikMod => { const l = modTurler(typeof m === 'string' ? m : ''); return l.length === MINIK_TURLER.length ? 'karisik' : l.join(','); };
 export const minikKipGecerli = (k: unknown): MinikKip => ((MINIK_KIPLER as readonly unknown[]).includes(k) ? (k as MinikKip) : 'duello');
 
 export const minikMotor: Motor = {

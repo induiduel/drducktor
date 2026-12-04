@@ -3,7 +3,7 @@
  * Sorular özgündür (gerçek sınav sorusu kopyalanmaz); kurallar BİLSEM tarzı genel yetenek alanlarını örnekler.
  * Üreteç tutarlı soru kuramazsa `Yeniden` atar; katalog bir sonraki tohumu dener.
  */
-import { FOTO, ILISKI, EMOJI_OBEK, fotoKat, type FotoKat } from './veri';
+import { FOTO, FOTOLU, ILISKI, EMOJI_OBEK, fotoKat, type FotoKat } from './veri';
 import { RENK_AD, type G, type MinikTur, type Renk, type Sekil, type SoruCekirdek, type Zorluk } from './tipler';
 
 export type Rng = () => number;
@@ -63,7 +63,7 @@ function desenUret(rng: Rng, n: number, k: number, renkler: string[]): Desen {
   return { n, m: n, h };
 }
 
-/* ------------------------------------------------------------------ 1. Örüntü Treni ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 1. Örüntü ------------------------------------------------------------------ */
 function oruntu(rng: Rng, z: Zorluk): SoruCekirdek {
   const s3 = karis(rng, SEKILLER).slice(0, 3), r3 = karis(rng, RENKLER).slice(0, 3);
   const tip = z === 1 ? sec(rng, ['renk', 'sekil'] as const) : z === 2 ? sec(rng, ['renk3', 'sekil3', 'boyut', 'donme', 'aab'] as const) : sec(rng, ['ikili', 'sayi', 'donmeRenk', 'boyutSekil'] as const);
@@ -94,10 +94,10 @@ function oruntu(rng: Rng, z: Zorluk): SoruCekirdek {
   if (dogru.b !== undefined) for (const b of [1, 2, 3] as const) yanlis.push({ ...dogru, b });
   // tuzaklar önce, kalanı karışık
   const tuzak = karis(rng, yanlis.slice(0, goster)), diger = karis(rng, yanlis.slice(goster));
-  return { istem: 'Trendeki sıradaki vagonda ne olmalı?', sahne: [{ k: 'grup', l: [...dizi, { k: 'soru' }], ayrac: 'tren' }], ...sik(rng, dogru, [...tuzak.slice(0, z === 1 ? 1 : 2), ...diger]), alt: tip };
+  return { istem: 'Sıradaki vagona hangisi gelmeli?', sahne: [{ k: 'grup', l: [...dizi, { k: 'soru' }], ayrac: 'tren' }], ...sik(rng, dogru, [...tuzak.slice(0, z === 1 ? 1 : 2), ...diger]), alt: tip };
 }
 
-/* ------------------------------------------------------------------ 2. Eksik Parça (matris) ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 2. Matris (matris) ------------------------------------------------------------------ */
 const KURAL: [number, number][] = [[1, 0], [0, 1], [1, 1], [1, 2]];
 function matris(rng: Rng, z: Zorluk): SoruCekirdek {
   const S = karis(rng, SEKILLER).slice(0, 3), C = karis(rng, RENKLER).slice(0, 3);
@@ -119,22 +119,22 @@ function matris(rng: Rng, z: Zorluk): SoruCekirdek {
   for (const r of C) yanlis.push({ ...dogru, r });
   if (dogru.n) for (const n of [dogru.n - 1, dogru.n + 1]) if (n > 0) yanlis.push({ ...dogru, n });
   for (const s of S) for (const r of C) yanlis.push({ ...dogru, s, r });
-  return { istem: 'Tablodaki boş kareye hangisi gelmeli?', sahne: [{ k: 'izgara', n: 3, h }], ...sik(rng, dogru, [...karis(rng, yanlis.slice(0, 6)), ...karis(rng, yanlis.slice(6))]), alt: xor ? 'toplam' : 'latin' };
+  return { istem: 'Boş kareye hangisi gelmeli?', sahne: [{ k: 'izgara', n: 3, h }], ...sik(rng, dogru, [...karis(rng, yanlis.slice(0, 6)), ...karis(rng, yanlis.slice(6))]), alt: xor ? 'toplam' : 'latin' };
 }
 
-/* ------------------------------------------------------------------ 3. Gölge Avcısı ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 3. Gölge Eşleme ------------------------------------------------------------------ */
 function golge(rng: Rng, z: Zorluk): SoruCekirdek {
   const obek = sec(rng, EMOJI_OBEK);
   const e = sec(rng, obek);
   const yanlisE = z === 1 ? karis(rng, EMOJI_OBEK.filter((o) => o !== obek).flat()) : karis(rng, obek.filter((x) => x !== e));
   if (z === 3) {
     // Tersine: gölge verilir, sahibi seçilir
-    return { istem: 'Bu gölge hangisinin?', sahne: [{ k: 'emoji', e, golge: true }], ...sik(rng, { k: 'emoji', e }, yanlisE.map((x) => ({ k: 'emoji', e: x }))), alt: 'ters' };
+    return { istem: 'Bu gölge hangi resmin?', sahne: [{ k: 'emoji', e, golge: true }], ...sik(rng, { k: 'emoji', e }, yanlisE.map((x) => ({ k: 'emoji', e: x }))), alt: 'ters' };
   }
   return { istem: 'Bu resmin gölgesi hangisi?', sahne: [{ k: 'emoji', e }], ...sik(rng, { k: 'emoji', e, golge: true }, yanlisE.map((x) => ({ k: 'emoji', e: x, golge: true }))), alt: z === 1 ? 'kolay' : 'benzer' };
 }
 
-/* ------------------------------------------------------------------ 4. Ayna Ayna ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 4. Ayna Görüntüsü ------------------------------------------------------------------ */
 function ayna(rng: Rng, z: Zorluk): SoruCekirdek {
   const n = z === 1 ? 4 : z === 2 ? 5 : 6;
   const renk = z === 1 ? ['m'] : z === 2 ? karis(rng, ['k', 'm', 's', 'y']).slice(0, 2) : karis(rng, ['k', 'm', 's', 'y', 'p']).slice(0, 3);
@@ -148,7 +148,7 @@ function ayna(rng: Rng, z: Zorluk): SoruCekirdek {
     const dogru = aynaY(sol);
     const tek = { ...dogru, h: [...dogru.h] }; const i = tam(rng, tek.h.length); tek.h[i] = tek.h[i] ? '' : renk[0];
     return {
-      istem: 'Resmin öbür yarısı hangisi? Aynadaki gibi tamamla.', sahne: [{ k: 'grup', l: [{ ...pk(sol), cizgi: 'dikey' }, { k: 'soru' }], ayrac: 'ayna' }],
+      istem: 'Resmin öbür yarısı hangisi? Çizginin iki yanı aynı olmalı.', sahne: [{ k: 'grup', l: [{ ...pk(sol), cizgi: 'dikey' }, { k: 'soru' }], ayrac: 'ayna' }],
       ...sik(rng, pk(dogru), [pk(sol), pk(aynaD(dogru)), pk(tek), pk(aynaD(sol))]), alt: 'tamamla',
     };
   }
@@ -156,10 +156,10 @@ function ayna(rng: Rng, z: Zorluk): SoruCekirdek {
   const dogru = aynaY(d);
   const l = [d, aynaD(d), dondurK(d, 2)];
   if (new Set([dogru, ...l].map(dAnahtar)).size < 4) throw new Yeniden('simetrik');
-  return { istem: 'Aynaya bakınca bu resim nasıl görünür?', sahne: [{ ...pk(d), cizgi: 'dikey' }], ...sik(rng, pk(dogru), l.map(pk)), alt: 'ayna' };
+  return { istem: 'Bu resim aynada nasıl görünür?', sahne: [{ ...pk(d), cizgi: 'dikey' }], ...sik(rng, pk(dogru), l.map(pk)), alt: 'ayna' };
 }
 
-/* ------------------------------------------------------------------ 5. Küp Kulesi ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 5. Küp Sayma ------------------------------------------------------------------ */
 function kup(rng: Rng, z: Zorluk): SoruCekirdek {
   const [R, C, H] = z === 1 ? [2, 2, 2] : z === 2 ? [2, 3, 3] : [3, 3, 3];
   // Arkadan öne ve soldan sağa yükseklik azalmaz → her sütunun tepesi görünür; alttaki destek küpleri gizlidir
@@ -175,7 +175,7 @@ function kup(rng: Rng, z: Zorluk): SoruCekirdek {
   const [enAz, enCok] = z === 1 ? [2, 6] : z === 2 ? [4, 11] : [7, 20];
   if (top < enAz || top > enCok) throw new Yeniden('küp');
   if (z === 3 && !h.flat().some((x) => x >= 3)) throw new Yeniden('gizli yok');
-  return { istem: 'Bu kulede kaç küp var? Arkada ve altta saklananları da say!', sahne: [{ k: 'kup', h }], ...sayiSik(rng, top, [top - 1, top + 1, top - 2, top + 2, top + 3]), alt: `${R}x${C}` };
+  return { istem: 'Kaç küp var? Arkada ve altta kalanları da say.', sahne: [{ k: 'kup', h }], ...sayiSik(rng, top, [top - 1, top + 1, top - 2, top + 2, top + 3]), alt: `${R}x${C}` };
 }
 
 /* ------------------------------------------------------------------ 6. Farklı Olanı Bul ------------------------------------------------------------------ */
@@ -186,7 +186,7 @@ function farkli(rng: Rng, z: Zorluk): SoruCekirdek {
     const [a, b] = sec(rng, z === 1 ? UZAK : YAKIN);
     const ucu = karis(rng, fotoKat(a)).slice(0, 3), tek = sec(rng, fotoKat(b));
     const secenek = karis(rng, [...ucu, tek]).map((ad) => ({ k: 'foto', ad }) as G);
-    return { istem: 'Hangisi ötekilere benzemiyor?', sahne: [], secenek, d: secenek.findIndex((g) => g.k === 'foto' && g.ad === tek), alt: `${a}-${b}` };
+    return { istem: 'Hangisi ötekilerden farklı?', sahne: [], secenek, d: secenek.findIndex((g) => g.k === 'foto' && g.ad === tek), alt: `${a}-${b}` };
   }
   // Şekil kuralı: değişen özellik dördünde de farklı, sabit özellikte biri ayrı
   const kural = sec(rng, ['sekil', 'renk', 'sayi'] as const);
@@ -196,31 +196,31 @@ function farkli(rng: Rng, z: Zorluk): SoruCekirdek {
     : kural === 'renk' ? [0, 1, 2, 3].map((i) => ({ k: 'sekil', s: S[i], r: i === 3 ? C[1] : C[0] }))
     : [0, 1, 2, 3].map((i) => ({ k: 'sekil', s: S[0], r: C[i], n: i === 3 ? n + 1 : n }));
   const secenek = karis(rng, l as G[]);
-  return { istem: 'Hangisi ötekilere benzemiyor?', sahne: [], secenek, d: secenek.indexOf(l[3]), alt: kural };
+  return { istem: 'Hangisi ötekilerden farklı?', sahne: [], secenek, d: secenek.indexOf(l[3]), alt: kural };
 }
 
-/* ------------------------------------------------------------------ 7. Hafıza Kutusu ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 7. Görsel Hafıza ------------------------------------------------------------------ */
 function hafiza(rng: Rng, z: Zorluk): SoruCekirdek {
   const adet = z === 1 ? 3 : z === 2 ? arasi(rng, 4, 5) : 6;
   const kat = sec(rng, ['hayvan', 'meyve', 'tasit', 'esya'] as FotoKat[]);
-  const havuz = karis(rng, z === 1 ? Object.keys(FOTO).filter((a) => !['yuva', 'yiyecek'].includes(FOTO[a].kat)) : fotoKat(kat));
+  const havuz = karis(rng, z === 1 ? FOTOLU.filter((a) => !['yuva', 'yiyecek'].includes(FOTO[a].kat)) : fotoKat(kat));
   const gorulen = havuz.slice(0, adet), gorulmeyen = havuz.slice(adet);
   const ezber = gorulen.map((ad) => ({ k: 'foto', ad }) as G);
   if (z === 3 && rng() < 0.5) {
     const yok = gorulmeyen[0];
-    return { istem: 'Kutuda hangisi YOKTU?', sahne: [], ezber, ...sik(rng, { k: 'foto', ad: yok }, gorulen.map((ad) => ({ k: 'foto', ad }) as G)), alt: 'yoktu' };
+    return { istem: 'Hangisi resimlerde yoktu?', sahne: [], ezber, ...sik(rng, { k: 'foto', ad: yok }, gorulen.map((ad) => ({ k: 'foto', ad }) as G)), alt: 'yoktu' };
   }
   const var_ = sec(rng, gorulen);
-  return { istem: 'Kutuda hangisini gördün?', sahne: [], ezber, ...sik(rng, { k: 'foto', ad: var_ }, gorulmeyen.map((ad) => ({ k: 'foto', ad }) as G)), alt: 'gordun' };
+  return { istem: 'Hangisini gördün?', sahne: [], ezber, ...sik(rng, { k: 'foto', ad: var_ }, gorulmeyen.map((ad) => ({ k: 'foto', ad }) as G)), alt: 'gordun' };
 }
 
-/* ------------------------------------------------------------------ 8. Renk Tuzağı ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 8. Renk–Kelime ------------------------------------------------------------------ */
 function renk(rng: Rng, z: Zorluk): SoruCekirdek {
   const l = karis(rng, ['k', 'm', 's', 'y', 't', 'p', 'e'] as Renk[]);
   const [kelime, boya, zemin] = l;
   const yazi: G = z === 3 ? { k: 'yazi', m: RENK_AD[kelime].toLocaleUpperCase('tr-TR'), r: boya, z: zemin } : { k: 'yazi', m: RENK_AD[kelime].toLocaleUpperCase('tr-TR'), r: boya };
   const yanlis: Renk[] = z === 1 ? l.slice(3) : z === 2 ? [kelime, ...l.slice(3)] : [kelime, zemin, ...l.slice(3)];
-  return { istem: 'Yazıyı okuma! Yazının boyası hangi renk?', sahne: [yazi], ...sik(rng, { k: 'renk', r: boya }, yanlis.map((r) => ({ k: 'renk', r }) as G)), alt: `z${z}` };
+  return { istem: 'Yazıyı okuma. Yazının rengi ne?', sahne: [yazi], ...sik(rng, { k: 'renk', r: boya }, yanlis.map((r) => ({ k: 'renk', r }) as G)), alt: `z${z}` };
 }
 
 /* ------------------------------------------------------------------ 9. Terazi ------------------------------------------------------------------ */
@@ -318,10 +318,10 @@ function parca(rng: Rng, z: Zorluk): SoruCekirdek {
     if (hk(yeni) === hk(p) || doser(hucreler, l)) continue;
     yanlis.push(grup(l));
   }
-  return { istem: 'Hangi parçalar birleşince yukarıdaki şekli yapar?', sahne: [pk(sekil)], ...sik(rng, grup(parcalar), yanlis), alt: `${P}parca` };
+  return { istem: 'Hangi parçalar birleşince üstteki şekli yapar?', sahne: [pk(sekil)], ...sik(rng, grup(parcalar), yanlis), alt: `${P}parca` };
 }
 
-/* ------------------------------------------------------------------ 11. Döndür Bakalım ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 11. Döndürmeım ------------------------------------------------------------------ */
 function dondurSoru(rng: Rng, z: Zorluk): SoruCekirdek {
   const n = z === 1 ? 3 : 4;
   const renk = z === 3 ? ['p', 's'] : ['p'];
@@ -329,10 +329,12 @@ function dondurSoru(rng: Rng, z: Zorluk): SoruCekirdek {
   const don = [0, 1, 2, 3].map((k) => dondurK(d, k)), ayn = [0, 1, 2, 3].map((k) => dondurK(aynaY(d), k));
   if (new Set([...don, ...ayn].map(dAnahtar)).size < 8) throw new Yeniden('simetrik');
   const k = z === 1 ? sec(rng, [1, 3]) : arasi(rng, 1, 3);
-  return { istem: 'Hangisi bu resmin döndürülmüş hâli? Ters çevrilmiş olanlar tuzak!', sahne: [pk(d)], ...sik(rng, pk(don[k]), karis(rng, ayn).map(pk)), alt: `${k * 90}` };
+  return { istem: 'Hangisi bu şeklin döndürülmüş hâli?', sahne: [pk(d)], ...sik(rng, pk(don[k]), karis(rng, ayn).map(pk)), alt: `${k * 90}` };
 }
 
-/* ------------------------------------------------------------------ 12. Benzerlik Köprüsü ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 12. Benzetme (ilişki) ------------------------------------------------------------------ */
+const buyuk = (x: string) => x.charAt(0).toLocaleUpperCase('tr-TR') + x.slice(1);
+const ILISKI_SORU: Record<string, string> = { yuva: 'nerede yaşar?', yemek: 'ne yer?', arac: 'neyle birlikte kullanılır?' };
 function benzerlik(rng: Rng, z: Zorluk): SoruCekirdek {
   const ad = z === 1 ? 'yuva' : z === 2 ? 'yemek' : sec(rng, ['yuva', 'yemek', 'arac']);
   const { ciftler } = ILISKI[ad];
@@ -342,13 +344,13 @@ function benzerlik(rng: Rng, z: Zorluk): SoruCekirdek {
   const yanlis = [...(z >= 2 ? diger : []), ...karis(rng, ciftler.map(([, y]) => y).filter((y) => y !== d && y !== b))];
   const f = (x: string): G => ({ k: 'foto', ad: x });
   return {
-    istem: `${FOTO[a].ad} ${FOTO[b].ad} ile ilgiliyse, ${FOTO[c].ad} neyle ilgili?`,
+    istem: `${buyuk(FOTO[a].ad)} → ${FOTO[b].ad}. ${buyuk(FOTO[c].ad)} ${ILISKI_SORU[ad]}`,
     sahne: [{ k: 'grup', l: [f(a), f(b)], ayrac: 'kopru' }, { k: 'grup', l: [f(c), { k: 'soru' }], ayrac: 'kopru' }],
     ...sik(rng, f(d), yanlis.map(f)), alt: ad,
   };
 }
 
-/* ------------------------------------------------------------------ 13. Yol Bulmaca (karışık ipler) ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 13. İp Takibi (karışık ipler) ------------------------------------------------------------------ */
 const BAS_E = ['🐰', '🐶', '🐱', '🐭', '🐻', '🐸'], SON_E = ['🥕', '🦴', '🐟', '🧀', '🍯', '🪰'];
 function labirent(rng: Rng, z: Zorluk): SoruCekirdek {
   const n = z === 1 ? 3 : z === 2 ? 4 : 5;
@@ -360,10 +362,10 @@ function labirent(rng: Rng, z: Zorluk): SoruCekirdek {
   const q = tam(rng, n);
   const hedef = son[y[q][sutun - 1]];
   const g: G = { k: 'ipler', bas, son, y, q, renkli: z === 1 };
-  return { istem: `${bas[q]} ipi takip etsin. Nereye varır?`, sahne: [g], ...sik(rng, { k: 'emoji', e: hedef }, son.filter((s) => s !== hedef).map((e) => ({ k: 'emoji', e }) as G), Math.min(4, n)), alt: `${n}ip` };
+  return { istem: `İpi takip et. ${bas[q]} nereye varır?`, sahne: [g], ...sik(rng, { k: 'emoji', e: hedef }, son.filter((s) => s !== hedef).map((e) => ({ k: 'emoji', e }) as G), Math.min(4, n)), alt: `${n}ip` };
 }
 
-/* ------------------------------------------------------------------ 14. Say Bakalım ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 14. Sayı–Miktar ------------------------------------------------------------------ */
 function dagit(rng: Rng, l: string[]): G {
   const yer = karis(rng, Array.from({ length: 24 }, (_, i) => i)).slice(0, l.length);
   return { k: 'dizi', l: l.map((e, i) => [e, yer[i] % 6, Math.floor(yer[i] / 6)]) };
@@ -372,7 +374,7 @@ function sayma(rng: Rng, z: Zorluk): SoruCekirdek {
   const e = sec(rng, EMOJI_OBEK.flat());
   if (z === 1) {
     const n = arasi(rng, 2, 9);
-    return { istem: 'Kaç tane var? Say bakalım!', sahne: [dagit(rng, Array(n).fill(e))], ...sayiSik(rng, n, [n - 1, n + 1, n + 2, n - 2]), alt: 'say' };
+    return { istem: 'Kaç tane var?', sahne: [dagit(rng, Array(n).fill(e))], ...sayiSik(rng, n, [n - 1, n + 1, n + 2, n - 2]), alt: 'say' };
   }
   if (z === 2) {
     const n = arasi(rng, 3, 9);
@@ -384,10 +386,10 @@ function sayma(rng: Rng, z: Zorluk): SoruCekirdek {
   const [h, ...dig] = karis(rng, obek).slice(0, 3);
   const n = arasi(rng, 4, 10), m = arasi(rng, 4, 11);
   const l = karis(rng, [...Array(n).fill(h), ...Array.from({ length: m }, () => sec(rng, dig))]);
-  return { istem: `Sadece bunları say: ${h}. Kaç tane?`, sahne: [{ k: 'emoji', e: h }, dagit(rng, l)], ...sayiSik(rng, n, [n - 1, n + 1, n + m, n + 2, n - 2]), alt: 'secici' };
+  return { istem: `Yalnız ${h} resimlerini say. Kaç tane var?`, sahne: [{ k: 'emoji', e: h }, dagit(rng, l)], ...sayiSik(rng, n, [n - 1, n + 1, n + m, n + 2, n - 2]), alt: 'secici' };
 }
 
-/* ------------------------------------------------------------------ 15. Ok Yolu ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 15. Yön Takibi ------------------------------------------------------------------ */
 const YON: Record<'y' | 'a' | 's' | 'g', [number, number]> = { y: [-1, 0], a: [1, 0], s: [0, -1], g: [0, 1] };
 function yon(rng: Rng, z: Zorluk): SoruCekirdek {
   const n = z === 1 ? 3 : z === 2 ? 4 : 5;
@@ -403,10 +405,10 @@ function yon(rng: Rng, z: Zorluk): SoruCekirdek {
   const esya = karis(rng, sec(rng, EMOJI_OBEK)).slice(0, 4);
   const bosYer = karis(rng, Array.from({ length: n * n }, (_, i) => [Math.floor(i / n), i % n] as [number, number]).filter(([y, x]) => !(y === r && x === c) && !(y === bas[0] && x === bas[1]))).slice(0, 3);
   const nesne: [number, number, string][] = [[r, c, esya[0]], ...bosYer.map(([y, x], i) => [y, x, esya[i + 1]] as [number, number, string])];
-  return { istem: 'Robot okları sırayla izliyor. Hangisine varır?', sahne: [{ k: 'yonizgara', n, bas, ok, nesne }], ...sik(rng, { k: 'emoji', e: esya[0] }, esya.slice(1).map((e) => ({ k: 'emoji', e }) as G)), alt: `${adim}adim` };
+  return { istem: 'Robot okları sırayla izliyor. Hangi resme ulaşır?', sahne: [{ k: 'yonizgara', n, bas, ok, nesne }], ...sik(rng, { k: 'emoji', e: esya[0] }, esya.slice(1).map((e) => ({ k: 'emoji', e }) as G)), alt: `${adim}adim` };
 }
 
-/* ------------------------------------------------------------------ 16. Farkı Bul ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 16. Fark Bulma ------------------------------------------------------------------ */
 function fark(rng: Rng, z: Zorluk): SoruCekirdek {
   const [w, h] = z === 1 ? [3, 2] : z === 2 ? [3, 3] : [4, 3];
   const obek = sec(rng, EMOJI_OBEK);
@@ -420,7 +422,7 @@ function fark(rng: Rng, z: Zorluk): SoruCekirdek {
   return { istem: 'İki resim arasında kaç fark var?', sahne: [{ k: 'grup', l: [iz(a), iz(b)], ayrac: 'fark' }], secenek, d: k - bas, alt: `${k}fark` };
 }
 
-/* ------------------------------------------------------------------ 17. Saat Kaç? ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 17. Saat Okuma ------------------------------------------------------------------ */
 export const saatYazi = (s: number, d: number) => `${s}:${String(d).padStart(2, '0')}`;
 function saat(rng: Rng, z: Zorluk): SoruCekirdek {
   const s = arasi(rng, 1, 12);
@@ -435,7 +437,7 @@ function saat(rng: Rng, z: Zorluk): SoruCekirdek {
   return { istem: `Hangi saat ${saatYazi(s, d)} gösteriyor?`, sahne: [{ k: 'metin', m: saatYazi(s, d) }], ...sik(rng, { k: 'saat', s, d }, karis(rng, yan).map(([a, b]) => ({ k: 'saat', s: a, d: b }) as G)), alt: 'kur' };
 }
 
-/* ------------------------------------------------------------------ 18. Kumbara ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ 18. Para Sayma ------------------------------------------------------------------ */
 /** kuruş → "6,50 TL" */
 export const tl = (k: number) => `${Math.floor(k / 100)}${k % 100 ? ',' + String(k % 100).padStart(2, '0') : ''} TL`;
 function para(rng: Rng, z: Zorluk): SoruCekirdek {
@@ -454,7 +456,7 @@ function para(rng: Rng, z: Zorluk): SoruCekirdek {
     for (let i = 0; i < 20 && yanlis.length < 6; i++) { const t = torba().sort((a, b) => b - a); const s = t.reduce((a, b) => a + b, 0); if (s !== top && t.length >= 2 && t.length <= 9) yanlis.push({ k: 'para', l: t }); }
     return { istem: `Hangisinde tam ${tl(top)} var?`, sahne: [{ k: 'metin', m: tl(top) }], ...sik(rng, { k: 'para', l }, yanlis), alt: 'hangisi' };
   }
-  return { istem: 'Kumbarada kaç lira var?', sahne: [{ k: 'para', l }], ...sik(rng, { k: 'metin', m: tl(top) }, karis(rng, adim).map((a) => top + a).filter((x) => x > 0).map((x) => ({ k: 'metin', m: tl(x) }) as G)), alt: 'topla' };
+  return { istem: 'Toplam kaç lira var?', sahne: [{ k: 'para', l }], ...sik(rng, { k: 'metin', m: tl(top) }, karis(rng, adim).map((a) => top + a).filter((x) => x > 0).map((x) => ({ k: 'metin', m: tl(x) }) as G)), alt: 'topla' };
 }
 
 export const URETEC: Record<MinikTur, (rng: Rng, z: Zorluk) => SoruCekirdek> = {

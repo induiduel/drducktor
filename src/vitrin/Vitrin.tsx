@@ -52,7 +52,7 @@ export default function Vitrin(p: VitrinOzellik) {
         </div>
       )}
       {!p.kalici && p.baglanti === 'koptu' && <div className="vt-uyari" role="status"><WifiOff size={16} /> Oyun sunucusuna yeniden bağlanılıyor…</div>}
-      {yol === '/minik' || yol.startsWith('/minik/') ? <Suspense fallback={<p className="vt-bos">Minik Dâhiler yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
+      {/^\/(zeka|minik)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
         : yol.startsWith('/arkadaslar') ? <Arkadaslar /> : yol.startsWith('/ayarlar') ? <AyarlarSayfa /> : yol.startsWith('/gecmis') ? <Gecmis />
         : oyun ? <OyunSayfa oyun={oyun} kur={kur} kurallarAc={p.kurallarAc} bekle={bekle} /> : <Ana {...p} kur={kur} katil={katil} bekle={bekle} />}
     </div>

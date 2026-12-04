@@ -1,6 +1,6 @@
 /** Minik Dâhiler motor sınamaları: npx tsx src/services/masa/motor/minik.sinama.ts */
 import assert from 'node:assert/strict';
-import { minikMotor, soruPlani, type MinikDurum, type MinikGorunum } from './minik';
+import { minikMotor, minikModGecerli, soruPlani, type MinikDurum, type MinikGorunum } from './minik';
 import { MINIK_TURLER } from '../../../minik/tipler';
 import { soruGetir } from '../../../minik/katalog';
 
@@ -17,6 +17,11 @@ const soruya = (d: MinikDurum) => (d.asama === 'ezber' ? uy(d, 'a', { t: 'sureBi
 t('soru planı: kip uzunlukları, tür seçimi, tekrar yok, günün soruları tarihe bağlı', () => {
   assert.equal(soruPlani('duello', 'oruntu', 2, rng).length, 10);
   assert.ok(soruPlani('duello', 'oruntu', 2, rng).every((id) => id.startsWith('oruntu-2-')));
+  // çoklu tür seçimi (beceri alanı): yalnız seçilen türler; geçersiz seçim tümüne döner
+  const coklu = soruPlani('hizli', 'golge,ayna', 1, rng);
+  assert.ok(coklu.length === 10 && coklu.every((id) => /^(golge|ayna)-1-/.test(id)) && coklu.some((id) => id.startsWith('ayna')));
+  assert.equal(minikModGecerli('golge,yok,ayna'), 'golge,ayna');
+  assert.equal(minikModGecerli('yok'), 'karisik');
   const d3 = soruPlani('deneme3', 'karisik', 1, rng);
   assert.equal(d3.length, 70); assert.equal(new Set(d3).size, 70);
   assert.ok(d3.every((id) => /-[23]-/.test(id)));
