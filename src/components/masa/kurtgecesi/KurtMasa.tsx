@@ -1,5 +1,5 @@
 /**
- * Kurt Gecesi masası: rol kartı (basılı tutunca görünür), gece/gündüz evresi, oyuncu ızgarası (seçim ve oy), olay günlüğü.
+ * Kurt Adam masası: rol kartı (basılı tutunca görünür), gece/gündüz evresi, oyuncu ızgarası (seçim ve oy), olay günlüğü.
  * Tartışma masanın sohbet penceresinde yapılır.
  */
 import React, { useEffect, useMemo, useState } from 'react';

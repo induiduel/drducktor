@@ -1,5 +1,5 @@
 /**
- * Kelime Avı — saf kural motoru (2–6 oyuncu, botlarla da).
+ * Kelime Bulmaca — saf kural motoru (2–6 oyuncu, botlarla da).
  *  - 4×4 (ya da 5×5) harf ızgarası; harfler Türkçedeki sıklıklarına göre ağırlıklı seçilir.
  *  - Herkes aynı anda, süre bitene dek kelime bulur: komşu kareler (çapraz dahil) art arda, bir kare bir kelimede bir kez,
  *    en az 3 harf. Kelime sözlükte olmalı (sozluktedir). Bulduğun kelimeleri yalnız sen görürsün; ötekiler sayısını görür.
@@ -219,7 +219,7 @@ export const kelimeAviMotor: Motor = {
 
   elBaslat({ oyuncular, elNo, rng, ayar }) {
     const ids = oyuncular.map((o) => o.id);
-    if (ids.length < 2) throw new Error('Kelime Avı en az 2 oyuncuyla oynanır.');
+    if (ids.length < 2) throw new Error('Kelime Bulmaca en az 2 oyuncuyla oynanır.');
     const d: AvDurum = {
       tur: 'kelimeavi', elNo, oyuncular: ids, botlar: oyuncular.filter((o) => o.bot).map((o) => o.id),
       boyut: Number(ayar?.avBoyut) === 5 ? 5 : 4,

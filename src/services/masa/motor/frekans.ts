@@ -1,5 +1,5 @@
 /**
- * Aynı Frekans — ortak (co-op) saf kural motoru (2–10 oyuncu, botlarla da).
+ * Ortak Akıl — ortak (co-op) saf kural motoru (2–10 oyuncu, botlarla da).
  * Her turda sıradaki oyuncu ipucu verir: iki zıt kavram arasındaki 0–100 kadranda gizli bir HEDEF görür ve tek bir
  * ipucu yazar (kavramların kendisi yazılamaz). Diğerleri ipucuna bakıp kendi ibresini ayarlar ve kilitler.
  * KARAR: takımın tahmini, kilitlenen ibrelerin ORTALAMASIDIR (herkes katkı verir, ortak kadran yok; böylece eş zamanlı

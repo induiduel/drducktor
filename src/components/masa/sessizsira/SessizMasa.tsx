@@ -1,5 +1,5 @@
 /**
- * Sessiz Sıra masası: canlar, yıldızlar, masadaki son sayı, kendi gizli sayılarım ve tek büyük "Bırak" düğmesi.
+ * Sayı Sırası masası: canlar, yıldızlar, masadaki son sayı, kendi gizli sayılarım ve tek büyük "Bırak" düğmesi.
  * Sıra yoktur; düğme her an basılabilir (motor/sessizSira.ts).
  */
 import { useEffect, useMemo } from 'react';

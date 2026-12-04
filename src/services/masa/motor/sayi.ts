@@ -1,5 +1,5 @@
 /**
- * Sayı Bulmaca — saf kural motoru (2 oyuncu). Kurallar:
+ * Sayı Tahmin — saf kural motoru (2 oyuncu). Kurallar:
  *   - Önce herkes gizli bir sayı seçer: 4 basamaklı, rakamları birbirinden farklı, ilk rakamı 0 değil.
  *   - Sonra sırayla rakibin sayısını tahmin edersiniz. Her tahmine ipucu: +n (doğru rakam doğru yerde), −n (doğru rakam yanlış yerde).
  *   - +4 bulan kazanır. İlk tahmin eden bulursa ikinciye son bir hak verilir: o da bulursa berabere.

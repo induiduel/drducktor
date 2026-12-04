@@ -1,5 +1,5 @@
 /**
- * Aynı Frekans masası: iki uç kavram, 0–100 kadran (yatay şerit). İpucu veren gizli hedefi görür ve ipucu yazar;
+ * Ortak Akıl masası: iki uç kavram, 0–100 kadran (yatay şerit). İpucu veren gizli hedefi görür ve ipucu yazar;
  * diğerleri kendi ibresini kaydırıp kilitler. Açılışta hedef, herkesin ibresi ve ortalama gösterilir (motor/frekans.ts).
  */
 import React, { useEffect, useMemo, useState } from 'react';

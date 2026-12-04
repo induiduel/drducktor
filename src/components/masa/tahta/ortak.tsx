@@ -3,8 +3,9 @@
  * Kurallar ve tasarım planı: meds/docs/TAHTA_OYUNLARI.md
  */
 import React from 'react';
-import { GO_SURELER, XOX_HEDEF, type BotZorluk, type OdaAyar, type OdaGorunum, type OyunTur } from '../../../services/masa/tipler';
+import { GO_SURELER, XOX_HEDEF, type OdaAyar, type OdaGorunum, type OyunTur } from '../../../services/masa/tipler';
 import { Avatar, sadeAd } from '../kabukOrtak';
+import { BotGucu } from '../Dilim';
 
 export const TAHTA: readonly OyunTur[] = ['go', 'cizgi', 'xox', 'dortbagla', 'mangala', 'sayi', 'dama', 'satranc'];
 export const tahtaMi = (tur: OyunTur) => TAHTA.includes(tur);
@@ -27,8 +28,7 @@ export function TahtaAyar({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar
       {not && <small className="mk-alan-not">{not}</small>}
     </div>
   );
-  const zorluk = dilim<BotZorluk>('Bot gücü', [{ v: 'kolay', ad: 'Kolay' }, { v: 'orta', ad: 'Orta' }, { v: 'zor', ad: 'Zor' }], ayar.botZorluk ?? 'orta', (v) => degistir({ botZorluk: v }),
-    (ayar.botZorluk ?? 'orta') === 'kolay' ? 'Bot sık hata yapar; öğrenmek için.' : (ayar.botZorluk ?? 'orta') === 'orta' ? 'Bot ara sıra tehlikeyi kaçırır; yenilebilir.' : (tur === 'xox' ? 'Bot hata yapmaz (XOX 3×3\'te yenilmez).' : 'Bot hata yapmaz; en güçlü hâli.'));
+  const zorluk = <BotGucu tur={tur} ayar={ayar} degistir={degistir} kilitli={kilitli} />;
   if (tur === 'dortbagla' || tur === 'mangala' || tur === 'sayi') return zorluk;
   if (tur === 'go') {
     const h = ayar.goHandikap ?? 0;
@@ -37,11 +37,13 @@ export function TahtaAyar({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar
         {zorluk}
         {dilim('Tahta', [9, 13, 19].map((n) => ({ v: n, ad: `${n}×${n}` })), ayar.goBoyut ?? 9, (v) => degistir({ goBoyut: v as 9 }),
           (ayar.goBoyut ?? 9) === 9 ? 'Hızlı oyun, yeni başlayanlar için.' : (ayar.goBoyut ?? 9) === 13 ? 'Orta uzunlukta oyun.' : 'Tam boy tahta; uzun oyun.')}
+        <details className="mk-diger"><summary>Diğer ayarlar <small>handikap, komi, süre</small></summary>
         {dilim('Handikap', [0, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ v: n, ad: n === 0 ? 'Yok' : n })), h, (v) => degistir({ goHandikap: v }),
           h ? `Siyah ${h} taşla yıldız noktalarında başlar, beyaz ilk oynar; komi 0,5.` : 'Eşit oyun: siyah başlar.')}
         {!h && dilim('Komi (beyaza)', KOMI.map((k) => ({ v: k, ad: String(k).replace('.', ',') })), ayar.komi ?? 6.5, (v) => degistir({ komi: v }), 'İlk oynamanın avantajını dengeleyen puan.')}
         {dilim('Süre', GO_SURELER.map((s) => ({ v: s.id, ad: s.ad })), ayar.goSure ?? 'yok', (v) => degistir({ goSure: v }),
           (ayar.goSure ?? 'yok') === 'yok' ? 'Süre sınırı yok.' : 'Ana süre bitince byo-yomi başlar: her hamle aralık içinde yapılmalı; aşan bir hak yer, haklar biterse oyun kaybedilir.')}
+        </details>
       </>
     );
   }

@@ -1,5 +1,5 @@
 /**
- * Paylaşılan çizim tuvali (Çiz Zinciri). `duzen` açıkken işaretçiyle çizilir; parçalar `gonder` ile akışa gider.
+ * Paylaşılan çizim tuvali (Kulaktan Kulağa Çiz). `duzen` açıkken işaretçiyle çizilir; parçalar `gonder` ile akışa gider.
  * `duzen` kapalıyken yalnız `cizgiler` çizilir (görüntüleyici). Mantıksal alan 1000×750 (4:3).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';

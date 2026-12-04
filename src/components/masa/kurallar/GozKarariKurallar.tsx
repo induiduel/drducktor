@@ -2,7 +2,7 @@ import React from 'react';
 import { Eye, Hand, Timer, Trophy } from 'lucide-react';
 import { Akis, Kunye } from './gorsel';
 
-/** Göz Kararı kuralları (motor `services/masa/motor/gozKarari.ts` ile birebir) */
+/** Eşini Bul kuralları (motor `services/masa/motor/gozKarari.ts` ile birebir) */
 export default function GozKarariKurallar(_: { renkler?: string[] }) {
   return (
     <article className="mk-kural" role="tabpanel">

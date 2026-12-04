@@ -1,4 +1,4 @@
-/** Kelime Avı sınamaları: npx tsx src/services/masa/motor/kelimeAvi.sinama.ts */
+/** Kelime Bulmaca sınamaları: npx tsx src/services/masa/motor/kelimeAvi.sinama.ts */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { avPuan, izBul, izgaraCoz, izgaraUret, kelimeAviMotor, turPuanla, type AvDurum, type AvGorunum } from './kelimeAvi';

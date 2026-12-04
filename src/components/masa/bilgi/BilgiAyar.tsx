@@ -1,4 +1,5 @@
-/** Bilgi Düellosu ayarları (kurulum ve lobi): soru sayısı, soru süresi, kategoriler (çoklu; boş = karışık) */
+/** Bilgi Yarışması ayarları (kurulum ve lobi): soru sayısı, soru süresi, kategoriler (çoklu; boş = karışık) */
+import { BotGucu } from '../Dilim';
 import type { OdaAyar } from '../../../services/masa/tipler';
 import { KATEGORI_AD, SORU_OZET, type Kategori } from '../../../services/masa/motor/soruKategori';
 
@@ -27,13 +28,7 @@ export default function BilgiAyar({ ayar, degistir, kilitli }: { ayar: Partial<O
           {[10, 15, 20].map((n) => <button key={n} type="button" role="radio" aria-checked={sure === n} disabled={kilitli} className={sure === n ? 'is-on' : ''} onClick={() => degistir({ bilgiSure: n })}>{n} sn</button>)}
         </div>
       </div>
-      <div className="mk-alan">
-        <span className="mk-alan-ad">Bot gücü</span>
-        <div className="mk-dilim" role="radiogroup" aria-label="Bot gücü">
-          {([['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']] as const).map(([v, ad]) => <button key={v} type="button" role="radio" aria-checked={(ayar.botZorluk || 'orta') === v} disabled={kilitli} className={(ayar.botZorluk || 'orta') === v ? 'is-on' : ''} onClick={() => degistir({ botZorluk: v })}>{ad}</button>)}
-        </div>
-        <small className="mk-alan-not">Botlar zor sorularda daha sık yanılır; sayısal sorularda gücüne göre sapar.</small>
-      </div>
+      <BotGucu tur="bilgi" ayar={ayar} degistir={degistir} kilitli={kilitli} />
       <div className="mk-alan">
         <span className="mk-alan-ad">Kategoriler</span>
         <div className="tb-paketler" role="group" aria-label="Kategoriler">

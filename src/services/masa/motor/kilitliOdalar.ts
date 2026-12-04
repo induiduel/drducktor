@@ -1,5 +1,5 @@
 /**
- * Kilitli Oda bölümleri (özgün). Her oda 3 bulmaca; her bulmacada 4 ipucu parçası vardır.
+ * Kaçış Odası bölümleri (özgün). Her oda 3 bulmaca; her bulmacada 4 ipucu parçası vardır.
  * Parça j, j % n numaralı oyuncuya gider (n = oyuncu sayısı; 5–6 kişide fazla oyuncular bir parçanın kopyasını alır).
  * Tasarım kuralı: A (0) ne yapılacağını söyler, B (1) ve D (3) veri taşır, C (2) yardımcı ya da şaşırtmacadır.
  * 2 kişide A+C bir oyuncuda, B+D öbüründe olur: tek başına kimse çözemez, konuşmak gerekir.

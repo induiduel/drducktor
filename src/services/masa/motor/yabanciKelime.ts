@@ -1,4 +1,4 @@
-/** Aramızdaki Yabancı kelime paketleri. Yalnız SONA ekle. Her pakette en az 16 kelime (12 aday seçilir). */
+/** Casus kelime paketleri. Yalnız SONA ekle. Her pakette en az 16 kelime (12 aday seçilir). */
 export const YABANCI_PAKETLER = [
   { id: 'mekan', ad: 'Mekânlar', kelimeler: ['Hastane', 'Okul', 'Havaalanı', 'Sinema', 'Plaj', 'Kütüphane', 'Restoran', 'Market', 'Otel', 'Müze', 'Stadyum', 'Kamp alanı', 'Berber', 'Banka', 'Tren garı', 'Lunapark', 'Hayvanat bahçesi', 'Spor salonu', 'Kuaför', 'Eczane', 'Düğün salonu', 'Hamam', 'Çay bahçesi', 'Uçak', 'Gemi', 'Denizaltı', 'Uzay istasyonu', 'İtfaiye istasyonu', 'Postane', 'Pazar yeri'] },
   { id: 'meslek', ad: 'Meslekler', kelimeler: ['Doktor', 'Öğretmen', 'Aşçı', 'Pilot', 'Polis', 'İtfaiyeci', 'Berber', 'Garson', 'Avukat', 'Mimar', 'Çiftçi', 'Balıkçı', 'Kaptan', 'Astronot', 'Ressam', 'Müzisyen', 'Gazeteci', 'Fotoğrafçı', 'Terzi', 'Fırıncı', 'Eczacı', 'Veteriner', 'Diş hekimi', 'Hakem', 'Sihirbaz', 'Kasap', 'Marangoz', 'Bahçıvan'] },

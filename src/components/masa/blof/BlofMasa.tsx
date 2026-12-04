@@ -1,5 +1,5 @@
 /**
- * Blöf masası: rakipler (kart sayısı, sıra), ortada yığın + istenen değer + son beyan, "Yalan!/Geç" düğmeleri,
+ * Yalancı masası: rakipler (kart sayısı, sıra), ortada yığın + istenen değer + son beyan, "Yalan!/Geç" düğmeleri,
  * açılışta konan kartlar ve hüküm, elindeki kartlar (dokunarak seç, "Koy"). Kurallar motor/blof.ts.
  */
 import { useEffect, useMemo, useState } from 'react';

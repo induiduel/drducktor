@@ -1,4 +1,4 @@
-/** Harita Hâkimi sınamaları: npx tsx src/services/masa/motor/harita.sinama.ts */
+/** Harita Savaşı sınamaları: npx tsx src/services/masa/motor/harita.sinama.ts */
 import assert from 'node:assert/strict';
 import { baskentler, bolgeDurumu, haritaMotor, hedefler, IL, ILLER, komsular, kusatma, secilebilir, tahkimler, toprakPuani, type HaritaDurum } from './harita';
 import { COKTAN, SAYISAL } from './sorular';

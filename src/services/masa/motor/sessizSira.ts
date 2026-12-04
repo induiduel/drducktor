@@ -1,5 +1,5 @@
 /**
- * Sessiz Sıra — ortak (co-op) saf kural motoru (2–8 oyuncu, botlarla da).
+ * Sayı Sırası — ortak (co-op) saf kural motoru (2–8 oyuncu, botlarla da).
  * Seviye N'de herkese 1–100 arası N gizli sayı dağıtılır (deste 100 kart, tekrar yok). Sıra YOKTUR: herkes istediği an
  * elindeki EN KÜÇÜK sayıyı masaya bırakır. Masaya bırakılan sayıdan küçük bir sayı hâlâ birinin elindeyse takım bir can
  * kaybeder ve o küçük sayıların hepsi atılır. Bütün eller boşalınca seviye geçilir.

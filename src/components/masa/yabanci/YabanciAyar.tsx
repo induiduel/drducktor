@@ -1,4 +1,4 @@
-/** Aramızdaki Yabancı ayarları: kelime paketi ve ipucu turu */
+/** Casus ayarları: kelime paketi ve ipucu turu */
 import type { OdaAyar } from '../../../services/masa/tipler';
 import { YABANCI_PAKETLER } from '../../../services/masa/motor/yabanciKelime';
 

@@ -1,4 +1,4 @@
-/** Ortak Hikâye sınamaları: npx tsx src/services/masa/motor/hikaye.sinama.ts */
+/** Hikâye Zinciri sınamaları: npx tsx src/services/masa/motor/hikaye.sinama.ts */
 import assert from 'node:assert/strict';
 import { HIKAYE_KELIMELER, cumleSayisiBul, hikayeMotor, kelimeGecti, type HikayeDurum, type HikayeGorunum } from './hikaye';
 

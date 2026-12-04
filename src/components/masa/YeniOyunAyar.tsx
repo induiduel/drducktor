@@ -1,32 +1,11 @@
-/** Emoji Bilmece, Kim Daha Yakın?, Blöf ve Kelime Avı ayarları (kurulum ve lobi) */
+/** Emoji Bilmece, Tahmin Yarışı, Yalancı ve Kelime Bulmaca ayarları (kurulum ve lobi) */
 import type { OdaAyar, OyunTur } from '../../services/masa/tipler';
+import { BotGucu, Dilim } from './Dilim';
 import { KIP_AYAR, MINIK_TURLER, TUR_BILGI } from '../../minik/tipler';
 
 export const YENI_OYUN: OyunTur[] = ['emoji', 'yakin', 'blof', 'kelimeavi', 'minik'];
 
 type Degistir = (a: Partial<OdaAyar>) => void;
-
-function Dilim<T extends string | number | boolean>({ ad, secenek, deger, sec, kilitli, not }: {
-  ad: string; secenek: readonly (readonly [T, string])[]; deger: T; sec: (v: T) => void; kilitli?: boolean; not?: string;
-}) {
-  return (
-    <div className="mk-alan">
-      <span className="mk-alan-ad">{ad}</span>
-      <div className="mk-dilim" role="radiogroup" aria-label={ad}>
-        {secenek.map(([v, yazi]) => <button key={String(v)} type="button" role="radio" aria-checked={deger === v} disabled={kilitli} className={deger === v ? 'is-on' : ''} onClick={() => sec(v)}>{yazi}</button>)}
-      </div>
-      {not && <small className="mk-alan-not">{not}</small>}
-    </div>
-  );
-}
-
-const BOT_NOT: Record<string, string> = {
-  emoji: 'Botlar bilmecelerin bir kısmını bilir; güçlü bot daha çok ve daha hızlı bilir.',
-  yakin: 'Botların tahmini doğruya gücüne göre yakındır.',
-  blof: 'Güçlü bot daha sık blöf yapar ve kart sayarak daha isabetli itiraz eder.',
-  minik: 'Botlar da çocuk gibi bazen yanılır; güçlü bot daha çok bilir.',
-  kelimeavi: 'Botlar ızgarada sözlükten kelime arar; güçlü bot daha çok ve daha uzun kelime bulur.',
-};
 
 export default function YeniOyunAyar({ tur, ayar, degistir, kilitli }: { tur: OyunTur; ayar: Partial<OdaAyar>; degistir: Degistir; kilitli?: boolean }) {
   return (
@@ -50,7 +29,7 @@ export default function YeniOyunAyar({ tur, ayar, degistir, kilitli }: { tur: Oy
         <Dilim ad="Ortak kelime" secenek={[[true, '0 puan (klasik)'], [false, 'Herkese puan']]} deger={ayar.avTekil !== false} sec={(v) => degistir({ avTekil: v })} kilitli={kilitli}
           not={ayar.avTekil !== false ? 'Birden çok oyuncunun bulduğu kelime kimseye puan getirmez: herkesin göremediğini bul!' : 'Bulduğun her kelime puan getirir.'} />
       </>}
-      <Dilim ad="Bot gücü" secenek={[['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']] as const} deger={ayar.botZorluk || 'orta'} sec={(v) => degistir({ botZorluk: v })} kilitli={kilitli} not={BOT_NOT[tur]} />
+      <BotGucu tur={tur} ayar={ayar} degistir={degistir} kilitli={kilitli} />
     </>
   );
 }

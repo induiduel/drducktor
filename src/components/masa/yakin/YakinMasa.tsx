@@ -1,5 +1,5 @@
 /**
- * Kim Daha Yakın? masası: soru kartı, sayı kutusu, kim tahmin etti (değerler gizli); açılışta sayı doğrusu animasyonu
+ * Tahmin Yarışı masası: soru kartı, sayı kutusu, kim tahmin etti (değerler gizli); açılışta sayı doğrusu animasyonu
  * (tahminler sırayla yerine kayar, doğru cevap iğne gibi iner) ve yakınlık sırası. Kurallar motor/yakin.ts.
  */
 import React, { useEffect, useState } from 'react';

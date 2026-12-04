@@ -1,4 +1,4 @@
-/** Göz Kararı motoru sınaması: `npx tsx src/services/masa/motor/gozKarari.sinama.ts` */
+/** Eşini Bul motoru sınaması: `npx tsx src/services/masa/motor/gozKarari.sinama.ts` */
 import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
 import { GK_KILIT_MS, GK_SIMGELER, GK_SIMGE_AD, gkDeste, gkKart, gkOrtak, gozKarariMotor, type GkDurum } from './gozKarari';
@@ -81,4 +81,4 @@ sina('bot: gecikmeden önce dokunmaz, sonra hep doğru dokunur; deste biter, en 
   }
 });
 
-console.log(`Göz Kararı: ${adet} sınama geçti`);
+console.log(`Eşini Bul: ${adet} sınama geçti`);

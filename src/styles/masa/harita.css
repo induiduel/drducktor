@@ -1,4 +1,4 @@
-/* Harita Hâkimi: deniz mavisi zemin, altıgen harita, yan panel; soru paneli Bilgi Düellosu şık stillerini kullanır. */
+/* Harita Savaşı: deniz mavisi zemin, altıgen harita, yan panel; soru paneli Bilgi Yarışması şık stillerini kullanır. */
 @import './bilgi.css';
 .hh { --hh-bos: #e9e2cc; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; }
 .hh-ust { display: flex; align-items: center; gap: 10px; }

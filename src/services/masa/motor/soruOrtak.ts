@@ -1,4 +1,4 @@
-/** Soru oyunlarının ortak yardımcıları (Bilgi Düellosu, Harita Hâkimi): soru seçimi, sayısal yakınlık sıralaması, bot cevabı. */
+/** Soru oyunlarının ortak yardımcıları (Bilgi Yarışması, Harita Savaşı): soru seçimi, sayısal yakınlık sıralaması, bot cevabı. */
 import type { Rng } from '../tipler';
 import { COKTAN, SAYISAL, type Kategori } from './sorular';
 

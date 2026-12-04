@@ -1,5 +1,5 @@
 /**
- * Kim Daha Yakın? için Türkiye temalı sayısal tahmin soruları (yalnız sunucu). Bilgi Düellosu'nun sayısal soruları da
+ * Tahmin Yarışı için Türkiye temalı sayısal tahmin soruları (yalnız sunucu). Bilgi Yarışması'nun sayısal soruları da
  * (motor/sorular.ts SAYISAL) havuza katılır. Yalnız SONA ekle. Değerler yaygın kabul gören yuvarlak değerlerdir;
  * zamanla değişen veriler (nüfus, rekor) yok ya da tarihî bir ana bağlıdır.
  */

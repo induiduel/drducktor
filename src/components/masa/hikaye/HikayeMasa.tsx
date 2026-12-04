@@ -1,5 +1,5 @@
 /**
- * Ortak Hikâye masası: açılış cümlesi, yazılan cümleler, benim gizli kelimelerim (yerleşenler işaretli), yazma kutusu
+ * Hikâye Zinciri masası: açılış cümlesi, yazılan cümleler, benim gizli kelimelerim (yerleşenler işaretli), yazma kutusu
  * ve sonda en iyi cümle oylaması (motor/hikaye.ts).
  */
 import React, { useEffect, useMemo, useState } from 'react';

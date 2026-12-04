@@ -1,4 +1,4 @@
-/** Sessiz Sıra sınamaları: npx tsx src/services/masa/motor/sessizSira.sinama.ts */
+/** Sayı Sırası sınamaları: npx tsx src/services/masa/motor/sessizSira.sinama.ts */
 import assert from 'node:assert/strict';
 import { sessizMotor, sonSeviyeBul, type SessizDurum, type SessizGorunum } from './sessizSira';
 

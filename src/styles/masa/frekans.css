@@ -1,4 +1,4 @@
-/* Aynı Frekans */
+/* Ortak Akıl */
 .fq { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 700px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; box-sizing: border-box; }
 .fq-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .fq-tur { font-weight: 800; }

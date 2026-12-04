@@ -35,7 +35,7 @@ function SimgeKart({ kart, etiket, dokun, kilitli, vurgu, sinif }: { kart: numbe
   );
 }
 
-/** Göz Kararı masası: üstte rakipler, ortada açık kart, altta kendi üst kartın; iki kartta da ortak simgeye dokun */
+/** Eşini Bul masası: üstte rakipler, ortada açık kart, altta kendi üst kartın; iki kartta da ortak simgeye dokun */
 export default function GozKarariMasa({ oda }: { oda: OdaGorunum }) {
   const oyun = (oda.oyun as unknown as GkGorunum | undefined)?.tur === 'gozkarari' ? (oda.oyun as unknown as GkGorunum) : null;
   return <div className="gk-kok">{oyun && <Masa oda={oda} oyun={oyun} />}</div>;

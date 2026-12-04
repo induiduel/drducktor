@@ -1,4 +1,4 @@
-/** Aramızdaki Yabancı sınamaları: npx tsx src/services/masa/motor/yabanci.sinama.ts */
+/** Casus sınamaları: npx tsx src/services/masa/motor/yabanci.sinama.ts */
 import assert from 'node:assert/strict';
 import { yabanciMotor, type YabanciDurum } from './yabanci';
 import { YABANCI_PAKETLER } from './yabanciKelime';

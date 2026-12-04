@@ -1,4 +1,4 @@
-// Uçtan uca Bilgi Düellosu: 1 insan + 3 bot, 10 soru; botların düşünme süresi, açılış, istatistik. node scripts/bilgi-uctan.mjs [port]
+// Uçtan uca Bilgi Yarışması: 1 insan + 3 bot, 10 soru; botların düşünme süresi, açılış, istatistik. node scripts/bilgi-uctan.mjs [port]
 import WebSocket from 'ws';
 const PORT = process.argv[2] || 5180, KOK = `http://localhost:${PORT}`;
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));

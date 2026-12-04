@@ -1,5 +1,5 @@
 /**
- * Harita Hâkimi masası: gerçek il sınırlarıyla Türkiye haritası (SVG, 81 il; yollar ayrı parça olarak gecikmeli yüklenir).
+ * Harita Savaşı masası: gerçek il sınırlarıyla Türkiye haritası (SVG, 81 il; yollar ayrı parça olarak gecikmeli yüklenir).
  * - Oyun alanı yakınlaştırılır; alan dışı iller soluk bağlam olarak çizilir.
  * - Sahip rengi + şekli (renk körlüğü için ●▲■◆), kale ve canları, büyükşehir yıldızı, değer, il adı (ayar).
  * - Sırası olana: seçilebilir (kesikli), saldırılabilir (kırmızı), tahkim edilebilir (yeşil) iller; tıkla ya da Tab+Enter.

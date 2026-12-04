@@ -1,15 +1,15 @@
 /**
- * Aramızdaki Yabancı — saf kural motoru (2–10 oyuncu, yalnız gerçek oyuncular).
+ * Casus — saf kural motoru (2–10 oyuncu, yalnız gerçek oyuncular).
  * Herkes gizli kelimeyi görür, YABANCI görmez. Herkes 12 adaylık listeyi görür (gizli kelime içinde).
  *  1) İpucu turları: sırayla herkes kelimeyle ilgili tek satır ipucu yazar (kelimenin kendisi yazılamaz).
- *     Yabancı, kelimeyi bilmediği için ipuçlarından tahmin edip uyum sağlamaya çalışır.
- *  2) Oylama: herkes yabancı sandığı kişiyi oylar (kendine oy yok). En çok oyu alan tekse yakalanır; eşitlikte kimse.
- *  3) Yakalanan yabancı adaylardan kelimeyi tahmin eder: bilirse yine kazanır.
- *  ERKEN TAHMİN (yabancının kozu): ipucu ya da oylama sürerken yabancı kelimeyi ilan edebilir. Doğruysa hemen kazanır (+4),
+ *     Casus, kelimeyi bilmediği için ipuçlarından tahmin edip uyum sağlamaya çalışır.
+ *  2) Oylama: herkes casus sandığı kişiyi oylar (kendine oy yok). En çok oyu alan tekse yakalanır; eşitlikte kimse.
+ *  3) Yakalanan casus adaylardan kelimeyi tahmin eder: bilirse yine kazanır.
+ *  ERKEN TAHMİN (casusun kozu): ipucu ya da oylama sürerken casus kelimeyi ilan edebilir. Doğruysa hemen kazanır (+4),
  *  yanlışsa halk kazanır. Ne kadar erken, o kadar riskli.
- *  Puan: halk kazanırsa yabancı olmayan herkese 1, yabancıyı oylayanlara +1 · yabancı kazanırsa 3.
- *  Küçük masa (2–3 kişi): %50 ihtimalle yabancı YOKTUR; oylamada “Yabancı yok” da seçilebilir ve karar yalnız
- *  halkın oylarıyla verilir (yabancı da oy verir ki kimliği belli olmasın, ama oyu sayılmaz).
+ *  Puan: halk kazanırsa casus olmayan herkese 1, casusu oylayanlara +1 · casus kazanırsa 3.
+ *  Küçük masa (2–3 kişi): %50 ihtimalle casus YOKTUR; oylamada “Casus yok” da seçilebilir ve karar yalnız
+ *  halkın oylarıyla verilir (casus da oy verir ki kimliği belli olmasın, ama oyu sayılmaz).
  */
 import type { ElSonuc, Motor, Olay, YabanciGorunum, YabanciHamle } from '../tipler';
 import { YABANCI_PAKETLER } from './yabanciKelime';
@@ -21,7 +21,7 @@ export interface YabanciDurum {
   tur: 'yabanci';
   elNo: number;
   oyuncular: string[];
-  /** Küçük masada null olabilir (yabancı yok) */
+  /** Küçük masada null olabilir (casus yok) */
   yabanci: string | null;
   kucuk?: boolean;
   paket: string;
@@ -37,7 +37,7 @@ export interface YabanciDurum {
   oylar: Record<string, string>;
   yakalanan: string | null;
   tahmin: string | null;
-  /** Yabancı erken tahminle bitirdi */
+  /** Casus erken tahminle bitirdi */
   erken?: boolean;
   kazanan: 'halk' | 'yabanci' | 'kimse' | null;
   sonuc: ElSonuc | null;
@@ -62,7 +62,7 @@ function bitir(d: YabanciDurum, kazanan: 'halk' | 'yabanci' | 'kimse'): Olay[] {
   const kazananlar = kazanan === 'yabanci' ? [d.yabanci!] : kazanan === 'kimse' ? d.oyuncular.filter(dogruOy) : d.oyuncular.filter((o) => o !== d.yabanci);
   d.sonuc = {
     neden: 'bitti', kazananlar,
-    satirlar: d.oyuncular.map((o) => ({ id: o, puan: puan(o), kalan: 0, kazandi: kazananlar.includes(o), cezalar: [], aciklama: o === d.yabanci ? 'Yabancıydı' : `Kelime: ${d.kelime}` })),
+    satirlar: d.oyuncular.map((o) => ({ id: o, puan: puan(o), kalan: 0, kazandi: kazananlar.includes(o), cezalar: [], aciklama: o === d.yabanci ? 'Casustu' : `Kelime: ${d.kelime}` })),
   };
   return [{ t: 'elBitti', kazanan }];
 }
@@ -138,13 +138,13 @@ export const yabanciMotor: Motor = {
         return { durum: d, olaylar };
       }
       case 'erken': {
-        if ((d.asama !== 'ipucu' && d.asama !== 'oy') || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Erken tahmini yalnız yabancı, oylama bitmeden yapabilir.' };
+        if ((d.asama !== 'ipucu' && d.asama !== 'oy') || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Erken tahmini yalnız casus, oylama bitmeden yapabilir.' };
         if (!d.adaylar.includes(String(h.kelime))) return { hata: 'Listeden bir kelime seç.' };
         d.tahmin = String(h.kelime); d.erken = true;
         return { durum: d, olaylar: [{ t: 'tahminEtti', o: oyuncu, kelime: d.tahmin, erken: true }, ...bitir(d, d.tahmin === d.kelime ? 'yabanci' : 'halk')] };
       }
       case 'tahmin': {
-        if (d.asama !== 'tahmin' || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Tahmini yalnız yakalanan yabancı yapar.' };
+        if (d.asama !== 'tahmin' || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Tahmini yalnız yakalanan casus yapar.' };
         if (!d.adaylar.includes(String(h.kelime))) return { hata: 'Listeden bir kelime seç.' };
         d.tahmin = String(h.kelime);
         return { durum: d, olaylar: [{ t: 'tahminEtti', o: oyuncu, kelime: d.tahmin }, ...bitir(d, d.tahmin === d.kelime ? 'yabanci' : 'halk')] };

@@ -65,7 +65,7 @@ export function ElSonu({ oda, sonuc, macBitti, macaGec }: { oda: OdaGorunum; son
   const kalanVar = bitirmeli && !tahta;
   const takimKazandi = !!sonuc.kazananTakim && sonuc.kazananlar.length > 1;
   const kazananlarAd = sonuc.kazananlar.filter((id) => id !== oda.ben).map(ad).join(' ve ');
-  // Kurt Gecesi: kazanan taraf (kurtlar / köy) adıyla yazılır
+  // Kurt Adam: kazanan taraf (kurtlar / köy) adıyla yazılır
   const kurtTaraf = oda.tur === 'kurtgecesi' ? ((oda.oyun as { kazanan?: 'koy' | 'kurt' | null } | undefined)?.kazanan ?? null) : null;
   const tarafAd = kurtTaraf === 'kurt' ? 'Kurtlar' : kurtTaraf === 'koy' ? 'Köy' : '';
   const izleyiciKazanan = tarafAd && hal !== 'notr' ? '' :  !benim && !notr ? `${sonuc.kazananlar.map(ad).join(' ve ')} ${bitirmeli && !tahta ? 'elini bitirdi' : 'kazandı'}` : '';

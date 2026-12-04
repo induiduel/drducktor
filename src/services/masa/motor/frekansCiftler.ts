@@ -1,5 +1,5 @@
 /**
- * Aynı Frekans kavram çiftleri (özgün liste). Biçim: "Sol uç|Sağ uç|sola yakın,ortada,sağa yakın".
+ * Ortak Akıl kavram çiftleri (özgün liste). Biçim: "Sol uç|Sağ uç|sola yakın,ortada,sağa yakın".
  * Üç örnek kelime botlar içindir: ipucu verirken hedefin yerine göre birini seçer, tahmin ederken ipucunu bunlarla eşler.
  */
 const HAM = `Soğuk|Sıcak|buzdolabı,bahar,fırın

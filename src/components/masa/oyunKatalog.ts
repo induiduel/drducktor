@@ -38,7 +38,7 @@ export const OYUN_CUMLE: Record<OyunTur, string> = {
   cizgi: 'Zar at, çizgini kare kare rakibin kalesine sür. Yüz yüze gelince iki zarla kapışma.',
   zincir: 'Çiz, yaz, çiz, yaz… Herkes aynı anda; sonunda zincirler açılır ve kelimenin nereye vardığını görürsünüz. 2–10 kişi.',
   isimsehir: 'Harf açılır, süre başlar: isim, şehir, ülke, hayvan… Aynı cevabı yazanın puanı yarıya düşer. 2–10 kişi.',
-  yabanci: 'Herkes kelimeyi bilir, biri bilmez. İpuçlarından yabancıyı bulun; yabancı da kelimeyi çaksın. 2–10 kişi; küçük masada belki yabancı yok!',
+  yabanci: 'Herkes kelimeyi bilir, biri bilmez. İpuçlarından casusu bulun; casus da kelimeyi çaksın. 2–10 kişi; küçük masada belki casus yok!',
   harita: "Türkiye'nin 81 ilinde bilgiyle toprak kap, komşuna saldır, başkentini koru, bölgeleri topla. 2–4 kişi, botlarla da.",
   bilgi: 'Herkes aynı soruyu aynı anda cevaplar; hızlı ve doğru olan kazanır. Botlarla ya da 10 kişiye kadar arkadaşla.',
   cizbil: 'Sırayla biri çizer, herkes yazarak tahmin eder; erken bilen çok puan alır. 2–10 kişi.',
