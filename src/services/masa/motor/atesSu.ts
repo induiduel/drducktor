@@ -59,7 +59,9 @@ export const atesSuMotor: Motor = {
       case 'gec': {
         if (tamsayi(h.bolum) !== d.bolum) return { durum: d, olaylar }; // eski/yinelenen bildirim: yok say
         const sonuclar = d.sonuclar.slice();
-        const yeni = { elmas: tamsayi(h.elmas) < 0 ? 0 : Math.min(99, h.elmas as number), sure: sayi(h.sure, 0, 36000) };
+        // istemci bildirimi: elmas bölümdeki gerçek elmas sayısıyla, süre makul bir alt sınırla sınırlanır
+        const elmasSay = BOLUMLER[d.bolum].harita.reduce((n, satir) => n + (satir.match(/[rb]/g)?.length ?? 0), 0);
+        const yeni = { elmas: Math.max(0, Math.min(elmasSay, tamsayi(h.elmas))), sure: sayi(h.sure, 3, 36000) };
         const eski = sonuclar[d.bolum];
         sonuclar[d.bolum] = !eski || yeni.elmas > eski.elmas || (yeni.elmas === eski.elmas && yeni.sure < eski.sure) ? yeni : eski;
         const sonraki = d.bolum + 1;
