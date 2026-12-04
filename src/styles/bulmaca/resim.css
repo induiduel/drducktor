@@ -58,3 +58,10 @@
   .bs-resim-hucre, .bs-resim-ip, .bs-resim-kip { transition: none; }
   .bs-resim-hucre--ipucu { animation: none; box-shadow: inset 0 0 0 4px var(--bl-dogru); }
 }
+
+/* ================= Modelleme: kareli defter, mürekkep boyası ================= */
+.bs-resim-cerceve { background: #fffdf6; box-shadow: inset 0 0 0 1px #e3dac6, 0 14px 30px -20px rgba(0,0,0,.9); border-radius: 16px; }
+.bs-resim-hucre { background: #fffdf6; }
+.bs-resim-hucre--dolu { background: linear-gradient(160deg, color-mix(in srgb, var(--bl-ana) 80%, #fff), var(--bl-ana)); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bl-ana) 60%, #000), inset 0 1px 0 rgba(255,255,255,.35); border-radius: 3px; }
+.bs-resim-ip { font-variant-numeric: tabular-nums; font-weight: 800; color: #4b4a42; }
+.bs-resim-ip--tamam { color: #b9b4a6; text-decoration: line-through; }

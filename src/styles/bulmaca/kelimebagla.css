@@ -59,3 +59,12 @@
 /* Çark zemini türün rengiyle hafif boyalı: beyaz kartta kaybolmasın */
 .bs-kb-zemin { fill: var(--bl-ana-acik); stroke: color-mix(in srgb, var(--bl-ana) 25%, transparent); stroke-width: 1.5; }
 .bs-kb-izgara { margin-inline: auto; }
+
+/* ================= Modelleme: ahşap çark, fildişi harf pulları, kabartma kutular ================= */
+.bs-kb-zemin { fill: #b98552; stroke: #8a5d33; stroke-width: 3; filter: drop-shadow(0 8px 14px rgba(60,30,5,.35)); }
+.bs-kb-harf circle { fill: #fffaf0; stroke: #d9c7a3; stroke-width: 2; filter: drop-shadow(0 3px 0 #c9b48b); }
+.bs-kb-harf text { fill: #5a3a1e; }
+.bs-kb-secili circle { fill: var(--bl-ana); stroke: color-mix(in srgb, var(--bl-ana) 70%, #000); }
+.bs-kb-secili text { fill: #fff; }
+.bs-kb-kutu { background: #efe7d6; box-shadow: inset 0 2px 3px rgba(90,60,20,.18); border-radius: 8px; }
+.bs-kb-acik, .bs-kb-dolu { background: linear-gradient(180deg, #fffaf0, #f1e6cf); color: #5a3a1e; box-shadow: inset 0 -3px 0 #dcc8a2, 0 2px 3px rgba(90,60,20,.2); }

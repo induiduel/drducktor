@@ -102,3 +102,10 @@
 }
 /* Satırlar da eşit yükseklikte (kare hücreler) */
 .bs-yol-tahta { grid-template-rows: repeat(var(--n), 1fr); }
+
+/* ================= Modelleme: harita kâğıdı, yuvarlak durak taşları, kalın yol ================= */
+.bs-yol-tahta { padding: 8px; gap: 4px; border-radius: 20px; background: #efe8d8; box-shadow: inset 0 0 0 1px #ddd2bb, 0 14px 30px -20px rgba(0,0,0,.9); }
+.bs-yol-hucre { border: 0; border-radius: 12px; background: #fbf7ee; box-shadow: inset 0 -2px 0 #e6dcc6; }
+.bs-yol-dolu { background: color-mix(in srgb, var(--bl-ana) 14%, #fbf7ee); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bl-ana) 25%, #e6dcc6); }
+.bs-yol-verili .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #2f3a33; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.bs-yol-cizgi line { stroke-linecap: round; opacity: .85; }

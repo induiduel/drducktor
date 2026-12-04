@@ -48,3 +48,9 @@
   .bs-sudoku-hucre, .bs-sudoku-tus { transition: none; }
   .bs-sudoku-hucre--ipucu, .bs-sudoku-tus--ipucu { animation: none; box-shadow: inset 0 0 0 4px var(--bl-dogru); }
 }
+
+/* ================= Modelleme: baskı kâğıdı, belirgin 3×3 bloklar ================= */
+.bs-sudoku-izgara { background: #fffdf6; box-shadow: inset 0 0 0 2px #3c4a42, 0 14px 30px -20px rgba(0,0,0,.9); }
+.bs-sudoku-hucre--verili { background: #f1ebdd; color: #22302a; font-weight: 900; }
+.bs-sudoku-hucre--secili { background: color-mix(in srgb, var(--bl-ana) 30%, #fffdf6); }
+.bs-sudoku-tus { border: 0; background: linear-gradient(180deg, #fffdf8, #f1ebdd); box-shadow: inset 0 -3px 0 #ddd2bc, inset 0 0 0 1px #e3dac6; }
