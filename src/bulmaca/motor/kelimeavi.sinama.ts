@@ -5,7 +5,8 @@ import { baglam } from '../tipler';
 
 let n = 0;
 const t = (ad: string, f: () => void) => { f(); n++; console.log('  ✓', ad); };
-const seviyeler = [...Array.from({ length: 10 }, (_, i) => 1 + i * 3), ...Array.from({ length: 10 }, (_, i) => 31 + i * 3), ...Array.from({ length: 10 }, (_, i) => 61 + i * 3)];
+// Kelime oyunları: kademe başına 200 seviye (1–200 ilkokul, 201–400 ortaokul, 401–600 lise)
+const seviyeler = [0, 200, 400].flatMap((k) => Array.from({ length: 12 }, (_, i) => k + 1 + Math.round((i * 199) / 11)));
 const oku = (g: string[][], bas: [number, number], son: [number, number]) => cizgi(bas, son)!.map(([r, c]) => g[r][c]).join('');
 
 t('aynı bağlam aynı bulmaca; boyutlar ve kelime sayıları kademeye uygun; her seviye < 1 sn', () => {
@@ -14,12 +15,12 @@ t('aynı bağlam aynı bulmaca; boyutlar ve kelime sayıları kademeye uygun; he
     const d = M.uret(baglam('kelimeavi', s));
     assert.ok(performance.now() - t0 < 1000, `seviye ${s} yavaş`);
     assert.deepEqual(d, M.uret(baglam('kelimeavi', s)));
-    const [a, b, k0, k1] = s <= 30 ? [6, 7, 4, 6] : s <= 60 ? [8, 9, 6, 8] : [10, 12, 8, 12];
+    const [a, b, k0, k1] = s <= 200 ? [6, 7, 4, 6] : s <= 400 ? [8, 9, 6, 8] : [10, 12, 8, 12];
     assert.ok(d.n >= a && d.n <= b, `seviye ${s} boyut ${d.n}`);
     assert.ok(d.kelimeler.length >= Math.min(k0, 4) && d.kelimeler.length <= k1, `seviye ${s}: ${d.kelimeler.length} kelime`);
     assert.ok(d.izgara.every((r) => r.length === d.n && r.every((h) => /^[A-ZÇĞİÖŞÜ]$/.test(h))));
     for (const w of d.kelimeler) assert.equal(oku(d.izgara, w.bas, w.son), w.k);
-    if (s <= 30) for (const w of d.kelimeler) assert.ok(w.son[0] >= w.bas[0] && w.son[1] >= w.bas[1] && (w.son[0] === w.bas[0] || w.son[1] === w.bas[1]), 'ilkokul: yalnız sağa/aşağı');
+    if (s <= 200) for (const w of d.kelimeler) assert.ok(w.son[0] >= w.bas[0] && w.son[1] >= w.bas[1] && (w.son[0] === w.bas[0] || w.son[1] === w.bas[1]), 'ilkokul: yalnız sağa/aşağı');
   }
 });
 t('ipucu art arda uygulanınca bitiyor; ters seçim de geçerli', () => {
@@ -36,7 +37,7 @@ t('ipucu art arda uygulanınca bitiyor; ters seçim de geçerli', () => {
   }
 });
 t('geçersiz hamle null; girdi değişmez', () => {
-  const d = M.uret(baglam('kelimeavi', 40));
+  const d = M.uret(baglam('kelimeavi', 240));
   const kopya = JSON.parse(JSON.stringify(d));
   assert.equal(M.hamle(d, { t: 'sec', bas: [0, 0], son: [1, 2] }), null, 'düz değil');
   assert.equal(M.hamle(d, { t: 'sec', bas: [0, 0], son: [0, 0] }), null, 'tek hücre');

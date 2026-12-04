@@ -11,7 +11,7 @@ export function yildizKaydet(id: string, seviye: number, y: number) {
   yaz(ANAHTAR, l);
 }
 /** Bir seviye, öncekinden en az 1 yıldız alınca açılır; her kademenin ilk seviyesi hep açıktır (lise öğrencisi baştan başlamasın) */
-export const acikMi = (l: Record<number, number>, seviye: number) => (seviye - 1) % 30 === 0 || (l[seviye - 1] || 0) >= 1;
+export const acikMi = (l: Record<number, number>, seviye: number, ks = 30) => (seviye - 1) % ks === 0 || (l[seviye - 1] || 0) >= 1;
 export const toplamYildiz = (l: Record<number, number>) => Object.values(l).reduce((a, b) => a + b, 0);
 
 export const bugun = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

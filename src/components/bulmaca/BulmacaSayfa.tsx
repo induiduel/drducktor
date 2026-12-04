@@ -11,8 +11,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Flame, Lightbulb, Lock, RotateCcw, Star, Timer, Undo2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { adr, bagTikla, git } from '../../vitrin/yol';
-import { BULMACALAR, gunlukSecim, kartBul, modulYukle } from '../../bulmaca/kayit';
-import { baglam, KADEME_AD, KADEME_SEVIYE, KADEMELER, kademeBul, SEVIYE_SAYISI, type BulmacaModul, type Kademe } from '../../bulmaca/tipler';
+import { BULMACA_KARTLAR, KELIME_KARTLAR, gunlukSecim, kartBul, kokBul, modulYukle } from '../../bulmaca/kayit';
+import { baglam, KADEME_AD, kademeSeviye, KADEMELER, kademeBul, seviyeSayisi, type BulmacaModul, type Kademe } from '../../bulmaca/tipler';
 import { acikMi, bugun, gunlukKaydet, gunlukler, seri, toplamYildiz, yildizHesap, yildizKaydet, yildizlar } from '../../bulmaca/ilerleme';
 import '../../styles/bulmaca.css';
 
@@ -20,37 +20,42 @@ const KOK = '/bulmaca';
 const Bag = ({ to, children, className, label }: { to: string; children: React.ReactNode; className?: string; label?: string }) => (
   <a href={adr(to)} onClick={bagTikla} className={className} aria-label={label}>{children}</a>
 );
-const KADEME_ALT: Record<Kademe, string> = { ilkokul: '1–30. seviye', ortaokul: '31–60. seviye', lise: '61–90. seviye' };
+const kademeAlt = (k: Kademe, ks: number) => { const i = KADEMELER.indexOf(k); return `${i * ks + 1}–${(i + 1) * ks}. seviye`; };
 const KADEME_ANAHTAR = 'bulmaca.kademe';
 const kademeOku = (): Kademe => (KADEMELER as string[]).includes(localStorage.getItem(KADEME_ANAHTAR) || '') ? (localStorage.getItem(KADEME_ANAHTAR) as Kademe) : 'ilkokul';
 
 export default function BulmacaSayfa({ yol }: { yol: string }) {
-  const p = yol.replace(/\/+$/, '').split('/').slice(2);
+  const parca = yol.replace(/\/+$/, '').split('/');
+  const kelime = parca[1] === 'kelime', p = parca.slice(2);
+  const tur = p[0] && kartBul(p[0]) && kokBul(p[0]) === `/${parca[1]}` ? p[0] : '';
   let ic: React.ReactNode;
-  if (!p.length) ic = <Merkez />;
-  else if (p[0] === 'gunluk') ic = p[1] === 'oyna' ? <GunlukOyna key={bugun()} /> : <Takvim />;
-  else if (kartBul(p[0]) && !p[1]) ic = <Seviyeler key={p[0]} id={p[0]} />;
-  else if (kartBul(p[0]) && Number(p[1]) >= 1 && Number(p[1]) <= SEVIYE_SAYISI) ic = <SeviyeOyna key={yol} id={p[0]} seviye={Number(p[1])} />;
-  else ic = <p className="bl-bos">Sayfa bulunamadı. <Bag to={KOK}>Bulmacalar</Bag></p>;
-  return <div className="bl-sayfa">{ic}</div>;
+  if (!p.length) ic = <Merkez key={parca[1]} kelime={kelime} />;
+  else if (!kelime && p[0] === 'gunluk') ic = p[1] === 'oyna' ? <GunlukOyna key={bugun()} /> : <Takvim />;
+  else if (tur && !p[1]) ic = <Seviyeler key={tur} id={tur} />;
+  else if (tur && Number(p[1]) >= 1 && Number(p[1]) <= seviyeSayisi(tur)) ic = <SeviyeOyna key={yol} id={p[0]} seviye={Number(p[1])} />;
+  else ic = <p className="bl-bos">Sayfa bulunamadı. <Bag to={kelime ? '/kelime' : KOK}>{kelime ? 'Kelime Oyunları' : 'Bulmacalar'}</Bag></p>;
+  return <div className={`bl-sayfa${kelime ? ' is-kelime' : ''}`}>{ic}</div>;
 }
 
 /* ------------------------------------------------------------------ merkez ------------------------------------------------------------------ */
-function Merkez() {
+function Merkez({ kelime }: { kelime: boolean }) {
+  const KARTLAR = kelime ? KELIME_KARTLAR : BULMACA_KARTLAR;
+  const ks = kademeSeviye(KARTLAR[0].id), toplam = ks * KADEMELER.length;
   const [kademe, setKademe] = useState<Kademe>(kademeOku);
   const kademeSec = (k: Kademe) => { setKademe(k); try { localStorage.setItem(KADEME_ANAHTAR, k); } catch { /* yok */ } };
   const gun = bugun(), g = gunlukSecim(gun), gk = kartBul(g.id)!;
   const cozuldu = (gunlukler()[gun] || 0) > 0, s = seri();
-  const ilk = KADEMELER.indexOf(kademe) * KADEME_SEVIYE + 1;
+  const ilk = KADEMELER.indexOf(kademe) * ks + 1;
   return (
     <>
       <Bag to="/" className="vt-geri"><ArrowLeft size={18} /> Oyunlar</Bag>
       <header className="bl-bas">
-        <h1>Bulmacalar</h1>
-        <p>{BULMACALAR.length} bulmaca türü, her birinde {SEVIYE_SAYISI} seviye. İlkokuldan liseye adım adım zorlaşır.</p>
+        <h1>{kelime ? 'Kelime Oyunları' : 'Bulmacalar'}</h1>
+        <p>{kelime ? `${KARTLAR.length} kelime oyunu, her birinde ${toplam} seviye. Harf çarkı ve kelime avı; ilkokuldan liseye adım adım zorlaşır.` : `${KARTLAR.length} bulmaca türü, her birinde ${toplam} seviye. İlkokuldan liseye adım adım zorlaşır.`}</p>
+        <Bag to={kelime ? KOK : '/kelime'} className="bl-dugme is-ince bl-bolum-gec">{kelime ? '🧩 Bulmacalar' : '🔤 Kelime Oyunları'} <ChevronRight size={16} /></Bag>
       </header>
 
-      <section className="bl-gunluk" style={{ '--r': gk.renk } as React.CSSProperties}>
+      {!kelime && <section className="bl-gunluk" style={{ '--r': gk.renk } as React.CSSProperties}>
         <div className="bl-gunluk-sol">
           <span className="bl-etiket"><CalendarDays size={14} /> Günlük Mücadele{g.zor && <b className="bl-zor">Zor gün</b>}</span>
           <h2>{gk.simge} {gk.ad} <small>· {g.seviye}. seviye</small></h2>
@@ -60,36 +65,36 @@ function Merkez() {
           <Bag to={`${KOK}/gunluk/oyna`} className="bl-dugme">{cozuldu ? 'Yeniden oyna' : 'Bugünü oyna'}</Bag>
           <Bag to={`${KOK}/gunluk`} className="bl-dugme is-ince">Takvim</Bag>
         </div>
-      </section>
+      </section>}
 
       <div className="bl-kademe" role="radiogroup" aria-label="Düzey">
         {KADEMELER.map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kademe === k} className={kademe === k ? 'is-on' : ''} onClick={() => kademeSec(k)}>
-            <b>{KADEME_AD[k]}</b><small>{KADEME_ALT[k]}</small>
+            <b>{KADEME_AD[k]}</b><small>{kademeAlt(k, ks)}</small>
           </button>
         ))}
       </div>
 
       <ul className="bl-kartlar">
-        {BULMACALAR.map((b, i) => {
+        {KARTLAR.map((b, i) => {
           const l = yildizlar(b.id);
-          const kSeviyeler = Array.from({ length: KADEME_SEVIYE }, (_, j) => ilk + j);
+          const kSeviyeler = Array.from({ length: ks }, (_, j) => ilk + j);
           const kYildiz = kSeviyeler.reduce((t, n) => t + (l[n] || 0), 0);
-          const devam = kSeviyeler.find((n) => !l[n] && acikMi(l, n)) || ilk;
+          const devam = kSeviyeler.find((n) => !l[n] && acikMi(l, n, ks)) || ilk;
           return (
             <motion.li key={b.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
               <div className="bl-kart" style={{ '--r': b.renk } as React.CSSProperties}>
-                <Bag to={`${KOK}/${b.id}`} className="bl-kart-ust" label={`${b.ad}: seviyeler`}>
+                <Bag to={`${kokBul(b.id)}/${b.id}`} className="bl-kart-ust" label={`${b.ad}: seviyeler`}>
                   <span className="bl-simge" aria-hidden="true">{b.simge}</span>
                   <span className="bl-kart-metin"><b>{b.ad}</b><small>{b.kisa}</small></span>
                 </Bag>
                 <div className="bl-kart-alt">
                   <span className="bl-cip">{b.beceri}</span>
-                  <span className="bl-ilerleme" aria-label={`${KADEME_AD[kademe]}: ${kYildiz} / ${KADEME_SEVIYE * 3} yıldız`}>
-                    <i style={{ width: `${(kYildiz / (KADEME_SEVIYE * 3)) * 100}%` }} />
+                  <span className="bl-ilerleme" aria-label={`${KADEME_AD[kademe]}: ${kYildiz} / ${ks * 3} yıldız`}>
+                    <i style={{ width: `${(kYildiz / (ks * 3)) * 100}%` }} />
                   </span>
                   <span className="bl-yildiz-say"><Star size={13} /> {kYildiz}</span>
-                  <Bag to={`${KOK}/${b.id}/${devam}`} className="bl-oyna" label={`${b.ad}, ${devam}. seviyeyi oyna`}>{devam === ilk && !l[ilk] ? 'Başla' : `${devam}. seviye`}</Bag>
+                  <Bag to={`${kokBul(b.id)}/${b.id}/${devam}`} className="bl-oyna" label={`${b.ad}, ${devam}. seviyeyi oyna`}>{devam === ilk && !l[ilk] ? 'Başla' : `${devam}. seviye`}</Bag>
                 </div>
               </div>
             </motion.li>
@@ -104,28 +109,39 @@ function Merkez() {
 function Seviyeler({ id }: { id: string }) {
   const b = kartBul(id)!;
   const l = yildizlar(id);
-  const [kademe, setKademe] = useState<Kademe>(() => {
-    const ac = [...Array(SEVIYE_SAYISI)].map((_, i) => i + 1).filter((n) => acikMi(l, n) && !l[n]);
-    return ac.length && Object.keys(l).length ? kademeBul(ac[0]) : kademeOku();
-  });
-  const ilk = KADEMELER.indexOf(kademe) * KADEME_SEVIYE + 1;
+  const ks = kademeSeviye(id), toplam = seviyeSayisi(id), kok = kokBul(id);
+  const BOLUM = 50, bolumSay = Math.ceil(ks / BOLUM);
+  const ilkAcik = () => [...Array(toplam)].map((_, i) => i + 1).find((n) => acikMi(l, n, ks) && !l[n]);
+  const [kademe, setKademe] = useState<Kademe>(() => { const a = ilkAcik(); return a && Object.keys(l).length ? kademeBul(a, id) : kademeOku(); });
+  const ilk = KADEMELER.indexOf(kademe) * ks + 1;
+  const [bolum, setBolum] = useState(() => { const a = ilkAcik(); return a && a >= ilk && a < ilk + ks ? Math.floor((a - ilk) / BOLUM) : 0; });
+  const bas = ilk + bolum * BOLUM, adet = Math.min(BOLUM, ks - bolum * BOLUM);
   return (
     <>
-      <Bag to={KOK} className="vt-geri"><ArrowLeft size={18} /> Bulmacalar</Bag>
+      <Bag to={kok} className="vt-geri"><ArrowLeft size={18} /> {kok === KOK ? 'Bulmacalar' : 'Kelime Oyunları'}</Bag>
       <header className="bl-bas is-tur" style={{ '--r': b.renk } as React.CSSProperties}>
         <span className="bl-simge is-buyuk" aria-hidden="true">{b.simge}</span>
-        <div><h1>{b.ad}</h1><p>{b.kisa}</p><p className="bl-soluk"><Star size={14} /> {toplamYildiz(l)} / {SEVIYE_SAYISI * 3}</p></div>
+        <div><h1>{b.ad}</h1><p>{b.kisa}</p><p className="bl-soluk"><Star size={14} /> {toplamYildiz(l)} / {toplam * 3}</p></div>
       </header>
       <div className="bl-kademe is-ince" role="tablist" aria-label="Düzey">
-        {KADEMELER.map((k) => <button key={k} type="button" role="tab" aria-selected={kademe === k} className={kademe === k ? 'is-on' : ''} onClick={() => setKademe(k)}><b>{KADEME_AD[k]}</b></button>)}
+        {KADEMELER.map((k) => <button key={k} type="button" role="tab" aria-selected={kademe === k} className={kademe === k ? 'is-on' : ''} onClick={() => { setKademe(k); setBolum(0); }}><b>{KADEME_AD[k]}</b></button>)}
       </div>
+      {bolumSay > 1 && (
+        <div className="bl-bolumler" role="tablist" aria-label="Bölüm">
+          {Array.from({ length: bolumSay }, (_, i) => {
+            const a = ilk + i * BOLUM, z = Math.min(ilk + ks - 1, a + BOLUM - 1);
+            const yz = Array.from({ length: z - a + 1 }, (_, j) => l[a + j] || 0).reduce((t, x) => t + x, 0);
+            return <button key={i} type="button" role="tab" aria-selected={bolum === i} className={bolum === i ? 'is-on' : ''} onClick={() => setBolum(i)}><b>{a}–{z}</b><small>★ {yz}</small></button>;
+          })}
+        </div>
+      )}
       <ol className="bl-seviyeler" style={{ '--r': b.renk } as React.CSSProperties}>
-        {Array.from({ length: KADEME_SEVIYE }, (_, j) => ilk + j).map((n) => {
-          const y = l[n] || 0, acik = acikMi(l, n);
+        {Array.from({ length: adet }, (_, j) => bas + j).map((n) => {
+          const y = l[n] || 0, acik = acikMi(l, n, ks);
           return (
             <li key={n}>
               {acik ? (
-                <Bag to={`${KOK}/${id}/${n}`} className={`bl-seviye${y ? ' is-cozuldu' : ''}`} label={`Seviye ${n}, ${y} yıldız`}>
+                <Bag to={`${kok}/${id}/${n}`} className={`bl-seviye${y ? ' is-cozuldu' : ''}`} label={`Seviye ${n}, ${y} yıldız`}>
                   <b>{n}</b><span className="bl-yildizlar" aria-hidden="true">{[1, 2, 3].map((k) => <i key={k} className={k <= y ? 'is-dolu' : ''}>★</i>)}</span>
                 </Bag>
               ) : <span className="bl-seviye is-kilitli" aria-label={`Seviye ${n}, kilitli`}><Lock size={16} /></span>}
@@ -148,11 +164,12 @@ function useModul(id: string) {
 
 function SeviyeOyna({ id, seviye }: { id: string; seviye: number }) {
   const l = yildizlar(id);
-  if (!acikMi(l, seviye)) return <p className="bl-bos">Bu seviye henüz kilitli. <Bag to={`${KOK}/${id}`}>Seviyeler</Bag></p>;
+  const kok = kokBul(id);
+  if (!acikMi(l, seviye, kademeSeviye(id))) return <p className="bl-bos">Bu seviye henüz kilitli. <Bag to={`${kok}/${id}`}>Seviyeler</Bag></p>;
   return (
-    <Oyun id={id} seviye={seviye} geri={`${KOK}/${id}`}
+    <Oyun id={id} seviye={seviye} geri={`${kok}/${id}`}
       bitince={(y) => yildizKaydet(id, seviye, y)}
-      sonraki={seviye < SEVIYE_SAYISI ? `${KOK}/${id}/${seviye + 1}` : undefined} />
+      sonraki={seviye < seviyeSayisi(id) ? `${kok}/${id}/${seviye + 1}` : undefined} />
   );
 }
 
@@ -215,7 +232,7 @@ function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: Bulm
         <Bag to={geri} className="bl-ikon-dugme" label="Geri"><ChevronLeft size={22} /></Bag>
         <div className="bl-oyun-baslik">
           <h1>{baslik || `${b.ad} · Seviye ${seviye}`}</h1>
-          <p><span className="bl-cip is-kademe">{KADEME_AD[kademeBul(seviye)]}</span>{ozetYazi && <span>{ozetYazi}</span>}</p>
+          <p><span className="bl-cip is-kademe">{KADEME_AD[kademeBul(seviye, id)]}</span>{ozetYazi && <span>{ozetYazi}</span>}</p>
         </div>
         <span className="bl-sayaclar">
           <span title="Hamle"><b key={hamle} className={hamle ? 'is-zipla' : ''}>{hamle}</b>{hedef !== undefined && <small>/{hedef}</small>} hamle</span>

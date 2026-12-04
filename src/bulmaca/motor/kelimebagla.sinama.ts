@@ -6,7 +6,8 @@ import { genelKelimeler } from './kelimeler';
 
 let n = 0;
 const t = (ad: string, f: () => void) => { f(); n++; console.log('  ✓', ad); };
-const seviyeler = [...Array.from({ length: 10 }, (_, i) => 1 + i * 3), ...Array.from({ length: 10 }, (_, i) => 31 + i * 3), ...Array.from({ length: 10 }, (_, i) => 61 + i * 3)];
+// Kelime oyunları: kademe başına 200 seviye (1–200 ilkokul, 201–400 ortaokul, 401–600 lise)
+const seviyeler = [0, 200, 400].flatMap((k) => Array.from({ length: 12 }, (_, i) => k + 1 + Math.round((i * 199) / 11)));
 const sozluk = new Set(genelKelimeler());
 const sirala = (s: string) => [...s].sort().join('');
 
@@ -33,7 +34,7 @@ t('aynı bağlam aynı bulmaca; kurallı ızgara; kademe uzunlukları; her seviy
     const d = M.uret(baglam('kelimebagla', s));
     assert.ok(performance.now() - t0 < 1000, `seviye ${s} yavaş`);
     assert.deepEqual(d, M.uret(baglam('kelimebagla', s)));
-    const [l0, l1] = s <= 30 ? [4, 5] : s <= 60 ? [5, 6] : [6, 7];
+    const [l0, l1] = s <= 200 ? [4, 5] : s <= 400 ? [5, 6] : [6, 7];
     assert.ok(d.harfler.length >= l0 && d.harfler.length <= l1);
     assert.ok(d.kelimeler.length >= 3 && d.kelimeler.length <= 8, `seviye ${s}: ${d.kelimeler.length}`);
     assert.ok(d.kelimeler.some((w) => sirala(w.k) === sirala(d.harfler.join(''))), 'ana kelime bulmacada');
@@ -53,7 +54,7 @@ t('ipucu art arda uygulanınca bitiyor; bonus ve karıştır', () => {
   }
 });
 t('geçersiz hamle null; küçük harf kabul; girdi değişmez', () => {
-  const d = M.uret(baglam('kelimebagla', 70));
+  const d = M.uret(baglam('kelimebagla', 470));
   const kopya = JSON.parse(JSON.stringify(d));
   assert.equal(M.hamle(d, { t: 'yaz', kelime: 'QWX' }), null);
   assert.equal(M.hamle(d, { t: 'yaz', kelime: '' }), null);

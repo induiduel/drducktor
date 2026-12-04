@@ -5,6 +5,7 @@
 import type { BulmacaModul } from './tipler';
 
 export interface BulmacaKart { id: string; ad: string; kisa: string; simge: string; renk: string; beceri: 'Mantık' | 'Sayısal' | 'Kelime' | 'Uzamsal' }
+import { KELIME_OYUNLARI, olcekle } from './tipler';
 
 export const BULMACALAR: BulmacaKart[] = [
   { id: 'kelimebagla', ad: 'Kelime Bağla', kisa: 'Çarktaki harfleri birleştir, çapraz bulmacayı doldur.', simge: '🔤', renk: '#4f7cff', beceri: 'Kelime' },
@@ -17,6 +18,10 @@ export const BULMACALAR: BulmacaKart[] = [
   { id: 'sayiyolu', ad: 'Sayı Yolu', kisa: '1’den sona komşu karelerle kesintisiz bir yol kur.', simge: '🧭', renk: '#3f9e5a', beceri: 'Mantık' },
   { id: 'kaydir', ad: 'Kaydırmalı Sayılar', kisa: 'Taşları boşluğa kaydırıp sıraya diz.', simge: '🧩', renk: '#6a7bd8', beceri: 'Uzamsal' },
 ];
+/** Kelime oyunları kendi bölümünde (/kelime); bulmacalar /bulmaca */
+export const KELIME_KARTLAR = BULMACALAR.filter((b) => KELIME_OYUNLARI.includes(b.id));
+export const BULMACA_KARTLAR = BULMACALAR.filter((b) => !KELIME_OYUNLARI.includes(b.id));
+export const kokBul = (id: string) => (KELIME_OYUNLARI.includes(id) ? '/kelime' : '/bulmaca');
 export const kartBul = (id: string) => BULMACALAR.find((b) => b.id === id);
 
 const YUKLE: Record<string, () => Promise<BulmacaModul>> = {
@@ -45,5 +50,5 @@ export function gunlukSecim(gun: string): { id: string; seviye: number; zor: boo
   const id = BULMACALAR[h % BULMACALAR.length].id;
   // Ay içinde zorluk yavaşça artar; zor günler lise düzeyi
   const seviye = zor ? 61 + (h % 30) : 1 + Math.min(59, Math.floor(((g - 1) / 31) * 60) + (h % 8));
-  return { id, seviye, zor };
+  return { id, seviye: olcekle(id, seviye), zor };
 }

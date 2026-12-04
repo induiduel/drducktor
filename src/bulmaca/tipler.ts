@@ -16,10 +16,19 @@ export const KADEME_AD: Record<Kademe, string> = { ilkokul: 'İlkokul', ortaokul
 /** Her kademede 30 seviye: 1–30 ilkokul, 31–60 ortaokul, 61–90 lise */
 export const KADEME_SEVIYE = 30;
 export const SEVIYE_SAYISI = KADEME_SEVIYE * KADEMELER.length;
-export const kademeBul = (seviye: number): Kademe => KADEMELER[Math.min(2, Math.floor((seviye - 1) / KADEME_SEVIYE))];
+/** Kelime oyunları ayrı bölümde, kademe başına 200 seviye (toplam 600); öbür türler 30 (toplam 90) */
+export const KELIME_OYUNLARI = ['kelimebagla', 'kelimeavi'];
+export const kademeSeviye = (id?: string) => (id && KELIME_OYUNLARI.includes(id) ? 200 : KADEME_SEVIYE);
+export const seviyeSayisi = (id?: string) => kademeSeviye(id) * KADEMELER.length;
+export const kademeBul = (seviye: number, id?: string): Kademe => KADEMELER[Math.min(2, Math.floor((seviye - 1) / kademeSeviye(id)))];
+/** 90'lık ölçekteki seviyeyi türün kendi ölçeğine taşır (günlük mücadele için) */
+export const olcekle = (id: string, seviye: number) => {
+  const ks = kademeSeviye(id), k = Math.floor((seviye - 1) / KADEME_SEVIYE), i = (seviye - 1) % KADEME_SEVIYE;
+  return k * ks + Math.round((i * (ks - 1)) / (KADEME_SEVIYE - 1)) + 1;
+};
 
 export interface Baglam {
-  /** 1–90 */
+  /** 1–90 (kelime oyunlarında 1–600) */
   seviye: number;
   kademe: Kademe;
   /** Kademe içindeki ilerleme 0 (ilk seviye) … 1 (son seviye): zorluğu kademe içinde artırmak için */
@@ -92,7 +101,8 @@ export const egri = (oran: number, a: number, b: number) => Math.round(a + (b - 
 
 /** Seviyenin bağlamı: aynı (tür, seviye, tohum ek) her yerde aynı bulmacayı üretir */
 export function baglam(id: string, seviye: number, ek = ''): Baglam {
-  const kademe = kademeBul(seviye);
-  const i = (seviye - 1) % KADEME_SEVIYE;
-  return { seviye, kademe, oran: i / (KADEME_SEVIYE - 1), rng: mulberry(ozet(`bulmaca:${id}:${seviye}:${ek}`)) };
+  const ks = kademeSeviye(id);
+  const kademe = kademeBul(seviye, id);
+  const i = (seviye - 1) % ks;
+  return { seviye, kademe, oran: i / (ks - 1), rng: mulberry(ozet(`bulmaca:${id}:${seviye}:${ek}`)) };
 }

@@ -165,3 +165,11 @@
 .bl-arac button.is-ipucu:not(:disabled) svg { color: #e8b04a; }
 .bl-kart:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bl-ana) 60%, transparent); }
 .bl-takvim-gun small { color: #e8b04a; }
+
+/* Kelime Oyunları: bölüm geçişi ve 50'lik seviye bölümleri */
+.bl-bolum-gec { margin-top: 10px; display: inline-flex; align-items: center; gap: 4px; }
+.bl-bolumler { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: 4px 0 12px; scrollbar-width: thin; scrollbar-color: var(--bl-ince) transparent; }
+.bl-bolumler button { flex: 0 0 auto; display: grid; gap: 2px; padding: 8px 14px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; color: var(--bl-yazi); background: color-mix(in srgb, var(--bl-yazi) 6%, transparent); box-shadow: inset 0 0 0 1px var(--bl-ince); }
+.bl-bolumler button small { color: #e8b04a; font-size: .72rem; }
+.bl-bolumler button.is-on { background: var(--bl-ana); color: #fff; box-shadow: none; }
+.bl-bolumler button.is-on small { color: #fff; }
