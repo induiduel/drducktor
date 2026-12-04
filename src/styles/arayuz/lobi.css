@@ -75,7 +75,8 @@ code.lb-kod { display: inline; font: 700 12px/1 var(--a-font-kod); color: var(--
 @media (hover: hover) { .lb-kart:hover, .lb-bulmaca:hover { box-shadow: inset 0 0 0 2px var(--a-kat-renk, var(--a-vurgu)); } }
 
 @container kabuk (min-width: 760px) {
-  .lb-ust { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; gap: 16px; }
+  .lb-ust { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: stretch; gap: 16px; }
+  .lb-ust > .lb-kahraman { height: 100%; box-sizing: border-box; }
   .lb-kahraman { min-height: 260px; padding: 28px; justify-content: space-between; }
   .lb-kahraman h1 { font-size: 30px; }
   .lb-kahraman-metin { max-width: calc(100% - 230px); }
@@ -89,3 +90,5 @@ code.lb-kod { display: inline; font: 700 12px/1 var(--a-font-kod); color: var(--
 .lb-sayfa-bas { display: flex; flex-direction: column; gap: 6px; padding-right: 56px; }
 .lb-sayfa-bas h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
 .lb-sayfa-bas p { margin: 0; color: var(--a-yazi-2); font-size: 15px; line-height: 1.45; }
+.lb-daha { align-self: stretch; min-height: 44px; margin-top: 4px; border: 0; border-radius: 12px; background: var(--a-alan); color: var(--a-yazi-2); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.lb-daha:hover { color: var(--a-yazi); }

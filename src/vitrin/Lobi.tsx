@@ -27,6 +27,7 @@ export default function Lobi({ kur, katil, bekle, katalog = false }: { kur: KurF
     return () => { canli = false; };
   }, []);
 
+  const [hepsiAcik, setHepsiAcik] = useState(false);
   const sorgu = ara.trim().toLocaleLowerCase('tr-TR');
   const liste = useMemo(() => OYUNLAR.filter((o) => (kat === 'hepsi' || o.kategori === kat) && (!sorgu || `${o.ad} ${o.cumle}`.toLocaleLowerCase('tr-TR').includes(sorgu))), [kat, sorgu]);
 
@@ -41,7 +42,7 @@ export default function Lobi({ kur, katil, bekle, katalog = false }: { kur: KurF
           {!!odalar.length && (
             <section className="a-kart lb-yarim" aria-labelledby="lb-yarim">
               <h2 id="lb-yarim" className="a-etiket">Yarım kalanlar</h2>
-              {odalar.map((o) => {
+              {(hepsiAcik ? odalar : odalar.slice(0, 3)).map((o) => {
                 const oy = oyunBul(o.tur);
                 return (
                   <div key={o.kod} className="a-satir" data-kat={oy?.kategori}>
@@ -51,6 +52,7 @@ export default function Lobi({ kur, katil, bekle, katalog = false }: { kur: KurF
                   </div>
                 );
               })}
+              {odalar.length > 3 && <button type="button" className="lb-daha" aria-expanded={hepsiAcik} onClick={() => setHepsiAcik((x) => !x)}>{hepsiAcik ? 'Daha az göster' : `${odalar.length - 3} masa daha`}</button>}
             </section>
           )}
         </div>
