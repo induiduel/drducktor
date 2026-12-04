@@ -1,5 +1,5 @@
 /** Mod seçici: başlık + kısa tanıtım taşıyan kartlardan tekli seçim. Merkezdeki kurulum yaprağı ve lobi aynı bileşeni kullanır. */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, BookOpen, Check, GraduationCap, Swords } from 'lucide-react';
 import { UNO_MODLAR, UNO_MOD_GRUPLAR, unoModTanim, unoOyuncuUygun, type OyunTur, type UnoMod } from '../../services/masa/tipler';
 import { KartOrnek } from './kabukOrtak';
@@ -59,14 +59,20 @@ export function UnoModu({ mod, sec, kilitli, oyuncuSayisi, kurallarAc, tema = 'k
   mod: UnoMod; sec: (m: UnoMod) => void; kilitli?: boolean; oyuncuSayisi?: number; kurallarAc?: (m: UnoMod) => void; tema?: string;
 }) {
   const secili = unoModTanim(mod);
+  // Uzun liste yerine: önce grup seçilir, yalnız o grubun modları görünür
+  const [grup, setGrup] = useState(secili.grup);
+  useEffect(() => setGrup(unoModTanim(mod).grup), [mod]);
   const uymaz = oyuncuSayisi !== undefined ? unoOyuncuUygun(mod, oyuncuSayisi) : null;
   return (
     <div className="mk-alan mk-ukat">
       <span className="mk-alan-ad">Uno modu <small className="mk-ukat-sayi">{UNO_MODLAR.length} mod</small></span>
       <div role="radiogroup" aria-label="Uno modu" className="mk-ukat-gruplar">
-        {UNO_MOD_GRUPLAR.map((g) => (
+        <div className="mk-dilim" role="tablist" aria-label="Mod grubu">
+          {UNO_MOD_GRUPLAR.map((g) => <button key={g.id} type="button" role="tab" aria-selected={grup === g.id} className={grup === g.id ? 'is-on' : ''} onClick={() => setGrup(g.id)}>{g.ad}</button>)}
+        </div>
+        {UNO_MOD_GRUPLAR.filter((g) => g.id === grup).map((g) => (
           <div key={g.id} className="mk-ukat-grup" role="presentation">
-            <div className="mk-ukat-grup-bas"><b>{g.ad}</b><span>{g.alt}</span></div>
+            <div className="mk-ukat-grup-bas"><span>{g.alt}</span></div>
             <div className="mk-ukat-kartlar">
               {UNO_MODLAR.filter((m) => m.grup === g.id).map((m) => {
                 const on = m.id === mod;

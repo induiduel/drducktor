@@ -1,5 +1,6 @@
 /** Tabu ayarları (kurulum ve lobi): kip, tur süresi, takım başına anlatım sayısı */
 import { Keyboard, Mic } from 'lucide-react';
+import { Dilim } from '../Dilim';
 import type { OdaAyar } from '../../../services/masa/tipler';
 import { TABU_PAKETLER } from '../../../services/masa/motor/tabuKelime';
 
@@ -24,13 +25,8 @@ export default function TabuAyar({ ayar, degistir, kilitli }: { ayar: Partial<Od
           </button>
         </div>
       </div>
-      <div className="mk-alan">
-        <span className="mk-alan-ad">Takım sayısı</span>
-        <div className="mk-dilim" role="radiogroup" aria-label="Takım sayısı">
-          {([2, 3] as const).map((n) => <button key={n} type="button" role="radio" aria-checked={(ayar.tabuTakim || 2) === n} disabled={kilitli} className={(ayar.tabuTakim || 2) === n ? 'is-on' : ''} onClick={() => degistir({ tabuTakim: n })}>{n} takım</button>)}
-        </div>
-        {ayar.tabuTakim === 3 && <small className="mk-alan-not">3 takımda en az 6 kişi gerekir. Anlatan takımın dışındaki iki takım da kartı görür ve Tabu basabilir.</small>}
-      </div>
+      <Dilim ad="Takım sayısı" deger={ayar.tabuTakim || 2} sec={(v) => degistir({ tabuTakim: v })} kilitli={kilitli}
+        secenek={[[2, '2 takım', 'Klasik eşleşme.'], [3, '3 takım', 'En az 6 kişi; anlatmayan iki takım da Tabu basabilir.']]} />
       <div className="mk-alan">
         <span className="mk-alan-ad">Kart paketleri</span>
         <div className="tb-paketler" role="group" aria-label="Kart paketleri">
@@ -45,19 +41,10 @@ export default function TabuAyar({ ayar, degistir, kilitli }: { ayar: Partial<Od
         </div>
         <small className="mk-alan-not">Seçili: {kartSayisi} kart. Birden çok paket karışık gelir.</small>
       </div>
-      <div className="mk-alan">
-        <span className="mk-alan-ad">Tur süresi</span>
-        <div className="mk-dilim" role="radiogroup" aria-label="Tur süresi">
-          {[60, 90, 120].map((n) => <button key={n} type="button" role="radio" aria-checked={sure === n} disabled={kilitli} className={sure === n ? 'is-on' : ''} onClick={() => degistir({ tabuSure: n })}>{n} sn</button>)}
-        </div>
-      </div>
-      <div className="mk-alan">
-        <span className="mk-alan-ad">Takım başına anlatım</span>
-        <div className="mk-dilim" role="radiogroup" aria-label="Takım başına anlatım">
-          {[2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={tur === n} disabled={kilitli} className={tur === n ? 'is-on' : ''} onClick={() => degistir({ tabuTur: n })}>{n}</button>)}
-        </div>
-        <small className="mk-alan-not">Anlatıcı her turda sırayla değişir. Pas hakkı tur başına 3.</small>
-      </div>
+      <Dilim ad="Tur süresi" deger={sure} sec={(v) => degistir({ tabuSure: v })} kilitli={kilitli}
+        secenek={[[60, '60 sn'], [90, '90 sn'], [120, '120 sn']]} />
+      <Dilim ad="Takım başına anlatım" deger={tur} sec={(v) => degistir({ tabuTur: v })} kilitli={kilitli}
+        secenek={[[2, '2'], [3, '3'], [4, '4'], [5, '5']]} not="Anlatıcı her turda sırayla değişir. Pas hakkı tur başına 3." />
     </>
   );
 }

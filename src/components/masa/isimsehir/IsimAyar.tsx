@@ -1,5 +1,6 @@
 /** İsim Şehir ayarları: kategoriler (en az 3) ve tur sayısı */
 import type { OdaAyar } from '../../../services/masa/tipler';
+import { Dilim } from '../Dilim';
 import { ISIM_KATEGORI, VARSAYILAN_KAT } from '../../../services/masa/motor/isimsehir';
 
 export default function IsimAyar({ ayar, degistir, kilitli }: { ayar: Partial<OdaAyar>; degistir: (a: Partial<OdaAyar>) => void; kilitli?: boolean }) {
@@ -14,12 +15,8 @@ export default function IsimAyar({ ayar, degistir, kilitli }: { ayar: Partial<Od
         </div>
         <small className="mk-alan-not">En az 3 kategori. Şu an {kat.length} seçili.</small>
       </div>
-      <div className="mk-alan">
-        <span className="mk-alan-ad">Tur (harf) sayısı</span>
-        <div className="mk-dilim" role="radiogroup" aria-label="Tur sayısı">
-          {[3, 5, 7].map((n) => <button key={n} type="button" role="radio" aria-checked={tur === n} disabled={kilitli} className={tur === n ? 'is-on' : ''} onClick={() => degistir({ isimTur: n })}>{n}</button>)}
-        </div>
-      </div>
+      <Dilim ad="Tur (harf) sayısı" deger={tur} sec={(v) => degistir({ isimTur: v })} kilitli={kilitli}
+        secenek={[[3, '3', 'Kısa oyun.'], [5, '5', 'Önerilen.'], [7, '7', 'Uzun oyun.']]} />
     </>
   );
 }
