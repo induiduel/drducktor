@@ -4,7 +4,7 @@
  */
 import { sql } from './vt.ts';
 import { jetonDogrula, jetonUret, kimlikUret, ozet, yeniUid } from './jeton.ts';
-import { istekKontrol, profilEkYolu } from './profilEkPg.ts';
+import { engelliMi, istekKontrol, profilEkYolu } from './profilEkPg.ts';
 
 const CEVRIMICI_MS = 90_000;
 const KOD_HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -249,11 +249,20 @@ async function sohbetYolu(yontem: string, yol: string, govde: Record<string, any
     const metin = metinTemiz(govde.metin);
     if (!metin) return hata(400, 'Mesaj boş ya da çok uzun (en çok 1000 harf).');
     let id = govde.id ? String(govde.id) : '';
-    if (id) { if (!(await uyeMi(id, uid))) return hata(403, 'Bu sohbete erişimin yok.'); }
+    if (id) {
+      if (!(await uyeMi(id, uid))) return hata(403, 'Bu sohbete erişimin yok.');
+      // birebir sohbet: karşı taraf hâlâ arkadaş olmalı, engel olmamalı
+      const [s] = await sql<{ tur: string }>`select tur from sohbet where id = ${id}`;
+      if (s?.tur === 'kisi') {
+        const [o] = await sql<{ uid: string }>`select uid from sohbet_uye where sohbet_id = ${id} and uid <> ${uid}`;
+        if (o && (await engelliMi(uid, o.uid))) return hata(403, 'Bu oyuncuyla artık mesajlaşamazsın.');
+        if (o && !(await arkadasMi(uid, o.uid))) return hata(403, 'Yalnız arkadaşlarınla sohbet edebilirsin.');
+      }
+    }
     else {
       const o = await uidBul(String(govde.kime || ''));
       if (!o || o === uid) return hata(404, 'Oyuncu bulunamadı.');
-      if (!(await arkadasMi(uid, o))) return hata(403, 'Yalnız arkadaşlarınla sohbet edebilirsin.');
+      if (!(await arkadasMi(uid, o)) || (await engelliMi(uid, o))) return hata(403, 'Yalnız arkadaşlarınla sohbet edebilirsin.');
       id = await kisiSohbeti(uid, o);
     }
     const z = Date.now();

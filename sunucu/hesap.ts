@@ -12,7 +12,7 @@ import path from 'path';
 import type express from 'express';
 import { DatabaseSync } from 'node:sqlite';
 import { erisimJetonuDogrula, jetonUret, yeniUid } from '../src/services/kimlikDogrulama';
-import { istekKontrol } from './profilEk';
+import { engelliMi, istekKontrol } from './profilEk';
 
 const VERI = path.resolve(process.cwd(), 'data');
 fs.mkdirSync(VERI, { recursive: true });
@@ -315,11 +315,15 @@ export function hesapYollari(app: express.Express) {
     const metin = metinTemiz(req.body?.metin);
     if (!metin) return res.status(400).json({ error: 'Mesaj boş ya da çok uzun (en çok 1000 harf).' });
     let id = req.body?.id ? String(req.body.id) : '';
-    if (id) { if (!uyeMi(id, uid)) return res.status(403).json({ error: 'Bu sohbete erişimin yok.' }); }
+    if (id) {
+      if (!uyeMi(id, uid)) return res.status(403).json({ error: 'Bu sohbete erişimin yok.' });
+      const engel = kisiSohbetEngeli(id, uid);
+      if (engel) return res.status(403).json({ error: engel });
+    }
     else {
       const o = uidBul(String(req.body?.kime || ''));
       if (!o || o === uid) return res.status(404).json({ error: 'Oyuncu bulunamadı.' });
-      if (!arkadasMi(uid, o)) return res.status(403).json({ error: 'Yalnız arkadaşlarınla sohbet edebilirsin.' });
+      if (!arkadasMi(uid, o) || engelliMi(uid, o)) return res.status(403).json({ error: 'Yalnız arkadaşlarınla sohbet edebilirsin.' });
       id = kisiSohbeti(uid, o);
     }
     const z = Date.now();
@@ -361,6 +365,16 @@ interface MesajSatir { id: number; metin: string; zaman: number; kimlik: string;
 const mesajGorunum = (m: MesajSatir) => ({ id: String(m.id), uid: m.kimlik, ad: m.ad, renk: m.renk, metin: m.metin, zaman: Number(m.zaman) });
 const metinTemiz = (s: unknown) => { const t = String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim(); return t.length >= 1 && t.length <= 1000 ? t : ''; };
 const uyeMi = (id: string, uid: string) => !!db.prepare('select 1 from sohbet_uye where sohbet_id = ? and uid = ?').get(id, uid);
+/** Birebir sohbette karşı taraf hâlâ arkadaş mı, engel var mı? Her gönderimde denetlenir (engel/arkadaşlıktan çıkma sonrası yazılamaz). */
+function kisiSohbetEngeli(id: string, uid: string): string | null {
+  const s = db.prepare('select tur from sohbet where id = ?').get(id) as { tur: string } | undefined;
+  if (!s || s.tur !== 'kisi') return null;
+  const o = db.prepare('select uid from sohbet_uye where sohbet_id = ? and uid <> ?').get(id, uid) as { uid: string } | undefined;
+  if (!o) return null;
+  if (engelliMi(uid, o.uid)) return 'Bu oyuncuyla artık mesajlaşamazsın.';
+  if (!arkadasMi(uid, o.uid)) return 'Yalnız arkadaşlarınla sohbet edebilirsin.';
+  return null;
+}
 
 function kisiSohbeti(x: string, y: string): string {
   const [a, b] = cift(x, y), ikili = `${a}:${b}`;
