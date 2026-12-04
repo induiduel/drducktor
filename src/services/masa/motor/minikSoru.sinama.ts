@@ -11,7 +11,18 @@ const t = (ad: string, f: () => void) => { f(); n++; console.log('  ✓', ad); }
 function coz(s: Pick<Soru, 'sahne' | 'secenek' | 'istem'> & { tur: string }): string | null {
   const g = s.sahne[0];
   if (s.tur === 'kup' && g?.k === 'kup') return anahtar({ k: 'sayi', n: g.h.flat().reduce((a, b) => a + b, 0) });
-  if (s.tur === 'renk' && g?.k === 'yazi') return anahtar({ k: 'renk', r: g.r });
+  if (s.tur === 'renk' && g?.k === 'yazi') return anahtar({ k: 'renk', r: s.istem.includes('zemin') && g.z ? g.z : g.r });
+  if (s.tur === 'saat' && (s.istem.includes(' sonra') || s.istem.includes(' önce'))) {
+    if (g?.k !== 'saat') return null;
+    const dk = (s.istem.startsWith('Bir buçuk') ? 90 : s.istem.startsWith('1 saat') ? 60 : s.istem.startsWith('Çeyrek') ? 15 : 30) * (s.istem.includes('önce') ? -1 : 1);
+    const t = ((((g.s % 12) * 60 + g.d + dk) % 720) + 720) % 720;
+    return anahtar({ k: 'metin', m: saatYazi(Math.floor(t / 60) || 12, t % 60) });
+  }
+  if (s.tur === 'sifre' && g?.k === 'grup' && s.sahne[1]?.k === 'grup') {
+    const harita = new Map<string, string>();
+    for (let i = 0; i < g.l.length; i += 2) harita.set((g.l[i] as { e: string }).e, (g.l[i + 1] as { m: string }).m.slice(1));
+    return anahtar({ k: 'sayi', n: Number((s.sahne[1] as Extract<G, { k: 'grup' }>).l.map((x) => harita.get((x as { e: string }).e)).join('')) });
+  }
   if (s.tur === 'saat' && g?.k === 'saat') return anahtar({ k: 'metin', m: saatYazi(g.s, g.d) });
   if (s.tur === 'para' && g?.k === 'para') return anahtar({ k: 'metin', m: tl(g.l.reduce((a, b) => a + b, 0)) });
   if (s.tur === 'sayma' && g?.k === 'dizi') return anahtar({ k: 'sayi', n: g.l.length });

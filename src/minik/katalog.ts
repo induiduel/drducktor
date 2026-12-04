@@ -36,7 +36,7 @@ const kovalar = new Map<string, Soru[]>();
 export function kova(tur: MinikTur, z: Zorluk): Soru[] {
   if (!kovalar.has(`${tur}-1`)) {
     const gorulen = new Set<string>();
-    for (const zz of [1, 2, 3] as Zorluk[]) {
+    for (const zz of [1, 2, 3, 4] as Zorluk[]) {
       const ad = `${tur}-${zz}`;
       const l: Soru[] = [];
       for (let i = 0; i < KOVA_HEDEF * DENEME_CARPAN && l.length < KOVA_HEDEF; i++) {
@@ -55,10 +55,10 @@ export function kova(tur: MinikTur, z: Zorluk): Soru[] {
   return kovalar.get(`${tur}-${z}`)!;
 }
 
-export const ZORLUKLAR: Zorluk[] = [1, 2, 3];
+export const ZORLUKLAR: Zorluk[] = [1, 2, 3, 4];
 export const tumSorular = (): Soru[] => MINIK_TURLER.flatMap((t) => ZORLUKLAR.flatMap((z) => kova(t, z)));
 
-const KIMLIK = /^([a-z]+)-([123])-(\d{4})$/;
+const KIMLIK = /^([a-z]+)-([1-4])-(\d{4})$/;
 export function soruGetir(id: string): Soru | null {
   const m = KIMLIK.exec(id);
   if (!m || !(MINIK_TURLER as readonly string[]).includes(m[1])) return null;

@@ -81,7 +81,7 @@ export function soruPlani(kip: MinikKip, mod: MinikMod, zorluk: Zorluk, rng: Rng
     if (!turSira.length) turSira = karis(r, secili);
     const tur = turSira.pop()!;
     const oran = i / n;
-    const z: Zorluk = kip === 'deneme1' ? (oran < 0.7 ? 1 : 2) : kip === 'deneme2' ? (oran < 0.34 ? 1 : oran < 0.75 ? 2 : 3) : kip === 'deneme3' ? (oran < 0.45 ? 2 : 3)
+    const z: Zorluk = kip === 'deneme1' ? (oran < 0.7 ? 1 : 2) : kip === 'deneme2' ? (oran < 0.34 ? 1 : oran < 0.75 ? 2 : 3) : kip === 'deneme3' ? (oran < 0.3 ? 2 : oran < 0.75 ? 3 : 4)
       : kip === 'gunun' ? ([1, 1, 2, 2, 3] as Zorluk[])[i % 5] : zorluk;
     const k = kova(tur, z).filter((s) => !kul.has(s.id));
     if (!k.length) continue;
@@ -164,14 +164,14 @@ export const minikMotor: Motor = {
     if (!ids.length) throw new Error('En az bir oyuncu gerekir.');
     const a = (ayar || {}) as Partial<OdaAyar>;
     const kip = minikKipGecerli(a.minikKip);
-    const zorluk = ([1, 2, 3] as const).find((z) => z === Number(a.minikZorluk)) || 1;
+    const zorluk = ([1, 2, 3, 4] as const).find((z) => z === Number(a.minikZorluk)) || 1;
     const hazir = Array.isArray(a.minikSorular) ? a.minikSorular.map(String).filter((id) => soruGetir(id)).slice(0, 70) : [];
     const sorular = hazir.length ? hazir : soruPlani(kip, minikModGecerli(a.minikMod), zorluk, rng);
     const k = KIP_AYAR[kip];
     const d: MinikDurum = {
       tur: 'minik', elNo, oyuncular: ids, botlar: oyuncular.filter((o) => o.bot).map((o) => o.id), kip,
       botGuc: (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) || 'orta',
-      sorular, sure: k.sure * 1000, no: 0, asama: 'soru', basZ: 0, bitis: 0, cevaplar: {}, kazanc: {},
+      sorular, sure: k.sure * 1000 * (zorluk === 4 && (kip === 'hizli' || kip === 'hayatta') ? 1.5 : 1), no: 0, asama: 'soru', basZ: 0, bitis: 0, cevaplar: {}, kazanc: {},
       puan: Object.fromEntries(ids.map((o) => [o, 0])), dogruSayisi: {}, can: k.can ? Object.fromEntries(ids.map((o) => [o, k.can!])) : null,
       beceri: {}, sonuc: null,
     };

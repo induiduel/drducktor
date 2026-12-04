@@ -225,3 +225,26 @@
   .mn-kart { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .mn-terazi-kol, .mn-sure i { transition: none; } }
+
+/* 4×4 tablolar (Mini Sudoku, büyük fark resimleri): telefonda şıklar ekrana sığsın diye küçük hücre */
+.mn-izgara.is-n4 .mn-izgara-hucre { width: clamp(44px, 13.5vw, 72px); }
+.mn-izgara.is-n4 .mn-izgara-hucre .mn-emoji { font-size: clamp(1.3rem, 5.5vw, 2rem); }
+/* Şekil denklemi satırları alt alta, ortalı */
+.mn-sahne > .mn-sahne-oge:has(> .mn-grup > .mn-grup-oge > .mn-metin) { flex-basis: 100%; }
+/* Yatay telefon ve kısa ekran: sahne ile şıklar yan yana */
+@media (orientation: landscape) and (max-height: 520px) {
+  /* soru başlığı üstte; sahne solda, şıklar sağda */
+  .mn-kart { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: 'istem istem' 'sahne siklar' 'alt alt'; gap: 10px; padding: 10px; align-items: start; }
+  .mn-kart > * { grid-column: 1 / -1; }
+  .mn-kart > .mn-istem { grid-area: istem; }
+  .mn-kart > .mn-sahne { grid-area: sahne; grid-column: auto; }
+  .mn-kart > .mn-siklar { grid-area: siklar; grid-column: auto; gap: 8px; }
+  .mn-kart > .mn-sahne ~ .mn-siklar { grid-column: auto; }
+  .mn-kart:not(:has(> .mn-sahne)) > .mn-siklar { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mn-istem h2 { font-size: 1.05rem; }
+  .mn-sik { min-height: 72px; padding: 6px; }
+  .mn-siklar.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mn-sahne { min-height: 0; padding: 8px; }
+  .mn-izgara-hucre { width: clamp(36px, 9vh, 56px); }
+  .mn-sahne .mn-svg { width: min(160px, 40vh); }
+}

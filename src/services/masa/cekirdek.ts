@@ -384,7 +384,7 @@ export class MasaCekirdek {
       avTur: kilit ? (kilit.avTur ?? 2) : [1, 2, 3].includes(Number(a.avTur)) ? Number(a.avTur) : 2,
       avTekil: kilit ? kilit.avTekil !== false : a.avTekil !== false,
       minikMod: kilit ? (kilit.minikMod ?? 'karisik') : minikModGecerli(a.minikMod),
-      minikZorluk: kilit ? (kilit.minikZorluk ?? 1) : [1, 2, 3].includes(Number(a.minikZorluk)) ? Number(a.minikZorluk) : 1,
+      minikZorluk: kilit ? (kilit.minikZorluk ?? 1) : [1, 2, 3, 4].includes(Number(a.minikZorluk)) ? Number(a.minikZorluk) : 1,
       minikKip: kilit ? (kilit.minikKip ?? 'duello') : (() => { const k = minikKipGecerli(a.minikKip); return k === 'seviye' ? 'duello' : k; })(),
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
     };

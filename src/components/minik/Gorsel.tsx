@@ -210,7 +210,7 @@ export default function Gorsel({ g, kucuk }: { g: G; kucuk?: boolean }): React.R
       </span>
     );
     case 'izgara': return (
-      <span className="mn-izgara" style={{ gridTemplateColumns: `repeat(${g.n}, 1fr)` }} role="img" aria-label="tablo">
+      <span className={`mn-izgara is-n${g.n}`} style={{ gridTemplateColumns: `repeat(${g.n}, 1fr)` }} role="img" aria-label="tablo">
         {g.h.map((x, i) => <span key={i} className="mn-izgara-hucre">{x ? <Gorsel g={x} kucuk /> : <span className="mn-soru-isaret">?</span>}</span>)}
       </span>
     );

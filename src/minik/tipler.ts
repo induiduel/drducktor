@@ -6,7 +6,7 @@
 
 export const MINIK_TURLER = [
   'oruntu', 'matris', 'golge', 'ayna', 'kup', 'farkli', 'hafiza', 'renk', 'terazi', 'parca', 'dondur', 'benzerlik',
-  'labirent', 'sayma', 'yon', 'fark', 'saat', 'para',
+  'labirent', 'sayma', 'yon', 'fark', 'saat', 'para', 'sayidizi', 'sembol', 'katlama', 'ortusme', 'sudoku', 'sifre',
 ] as const;
 export type MinikTur = (typeof MINIK_TURLER)[number];
 /** Soru türü seçimi: 'karisik' (tümü) ya da virgülle ayrılmış türler (ör. 'oruntu' ya da 'golge,ayna,kup') */
@@ -16,7 +16,9 @@ export function modTurler(mod: string | undefined): MinikTur[] {
   const l = String(mod || '').split(',').filter((t): t is MinikTur => (MINIK_TURLER as readonly string[]).includes(t));
   return l.length ? MINIK_TURLER.filter((t) => l.includes(t)) : [...MINIK_TURLER];
 }
-export type Zorluk = 1 | 2 | 3;
+export type Zorluk = 1 | 2 | 3 | 4;
+/** Zorluk adları (1–4) */
+export const ZORLUK_ADLARI = ['Kolay', 'Orta', 'Zor', 'Uzman'] as const;
 
 /** Oyun kipleri: düello (çok oyunculu), hızlı 10, hayatta kal, deneme sınavları (1–3. sınıf), günün soruları, seviye yolu (yalnız tek kişilik) */
 export const MINIK_KIPLER = ['duello', 'hizli', 'hayatta', 'deneme1', 'deneme2', 'deneme3', 'gunun', 'seviye'] as const;
@@ -27,7 +29,7 @@ export const KIP_AYAR: Record<MinikKip, { ad: string; soru: number; sure: number
   hayatta: { ad: 'Hayatta Kal', soru: 40, sure: 30, can: 3, not: '3 canın var; her yanlış bir can götürür.' },
   deneme1: { ad: 'Deneme Sınavı · 1. sınıf', soru: 40, sure: 45, not: '40 soru, çoğu kolay. Sonunda beceri raporu.' },
   deneme2: { ad: 'Deneme Sınavı · 2. sınıf', soru: 60, sure: 45, not: '60 soru, kolaydan zora. Sonunda beceri raporu.' },
-  deneme3: { ad: 'Deneme Sınavı · 3. sınıf', soru: 70, sure: 45, not: '70 soru, orta ve zor. Sonunda beceri raporu.' },
+  deneme3: { ad: 'Deneme Sınavı · 3. sınıf', soru: 70, sure: 50, not: '70 soru, ortadan uzmana. Sonunda beceri raporu.' },
   gunun: { ad: 'Günün Soruları', soru: 5, sure: 40, not: 'Bugünün 5 sorusu; herkese aynı.' },
   seviye: { ad: 'Seviye Yolu', soru: 5, sure: 40, not: 'Seviye başına 5 soru; yıldız topla, yeni seviye aç.' },
 };
@@ -55,6 +57,12 @@ export const TUR_BILGI: Record<MinikTur, TurBilgi> = {
   hafiza: { ad: 'Görsel Hafıza', beceri: 'hafiza', aciklama: 'Kısa süre gösterilen resimleri hatırlama.' },
   sayma: { ad: 'Sayı–Miktar Eşleme', beceri: 'sayisal', aciklama: 'Nesneleri sayma, sayıyı miktarla eşleme, seçerek sayma.' },
   saat: { ad: 'Saat Okuma', beceri: 'sayisal', aciklama: 'Tam, buçuk ve çeyrek saatleri okuma ve kurma.' },
+  sayidizi: { ad: 'Sayı Örüntüsü', beceri: 'akil', aciklama: 'Sayı dizilerinin kuralını (artma, katlanma, iç içe diziler) bulup sıradakini yazma.' },
+  sembol: { ad: 'Şekil Denklemi', beceri: 'sayisal', aciklama: 'Resimlerin yerine geçen sayıları eşitliklerden çıkarma.' },
+  katlama: { ad: 'Kâğıt Katlama', beceri: 'uzamsal', aciklama: 'Katlanıp delinen kâğıdın açılınca nasıl görüneceğini bulma.' },
+  ortusme: { ad: 'Saydam Kartlar', beceri: 'uzamsal', aciklama: 'Üst üste konan saydam kartların oluşturduğu deseni bulma.' },
+  sudoku: { ad: 'Mini Sudoku', beceri: 'akil', aciklama: 'Her satır ve sütunda her resim bir kez: eksik kareyi mantıkla bulma.' },
+  sifre: { ad: 'Şifre Çözme', beceri: 'hafiza', aciklama: 'Resim–rakam anahtarını kullanarak şifreli sayıyı okuma ve yazma.' },
   para: { ad: 'Para Sayma', beceri: 'sayisal', aciklama: 'Bozuk para ve banknotların toplamını bulma.' },
 };
 /** Beceri alanı → türler (arayüzdeki sıra) */

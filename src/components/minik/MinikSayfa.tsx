@@ -10,14 +10,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Lock, Users } from 'lucide-react';
 import { minikMotor, KIP_AYAR, type MinikDurum, type MinikGorunum } from '../../services/masa/motor/minik';
-import { BECERI_AD, BECERI_TURLER, MINIK_TURLER, TUR_BILGI, modTurler, type Beceri, type MinikKip, type MinikTur, type Zorluk } from '../../minik/tipler';
+import { BECERI_AD, BECERI_TURLER, MINIK_TURLER, TUR_BILGI, modTurler, type Beceri, type MinikKip, type MinikTur, type Zorluk, ZORLUK_ADLARI } from '../../minik/tipler';
 import { kova, soruGetir, tumSorular, ZORLUKLAR } from '../../minik/katalog';
 import { adr, bagTikla, git } from '../../vitrin/yol';
 import MinikTahta, { SoruKart } from './MinikOyun';
 import '../../styles/minik.css';
 
 const KOK = '/zeka';
-const ZORLUK_AD = ['Kolay', 'Orta', 'Zor'];
+const ZORLUK_AD = ZORLUK_ADLARI;
 const ALANLAR = Object.keys(BECERI_AD) as Beceri[];
 const Bag = ({ to, children, className, label }: { to: string; children: React.ReactNode; className?: string; label?: string }) => (
   <a href={adr(to)} onClick={bagTikla} className={className} aria-label={label}>{children}</a>
@@ -95,7 +95,7 @@ function Merkez() {
 /* ------------------------------------------------------------------ tür sayfası ------------------------------------------------------------------ */
 function TurListe({ tur }: { tur: MinikTur }) {
   const q = new URLSearchParams(location.search);
-  const [z, setZ] = useState<Zorluk>(([1, 2, 3] as const).find((x) => x === Number(q.get('z'))) || 1);
+  const [z, setZ] = useState<Zorluk>(([1, 2, 3, 4] as const).find((x) => x === Number(q.get('z'))) || 1);
   const l = kova(tur, z);
   const b = TUR_BILGI[tur];
   const zSec = (x: Zorluk) => { setZ(x); history.replaceState(history.state, '', adr(`${KOK}/${tur}?z=${x}`)); };
@@ -198,7 +198,13 @@ function Oyna({ kip }: { kip: MinikKip }) {
 /* ------------------------------------------------------------------ seviye yolu ------------------------------------------------------------------ */
 const SEVIYE_ANAHTAR = 'minik.seviye';
 /** 54 seviye: 18 tür × 3 zorluk; her seviye o kovadan 5 sabit soru */
-export const SEVIYELER = ZORLUKLAR.flatMap((z) => MINIK_TURLER.map((tur) => ({ tur, z })));
+// Kayıtlı ilerleme seviye numarasına bağlı: ilk 18 türün 1–3. seviyeleri eski sırada kalır, yeniler (yeni türler ve Uzman) sona eklenir
+const ESKI_TUR = MINIK_TURLER.slice(0, 18), YENI_TUR = MINIK_TURLER.slice(18);
+export const SEVIYELER = [
+  ...([1, 2, 3] as Zorluk[]).flatMap((z) => ESKI_TUR.map((tur) => ({ tur, z }))),
+  ...([1, 2, 3] as Zorluk[]).flatMap((z) => YENI_TUR.map((tur) => ({ tur, z }))),
+  ...MINIK_TURLER.map((tur) => ({ tur, z: 4 as Zorluk })),
+].filter((s) => kova(s.tur, s.z).length >= 5);
 export function seviyeSorulari(no: number): string[] {
   const s = SEVIYELER[no]; if (!s) return [];
   const l = kova(s.tur, s.z);

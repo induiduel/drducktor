@@ -24,7 +24,7 @@ t('soru planı: kip uzunlukları, tür seçimi, tekrar yok, günün soruları ta
   assert.equal(minikModGecerli('yok'), 'karisik');
   const d3 = soruPlani('deneme3', 'karisik', 1, rng);
   assert.equal(d3.length, 70); assert.equal(new Set(d3).size, 70);
-  assert.ok(d3.every((id) => /-[23]-/.test(id)));
+  assert.ok(d3.every((id) => /-[234]-/.test(id)));
   assert.equal(new Set(soruPlani('deneme1', 'karisik', 1, rng).map((id) => id.split('-')[0])).size, MINIK_TURLER.length);
   const z = Date.UTC(2026, 11, 3, 10);
   assert.deepEqual(soruPlani('gunun', 'karisik', 1, rng, z), soruPlani('gunun', 'karisik', 1, rng, z + 3600_000));

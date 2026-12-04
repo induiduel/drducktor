@@ -68,7 +68,7 @@ export default function MinikAyar({ ayar, degistir, kilitli }: { ayar: Partial<O
         <div className="mk-alan">
           <span className="mk-alan-ad">Zorluk</span>
           <div className="mk-dilim" role="radiogroup" aria-label="Zorluk">
-            {([[1, 'Kolay'], [2, 'Orta'], [3, 'Zor']] as const).map(([v, y]) => <button key={v} type="button" role="radio" aria-checked={(ayar.minikZorluk || 1) === v} disabled={kilitli} className={(ayar.minikZorluk || 1) === v ? 'is-on' : ''} onClick={() => degistir({ minikZorluk: v })}>{y}</button>)}
+            {([[1, 'Kolay'], [2, 'Orta'], [3, 'Zor'], [4, 'Uzman']] as const).map(([v, y]) => <button key={v} type="button" role="radio" aria-checked={(ayar.minikZorluk || 1) === v} disabled={kilitli} className={(ayar.minikZorluk || 1) === v ? 'is-on' : ''} onClick={() => degistir({ minikZorluk: v })}>{y}</button>)}
           </div>
         </div>
       </>}
