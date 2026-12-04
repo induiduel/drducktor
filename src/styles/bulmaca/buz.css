@@ -137,3 +137,58 @@
 /* Düğme içinde yüzde yükseklik çözülmüyor: renkli katman düğmeyi tam kaplasın */
 .bs-buz-blok { padding: 0; }
 .bs-buz-blok > span { position: absolute; inset: 0; width: auto; height: auto; }
+
+/* ================= Daha iyi modelleme: donmuş göl, kaya duvarlar, parlak buz küpleri ================= */
+.bs-buz-tahta {
+  padding: 8px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.75), transparent 55%),
+    linear-gradient(165deg, #dff1fb 0%, #bfe1f3 55%, #a9d4ec 100%);
+  box-shadow: inset 0 0 0 4px #7fb6d6, inset 0 0 0 6px rgba(255,255,255,.6), inset 0 10px 24px rgba(40,110,160,.25), 0 14px 30px -18px rgba(20,60,90,.8);
+}
+/* Buz karoları: ince çatlak çizgisi ve köşegen parıltı */
+.bs-buz-hucre { border: 0; box-shadow: inset 0 0 0 .5px rgba(90,150,190,.35); position: relative; }
+.bs-buz-hucre:not(.bs-buz-duvar):not(.bs-buz-hedef):not(.bs-buz-kilit):not(.bs-buz-boya)::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(135deg, transparent 42%, rgba(255,255,255,.55) 48%, transparent 54%);
+  opacity: .35;
+}
+/* Kaya duvar: üstte kar örtüsü, yan gölge, düzensiz köşeler */
+.bs-buz-duvar {
+  margin: 3px; border-radius: 30% 24% 28% 22% / 26% 30% 22% 28%;
+  background: radial-gradient(80% 70% at 35% 30%, #9aa6b4, #6b7787 60%, #4d5867);
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.25), 0 3px 4px rgba(20,40,60,.35);
+  position: relative;
+}
+.bs-buz-duvar::after {
+  content: ""; position: absolute; left: 10%; right: 10%; top: 4%; height: 26%;
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+  background: linear-gradient(#ffffff, #e4f1f8); box-shadow: 0 1px 0 rgba(0,0,0,.08);
+}
+/* Hedef: buzda parlayan halka */
+.bs-buz-hedef {
+  margin: 10%; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, currentColor 35%, transparent) 0 30%, transparent 31% 46%, color-mix(in srgb, currentColor 55%, transparent) 47% 54%, transparent 55%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 70%, transparent), 0 0 18px color-mix(in srgb, currentColor 45%, transparent);
+  animation: bs-buz-hedef 2.4s ease-in-out infinite;
+}
+@keyframes bs-buz-hedef { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 90%, transparent), 0 0 26px color-mix(in srgb, currentColor 60%, transparent); } }
+/* Blok: hücrenin içinde kalan, parlak, kalın küp; buzda yansıması */
+.bs-buz-blok > span {
+  inset: 9%; border-radius: 24%;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.55) 0 18%, transparent 40%),
+    linear-gradient(180deg, color-mix(in srgb, var(--renk) 85%, #fff), var(--renk) 55%, color-mix(in srgb, var(--renk) 80%, #000));
+  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--renk) 60%, #000), inset 0 0 0 2px rgba(255,255,255,.25), 0 6px 8px -2px color-mix(in srgb, var(--renk) 45%, rgba(20,50,80,.5));
+}
+.bs-buz-secili > span { transform: none; box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--renk) 60%, #000), inset 0 0 0 2px rgba(255,255,255,.25), 0 0 0 3px #fff, 0 0 0 5px var(--renk), 0 6px 14px -2px color-mix(in srgb, var(--renk) 60%, transparent); }
+.bs-buz-blok:active > span { transform: scale(.95); }
+/* Kayarken hafif hız izi */
+.bs-buz-blok { transition: transform .32s cubic-bezier(.2, .9, .25, 1.05); }
+
+/* Yön tuşları: kalın, dokunması kolay */
+.bs-buz-oklar { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 52px); gap: 8px; }
+.bs-buz-okd { border-radius: 16px; background: #fff; color: var(--renk); font-size: 1.6rem; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--renk) 35%, #e6dfcf), 0 3px 0 color-mix(in srgb, var(--renk) 30%, #d9d0bd); }
+.bs-buz-okd:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--renk) 35%, #e6dfcf), 0 1px 0 color-mix(in srgb, var(--renk) 30%, #d9d0bd); }
+@media (prefers-reduced-motion: reduce) { .bs-buz-hedef { animation: none; } }
