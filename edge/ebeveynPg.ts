@@ -78,15 +78,24 @@ export async function ebeveynYolu(yontem: string, yol: string, govde: Record<str
     return hata(500, 'Kod üretilemedi; yeniden dene.');
   }
   if (yontem === 'POST' && yol === '/ebeveyn/bagla') {
-    // yanlış denemeler veritabanında: kullanıcı başına ve bütün site için (Edge örnekleri arasında ortak)
-    const z = Date.now(), pencere = z - DENEME_PENCERE_MS;
-    await sql`delete from ebeveyn_deneme where zaman < ${pencere}`;
-    const [{ kisi, genel }] = await sql<{ kisi: number; genel: number }>`select count(*) filter (where uid = ${uid})::int kisi, count(*)::int genel from ebeveyn_deneme where zaman >= ${pencere}`;
-    if (kisi >= DENEME_KISI || genel >= DENEME_GENEL) return hata(429, 'Çok fazla deneme; 10 dakika sonra yeniden dene.');
     const kod = kodTemiz(govde.kod);
     if (kod.length !== KOD_UZUNLUK) return hata(400, `Kod ${KOD_UZUNLUK} karakter olmalı.`);
+    // Deneme önce yazılır, sonra kilit altında sayılır (eşzamanlı istekler sınırı aşamaz); doğru kodda silinir.
+    // Sınır kullanıcı başınadır; site geneli sayı yalnız uyarı verir, kimseyi kilitlemez. Asıl koruma kodun uzunluğu (31^8).
+    const z = Date.now(), pencere = z - DENEME_PENCERE_MS;
+    await sql`delete from ebeveyn_deneme where zaman < ${pencere}`;
+    // kullanıcı başına kilit: aynı anda gelen istekler sırayla sayılır
+    const d = await sql.begin(async (t) => {
+      await t`select pg_advisory_xact_lock(hashtext(${'ebbagla:' + uid}))`;
+      const [y] = await t<{ id: string }>`insert into ebeveyn_deneme (uid, zaman) values (${uid}, ${z}) returning ctid::text id`;
+      const [c] = await t<{ kisi: number; genel: number }>`select count(*) filter (where uid = ${uid})::int kisi, count(*)::int genel from ebeveyn_deneme where zaman >= ${pencere}`;
+      return { id: y.id, kisi: c.kisi, genel: c.genel };
+    });
+    if (d.kisi > DENEME_KISI) return hata(429, 'Çok fazla deneme; 10 dakika sonra yeniden dene.');
+    if (d.genel === DENEME_GENEL) console.warn(`[ebeveyn] son 10 dakikada ${d.genel} bağlama denemesi: olası kod tahmini.`);
     const [s] = await sql<{ cocuk: string }>`select cocuk from ebeveyn_kod where kod = ${kod} and bitis > ${z}`;
-    if (!s) { await sql`insert into ebeveyn_deneme (uid, zaman) values (${uid}, ${z})`; return hata(404, 'Kod geçersiz ya da süresi dolmuş.'); }
+    if (!s) return hata(404, 'Kod geçersiz ya da süresi dolmuş.');
+    await sql`delete from ebeveyn_deneme where ctid = ${d.id}::tid`;
     if (s.cocuk === uid) return hata(400, 'Kendine ebeveyn olamazsın.');
     if (await bagliMi(uid, s.cocuk)) return hata(409, 'Bu hesap zaten bağlı.');
     const [{ n: eb }] = await sql<{ n: number }>`select count(*)::int n from ebeveyn_bag where cocuk = ${s.cocuk}`;

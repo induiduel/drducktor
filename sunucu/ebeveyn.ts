@@ -100,16 +100,20 @@ export function ebeveynYollari(app: express.Express) {
 
   app.post('/api/ebeveyn/bagla', (req, res) => {
     const uid = kim(req, res); if (!uid) return;
-    // yanlış denemeler veritabanında: kullanıcı başına ve bütün site için (dağıtık tahmini durdurur)
-    const z = Date.now(), pencere = z - DENEME_PENCERE_MS;
-    db.prepare('delete from ebeveyn_deneme where zaman < ?').run(pencere);
-    if ((db.prepare('select count(*) n from ebeveyn_deneme where uid = ? and zaman >= ?').get(uid, pencere) as { n: number }).n >= DENEME_KISI
-      || (db.prepare('select count(*) n from ebeveyn_deneme where zaman >= ?').get(pencere) as { n: number }).n >= DENEME_GENEL)
-      return res.status(429).json({ error: 'Çok fazla deneme; 10 dakika sonra yeniden dene.' });
     const kod = kodTemiz(req.body?.kod);
     if (kod.length !== KOD_UZUNLUK) return res.status(400).json({ error: `Kod ${KOD_UZUNLUK} karakter olmalı.` });
+    // Deneme önce yazılır, sonra sayılır (yarış yok); doğru kodda silinir. Sınır kullanıcı başınadır:
+    // site geneli sayı yalnız uyarı verir, kimseyi kilitlemez. Asıl koruma kodun uzunluğu (31^8).
+    const z = Date.now(), pencere = z - DENEME_PENCERE_MS;
+    db.prepare('delete from ebeveyn_deneme where zaman < ?').run(pencere);
+    const d = db.prepare('insert into ebeveyn_deneme (uid, zaman) values (?, ?)').run(uid, z);
+    if ((db.prepare('select count(*) n from ebeveyn_deneme where uid = ? and zaman >= ?').get(uid, pencere) as { n: number }).n > DENEME_KISI)
+      return res.status(429).json({ error: 'Çok fazla deneme; 10 dakika sonra yeniden dene.' });
+    const genel = (db.prepare('select count(*) n from ebeveyn_deneme where zaman >= ?').get(pencere) as { n: number }).n;
+    if (genel === DENEME_GENEL) console.warn(`[ebeveyn] son 10 dakikada ${genel} bağlama denemesi: olası kod tahmini.`);
     const s = db.prepare('select cocuk from ebeveyn_kod where kod = ? and bitis > ?').get(kod, z) as { cocuk: string } | undefined;
-    if (!s) { db.prepare('insert into ebeveyn_deneme (uid, zaman) values (?, ?)').run(uid, z); return res.status(404).json({ error: 'Kod geçersiz ya da süresi dolmuş.' }); }
+    if (!s) return res.status(404).json({ error: 'Kod geçersiz ya da süresi dolmuş.' });
+    db.prepare('delete from ebeveyn_deneme where rowid = ?').run(d.lastInsertRowid);
     if (s.cocuk === uid) return res.status(400).json({ error: 'Kendine ebeveyn olamazsın.' });
     if (bagliMi(uid, s.cocuk)) return res.status(409).json({ error: 'Bu hesap zaten bağlı.' });
     if ((db.prepare('select count(*) n from ebeveyn_bag where cocuk = ?').get(s.cocuk) as { n: number }).n >= EBEVEYN_MAKS) return res.status(409).json({ error: 'Bu hesaba en çok 2 ebeveyn bağlanabilir.' });

@@ -1,12 +1,12 @@
 /**
  * Ebeveyn bağlama kodu: 8 karakter, karışmayan harf ve rakamlar (0/O, 1/I/L yok) → 31^8 ≈ 8,5×10^11 olasılık.
- * 10 dakika geçerli. Yanlış denemeler veritabanında sayılır: kullanıcı başına ve bütün site için (sunucu/ebeveyn.ts, edge/ebeveynPg.ts).
+ * 10 dakika geçerli. Denemeler veritabanında sayılır: sınır kullanıcı başına, site geneli yalnız uyarı (sunucu/ebeveyn.ts, edge/ebeveynPg.ts).
  */
 export const KOD_ABECE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const KOD_UZUNLUK = 8;
 /** 10 dakikada kullanıcı başına en çok yanlış deneme */
 export const DENEME_KISI = 10;
-/** 10 dakikada bütün sitede en çok yanlış deneme (dağıtık tahmini durdurur) */
+/** 10 dakikada bütün sitedeki deneme sayısı bunu bulunca uyarı yazılır (kimse kilitlenmez) */
 export const DENEME_GENEL = 200;
 export const DENEME_PENCERE_MS = 10 * 60_000;
 
