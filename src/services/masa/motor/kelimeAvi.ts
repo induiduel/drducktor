@@ -249,7 +249,9 @@ export const kelimeAviMotor: Motor = {
     if (d0.asama !== 'oyun') return { hata: 'Tur bitti; sonrakini bekle.' };
     if (!d0.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler kelime yazamaz.' };
     if (simdi > d0.bitis + 500) return { hata: 'Süre doldu.' };
-    const w = avNormal(String(h.kelime ?? '')).slice(0, 25);
+    const w0 = avNormal(String(h.kelime ?? '')).slice(0, 25);
+    // Izgarada ı yoksa yazılan ı, i sayılır (klavyede I → ı dönüşümü)
+    const w = d0.izgara.includes('ı') ? w0 : w0.replace(/ı/g, 'i');
     if (!/^[a-zçğıöşü]+$/.test(w)) return { hata: 'Yalnız harflerden oluşan bir kelime yaz.' };
     if ([...w].length < 3) return { hata: 'Kelime en az 3 harf olmalı.' };
     if (d0.bulunan[oyuncu]?.includes(w)) return { hata: `“${w}” zaten listende.` };

@@ -28,21 +28,23 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: AvGorunum }) {
   const oyunda = g.asama === 'oyun' && oyuncu && oda.asama === 'oyun' && !oda.durdu;
   const [yol, setYol] = useState<number[]>([]);
   const [yazi, setYazi] = useState('');
-  const [sars, setSars] = useState(false);
+  const [sars, setSars] = useState(0);
+  const [red, setRed] = useState('');
   const [son, setSon] = useState<{ w: string; puan: number } | null>(null);
   const surukle = useRef(false);
   const izgara = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setYol([]); setYazi(''); setSon(null); }, [g.tur_, g.izgara.join('')]);
+  useEffect(() => { setYol([]); setYazi(''); setSon(null); setRed(''); }, [g.tur_, g.izgara.join('')]);
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
-      if (o.t === 'kelimem') { sesCal('kazan'); titret(15); setSon({ w: String(o.kelime), puan: Number(o.puan) }); }
+      if (o.t === 'kelimem') { sesCal('kazan'); titret(15); setSon({ w: String(o.kelime), puan: Number(o.puan) }); setRed(''); }
       else if (o.t === 'acildi') sesCal('dagit');
       else if (o.t === 'yeniTur') sesCal('dagit');
     }
   }), []);
   const sonHata = useRef(hata?.at ?? 0);
-  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setSars(true); titret(30); setTimeout(() => setSars(false), 320); } }, [hata]);
+  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setSars((n) => n + 1); setRed(hata.mesaj); setSon(null); titret(30); } }, [hata]);
+  useEffect(() => { if (!sars) return; const t = setTimeout(() => setSars(0), 320); return () => clearTimeout(t); }, [sars]);
 
   const kelime = yazi || yol.map((i) => g.izgara[i]).join('');
   const ekle = (i: number) => {
@@ -58,7 +60,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: AvGorunum }) {
   const gonder = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!oyunda || [...kelime].length < 3) return;
-    if (g.benim.some((k) => k.w === kelime.toLocaleLowerCase('tr-TR'))) { setSars(true); setTimeout(() => setSars(false), 320); setYol([]); setYazi(''); return; }
+    if (g.benim.some((k) => k.w === kelime.toLocaleLowerCase('tr-TR'))) { setSars((n) => n + 1); setRed(`“${kelime.toLocaleLowerCase('tr-TR')}” zaten listende.`); setSon(null); setYol([]); setYazi(''); return; }
     masa.hamle({ t: 'kelime', kelime });
     setYol([]); setYazi('');
   };
@@ -121,6 +123,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: AvGorunum }) {
         </form>
       )}
       {oyunda && son && <p className="yo-not is-iyi" role="status">“{son.w}” listene girdi (+{son.puan}{g.tekil ? ', başkası da bulmazsa' : ''}).</p>}
+      {oyunda && <p className={`yo-not av-red${red ? ' is-red' : ''}`} role="status">{red}</p>}
       {oyunda && yazilan && [...yazilan].length >= 3 && <p className="yo-not">{[...yazilan].length} harf · {puanOf(yazilan)} puan</p>}
 
       {g.asama === 'oyun' ? (

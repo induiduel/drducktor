@@ -20,6 +20,14 @@
   --a-isik: #E2A21B; --a-kar: #FFFFFF; --a-sezon-zemin: #FFF6F1;
   --a-sus-k: #B42330; --a-sus-a: #E2A21B; --a-sus-m: #2F6FD0; --a-sus-g: #9AA3AE;
   --a-kedi: #E07A2E; --a-fare: #9AA0A8;
+  /* Ateş ve Su (masa/atessu.css, AtesSuMasa canvas) */
+  --a-kor: #E2531F; --a-damla: #2F7FD0; --a-lav: #F06A1A; --a-su: #3C93E0; --a-zehir: #3FA34A;
+  --a-magara: #232C38; --a-magara-2: #2E3946; --a-kaya: #6E5B47; --a-kaya-2: #8A7560; --a-mekanizma: #C9A23A;
+  --a-ahsap: #B07A43; --a-ahsap-2: #7A4D24; --a-metal: #A3ADB8; --a-metal-2: #5C6672;
+  /* düğme/kol/anahtar ↔ geçit/asansör bağlantı renkleri (canlı, birbirinden ayrık) */
+  --a-bag-1: #B44CF0; --a-bag-2: #F5C518; --a-bag-3: #19C3D6; --a-bag-4: #3FCB5A; --a-bag-5: #FF5FA2; --a-yanak: #FF8FA3;
+  /* doğa: gökyüzü/uzak katman, yaprak, yosun, çiçek, ateşböceği */
+  --a-gok: #3B4A63; --a-gok-2: #59708F; --a-uzak: #2A3546; --a-yaprak: #3E8A4A; --a-yaprak-2: #2B6236; --a-yosun: #6FAE4F; --a-cicek: #F2A2C8; --a-mantar: #E2574C; --a-kurukok: #4A3A2C; --a-bocek: #F7F09A;
   color-scheme: light;
 }
 [data-arayuz="klasik"] {
@@ -37,6 +45,11 @@
   --a-isik: #F3C969; --a-kar: #f4efe3; --a-sezon-zemin: #134a37;
   --a-sus-k: #FF8A8F; --a-sus-a: #F3C969; --a-sus-m: #8DB8FF; --a-sus-g: #D6DCE3;
   --a-kedi: #F0A060; --a-fare: #C4C9D0;
+  --a-kor: #FF7A45; --a-damla: #6CB4F5; --a-lav: #FF8A3D; --a-su: #5AAEF2; --a-zehir: #6CCB72;
+  --a-magara: #0B241B; --a-magara-2: #12332A; --a-kaya: #5A4A36; --a-kaya-2: #7A6650; --a-mekanizma: #E0B04A;
+  --a-ahsap: #C08A52; --a-ahsap-2: #8A5D33; --a-metal: #B9C2CC; --a-metal-2: #6E7884;
+  --a-bag-1: #C978FF; --a-bag-2: #FFD84A; --a-bag-3: #4FDCEB; --a-bag-4: #6FE08A; --a-bag-5: #FF85B9; --a-yanak: #FFA3B5;
+  --a-gok: #0E1A24; --a-gok-2: #1C3140; --a-uzak: #0A1713; --a-yaprak: #2F7A45; --a-yaprak-2: #1E5030; --a-yosun: #5FA048; --a-cicek: #F7A8D0; --a-mantar: #F0645A; --a-kurukok: #3A2C20; --a-bocek: #FFF6A0;
   color-scheme: dark;
 }
 /* Kategori tonu: data-kat="okey|acik|kart|parti|zeka|tahta|minik|birlikte|yilbasi" */

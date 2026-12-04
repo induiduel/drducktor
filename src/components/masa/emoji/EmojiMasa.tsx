@@ -23,24 +23,30 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: EmojiGorunum }) {
   const oyuncu = g.oyuncular.includes(oda.ben);
   const [yazi, setYazi] = useState('');
   const [yakin, setYakin] = useState(false);
-  const [sars, setSars] = useState(false);
+  const [sars, setSars] = useState(0);
   const giris = useRef<HTMLInputElement>(null);
   const akis = useRef<HTMLUListElement>(null);
   const yazabilir = g.asama === 'soru' && oyuncu && !g.bildim && oda.asama === 'oyun' && !oda.durdu;
 
-  useEffect(() => { setYazi(''); setYakin(false); if (oyuncu) setTimeout(() => giris.current?.focus(), 60); }, [g.no, oyuncu]);
+  useEffect(() => {
+    setYazi(''); setYakin(false);
+    if (!oyuncu) return;
+    const t = setTimeout(() => giris.current?.focus(), 60);
+    return () => clearTimeout(t);
+  }, [g.no, oyuncu]);
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
       if (o.t === 'bildi') { if (o.o === oda.ben) { sesCal('kazan'); titret(25); } else sesCal('tas'); }
       else if (o.t === 'yakin') { setYakin(true); sesCal('sira'); }
-      else if (o.t === 'tahmin' && o.o === oda.ben) { setSars(true); setTimeout(() => setSars(false), 320); }
+      else if (o.t === 'tahmin' && o.o === oda.ben) setSars((n) => n + 1);
       else if (o.t === 'ipucu') sesCal('dagit');
       else if (o.t === 'yeniSoru') sesCal('dagit');
     }
   }), [oda.ben]);
   useEffect(() => { akis.current?.scrollTo({ top: akis.current.scrollHeight }); }, [g.tahminler.length]);
   const sonHata = useRef(hata?.at ?? 0);
-  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setSars(true); setTimeout(() => setSars(false), 320); } }, [hata]);
+  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setSars((n) => n + 1); } }, [hata]);
+  useEffect(() => { if (!sars) return; const t = setTimeout(() => setSars(0), 320); return () => clearTimeout(t); }, [sars]);
 
   const gonder = (e: React.FormEvent) => {
     e.preventDefault();

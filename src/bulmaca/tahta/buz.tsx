@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Lock, LockOpen, Paintbrush, type LucideIcon } from 'lucide-react';
 import type { TahtaOzellik } from '../tipler';
 import type { BuzD, BuzH, Yon } from '../motor/buz';
 import '../../styles/bulmaca/buz.css';
 
-const RENK = ['#ef476f', '#118ab2', '#f4a261', '#06d6a0', '#9b5de5'];
+const RENK = ['var(--a-hata)', 'var(--a-vurgu)', 'var(--a-uyari)', 'var(--a-ok)', 'var(--a-mor)'];
 const RENK_AD = ['kırmızı', 'mavi', 'turuncu', 'yeşil', 'mor'];
-const OK: Record<Yon, string> = { y: '↑', a: '↓', s: '←', g: '→' };
+const OK: Record<Yon, LucideIcon> = { y: ArrowUp, a: ArrowDown, s: ArrowLeft, g: ArrowRight };
 const YON_AD: Record<Yon, string> = { y: 'Yukarı', a: 'Aşağı', s: 'Sola', g: 'Sağa' };
 
 export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<BuzD, BuzH>) {
@@ -18,9 +19,17 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<BuzD, BuzH
   useEffect(() => {
     if (bitti) return;
     const f = (e: KeyboardEvent) => {
+      // Tahta dışındaki bir giriş/düğme odaktaysa ok tuşlarını ona bırak
+      const t = e.target as HTMLElement | null;
+      const disarida = t && t !== document.body && !t.closest('.bs-buz') && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.tagName === 'A' || t.isContentEditable);
+      if (disarida || e.ctrlKey || e.metaKey || e.altKey) return;
       const yon = ({ ArrowUp: 'y', ArrowDown: 'a', ArrowLeft: 's', ArrowRight: 'g' } as Record<string, Yon>)[e.key];
       if (yon) { e.preventDefault(); oyna({ t: 'it', blok, yon }); return; }
-      if (e.key === 'Tab' && d.bloklar.length > 1 && document.activeElement === document.body) { e.preventDefault(); setSecili((blok + 1) % d.bloklar.length); }
+      // Blok değiştirme: [ önceki, ] sonraki (Tab odak gezintisine bırakılır)
+      if ((e.key === ']' || e.key === '[') && d.bloklar.length > 1) {
+        e.preventDefault();
+        setSecili((blok + (e.key === ']' ? 1 : d.bloklar.length - 1)) % d.bloklar.length);
+      }
     };
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
@@ -49,17 +58,19 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<BuzD, BuzH
     else if (d.kilit[i] >= 0) {
       s += d.acik[d.kilit[i]] ? ' bs-buz-kilit bs-buz-acik' : ' bs-buz-kilit';
       stil.color = RENK[d.kilit[i]];
-      ic = <span aria-hidden="true">{d.acik[d.kilit[i]] ? '🔓' : '🔒'}</span>;
+      ic = d.acik[d.kilit[i]] ? <LockOpen aria-hidden="true" /> : <Lock aria-hidden="true" />;
     } else if (d.hedef[i] >= 0) {
       s += ' bs-buz-hedef';
       stil.color = RENK[d.hedef[i]];
+      ic = <span aria-hidden="true">{d.hedef[i] + 1}</span>;
     } else if (d.boya[i] >= 0) {
       s += ' bs-buz-boya';
       stil.color = RENK[d.boya[i]];
-      ic = <span aria-hidden="true">🎨</span>;
+      ic = <Paintbrush aria-hidden="true" />;
     } else if (d.ok[i]) {
       s += ' bs-buz-ok';
-      ic = <span aria-hidden="true">{OK[d.ok[i] as Yon]}</span>;
+      const O = OK[d.ok[i] as Yon];
+      ic = <O aria-hidden="true" />;
     }
     return <div key={i} className={s} style={stil}>{ic}</div>;
   });
@@ -78,17 +89,17 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<BuzD, BuzH
               className={`bs-buz-blok${k === blok && !bitti ? ' bs-buz-secili' : ''}${yerinde ? ' bs-buz-yerinde' : ''}${ipucu?.blok === k ? ' bs-buz-ipucu' : ''}`}
               style={{ transform: `translate(${c * 100}%, ${r * 100}%)`, ['--renk' as string]: RENK[b.r] }}
               disabled={bitti}
-              aria-label={`${RENK_AD[b.r]} blok${k === blok ? ', seçili' : ''}`}
+              aria-label={`${RENK_AD[b.r]} blok ${b.r + 1}${yerinde ? ', hedefte' : ''}${k === blok ? ', seçili' : ''}`}
               onPointerDown={(e) => asagi(e, k)}
               onClick={() => setSecili(k)}
             >
-              <span />
+              <span><b className="bs-buz-no" aria-hidden="true">{b.r + 1}</b></span>
             </button>
           );
         })}
       </div>
-      <div className="bs-buz-oklar" role="group" aria-label="Seçili bloğu it">
-        {(['y', 's', 'g', 'a'] as Yon[]).map((y) => (
+      <div className="bs-buz-oklar" role="group" aria-label="Seçili bloğu it (ok tuşları; blok değiştirmek için [ ve ])">
+        {(['y', 's', 'g', 'a'] as Yon[]).map((y) => { const O = OK[y]; return (
           <button
             key={y}
             type="button"
@@ -98,9 +109,9 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<BuzD, BuzH
             aria-label={YON_AD[y]}
             onClick={() => it(y)}
           >
-            {OK[y]}
+            <O size={26} aria-hidden="true" />
           </button>
-        ))}
+        ); })}
       </div>
     </div>
   );

@@ -1,0 +1,60 @@
+/* Ateş ve Su masası. Yalnız --a-* jetonları (oyun renkleri jetonlar.css'te iki temada da tanımlı). Tuval önce: oyun alanı tam genişlik. */
+.as-kok { display: flex; flex-direction: column; gap: 10px; padding: 10px; min-height: 100%; background: var(--a-zemin); color: var(--a-yazi); font-family: var(--a-font); }
+.as-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.as-kim { display: flex; flex-wrap: wrap; gap: 6px; }
+.as-rozet { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+  background: var(--a-yuzey); border: 1px solid var(--a-cizgi); }
+.as-rozet.is-ates { color: var(--a-kor); }
+.as-rozet.is-su { color: var(--a-damla); }
+.as-bolum { display: flex; flex-direction: column; align-items: flex-end; font-size: .82rem; color: var(--a-yazi-2); font-variant-numeric: tabular-nums; }
+.as-bolum b { color: var(--a-yazi); font-size: .92rem; }
+.as-sahne { position: relative; width: 100%; max-width: min(100%, calc((100dvh - 230px) * 24 / 14)); margin: 0 auto; border-radius: var(--a-r-kart, 14px);
+  overflow: hidden; border: 1px solid var(--a-cizgi); background: var(--a-magara); }
+.as-tuval { display: block; width: 100%; aspect-ratio: 24 / 14; touch-action: none; }
+.as-duyuru { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: var(--a-r, 10px);
+  font-weight: 700; font-size: .9rem; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
+.as-duyuru.is-hata { background: var(--a-hata-yumusak); color: var(--a-hata); }
+.as-duyuru.is-ok { background: var(--a-ok-yumusak); color: var(--a-ok); }
+.as-ipucu { margin: 0; text-align: center; font-size: .85rem; color: var(--a-yazi-2); }
+.as-klavye { margin: 0; text-align: center; font-size: .8rem; color: var(--a-yazi-3); }
+.as-eylem { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.as-dugme, .as-sec select { min-height: 44px; padding: 0 14px; border-radius: var(--a-r, 10px); border: 1px solid var(--a-cizgi); background: var(--a-alan);
+  color: var(--a-yazi); font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.as-sec { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--a-yazi-2); }
+
+/* Dokunmatik tuşlar: en az 56px, iki kişide sol küme Kor, sağ küme Damla */
+.as-tuslar { display: flex; justify-content: center; gap: 12px; user-select: none; -webkit-user-select: none; }
+.as-tuslar.is-iki { justify-content: space-between; }
+.as-kume { display: flex; align-items: center; gap: 10px; }
+.as-kume.is-tek { width: 100%; justify-content: space-between; }
+.as-yon { display: flex; gap: 10px; }
+.as-tus { width: 64px; height: 64px; min-width: 56px; border-radius: 50%; display: grid; place-items: center; touch-action: none; cursor: pointer;
+  background: var(--a-yuzey); border: 2px solid var(--a-cizgi); box-shadow: 0 4px 0 var(--a-cizgi); color: var(--a-yazi); -webkit-tap-highlight-color: transparent; }
+.as-tus:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--a-cizgi); }
+.as-tus.is-ates { border-color: var(--a-kor); color: var(--a-kor); }
+.as-tus.is-su { border-color: var(--a-damla); color: var(--a-damla); }
+.as-tuslar.is-iki { gap: 8px; }
+.as-tuslar.is-iki .as-kume, .as-tuslar.is-iki .as-yon { gap: 6px; }
+.as-tuslar.is-iki .as-tus { width: 52px; height: 52px; min-width: 48px; }
+@media (max-width: 380px) { .as-tuslar.is-iki .as-tus { width: 48px; height: 48px; } }
+.as-tus:focus-visible, .as-dugme:focus-visible { outline: 3px solid var(--a-vurgu); outline-offset: 2px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .as-kok { padding: 6px; gap: 6px; }
+  .as-ipucu { display: none; }
+  .as-sahne { max-width: calc((100dvh - 120px) * 24 / 14); }
+}
+
+/* Tam ekran: oyun alanı ekranı doldurur, tuşlar altta */
+.as-dugme.is-kucuk { min-height: 44px; padding: 0 12px; font-size: .85rem; }
+.as-kok.is-tam, .as-kok:fullscreen { position: fixed; inset: 0; z-index: 1000; height: 100dvh; overflow: hidden; padding: 8px; gap: 6px; justify-content: center; }
+.as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { width: min(100%, calc((100dvh - 170px) * 24 / 14)); max-width: none; flex: none; }
+.as-kok.is-tam .as-ipucu, .as-kok:fullscreen .as-ipucu, .as-kok.is-tam .as-klavye, .as-kok:fullscreen .as-klavye { display: none; }
+@media (max-width: 600px) { .as-dugme.is-kucuk span { display: none; } }
+/* Yatay tam ekran: oyun alanı en büyük; tuşlar iki yanda tuvalin üstünde yüzer */
+@media (orientation: landscape) {
+  .as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { width: min(100%, calc((100dvh - 64px) * 24 / 14)); }
+  .as-kok.is-tam .as-eylem, .as-kok:fullscreen .as-eylem { display: none; }
+  .as-kok.is-tam .as-tuslar, .as-kok:fullscreen .as-tuslar { position: absolute; left: 8px; right: 8px; bottom: 10px; pointer-events: none; justify-content: space-between; }
+  .as-kok.is-tam .as-tus, .as-kok:fullscreen .as-tus { pointer-events: auto; opacity: .88; }
+  .as-kok.is-tam .as-kume.is-tek, .as-kok:fullscreen .as-kume.is-tek { width: 100%; }
+}

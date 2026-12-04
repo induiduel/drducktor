@@ -91,4 +91,10 @@ t('"Bitti!" riski: hepsi geçerliyse +15, geçersiz varsa −10', () => {
     assert.equal(d.puan.a, tablo + beklenen);
   }
 });
+t('ilk harf denetimi kategoriyle aynı katlamayı kullanır (I/İ, Ş/S)', () => {
+  assert.equal(otoNeden('isim', 'ismail', 'İ'), null);
+  assert.equal(otoNeden('isim', 'Ismail', 'İ'), null);
+  assert.equal(otoNeden('hayvan', 'serçe', 'Ş'), null);
+  assert.ok(otoNeden('hayvan', 'kedi', 'Ş'));
+});
 console.log(`${n} sınama geçti.`);

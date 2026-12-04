@@ -3,13 +3,22 @@ import { Lightbulb } from 'lucide-react';
 import type { OdaGorunum, Olay } from '../../../services/masa/tipler';
 import { masa, useMasa } from '../../../services/masa/istemci';
 import { batakOneri, type BatakGorunum, type BatakOyuncuGorunum } from '../../../services/masa/motor/batak';
-import { PISTI_RENK_AD, PISTI_RENK_SIMGE, PISTI_RENKLER, type PistiRenk } from '../../../services/masa/motor/pisti';
+import { PISTI_RENK_AD, PISTI_RENK_SIMGE, PISTI_RENKLER, kartAd, type PistiKart, type PistiRenk } from '../../../services/masa/motor/pisti';
 import { benOnde, oyuncuAdi, sesCal, titret } from '../ortak';
 import { Kart, KartArka } from '../pisti/Kart';
 import '../../../styles/masa/pisti.css';
 import '../../../styles/masa/batak.css';
 
 const KIRMIZI = new Set<PistiRenk>(['kupa', 'karo']);
+
+/** Oynanamayan karta dokununca gösterilecek kısa gerekçe (kural motor/batak.ts yasalKartlar) */
+function yasakNeden(k: PistiKart, g: BatakGorunum): string {
+  if (!g.masa.length) return k.renk === g.koz && !g.kozAcildi ? 'Koz açılmadan kozla başlayamazsın.' : 'Bu kart şu an oynanamaz.';
+  const ilk = g.masa[0].kart.renk;
+  if (g.elim.some((x) => x.renk === ilk)) return k.renk === ilk ? 'Yerdekini geçen bir kart oynamalısın.' : 'Elindeki renkten oynamalısın.';
+  if (g.koz && g.elim.some((x) => x.renk === g.koz)) return k.renk === g.koz ? 'Yerdeki kozu geçen bir koz oynamalısın.' : 'Rengin yok: koz atmalısın.';
+  return 'Bu kart şu an oynanamaz.';
+}
 
 /** Batak masası: Pişti'nin çuha düzeni; ortada el (her kart oturanın yönünde), üstte ihale/koz bilgisi */
 export default function BatakMasa({ oda }: { oda: OdaGorunum }) {
@@ -25,7 +34,8 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
   const siraBende = etkin && oyun.sira === ben;
   const asistan = oda.ayar.asistan !== false;
   const [bekle, setBekle] = useState(false);
-  const [oneri, setOneri] = useState<{ kart?: number; metin: string } | null>(null);
+  const [oneri, setOneri] = useState<{ kart?: number; ihale?: number; metin: string } | null>(null);
+  const [uyari, setUyari] = useState<{ metin: string; n: number } | null>(null);
   const [duyuru, setDuyuru] = useState<{ metin: string; n: number } | null>(null);
   const no = useRef(1);
 
@@ -50,6 +60,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [oda.kod, ben]);
+  useEffect(() => { if (!uyari) return; const t = setTimeout(() => setUyari((u) => (u?.n === uyari.n ? null : u)), 2200); return () => clearTimeout(t); }, [uyari]);
   useEffect(() => { if (!duyuru) return; const t = setTimeout(() => setDuyuru((d) => (d?.n === duyuru.n ? null : d)), 2600); return () => clearTimeout(t); }, [duyuru]);
   const sonHata = useRef(hata?.at ?? 0);
   useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setBekle(false); titret(30); } }, [hata]);
@@ -57,7 +68,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
 
   const gonder = (h: object) => { if (!siraBende || bekle) return; masa.hamle(h as never); setBekle(true); titret(12); };
   const yasal = new Set(oyun.yasal);
-  const ipucu = () => { const o = batakOneri(oyun, ben); if (o) setOneri({ kart: o.hamle.t === 'oyna' ? o.hamle.kart : undefined, metin: o.neden }); };
+  const ipucu = () => { const o = batakOneri(oyun, ben); if (o) setOneri({ kart: o.hamle.t === 'oyna' ? o.hamle.kart : undefined, ihale: o.hamle.t === 'ihale' ? o.hamle.n : undefined, metin: o.neden }); };
   const ihaleci = oyun.ihale.kim;
   const benT = oyun.oyuncular.find((p) => p.id === ben)?.takim ?? null;
   const takimEl = (t: 'A' | 'B') => oyun.oyuncular.filter((p) => p.takim === t).reduce((a, p) => a + p.alinan, 0);
@@ -101,8 +112,8 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
         <div className="bt-panel" role="group" aria-label="İhale">
           <b>Kaç el alırsın?</b>
           <div className="bt-secenek">
-            {Array.from({ length: Math.min(oyun.ihale.max, oyun.ihale.min + 5) - oyun.ihale.min + 1 }, (_, i) => oyun.ihale.min + i).map((n) => (
-              <button key={n} type="button" className={`bt-dugme${oneri && !oneri.kart && oneri.metin.includes(` ${n} söyle`) ? ' is-oneri' : ''}`} disabled={bekle} onClick={() => gonder({ t: 'ihale', n })}>{n}</button>
+            {Array.from({ length: Math.max(0, oyun.ihale.max - oyun.ihale.min + 1) }, (_, i) => oyun.ihale.min + i).map((n) => (
+              <button key={n} type="button" className={`bt-dugme${oneri?.ihale === n ? ' is-oneri' : ''}`} disabled={bekle} onClick={() => gonder({ t: 'ihale', n })}>{n}</button>
             ))}
             <button type="button" className="bt-dugme bt-pas" disabled={bekle} onClick={() => gonder({ t: 'pas' })}>Pas</button>
           </div>
@@ -127,19 +138,23 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: BatakGorunum }) {
           const n = oyun.elim.length;
           const aci = (i - (n - 1) / 2) * Math.min(4, 28 / n);
           const oynar = siraBende && oyun.asama === 'oyun' && yasal.has(k.id);
+          const yasak = siraBende && oyun.asama === 'oyun' && !oynar;
+          const dokun = () => { if (oynar) gonder({ t: 'oyna', kart: k.id }); else if (yasak) { setUyari({ metin: yasakNeden(k, oyun), n: Date.now() }); titret(20); } };
           return (
-            <div key={k.id} role="button" tabIndex={oynar ? 0 : -1} aria-disabled={!oynar}
+            <div key={k.id} role="button" tabIndex={siraBende && oyun.asama === 'oyun' ? 0 : -1} aria-disabled={!oynar}
+              aria-label={`${kartAd(k)}${yasak ? ', şu an oynanamaz' : ''}`}
               className={`pm-el-yuva bt-el-yuva${oynar ? ' is-oynar' : siraBende && oyun.asama === 'oyun' ? ' is-kapali' : ''}${oneri?.kart === k.id ? ' is-oneri' : ''}`}
               style={{ transform: `rotate(${aci}deg) translateY(${Math.abs(aci) * 0.6}px)` }}
-              onClick={() => oynar && gonder({ t: 'oyna', kart: k.id })}
-              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && oynar) { e.preventDefault(); gonder({ t: 'oyna', kart: k.id }); } }}>
-              <Kart kart={k} />
+              onClick={dokun}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dokun(); } }}>
+              <Kart kart={k} aria-hidden="true" />
             </div>
           );
         })}
       </div>
 
       {oneri && <div className="pm-balon" role="status">{oneri.metin}</div>}
+      {uyari && <div key={uyari.n} className="pm-balon pm-uyari" role="status">{uyari.metin}</div>}
       {duyuru && <div key={duyuru.n} className="bt-duyuru" role="status">{duyuru.metin}</div>}
     </div>
   );

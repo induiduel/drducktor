@@ -109,8 +109,6 @@ export const sayiyoluMotor: BulmacaMotor<SayiyoluD, SayiyoluH> = {
   id: 'sayiyolu',
   ad: 'Sayı Yolu',
   kisa: "1'den başlayıp komşu kareler üzerinden son sayıya giden yolu tamamla.",
-  simge: '🐍',
-  renk: '#10b981',
   beceri: 'Mantık',
   kural: [
     "Her kareye bir sayı yaz; 1'den en büyük sayıya kadar hepsi bir kez kullanılır.",
@@ -129,20 +127,27 @@ export const sayiyoluMotor: BulmacaMotor<SayiyoluD, SayiyoluH> = {
     verili[yol[0]] = true;
     verili[yol[N - 1]] = true;
     for (const p of karis(rng, yol)) { if (verili.filter(Boolean).length >= Math.round((N * yuzde) / 100)) break; verili[p] = true; }
+    const enUzunBoslukOrta = (): boolean => {
+      let enA = 0, enB = 0, onceki = 1;
+      for (let k = 2; k <= N; k++) if (verili[yol[k - 1]]) { if (k - onceki > enB - enA) { enA = onceki; enB = k; } onceki = k; }
+      if (enB - enA < 2) return false;
+      verili[yol[Math.floor((enA + enB) / 2) - 1]] = true;
+      return true;
+    };
+    const tekCozum = () => { const s = sayiyoluSay(n, cozum.map((x, i) => (verili[i] ? x : 0)), cozum); return { s, ok: s.sayi === 1 && !s.sinir }; };
     for (let tur = 0; tur < N; tur++) {
-      const ver = cozum.map((x, i) => (verili[i] ? x : 0));
-      const s = sayiyoluSay(n, ver, cozum);
-      if (s.sayi === 1 && !s.sinir) break;
+      const { s, ok } = tekCozum();
+      if (ok) break;
       if (s.farkli) {
         // farklı çözümün ayrıldığı hücreyi verili yap
         const ayr = s.farkli.findIndex((x, i) => x !== cozum[i] && !verili[i]);
         if (ayr >= 0) { verili[ayr] = true; continue; }
       }
       // en uzun boşluğun ortasını ver
-      let enA = 0, enB = 0, onceki = 1;
-      for (let k = 2; k <= N; k++) if (verili[yol[k - 1]]) { if (k - onceki > enB - enA) { enA = onceki; enB = k; } onceki = k; }
-      verili[yol[Math.floor((enA + enB) / 2) - 1]] = true;
+      enUzunBoslukOrta();
     }
+    // Döngü tek çözümü (ya da düğüm sınırına takılmadan) doğrulayamadan bittiyse: doğrulanana dek ipucu ekle
+    while (!tekCozum().ok && enUzunBoslukOrta()) { /* bir ipucu daha eklendi */ }
     return { n, v: cozum.map((x, i) => (verili[i] ? x : 0)), verili, cozum };
   },
   hamle(d, h) {

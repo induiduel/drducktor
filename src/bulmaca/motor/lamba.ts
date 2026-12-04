@@ -69,8 +69,6 @@ export const lambaMotor: BulmacaMotor<LambaD, LambaH> = {
   id: 'lamba',
   ad: 'Lambalar',
   kisa: 'Bir lambaya bas: kendisi ve komşuları değişir. Hepsini söndür!',
-  simge: '💡',
-  renk: '#f59e0b',
   beceri: 'Mantık',
   kural: [
     'Bir lambaya basınca o lamba ve komşuları yanar ya da söner.',
@@ -83,7 +81,8 @@ export const lambaMotor: BulmacaMotor<LambaD, LambaH> = {
     const n = kademe === 'ilkokul' ? (oran < 0.5 ? 3 : 4) : kademe === 'ortaokul' ? 5 : oran < 0.34 ? 5 : 6;
     const capraz = kademe === 'lise' && oran >= 0.5;
     const k = kademe === 'ilkokul' ? egri(oran, 2, 5) : kademe === 'ortaokul' ? egri(oran, 4, 9) : egri(oran, 6, 13);
-    for (;;) {
+    // Deneme sınırı: çok nadir de olsa sonsuz döngüye girmesin
+    for (let deneme = 0; deneme < 200; deneme++) {
       const sec = new Set<number>();
       while (sec.size < Math.min(k, n * n - 1)) sec.add(tam(rng, n * n));
       let d: LambaD = { n, capraz, l: new Array(n * n).fill(0), en: 0 };
@@ -93,6 +92,10 @@ export const lambaMotor: BulmacaMotor<LambaD, LambaH> = {
       if (!c) continue;
       return { ...d, en: c.length };
     }
+    // Yedek: ortadaki tek basış her zaman çözülebilir bir tahta verir
+    const d: LambaD = { n, capraz, l: new Array(n * n).fill(0), en: 1 };
+    const l = bas(d, Math.floor((n * n) / 2));
+    return { ...d, l, en: lambaCoz(n, capraz, l)?.length || 1 };
   },
   hamle(d, h) {
     if (!h || h.t !== 'bas' || !Number.isInteger(h.i) || h.i < 0 || h.i >= d.n * d.n) return null;

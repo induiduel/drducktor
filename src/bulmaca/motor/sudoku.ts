@@ -71,8 +71,6 @@ export const sudokuMotor: BulmacaMotor<SudokuD, SudokuH> = {
   id: 'sudoku',
   ad: 'Sudoku',
   kisa: 'Her satır, sütun ve kutuda her rakam bir kez.',
-  simge: '🔢',
-  renk: '#4f7cff',
   beceri: 'Mantık',
   kural: [
     'Boş bir kareye dokun.',

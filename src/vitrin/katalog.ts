@@ -51,6 +51,7 @@ export const OYUNLAR: OyunKarti[] = [
   oyna('blof', 'parti', '#f4a261', '5–15 dk', ['Blöf']),
   oyna('yakin', 'parti', '#219ebc', '5–10 dk', ['Botla da']),
   /* ---- birlikte (ortak, co-op) ---- */
+  oyna('atessu', 'birlikte', '#e4572e', '10–20 dk', ['Yeni', 'Ortak', 'Gerçek zamanlı']),
   oyna('sessizsira', 'birlikte', '#6a994e', '10–20 dk', ['Ortak', 'Botla da']),
   oyna('frekans', 'birlikte', '#219ebc', '10–15 dk', ['Ortak', 'Botla da']),
   oyna('hikaye', 'birlikte', '#a7c957', '10–20 dk', ['Ortak']),

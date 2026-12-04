@@ -32,6 +32,8 @@ export interface KilitliGorunum {
 export const KILITLI_SURE = 15 * 60_000;
 export const YANLIS_CEZA = 45_000;
 export const IPUCU_CEZA = 90_000;
+/** Yanlış koddan sonra aynı oyuncunun yeniden deneyebilmesi için bekleme */
+export const YANLIS_BEKLE = 5_000;
 
 export interface KilitliDurum {
   tur: 'kilitli';
@@ -46,6 +48,10 @@ export interface KilitliDurum {
   kalanBitince: number;
   kazandi: boolean | null;
   sonuc: ElSonuc | null;
+  /** Bot koltukları: parçaları herkese açıktır (bot paylaşamaz) */
+  botlar?: string[];
+  /** Oyuncunun son yanlış kod anı (bekleme için) */
+  sonYanlis?: Record<string, number>;
 }
 
 const kopya = (d: KilitliDurum): KilitliDurum => JSON.parse(JSON.stringify(d));
@@ -56,6 +62,17 @@ export function parcaDizinleri(i: number, n: number): number[] {
   const l = [0, 1, 2, 3].filter((j) => j % n === i);
   if (i >= 4) l.push(i % 4);
   return l;
+}
+
+/** Oyuncu i'nin gördüğü parçalar: kendi parçaları + bot koltuklarının parçaları (bot parçasını paylaşamaz) */
+function gorulenParcalar(d: KilitliDurum, i: number): number[] {
+  const n = d.oyuncular.length;
+  const l = new Set(parcaDizinleri(i, n));
+  for (const bot of d.botlar || []) {
+    const bi = d.oyuncular.indexOf(bot);
+    if (bi >= 0) for (const j of parcaDizinleri(bi, n)) l.add(j);
+  }
+  return [...l].sort((a, b) => a - b);
 }
 
 function bitir(d: KilitliDurum, kazandi: boolean, simdi: number): Olay[] {
@@ -79,7 +96,7 @@ export const kilitliMotor: Motor = {
     const ilk = Math.floor(rng() * KILITLI_ODALAR.length);
     return {
       tur: 'kilitli', oyuncular: oyuncular.map((o) => o.id), oda: (ilk + Math.max(0, elNo - 1)) % KILITLI_ODALAR.length, no: 0,
-      ipucuAlinan: [], cozulen: [], denemeler: [], asama: 'oyna', bitis: Date.now() + KILITLI_SURE, kalanBitince: 0, kazandi: null, sonuc: null,
+      ipucuAlinan: [], cozulen: [], denemeler: [], botlar: oyuncular.filter((o) => o.bot).map((o) => o.id), sonYanlis: {}, asama: 'oyna', bitis: Date.now() + KILITLI_SURE, kalanBitince: 0, kazandi: null, sonuc: null,
     } satisfies KilitliDurum;
   },
 
@@ -100,10 +117,13 @@ export const kilitliMotor: Motor = {
       case 'kod': {
         const kod = String(h.kod || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
         if (!sade(kod)) return { hata: 'Kodu yaz.' };
+        const son = d.sonYanlis?.[oyuncu];
+        if (son != null && simdi - son < YANLIS_BEKLE) return { hata: `Biraz bekle: ${Math.ceil((YANLIS_BEKLE - (simdi - son)) / 1000)} sn sonra yeniden deneyebilirsin.` };
         const dogru = sade(kod) === sade(b.cevap);
         d.denemeler.push({ o: oyuncu, kod, dogru });
         if (d.denemeler.length > 30) d.denemeler.shift();
         if (!dogru) {
+          d.sonYanlis = { ...(d.sonYanlis || {}), [oyuncu]: simdi };
           d.bitis -= YANLIS_CEZA;
           if (d.bitis <= simdi) return { durum: d, olaylar: [{ t: 'yanlis', o: oyuncu }, ...bitir(d, false, simdi)] };
           return { durum: d, olaylar: [{ t: 'yanlis', o: oyuncu }] };
@@ -133,7 +153,7 @@ export const kilitliMotor: Motor = {
     return {
       tur: 'kilitli', asama: d.asama, sira: null, oyuncular: d.oyuncular, oda: oda.ad, giris: oda.giris,
       no: Math.min(d.no + 1, 3), toplam: 3, baslik: b.baslik, bicim: b.bicim,
-      parcalarim: i < 0 || bitti ? [] : parcaDizinleri(i, d.oyuncular.length).map((j) => ({ harf: 'ABCD'[j], metin: b.parcalar[j] })),
+      parcalarim: i < 0 || bitti ? [] : gorulenParcalar(d, i).map((j) => ({ harf: 'ABCD'[j], metin: b.parcalar[j] })),
       ipucu: d.ipucuAlinan.includes(d.no) ? b.ipucu : null,
       cozulen: d.cozulen, denemeler: d.denemeler.slice(-8), bitis: d.bitis, kazandi: d.kazandi,
       tumParcalar: bitti ? oda.bulmacalar.map((x) => ({ baslik: x.baslik, parcalar: [...x.parcalar], cevap: x.cevap })) : null,

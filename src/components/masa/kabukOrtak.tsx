@@ -17,7 +17,7 @@ import { KartGorsel } from './uno/Kart';
 /** İşaretli puan: +12 · −7 · 0 (gerçek eksi işareti) */
 export const puanYaz = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 /** Okey taşıyla oynanan oyunlar (taş rengi/teması seçilir); kart ve tahta oyunları değil */
-export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye'] as string[]).includes(tur);
+export const tasMi = (tur: OyunTur) => !(['uno', 'pisti', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'go', 'cizgi', 'xox', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye', 'atessu'] as string[]).includes(tur);
 export const birim = (tur: OyunTur) => (tur === 'uno' || tur === 'pisti' || tur === 'batak' || tur === 'king' || tur === 'gozkarari' || tur === 'blof' ? 'kart' : tur === 'tavla' ? 'pul' : tur === 'cizgi' ? 'kare' : tur === 'xox' ? 'işaret' : tur === 'tabu' ? 'kart' : tur === 'cizbil' || tur === 'bilgi' || tur === 'harita' || tur === 'yabanci' || tur === 'isimsehir' || tur === 'zincir' || tur === 'kelimezinciri' || tur === 'kurtgecesi' || tur === 'sessizsira' || tur === 'frekans' || tur === 'hikaye' || tur === 'kilitli' || tur === 'emoji' || tur === 'yakin' || tur === 'kelimeavi' || tur === 'minik' ? 'puan' : 'taş');
 /** Bot adındaki "(bot)" eki rozetle gösterilir, metinden düşülür */
 export const sadeAd = (ad: string) => ad.replace(/\s*\(bot\)$/i, '');
@@ -428,6 +428,15 @@ export function OyunResmi({ tur }: { tur: OyunTur }) {
           <rect x="60" y="70" width="12" height="10" rx="2" fill="#7a4b26" />
           {[[66, 30, '#e2a21b'], [56, 46, '#b42330'], [76, 46, '#3a86ff'], [48, 62, '#c9ccd6'], [66, 62, '#b42330'], [84, 62, '#e2a21b']].map(([x, y, c], i) => <circle key={i} cx={x as number} cy={y as number} r="4.5" fill={c as string} />)}
           <path d="M66 2 l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#f3c969" />
+        </g>
+      )}
+      {tur === 'atessu' && (
+        <g>
+          <rect x="10" y="10" width="112" height="64" rx="8" fill="#26303d" />
+          <rect x="10" y="60" width="112" height="14" fill="#5b6675" /><rect x="28" y="60" width="26" height="6" fill="#ef6a2c" /><rect x="78" y="60" width="26" height="6" fill="#3b8fd9" />
+          <path d="M44 56 c-10 0 -12 -10 -6 -18 c2 4 4 4 5 1 c1 -6 5 -10 8 -12 c-1 8 6 10 4 20 c-1 6 -5 9 -11 9z" fill="#ef6a2c" />
+          <path d="M88 56 c-8 0 -11 -6 -9 -12 c2 -6 9 -14 9 -18 c0 4 7 12 9 18 c2 6 -1 12 -9 12z" fill="#3b8fd9" />
+          <circle cx="42" cy="46" r="1.8" fill="#26303d" /><circle cx="48" cy="46" r="1.8" fill="#26303d" /><circle cx="85" cy="46" r="1.8" fill="#fff" /><circle cx="91" cy="46" r="1.8" fill="#fff" />
         </g>
       )}
       {tur === 'hediye' && (

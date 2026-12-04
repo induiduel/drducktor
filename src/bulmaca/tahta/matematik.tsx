@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Delete, Lightbulb } from 'lucide-react';
 import type { TahtaOzellik } from '../tipler';
 import type { MatD, MatH, MatSekil } from '../motor/matematik';
 import '../../styles/bulmaca/matematik.css';
@@ -17,7 +18,7 @@ function Sekil({ bicim, o, soru }: { bicim: MatSekil['bicim']; o: (number | null
       <path d={yol} className="bs-mat-sekil-cizgi" />
       {kose.map(([x, y], k) => (
         <g key={k}>
-          <circle cx={x} cy={y} r={10} className="bs-mat-sekil-kose" />
+          <circle cx={x} cy={y} r={12} className="bs-mat-sekil-kose" />
           <text x={x} y={y} className="bs-mat-sekil-yazi">{sayi(o[k])}</text>
         </g>
       ))}
@@ -47,7 +48,9 @@ function kutuYaz(m: string, giris: string, bitti: boolean): React.ReactNode {
   });
 }
 
-export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<MatD, MatH>) {
+export default function Tahta({ d, oyna, bitti, ipucu: ipucuH, ipucuSira = 0 }: TahtaOzellik<MatD, MatH>) {
+  // İlk ipucu yalnız kuralı gösterir; rakamlar ancak ikinci basışta
+  const ipucu = ipucuH && ipucuSira > 0 ? ipucuH : null;
   const [giris, setGiris] = useState('');
   const [salla, setSalla] = useState(0);
 
@@ -66,6 +69,8 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<MatD, MatH
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if (bitti || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       const k = e.key;
       if (/^\d$/.test(k)) ekle(k);
       else if (k === 'Backspace') ekle('sil');
@@ -96,7 +101,7 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<MatD, MatH
         {d.satirlar.map((s, k) => (
           <p key={k} className={`bs-mat-satir${k === d.satirlar.length - 1 && d.satirlar.length > 1 ? ' bs-mat-satir--soru' : ''}`}>{k === d.satirlar.length - 1 ? kutuYaz(s, gosterilen, bitti) : usYaz(s)}</p>
         ))}
-        {ipucu && !bitti && <p className="bs-mat-kural" role="status">💡 {d.kural}</p>}
+        {ipucuH && !bitti && <p className="bs-mat-kural" role="status"><Lightbulb size={18} aria-hidden="true" /> {d.kural}{ipucuSira > 0 ? ` · Cevap: ${String(d.cevap).replace('-', '−')}` : ''}</p>}
       </div>
 
       <div key={salla} className={`bs-mat-ekran${salla ? ' bs-mat-ekran--yanlis' : ''}${bitti ? ' bs-mat-ekran--dogru' : ''}`} aria-live="polite">
@@ -108,14 +113,14 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<MatD, MatH
         {TUS.map((k) => {
           const vurgu = (k === '-' && ipucuEksi) || (!ipucuEksi && ipucuRakam === k) || (k === 'sil' && !!ipucu && !ipucu.deger.startsWith(giris || '\u0000') && !!giris);
           return (
-            <button key={k} type="button" disabled={bitti} onClick={() => ekle(k)} aria-label={k === 'sil' ? 'Sil' : k === '-' ? 'Eksi işareti' : k}
+            <button key={k} type="button" disabled={bitti} onClick={() => ekle(k)} aria-label={k === 'sil' ? 'Sil' : k === '-' ? 'İşaret değiştir' : k}
               className={`bs-mat-tus${k === 'sil' || k === '-' ? ' bs-mat-tus--islem' : ''}${vurgu ? ' bs-mat-tus--ipucu' : ''}`}>
-              {k === 'sil' ? '⌫' : k === '-' ? '±' : k}
+              {k === 'sil' ? <Delete size={22} aria-hidden="true" /> : k === '-' ? '±' : k}
             </button>
           );
         })}
         <button type="button" disabled={bitti || !/^-?\d+$/.test(giris)} onClick={() => ekle('gir')}
-          className={`bs-mat-tus bs-mat-tus--gir${ipucuGir ? ' bs-mat-tus--ipucu' : ''}`}>GİR</button>
+          aria-label="Cevabı gönder" className={`bs-mat-tus bs-mat-tus--gir${ipucuGir ? ' bs-mat-tus--ipucu' : ''}`}>GİR</button>
       </div>
     </div>
   );

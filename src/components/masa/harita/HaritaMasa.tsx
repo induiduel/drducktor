@@ -106,7 +106,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HaritaGorunum }) {
   const istem = g.asama === 'sec' ? (g.sira === ben ? `Toprağına komşu bir boş il seç${g.kuyruk.filter((x) => x === ben).length > 1 ? ` (${g.kuyruk.filter((x) => x === ben).length} hakkın var)` : ''}.` : `${ad(g.sira)} il seçiyor…`)
     : g.asama === 'hedef' ? (g.sira === ben ? (g.hedefler.length ? 'Komşu düşman iline saldır ya da kendi sınır ilini tahkim et (+100).' : 'Saldıracak komşun yok: bir sınır ilini tahkim et.') : `${ad(g.sira)} hamlesini düşünüyor…`)
     : g.asama === 'yayilma' ? 'Yayılma sorusu: en yakın tahmin en çok ili alır.'
-    : g.asama === 'duello' ? `${ad(g.hedef?.saldiran)} ⚔ ${ad(g.hedef?.savunan)} — ${g.hedef ? IL(g.hucreler[g.hedef.hucre].p).ad : ''}` : g.asama === 'esitlik' ? 'İkisi de bildi: eşitlik sorusu!'
+    : g.asama === 'duello' ? `${ad(g.hedef?.saldiran)} saldırıyor, ${ad(g.hedef?.savunan)} savunuyor — ${g.hedef ? IL(g.hucreler[g.hedef.hucre].p).ad : ''}` : g.asama === 'esitlik' ? 'İkisi de bildi: eşitlik sorusu!'
     : g.asama === 'sonuc' ? g.son?.metin || '' : 'Oyun bitti.';
 
   const odakH = odak != null ? g.hucreler[odak] : null;
@@ -151,17 +151,19 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HaritaGorunum }) {
                   {h.kale && k >= 0 ? (
                     <>
                       <g transform="translate(-9 -14) scale(.9)"><Castle size={20} color="#fff" strokeWidth={2.6} /></g>
-                      <text y="16" className="hh-can">{'♥'.repeat(Math.max(0, g.can[h.sahip!] || 0))}</text>
+                      <g className="hh-can-ikon" transform="translate(-9 9)" aria-hidden="true"><Heart size={8} fill="currentColor" strokeWidth={0} /></g>
+                      <text x="3" y="16" className="hh-can" aria-label={`${Math.max(0, g.can[h.sahip!] || 0)} can`}>{Math.max(0, g.can[h.sahip!] || 0)}</text>
                     </>
                   ) : (
                     <>
                       {k >= 0 && <text y={adlar ? -2 : 0} className="hh-sekil">{SEKIL[k]}</text>}
-                      {il.n >= BUYUK_NUFUS && <text x="9" y="-7" className="hh-yildiz">★</text>}
+                      {il.n >= BUYUK_NUFUS && <g className="hh-yildiz-ikon" transform="translate(4 -15)" aria-hidden="true"><Star size={10} fill="currentColor" strokeWidth={1.5} /></g>}
                       {k >= 0 && ayar.degerler && <text y={adlar ? 18 : 12} className="hh-deger">{h.deger}</text>}
                     </>
                   )}
                   {adlar && <text y={h.kale ? 26 : k >= 0 ? 8 : 0} className="hh-ad">{il.ad}</text>}
-                  {(hed.has(i) || tah.has(i)) && <text x="-11" y="-9" className={`hh-rozet ${hed.has(i) ? 'is-saldir' : 'is-tahkim'}`}>{hed.has(i) ? '⚔' : '+'}</text>}
+                  {hed.has(i) && <g className="hh-rozet-ikon is-saldir" transform="translate(-17 -16)" aria-hidden="true"><Swords size={11} strokeWidth={3} /></g>}
+                  {!hed.has(i) && tah.has(i) && <text x="-11" y="-9" className="hh-rozet is-tahkim">+</text>}
                 </g>
               );
             })}

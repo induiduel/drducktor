@@ -5,7 +5,7 @@
   font-size: 13px;
 }
 .bt-bilgi > span { padding: 4px 10px; border-radius: 12px; background: rgba(0, 0, 0, .35); }
-.bt-koz b { font-size: 18px; line-height: 1; vertical-align: -2px; color: #fff; }
+.bt-koz b { font-size: 18px; line-height: 1; vertical-align: -2px; color: var(--a-koyu-yazi); }
 .bt-koz.is-kirmizi b { color: #ff6b6b; }
 .bt-koz small { opacity: .8; }
 
@@ -40,7 +40,7 @@
   padding: 12px 14px; border-radius: 14px; background: rgba(8, 24, 28, .94); border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
 }
 .bt-panel small { opacity: .75; font-size: 12px; text-align: center; }
-.bt-secenek { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.bt-secenek { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: min(100%, 360px); }
 .bt-dugme {
   min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; cursor: pointer;
   background: #fffdf7; color: #1b1b1f; font: 800 17px system-ui, sans-serif;
@@ -48,7 +48,7 @@
 .bt-dugme:hover:not(:disabled) { background: #ffe9a8; }
 .bt-dugme:disabled { opacity: .5; cursor: default; }
 .bt-dugme.is-oneri { box-shadow: 0 0 0 3px #7ef0ff; }
-.bt-pas { background: rgba(255, 255, 255, .16); color: #fff; }
+.bt-pas { background: rgba(255, 255, 255, .16); color: var(--a-koyu-yazi); }
 .bt-pas:hover:not(:disabled) { background: rgba(255, 255, 255, .28); }
 .bt-renk { font-size: 15px; }
 .bt-renk b { font-size: 20px; }

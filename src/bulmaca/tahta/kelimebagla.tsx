@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Shuffle, Star } from 'lucide-react';
 import type { TahtaOzellik } from '../tipler';
 import type { KelimeBaglaD, KelimeBaglaH } from '../motor/kelimebagla';
 import '../../styles/bulmaca/kelimebagla.css';
@@ -7,7 +8,7 @@ const M = 100; // çark merkezi (viewBox 200×200)
 
 type Durum = { tur: 'dogru' | 'bonus' | 'zaten' | 'yanlis'; kelime: string; n: number } | null;
 
-export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KelimeBaglaD, KelimeBaglaH>) {
+export default function Tahta({ d, oyna, bitti, ipucu, ipucuSira = 0 }: TahtaOzellik<KelimeBaglaD, KelimeBaglaH>) {
   const svg = useRef<SVGSVGElement>(null);
   const [secim, setSecim] = useState<number[]>([]);
   const [suruk, setSuruk] = useState(false);
@@ -17,7 +18,14 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KelimeBagl
 
   const k = d.harfler.length;
   const R = k <= 5 ? 64 : 68, r = k <= 5 ? 24 : 21;
-  const yer = d.harfler.map((_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / k; return [M + R * Math.cos(a), M + R * Math.sin(a)] as [number, number]; });
+  /** Karıştırma yalnız görünümdür (hamle sayılmaz): harf i, çarkta sira.indexOf(i). konumunda */
+  const [sira, setSira] = useState<number[]>(() => d.harfler.map((_, i) => i));
+  useEffect(() => { setSira(d.harfler.map((_, i) => i)); }, [d.harfler]);
+  const karistir = () => {
+    setSecim([]);
+    setSira((s) => { const a = [...s]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.length > 2 && a.every((v, i) => v === s[i]) ? [...a.slice(1), a[0]] : a; });
+  };
+  const yer = d.harfler.map((_, i) => { const p = Math.max(0, sira.indexOf(i)); const a = -Math.PI / 2 + (p * 2 * Math.PI) / k; return [M + R * Math.cos(a), M + R * Math.sin(a)] as [number, number]; });
   const yazilan = secim.map((i) => d.harfler[i]).join('');
 
   useEffect(() => { setSecim([]); }, [d.harfler]);
@@ -66,6 +74,29 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KelimeBagl
     if (hareketli.current) gonder(yazilan); // sürükleme bitti; dokunarak seçimde harfler bekler
   };
 
+  /* Klavye: harf yaz (çarktaki ilk kullanılmamış eşi seçilir), Enter gönderir, Backspace siler, Esc temizler */
+  const harfSec = (i: number) => {
+    if (bitti) return;
+    if (secim.length && secim[secim.length - 1] === i) { setSecim(secim.slice(0, -1)); return; }
+    if (!secim.includes(i)) setSecim([...secim, i]);
+  };
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if (bitti || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.key === 'Enter' && secim.length && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); gonder(yazilan); return; }
+      if (e.key === 'Backspace' && secim.length) { e.preventDefault(); setSecim(secim.slice(0, -1)); return; }
+      if (e.key === 'Escape' && secim.length) { e.preventDefault(); setSecim([]); return; }
+      if (e.key.length !== 1) return;
+      const h = e.key.toLocaleUpperCase('tr-TR');
+      const i = d.harfler.findIndex((x, j) => x.toLocaleUpperCase('tr-TR') === h && !secim.includes(j));
+      if (i >= 0) { e.preventDefault(); setSecim([...secim, i]); }
+    };
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  });
+
   // ızgara hücreleri
   const hucre = new Map<string, { h: string; acik: boolean; yeni: number; ipucu: boolean }>();
   d.kelimeler.forEach((w) => {
@@ -73,7 +104,7 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KelimeBagl
     for (let i = 0; i < w.k.length; i++) {
       const key = `${w.r + (w.yon === 'd' ? i : 0)},${w.c + (w.yon === 'y' ? i : 0)}`;
       const o = hucre.get(key);
-      const ip = !bitti && !!ipucu && ipucu.t === 'yaz' && ipucu.kelime === w.k && i === 0 && !w.acik;
+      const ip = !bitti && !!ipucu && ipucu.t === 'yaz' && ipucu.kelime === w.k && i <= ipucuSira && !w.acik;
       hucre.set(key, { h: w.k[i], acik: (o?.acik ?? false) || w.acik, yeni: yeni ? i : (o?.yeni ?? -1), ipucu: (o?.ipucu ?? false) || ip });
     }
   });
@@ -98,19 +129,19 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KelimeBagl
         {kutular}
       </div>
       <div className="bs-kb-orta">
-        <div className="bs-kb-bonus" title="Bonus kelimeler" aria-label={`${d.bulunanBonus.length} bonus kelime`}>★ {d.bulunanBonus.length}</div>
+        <div className="bs-kb-bonus" title="Bonus kelimeler" aria-label={`${d.bulunanBonus.length} bonus kelime`}><Star size={14} aria-hidden="true" /> {d.bulunanBonus.length}</div>
         <div key={durum?.n ?? 0} className={`bs-kb-onizleme${onizleme ? ' bs-kb-dolu' : ''}${sinif}`} aria-live="polite">
           {onizleme}{durum?.tur === 'bonus' && !yazilan ? ' · Bonus!' : durum?.tur === 'zaten' && !yazilan ? ' · Zaten var' : ''}
         </div>
-        <button type="button" className="bs-kb-karistir" disabled={bitti} onClick={() => { setSecim([]); oyna({ t: 'karistir' }); }} aria-label="Harfleri karıştır">⟲</button>
+        <button type="button" className="bs-kb-karistir" disabled={bitti} onClick={karistir} aria-label="Harfleri karıştır"><Shuffle size={20} aria-hidden="true" /></button>
       </div>
       <div className="bs-kb-cark-kap">
-        <svg ref={svg} className="bs-kb-cark" viewBox="0 0 200 200" onPointerDown={asagi} onPointerMove={hareket} onPointerUp={birak} onPointerCancel={() => { setSuruk(false); setImlec(null); setSecim([]); }}>
+        <svg ref={svg} className="bs-kb-cark" viewBox="0 0 200 200" aria-hidden="true" onPointerDown={asagi} onPointerMove={hareket} onPointerUp={birak} onPointerCancel={() => { setSuruk(false); setImlec(null); setSecim([]); }}>
           <circle cx={M} cy={M} r={R + r + 6} className="bs-kb-zemin" />
           {secim.length > 1 && <polyline className="bs-kb-cizgi" points={secim.map((i) => yer[i].join(',')).join(' ')} />}
           {suruk && imlec && secim.length > 0 && <line className="bs-kb-cizgi" x1={yer[secim[secim.length - 1]][0]} y1={yer[secim[secim.length - 1]][1]} x2={imlec[0]} y2={imlec[1]} />}
           {d.harfler.map((h, i) => (
-            <g key={`${i}-${h}-${d.kar}`} className={`bs-kb-harf${secim.includes(i) ? ' bs-kb-secili' : ''}`} style={{ transformOrigin: `${yer[i][0]}px ${yer[i][1]}px` }}>
+            <g key={`${i}-${h}-${d.kar}-${sira.indexOf(i)}`} className={`bs-kb-harf${secim.includes(i) ? ' bs-kb-secili' : ''}`} style={{ transformOrigin: `${yer[i][0]}px ${yer[i][1]}px` }}>
               <circle cx={yer[i][0]} cy={yer[i][1]} r={r} />
               <text x={yer[i][0]} y={yer[i][1]} dy="0.36em" textAnchor="middle">{h}</text>
             </g>
@@ -123,6 +154,12 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KelimeBagl
           </div>
         )}
       </div>
+        <div className="bs-kb-harfler" role="group" aria-label="Harfler (klavyeden de yazabilirsin)">
+          {sira.map((i) => (
+            <button key={i} type="button" className={`bs-kb-harf-tus${secim.includes(i) ? ' is-on' : ''}`} disabled={bitti}
+              aria-pressed={secim.includes(i)} aria-label={`${d.harfler[i]}${secim.includes(i) ? `, ${secim.indexOf(i) + 1}. seçili` : ''}`} onClick={() => harfSec(i)}>{d.harfler[i]}</button>
+          ))}
+        </div>
     </div>
   );
 }

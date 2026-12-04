@@ -32,7 +32,7 @@ export default function RenkSecici({ yer, tema, onSec, onVazgec, koyu, baslik = 
       <div className="um-cark-yer" style={{ transform: `translate3d(${yer.W / 2}px, ${cy}px, 0)` }}>
         <div className={`um-cark${cap < 210 ? ' um-cark-kucuk' : ''}`} style={{ width: cap, height: cap }}>
           {UNO_SIRA.map((r, i) => (
-            <button key={r} type="button" className={`um-cark-dilim um-cark-${i}`} style={{ background: palet[r].ana, color: r === 's' ? '#1d1a16' : '#fff' }} onClick={() => sec(r)} aria-label={palet[r].ad}>
+            <button key={r} type="button" className={`um-cark-dilim um-cark-${i}${r === 's' ? ' um-renk-acik' : ''}`} style={{ background: palet[r].ana }} onClick={() => sec(r)} aria-label={palet[r].ad}>
               <span className="um-cark-ic">
                 <svg viewBox="-10 -10 20 20" className="um-cark-bicim" aria-hidden="true"><RenkBicimi renk={r} b={6} /></svg>
                 <span className="um-cark-ad">{palet[r].ad}</span>

@@ -199,6 +199,7 @@ export const emojiMotor: Motor = {
     }
     if (h.t !== 'tahmin') return { hata: 'Bilinmeyen hamle.' };
     if (d.asama !== 'soru') return { hata: 'Cevap açıklandı; sonraki bilmeceyi bekle.' };
+    if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
     if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler tahmin yazamaz.' };
     if (d.bilenler.some((b) => b.o === oyuncu)) return { hata: 'Bunu bildin; ötekileri bekle.' };
     const metin = String(h.metin ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);

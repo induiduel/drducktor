@@ -42,7 +42,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: IsimGorunum }) {
     <div className="is">
       <header className="is-ust">
         <span className="is-harf" aria-label={`Harf ${g.harf}`}>{g.harf}</span>
-        <div className="is-bilgi">
+        <div className="is-bilgi" aria-live="polite">
           <b>{g.asama === 'yaz' ? `“${g.harf}” ile başlayan kelimeler yaz` : g.asama === 'itiraz' ? 'Cevapları kontrol et: yanlışsa itiraz et' : g.asama === 'goster' ? 'Bu turun puanları' : 'Oyun bitti'}</b>
           <small>Tur {g.no}/{g.turSayisi}{g.bittiDiyen ? ` · ${ad[g.bittiDiyen]} “Bitti!” dedi` : ''}</small>
         </div>

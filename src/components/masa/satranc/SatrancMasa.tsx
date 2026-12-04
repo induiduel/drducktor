@@ -3,12 +3,14 @@
  * çekilen şah, terfi seçimi, alınan taşlar, hamle kaydı ve (süreliyse) saat. Kurallar motor/satranc.ts.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Flag } from 'lucide-react';
+import { Flag, RotateCcw, X } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import type { SatrancAdim, SatrancGorunum, SatrancRenk, Terfi } from '../../../services/masa/motor/satranc';
 import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
+import { Onay } from '../kabukOrtak';
+import { useIzgaraKlavye } from '../tahtaHucre';
 import '../../../styles/masa/tahta.css';
 import '../../../styles/masa/dama.css';
 import '../../../styles/masa/satranc.css';
@@ -59,6 +61,12 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
   const [secili, setSecili] = useState<number | null>(null);
   const [terfi, setTerfi] = useState<SatrancAdim | null>(null);
   const kayitRef = useRef<HTMLOListElement>(null);
+  const terfiRef = useRef<HTMLDivElement>(null);
+  const [teslim, setTeslim] = useState(false);
+  const klavye = useIzgaraKlavye({ sutun: 8, satir: 8, baslangic: 52 });
+  // Terfi seçimi açılınca ilk seçenek odaklanır; Escape seçimi kapatır, odak tahtaya döner
+  useEffect(() => { if (terfi) terfiRef.current?.querySelector<HTMLButtonElement>('button')?.focus(); }, [terfi]);
+  const terfiKapat = () => { const h = terfi?.h; setTerfi(null); if (h != null) klavye.git(ters ? 63 - h : h); };
 
   const n = g.kayit.length;
   const onceki = useRef(n);
@@ -99,7 +107,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
   const ikon = (r: SatrancRenk) => <span className={`ds-ikon is-${r === 'w' ? 'beyaz' : 'siyah'}`} aria-hidden="true" />;
   const durum = g.bitti ? (g.aciklama ?? 'Oyun bitti.')
     : siraBende ? (g.sah != null ? 'Şah! Şahını kurtar.' : secili == null ? 'Oynatmak istediğin taşa dokun.' : 'Gideceği kareye dokun.')
-      : 'Rakip düşünüyor…';
+      : g.sah != null ? 'Şah çektin. Rakip düşünüyor…' : 'Rakip düşünüyor…';
 
   return (
     <div className="tm-kok ds-kok">
@@ -113,27 +121,35 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
             return (
               <g key={i}>
                 <rect x={x} y={y} width={S} height={S} className={`ds-kare ${(r + c) % 2 ? 'is-koyu' : 'is-acik'}${sonK.has(i) ? ' is-son' : ''}`} />
-                {g.sah === i && <rect x={x} y={y} width={S} height={S} className="ss-sah" />}
+                {g.sah === i && <><rect x={x} y={y} width={S} height={S} className="ss-sah" /><rect x={x + 4} y={y + 4} width={S - 8} height={S - 8} rx="6" className="ss-sah-halka" /></>}
                 {c === 0 && <text x={x + 6} y={y + 22} className={`ss-koord ${(r + c) % 2 ? 'is-acik' : 'is-koyu'}`}>{8 - Math.floor(i / 8)}</text>}
                 {r === 7 && <text x={x + S - 6} y={y + S - 7} textAnchor="end" className={`ss-koord ${(r + c) % 2 ? 'is-acik' : 'is-koyu'}`}>{String.fromCharCode(97 + (i % 8))}</text>}
                 {p && <Tas p={p} x={x + S / 2} y={y + S / 2} />}
                 {secili === i && <rect x={x + 3} y={y + 3} width={S - 6} height={S - 6} rx="8" className="ds-secili" />}
                 {hedef && (p ? <circle cx={x + S / 2} cy={y + S / 2} r={S * 0.45} className="ss-hedef-al" /> : <circle cx={x + S / 2} cy={y + S / 2} r={S * 0.14} className="ds-hedef" />)}
-                <rect x={x} y={y} width={S} height={S} fill="transparent" role="gridcell"
-                  aria-label={`${kareAd(i)}${p ? ` ${renkOf(p) === 'w' ? 'beyaz' : 'siyah'} ${AD[p.toUpperCase()]}` : ' boş'}${hedef ? ', gidilebilir' : ''}`}
-                  style={{ cursor: siraBende && (hedef || oynayabilen.has(i)) ? 'pointer' : 'default' }}
-                  onClick={() => dokun(i)} />
               </g>
+            );
+          })}
+          {/* Dokunma / klavye hücreleri ekran sırasında (ters tahtada oklar görünen yöne gider) */}
+          {Array.from({ length: 64 }, (_, ekran) => {
+            const i = ters ? 63 - ekran : ekran, { r, c } = yer(i), p = g.tahta[i], hedef = hedefler.has(i);
+            return (
+              <rect key={`d${i}`} x={c * S} y={r * S} width={S} height={S} fill="transparent" role="gridcell" className="tm-hucre"
+                aria-label={`${kareAd(i)}${p ? ` ${renkOf(p) === 'w' ? 'beyaz' : 'siyah'} ${AD[p.toUpperCase()]}` : ' boş'}${g.sah === i ? ', şah çekili' : ''}${secili === i ? ', seçili' : ''}${hedef ? ', gidilebilir' : ''}`}
+                style={{ cursor: siraBende && (hedef || oynayabilen.has(i)) ? 'pointer' : 'default' }}
+                {...klavye.hucre(ekran, () => dokun(i))} />
             );
           })}
         </svg>
         {terfi && (
-          <div className="ss-terfi" role="dialog" aria-label="Terfi: taş seç">
+          <div className="ss-terfi" role="dialog" aria-label="Terfi: taş seç" ref={terfiRef}
+            onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); terfiKapat(); } }}>
             {(['Q', 'R', 'B', 'N'] as Terfi[]).map((t) => (
               <button key={t} type="button" className="ss-terfi-dugme" aria-label={AD[t]} onClick={() => oyna({ ...terfi, terfi: t })}>
                 <span className={`ss-terfi-glif ${benRenk === 'w' ? 'is-beyaz' : 'is-siyah'}`}>{GLIF[t]}</span>
               </button>
             ))}
+            <button type="button" className="ss-terfi-dugme is-vazgec" aria-label="Vazgeç" onClick={terfiKapat}><X size={22} /></button>
           </div>
         )}
       </div>
@@ -147,10 +163,12 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
       )}
       {oyuncu && (
         <div className="tm-eylem">
-          <p className={`tm-not${!g.bitti && siraBende && g.sah != null ? ' is-uyari' : ''}`}>{durum}</p>
-          <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => masa.hamle({ t: 'teslim' })} aria-label="Teslim ol" title="Teslim ol"><Flag size={18} /></button>
+          <p className={`tm-not${!g.bitti && siraBende && g.sah != null ? ' is-uyari' : ''}`} aria-live="polite">{durum}</p>
+          {(oda.geriAl ?? 0) > 0 && <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => masa.geriAl()} aria-label="Son hamleni geri al" title="Son hamleni (ve botun yanıtını) geri al"><RotateCcw size={18} /></button>}
+          <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => setTeslim(true)} aria-label="Teslim ol" title="Teslim ol"><Flag size={18} /></button>
         </div>
       )}
+      <Onay ac={teslim} kapat={() => setTeslim(false)} baslik="Teslim ol" onayAd="Teslim ol" tehlike onay={() => masa.hamle({ t: 'teslim' })} metin="Bu eli rakibe bırakırsın." />
     </div>
   );
 }

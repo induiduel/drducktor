@@ -4,14 +4,18 @@
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronsUp, Dices, Hourglass } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ChevronsUp, Dices, FastForward, Flag, Hourglass, Zap } from 'lucide-react';
 import type { CizgiGorunum, Hucre, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { azHareket, sesCal, titret } from '../ortak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
+import { Onay } from '../kabukOrtak';
 import '../../../styles/masa/tahta.css';
 
-const RENK = { ben: '#e4572e', rakip: '#2563eb' };
+/** Çizgi renkleri tahta.css'teki .tm-cz değişkenlerinden */
+const RENK = { ben: 'var(--tm-cz-ben)', rakip: 'var(--tm-cz-rakip)' };
+const OZEL_IKON = { ileri: FastForward, yan: ArrowLeftRight, zar: Dices, tuzak: Zap } as const;
+const OZEL_ACIKLAMA = { ileri: '3 adım ileri', yan: '1 yan hakkı', zar: 'yeniden zar', tuzak: 'tuzak, 2 geri' } as const;
 
 export default function CizgiMasa({ oda }: { oda: OdaGorunum }) {
   const c = oda.oyun?.tur === 'cizgi' ? (oda.oyun as CizgiGorunum) : null;
@@ -44,6 +48,8 @@ function Pist({ oda, c }: { oda: OdaGorunum; c: CizgiGorunum }) {
   const etkin = oyuncu && oda.asama === 'oyun' && !oda.durdu && !c.bitti;
   const siraBende = etkin && c.sira === ben;
   const [otoKos, setOtoKos] = useState(() => { try { return localStorage.getItem('medsoru_cizgi_otokos') !== '0'; } catch { return true; } });
+  const [teslim, setTeslim] = useState(false);
+  const [yak, setYak] = useState(false);
   const otoYaz = (v: boolean) => { setOtoKos(v); try { localStorage.setItem('medsoru_cizgi_otokos', v ? '1' : '0'); } catch { /* yok */ } };
 
   // Otomatik koş: zar gelince tek seçenek düz ilerlemekse adımların hepsi tek hamlede harcanır (zar görünsün diye kısa bekleme)
@@ -140,9 +146,9 @@ function Pist({ oda, c }: { oda: OdaGorunum; c: CizgiGorunum }) {
       <div className="tm-cz-pist" ref={kapRef}>
         <svg width={G * H} height={L * H} viewBox={`0 0 ${G * H} ${L * H}`} className="tm-cz-svg" role="img" aria-label={`Çizgi Yarışı pisti, ${L} satır ${G} sütun`}>
           <defs>
-            <pattern id="tm-cz-kare" width={H} height={H} patternUnits="userSpaceOnUse"><path d={`M${H} 0H0V${H}`} fill="none" stroke="#7aa3c9" strokeOpacity=".35" strokeWidth="1" /></pattern>
+            <pattern id="tm-cz-kare" width={H} height={H} patternUnits="userSpaceOnUse"><path d={`M${H} 0H0V${H}`} fill="none" className="tm-cz-izgara" strokeWidth="1" /></pattern>
           </defs>
-          <rect width={G * H} height={L * H} fill="#fdfaf2" />
+          <rect width={G * H} height={L * H} className="tm-cz-kagit" />
           {/* kaleler: üst rakibin kalesi (benim hedefim), alt benim kalem */}
           <rect x="0" y="0" width={G * H} height={H} className="tm-cz-kale is-hedef" />
           <rect x="0" y={(L - 1) * H} width={G * H} height={H} className="tm-cz-kale is-ben" />
@@ -155,7 +161,8 @@ function Pist({ oda, c }: { oda: OdaGorunum; c: CizgiGorunum }) {
           {(c.ozel || []).map((x) => { const p = ekran(x); return (
             <g key={`o${x.s},${x.r}`} className={`tm-cz-ozel is-${x.t}`}>
               <rect x={p.x * H + 2} y={p.y * H + 2} width={H - 4} height={H - 4} rx={H * 0.2} />
-              <text x={(p.x + 0.5) * H} y={(p.y + 0.5) * H} fontSize={H * 0.55} textAnchor="middle" dominantBaseline="central">{({ ileri: '⏩', yan: '↔', zar: '🎲', tuzak: '💥' } as const)[x.t]}</text>
+              {(() => { const Ikon = OZEL_IKON[x.t]; return <Ikon x={p.x * H + H * 0.22} y={p.y * H + H * 0.22} width={H * 0.56} height={H * 0.56} strokeWidth={2.4} className="tm-cz-ozel-ikon" aria-hidden="true" />; })()}
+              <title>{OZEL_ACIKLAMA[x.t]}</title>
             </g>
           ); })}
           {/* gerileme izi: silinen kısım kesik çizgi, 1–2 tur görünür */}
@@ -166,7 +173,7 @@ function Pist({ oda, c }: { oda: OdaGorunum; c: CizgiGorunum }) {
             <g key={o}>
               <path d={yol(hs)} stroke={renk} strokeWidth={H * 0.3} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity=".8" />
               {parca(o, renk, hs)}
-              {hs.length > 0 && (() => { const p = ekran(hs[hs.length - 1]); return <motion.circle cx={(p.x + 0.5) * H} cy={(p.y + 0.5) * H} r={H * 0.32} fill="#fff" stroke={renk} strokeWidth={H * 0.12} animate={{ cx: (p.x + 0.5) * H, cy: (p.y + 0.5) * H }} transition={{ duration: 0.12 }} />; })()}
+              {hs.length > 0 && (() => { const p = ekran(hs[hs.length - 1]); return <motion.circle cx={(p.x + 0.5) * H} cy={(p.y + 0.5) * H} r={H * 0.32} className="tm-cz-bas" stroke={renk} strokeWidth={H * 0.12} animate={{ cx: (p.x + 0.5) * H, cy: (p.y + 0.5) * H }} transition={{ duration: 0.12 }} />; })()}
             </g>
           ))}
         </svg>
@@ -205,11 +212,15 @@ function Pist({ oda, c }: { oda: OdaGorunum; c: CizgiGorunum }) {
               <button type="button" className="mk-dugme is-ana" disabled={!siraBende || !c.yonler.includes('duz')} onClick={() => masa.hamle({ t: 'ilerle', yon: 'duz' })}><ArrowUp size={20} /> İlerle</button>
               <button type="button" className="mk-dugme is-acik" disabled={!siraBende || !c.yonler.includes(sagYon)} onClick={() => masa.hamle({ t: 'ilerle', yon: sagYon })} aria-label="Sağa geç"><ArrowRight size={20} /></button>
               <button type="button" className="mk-dugme is-acik" disabled={!siraBende || !c.yonler.includes('duz') || c.kalan < 2} onClick={() => masa.hamle({ t: 'kos' })}><ChevronsUp size={18} /> Hepsi</button>
-              <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => masa.hamle({ t: 'bekle' })} aria-label="Kalan adımları yak"><Hourglass size={18} /></button>
+              <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => (c.yonler.length ? setYak(true) : masa.hamle({ t: 'bekle' }))} aria-label="Kalan adımları yak" title="Kalan adımları yak"><Hourglass size={18} /></button>
             </>
           )}
+          <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => setTeslim(true)} aria-label="Teslim ol" title="Teslim ol"><Flag size={18} /></button>
         </div>
       )}
+      <p className="tm-gizli" aria-live="polite">{`Sen ${ilerleme(benimC) + 1}/${L}. satırda, rakip ${ilerleme(rakipC) + 1}/${L}. Yan hakkın ${benimYan}.${c.kapisma ? ' Kapışma var.' : ''}${siraBende ? (c.zar == null ? ' Sıra sende: zar at.' : ` ${c.kalan} adım kaldı.`) : ''}`}</p>
+      <Onay ac={teslim} kapat={() => setTeslim(false)} baslik="Teslim ol" onayAd="Teslim ol" tehlike onay={() => masa.hamle({ t: 'teslim' })} metin="Bu eli rakibe bırakırsın." />
+      <Onay ac={yak} kapat={() => setYak(false)} baslik="Kalan adımları yak" onayAd="Adımları yak" onay={() => masa.hamle({ t: 'bekle' })} metin={`${c.kalan} adımın kullanılmadan sıra rakibe geçer.`} />
       {siraBende && c.zar != null && !c.yonler.length && <p className="tm-not">Yolun kapalı ve yana geçemiyorsun: kalan adımlar yanar.</p>}
       {siraBende && c.zar != null && c.yonler.some((y) => y !== 'duz') && <p className="tm-not is-uyari" role="status">Önün kapalı: sola ya da sağa geç (yan hakkın {benimYan}).</p>}
       {oyuncu && (

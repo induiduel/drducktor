@@ -47,3 +47,13 @@
 .yb-kare .yb-karakter { width: 86%; height: 86%; }
 @media (prefers-reduced-motion: reduce) { .yb-dal { transition: none; } }
 .yb-kare.is-yakin.is-ben { box-shadow: inset 0 0 0 3px var(--a-vurgu), inset 0 0 0 5px var(--a-isik); }
+.yb-dal-puan { font-size: .95rem; font-weight: 900; color: var(--a-yazi-2); font-variant-numeric: tabular-nums; pointer-events: none; }
+.yb-dal-puan.is-arti { color: var(--a-sezon); }
+.yb-durum { display: flex; flex-direction: column; gap: 2px; }
+.yb-durum small { color: var(--a-yazi-3); font-size: .8rem; }
+/* Hediye Avı: kareler en az 40px; dar ekranda bahçe kaydırılır */
+.yb-bahce-kap { overflow: auto; overscroll-behavior: contain; justify-content: safe center; align-items: safe center; }
+.yb-bahce { min-width: calc(7 * 40px + 6 * 3px + 12px); flex: none; }
+.yb-kare { position: relative; min-width: 40px; min-height: 40px; }
+.yb-adim { position: absolute; right: 2px; top: 2px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--a-sezon); color: var(--a-vurgu-ustune); font-size: .68rem; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }

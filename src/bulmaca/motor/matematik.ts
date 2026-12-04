@@ -144,8 +144,6 @@ export const matematikMotor: BulmacaMotor<MatD, MatH> = {
   id: 'matematik',
   ad: 'Matematik Bilmecesi',
   kisa: 'Gizli sayıyı, kuralı ya da sıradaki sayıyı bul.',
-  simge: '🧮',
-  renk: '#f29b38',
   beceri: 'Sayısal',
   kural: [
     'Soruyu ya da örnekleri dikkatle incele.',
@@ -164,6 +162,10 @@ export const matematikMotor: BulmacaMotor<MatD, MatH> = {
   },
   bitti: (d) => d.cozuldu,
   ipucu: (d) => (d.cozuldu ? null : { t: 'cevap', deger: String(d.cevap) }),
+  /** 1. basış yalnız kuralı, 2. basış cevabın rakamlarını gösterir */
+  ipucuDerin: 2,
+  /** Yanlış denemeleri geri alıp yıldız kurtarmak olmasın */
+  geriAlYok: true,
   hedefHamle: () => 1,
   ozet: (d) => ({ denklem: 'Harf denklemi', sekil: 'Şekil örüntüsü', dizi: 'Sayı dizisi', islem: 'İşlem kutusu' })[d.tur],
 };

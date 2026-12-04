@@ -2,7 +2,7 @@
 
 .pm-kok {
   position: relative; width: 100%; height: 100%; overflow: hidden; isolation: isolate; contain: layout paint;
-  color: #fff; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  color: var(--a-koyu-yazi); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background:
     radial-gradient(115% 90% at 50% 42%, #1f7a4a 0%, #165d39 50%, #0d3b25 100%);
@@ -65,7 +65,9 @@
 .pm-deste > .pk-kart { grid-area: 1 / 1; }
 .pm-deste-k2 { transform: translate(3px, 3px); }
 .pm-deste { --pk-w: clamp(44px, 11vw, 66px); }
-.pm-yer { padding: 10px; border-radius: 16px; transition: background .15s, box-shadow .15s; cursor: pointer; }
+.pm-yer { padding: 10px; border: 0; border-radius: 16px; background: transparent; color: inherit; font: inherit; transition: background .15s, box-shadow .15s; cursor: pointer; }
+.pm-yer:focus-visible { outline: 3px solid var(--pm-vurgu); outline-offset: 2px; }
+.pm-ust-kim { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); z-index: 2; max-width: 9em; padding: 1px 8px; border-radius: 9px; background: var(--a-koyu); color: var(--a-koyu-yazi); font: 700 11px/16px system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pm-yer > .pk-kart { grid-area: 1 / 1; }
 .pm-yer.is-hazir { box-shadow: 0 0 0 2px rgba(255,216,74,.5); }
 .pm-yer.is-hedef { background: rgba(255,216,74,.18); box-shadow: 0 0 0 3px var(--pm-vurgu); }
@@ -73,14 +75,14 @@
 @keyframes pm-kon { from { transform: scale(1.12); } }
 .pm-rozet {
   position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px;
-  background: #102a1c; border: 1.5px solid rgba(255,255,255,.7); color: #fff; font: 700 12px/19px system-ui, sans-serif; text-align: center; z-index: 2;
+  background: var(--a-koyu); border: 1.5px solid color-mix(in srgb, var(--a-koyu-yazi) 70%, transparent); color: var(--a-koyu-yazi); font: 700 12px/19px system-ui, sans-serif; text-align: center; z-index: 2;
 }
 
 /* ---------------- ben + el ---------------- */
 .pm-ben { grid-area: ben; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 4px 10px; border-radius: 12px; justify-self: center; }
 .pm-ipucu {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border-radius: 16px; border: 0; cursor: pointer;
-  background: rgba(255,255,255,.16); color: #fff; font: 600 13px system-ui, sans-serif;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; cursor: pointer;
+  background: rgba(255,255,255,.16); color: var(--a-koyu-yazi); font: 600 13px system-ui, sans-serif;
 }
 .pm-ipucu:hover { background: rgba(255,255,255,.26); }
 .pm-el {
@@ -101,6 +103,11 @@
   position: absolute; left: 50%; bottom: calc(var(--pk-w) * 1.9 + 56px); transform: translateX(-50%); z-index: 6; max-width: min(92%, 420px);
   padding: 8px 12px; border-radius: 12px; background: rgba(10, 30, 20, .92); border: 1px solid rgba(255,255,255,.25); font-size: 13px; line-height: 1.35; text-align: center;
 }
+.pm-ipucu:focus-visible { outline: 3px solid var(--pm-vurgu); outline-offset: 2px; }
+/* Ekran okuyucuya özel metin */
+.pm-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Oynanamayan karta dokununca kısa uyarı (Batak, King) */
+.pm-uyari { bottom: calc(var(--pk-w) * 1.9 + 100px); border-color: var(--a-uyari); font-weight: 700; }
 .pm-pisti {
   position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
   animation: pm-pisti 1.6s ease-out forwards;
@@ -135,7 +142,7 @@
 
 /* Kart sayacı: değer başına çıkan kart (4 üzerinden) */
 .pm-sayaci { position: absolute; top: 50%; left: 6px; transform: translateY(-50%); z-index: 3; display: grid; grid-template-columns: repeat(2, auto); gap: 3px; max-height: 80%; padding: 5px; border-radius: 12px; background: rgba(0, 0, 0, .35); font-size: .72rem; }
-.pm-sayaci span { display: inline-flex; flex-direction: column; align-items: center; min-width: 24px; padding: 2px 3px; border-radius: 7px; background: rgba(255, 255, 255, .12); color: #fff; line-height: 1.1; }
+.pm-sayaci span { display: inline-flex; flex-direction: column; align-items: center; min-width: 24px; padding: 2px 3px; border-radius: 7px; background: rgba(255, 255, 255, .12); color: var(--a-koyu-yazi); line-height: 1.1; }
 .pm-sayaci b { font-weight: 900; }
 .pm-sayaci i { font-style: normal; opacity: .85; }
 .pm-sayaci .is-vale { box-shadow: inset 0 0 0 1px #ffd166; }

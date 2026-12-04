@@ -35,11 +35,13 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: CizbilGorunum }) {
   const kalan = useKalan(g.bitis);
   const [yakin, setYakin] = useState(false);
   const [duyuru, setDuyuru] = useState('');
+  const yakinZaman = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (yakinZaman.current) clearTimeout(yakinZaman.current); }, []);
 
   useEffect(() => masa.olayDinle((olaylar) => {
     for (const o of olaylar) {
       if (o.t === 'bildi') { void anlat(o.o === oda.ben ? 'cizbil.bildin' : 'cizbil.biri_bildi', 1500); sesCal(o.o === oda.ben ? 'kazan' : 'isle'); if (o.o === oda.ben) titret(20); setDuyuru(`${ad[o.o as string] || 'Biri'} bildi!`); }
-      else if (o.t === 'yakin') { void anlat('cizbil.cok_yakin'); setYakin(true); setTimeout(() => setYakin(false), 1800); }
+      else if (o.t === 'yakin') { void anlat('cizbil.cok_yakin'); setYakin(true); if (yakinZaman.current) clearTimeout(yakinZaman.current); yakinZaman.current = setTimeout(() => setYakin(false), 1800); }
       else if (o.t === 'turBitti') setDuyuru(`Kelime: ${String(o.kelime)}`);
       else if (o.t === 'cizimBasladi') { sesCal('dagit'); if (o.o === oda.ben) void anlat('cizbil.ciz'); }
       else if (o.t === 'harfAcildi') sesCal('tas');

@@ -17,7 +17,7 @@
 .dm-yuva:disabled { cursor: default; }
 .dm-yuva.is-hedef { border-style: solid; border-color: var(--om-vurgu); background: rgba(var(--om-isik), 0.16); box-shadow: 0 0 14px rgba(var(--om-isik), 0.55); }
 .dm-yuva.is-ipucu { background: rgba(var(--om-isik), 0.35); }
-.dm-yuva:focus-visible, .dm-tas:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.dm-yuva:focus-visible, .dm-tas:focus-visible { outline: 3px solid var(--om-vurgu); outline-offset: 2px; }
 
 .dm-alt { display: flex; flex-direction: column; gap: 6px; flex: none; }
 .dm-durum { text-align: center; font-weight: 700; color: var(--om-yazi2); min-height: 1.3em; }
@@ -33,3 +33,14 @@
 @keyframes dm-sars { 0%, 100% { translate: 0; } 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 .dm-dugmeler { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .dm-tas, .dm-tas.is-sars { transition: none; animation: none; } }
+
+/* Rakip avatarı + sıra halkası; ekran okuyucuya özel metin */
+.dm-rakip { padding-left: 4px; }
+.dm-rakip .mk-avatar { box-shadow: 0 0 0 2px var(--om-kart); }
+.dm-rakip.is-sira .mk-avatar { box-shadow: 0 0 0 2px var(--om-kart), 0 0 0 4px var(--om-vurgu); }
+.dm-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dm-durum.is-kilit { color: var(--om-yazi); }
+/* Açık arayüz: durum satırı okunaklı (ipucu gri yerine ikincil yazı) */
+html:not([data-arayuz="klasik"]) .om-kok--klasik .dm-durum { color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .om-kok--klasik .dm-durum.is-ben { color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .om-kok--klasik .dm-durum.is-kilit { padding: 6px 10px; border-radius: var(--a-r-kucuk); background: var(--a-uyari-yumusak); color: var(--a-uyari); }

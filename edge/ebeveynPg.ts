@@ -4,7 +4,7 @@
  */
 import { sql } from './vt.ts';
 import { bildirimYaz, gorundu, jetonUid, uidBul, type Yanit } from './hesapPg.ts';
-import { DENEME_GENEL, DENEME_KISI, DENEME_PENCERE_MS, KOD_UZUNLUK, kodTemiz, kodUret } from '../src/services/hesap/ebeveynKod.ts';
+import { YENI_HESAP_MS, DENEME_GENEL, DENEME_KISI, DENEME_PENCERE_MS, KOD_UZUNLUK, kodTemiz, kodUret } from '../src/services/hesap/ebeveynKod.ts';
 
 export interface EbeveynAyar { gunlukDk: number; sohbet: boolean; yabanciMasa: boolean; kartOyunlari: boolean; geceKilidi: boolean }
 export const AYAR_VARSAYILAN: EbeveynAyar = { gunlukDk: 0, sohbet: true, yabanciMasa: true, kartOyunlari: true, geceKilidi: false };
@@ -92,10 +92,14 @@ export async function ebeveynYolu(yontem: string, yol: string, govde: Record<str
       return { id: y.id, kisi: c.kisi, genel: c.genel };
     });
     if (d.kisi > DENEME_KISI) return hata(429, 'Çok fazla deneme; 10 dakika sonra yeniden dene.');
-    if (d.genel === DENEME_GENEL) console.warn(`[ebeveyn] son 10 dakikada ${d.genel} bağlama denemesi: olası kod tahmini.`);
+    if (d.genel >= DENEME_GENEL) {
+      // site geneli yoğun tahmin: yeni (24 saatten genç) hesaplar durur, eski hesaplar etkilenmez
+      if (d.genel === DENEME_GENEL) console.warn(`[ebeveyn] son 10 dakikada ${d.genel} bağlama denemesi: olası kod tahmini.`);
+      const [h] = await sql<{ olusturma: number }>`select olusturma from hesap where uid = ${uid}`;
+      if (z - Number(h?.olusturma ?? 0) < YENI_HESAP_MS) return hata(429, 'Şu an çok fazla deneme var; biraz sonra yeniden dene.');
+    }
     const [s] = await sql<{ cocuk: string }>`select cocuk from ebeveyn_kod where kod = ${kod} and bitis > ${z}`;
     if (!s) return hata(404, 'Kod geçersiz ya da süresi dolmuş.');
-    await sql`delete from ebeveyn_deneme where ctid = ${d.id}::tid`;
     if (s.cocuk === uid) return hata(400, 'Kendine ebeveyn olamazsın.');
     if (await bagliMi(uid, s.cocuk)) return hata(409, 'Bu hesap zaten bağlı.');
     const [{ n: eb }] = await sql<{ n: number }>`select count(*)::int n from ebeveyn_bag where cocuk = ${s.cocuk}`;
@@ -103,6 +107,7 @@ export async function ebeveynYolu(yontem: string, yol: string, govde: Record<str
     const [{ n: co }] = await sql<{ n: number }>`select count(*)::int n from ebeveyn_bag where ebeveyn = ${uid}`;
     if (co >= COCUK_MAKS) return hata(409, 'En çok 10 çocuk hesabı bağlayabilirsin.');
     await sql`insert into ebeveyn_bag (ebeveyn, cocuk, zaman) values (${uid}, ${s.cocuk}, ${Date.now()}) on conflict do nothing`;
+    await sql`delete from ebeveyn_deneme where ctid = ${d.id}::tid`; // bağ kuruldu: deneme sayılmaz
     await sql`delete from ebeveyn_kod where cocuk = ${s.cocuk}`;
     await bildirimYaz(s.cocuk, { type: 'ebeveyn', title: 'Ebeveyn bağlandı', message: `${k.h.ad} artık hesabının ebeveyni.`, deepLinkUrl: '/ayarlar', dedupeKey: `ebeveyn:${k.h.kimlik}` });
     const [c] = await sql<{ uid: string; kimlik: string; ad: string; renk: string }>`select uid, kimlik, ad, renk from hesap where uid = ${s.cocuk}`;

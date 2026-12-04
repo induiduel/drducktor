@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Volume2 } from 'lucide-react';
+import { Check, Heart, Smile, Star, Volume2 } from 'lucide-react';
 import type { MinikGorunum } from '../../services/masa/motor/minik';
 import { KIP_AYAR } from '../../services/masa/motor/minik';
 import { BECERI_AD, TUR_BILGI, type Beceri, type SoruGorunum } from '../../minik/tipler';
@@ -29,7 +29,7 @@ export function SoruKart({ soru, ezberde, secim, benim, dogru, sec, kilit, isare
   const az = hareketAz();
   const acik = dogru !== null;
   return (
-    <section className="mn-kart" aria-live="polite">
+    <section className="mn-kart">
       <header className="mn-istem">
         <div><small className="mn-istem-tur">{TUR_BILGI[soru.tur].ad}</small><h2>{soru.istem}</h2></div>
         <SesDugme metin={soru.istem} />
@@ -75,7 +75,7 @@ function Yildizlar({ n, buyuk }: { n: number; buyuk?: boolean }) {
   const az = hareketAz();
   return (
     <span className={`mn-yildizlar${buyuk ? ' is-buyuk' : ''}`} role="img" aria-label={`${n} yıldız`}>
-      {[1, 2, 3].map((i) => <motion.span key={i} className={i <= n ? 'is-dolu' : ''} initial={az ? false : { scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.3 + i * 0.25, type: 'spring' }}>★</motion.span>)}
+      {[1, 2, 3].map((i) => <motion.span key={i} className={i <= n ? 'is-dolu' : ''} initial={az ? false : { scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.3 + i * 0.25, type: 'spring' }}><Star aria-hidden="true" fill={i <= n ? 'currentColor' : 'none'} /></motion.span>)}
     </span>
   );
 }
@@ -121,7 +121,7 @@ export default function MinikTahta({ g, ben, gonder, saat, ad, tekKisi, sonButon
           <b>{g.no}</b>/{g.toplam}
         </span>
         <span className="mn-kip">{tekKisi ? null : KIP_AYAR[g.kip].ad}</span>
-        {g.can && oyuncu && <span className="mn-canlar" aria-label={`${g.can[ben]} can`}>{[0, 1, 2].map((i) => <span key={i} className={i < (g.can![ben] || 0) ? 'is-dolu' : ''}>♥</span>)}</span>}
+        {g.can && oyuncu && <span className="mn-canlar" aria-label={`${g.can[ben]} can`}>{[0, 1, 2].map((i) => <span key={i} className={i < (g.can![ben] || 0) ? 'is-dolu' : ''}><Heart size={22} aria-hidden="true" fill={i < (g.can![ben] || 0) ? 'currentColor' : 'none'} /></span>)}</span>}
         <span className="mn-puan" aria-label={`${g.puan[ben] || 0} puan`}>{g.puan[ben] || 0} puan</span>
       </header>
       <div className="mn-sure" aria-hidden="true"><i style={{ transform: `scaleX(${acik ? 0 : oran})` }} className={!acik && kalan < 5000 ? 'is-az' : ''} /></div>
@@ -135,7 +135,7 @@ export default function MinikTahta({ g, ben, gonder, saat, ad, tekKisi, sonButon
       <AnimatePresence>
         {geri && (
           <motion.div className="mn-geri" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
-            <Lottie src={geri === 'dogru' ? '/lottie/dogru.json' : '/lottie/tekrar.json'} className="mn-geri-lottie" yedek={<span className="mn-geri-yedek">{geri === 'dogru' ? '⭐' : '🙂'}</span>} />
+            <Lottie src={geri === 'dogru' ? '/lottie/dogru.json' : '/lottie/tekrar.json'} className="mn-geri-lottie" yedek={<span className={`mn-geri-yedek${geri === 'dogru' ? '' : ' is-tekrar'}`}>{geri === 'dogru' ? <Star size={64} fill="currentColor" aria-hidden="true" /> : <Smile size={64} aria-hidden="true" />}</span>} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -144,8 +144,8 @@ export default function MinikTahta({ g, ben, gonder, saat, ad, tekKisi, sonButon
           {sirali.map((o) => (
             <li key={o} className={o === ben ? 'is-ben' : ''}>
               <span>{ad(o)}</span>
-              {g.can && <small aria-label={`${g.can[o]} can`}>{'♥'.repeat(g.can[o] || 0)}</small>}
-              {!acik && g.cevapladi.includes(o) && <small>✓</small>}
+              {g.can && <small aria-label={`${g.can[o]} can`}>{Array.from({ length: g.can[o] || 0 }, (_, k) => <Heart key={k} size={14} fill="currentColor" aria-hidden="true" />)}</small>}
+              {!acik && g.cevapladi.includes(o) && <small aria-label="cevapladı"><Check size={14} aria-hidden="true" /></small>}
               {acik && g.kazanc?.[o] ? <em>+{g.kazanc[o]}</em> : null}
               <b>{g.puan[o] || 0}</b>
             </li>

@@ -165,6 +165,7 @@ export const frekansMotor: Motor = {
       }
       case 'ipucu': {
         if (d.asama !== 'ipucu' || veren(d) !== oyuncu) return { hata: 'İpucu sırası sende değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         const metin = String(h.metin || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
         const c = FREKANS_CIFTLER[d.cift];
         const hata = ipucuHatasi(metin, c.sol, c.sag);
@@ -175,10 +176,11 @@ export const frekansMotor: Motor = {
       case 'ibre':
       case 'kilit': {
         if (d.asama !== 'tahmin') return { hata: 'Şu an ibre ayarlanmaz.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!tahminciler(d).includes(oyuncu)) return { hata: 'İpucu veren ibre ayarlamaz.' };
         if (!Number.isFinite(Number(h.v))) return { hata: 'Geçersiz değer.' };
         if (d.kilitli.includes(oyuncu) && h.t === 'ibre') return { hata: 'İbren kilitli.' };
-        d.ibreler[oyuncu] = sinirla(h.v);
+        d.ibreler[oyuncu] = sinirla(Number(h.v));
         if (h.t === 'ibre') return { durum: d, olaylar: [] };
         if (!d.kilitli.includes(oyuncu)) d.kilitli.push(oyuncu);
         const olaylar: Olay[] = [{ t: 'kilitledi', o: oyuncu }];

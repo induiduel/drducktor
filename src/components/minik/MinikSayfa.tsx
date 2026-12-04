@@ -8,7 +8,8 @@
  * Eski /minik/... adresleri /zeka/...'ya yönlenir. Çok oyunculu: /oyun/minik (masa sunucusu).
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight, Lock, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Lock, Star, Users } from 'lucide-react';
+import { karis, mulberry, ozet } from '../../bulmaca/tipler';
 import { minikMotor, KIP_AYAR, type MinikDurum, type MinikGorunum } from '../../services/masa/motor/minik';
 import { BECERI_AD, BECERI_TURLER, MINIK_TURLER, TUR_BILGI, modTurler, type Beceri, type MinikKip, type MinikTur, type Zorluk, ZORLUK_ADLARI } from '../../minik/tipler';
 import { kova, soruGetir, tumSorular, ZORLUKLAR } from '../../minik/katalog';
@@ -161,10 +162,22 @@ function useYerelOyun(ayar: Record<string, unknown>) {
   const [d, setD] = useState<MinikDurum>(() => minikMotor.elBaslat({ oyuncular: [{ id: 'ben' }], elNo: 1, baslayan: 0, rng: Math.random, ayar }) as MinikDurum);
   useEffect(() => {
     const s = minikMotor.sureSonu!(d);
-    if (s == null) return;
+    if (s == null || document.hidden) return;
     const t = setTimeout(() => setD((x) => (x === d ? uygula(x, { t: 'sureBitti' }) : x)), Math.max(0, s - Date.now()) + 40);
     return () => clearTimeout(t);
   }, [d]);
+  // Sekme gizliyken süre durur: geri gelince bitiş, gizli kalınan süre kadar ileri kayar
+  useEffect(() => {
+    let gizlendi = document.hidden ? Date.now() : 0;
+    const f = () => {
+      if (document.hidden) { gizlendi = Date.now(); return; }
+      if (!gizlendi) return;
+      const ms = Date.now() - gizlendi; gizlendi = 0;
+      setD((x) => (x.asama === 'bitti' ? x : (minikMotor.saatKaydir!(x, ms) as MinikDurum)));
+    };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, []);
   const g = minikMotor.gorunum(d, 'ben') as MinikGorunum;
   return {
     g, gonder: (i: number) => setD((x) => uygula(x, { t: 'cevap', i })),
@@ -173,14 +186,18 @@ function useYerelOyun(ayar: Record<string, unknown>) {
   };
 }
 
-function YerelOyun({ ayar, baslik, geri, bitince }: { ayar: Record<string, unknown>; baslik: string; geri: string; bitince?: (g: MinikGorunum) => void }) {
+function YerelOyun({ ayar, baslik, geri, bitince, sonraki }: { ayar: Record<string, unknown>; baslik: string; geri: string; bitince?: (g: MinikGorunum) => void; sonraki?: string }) {
   const { g, gonder, ileri, yeniden } = useYerelOyun(ayar);
   useEffect(() => { if (g.asama === 'bitti') bitince?.(g); }, [g.asama]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <nav className="mn-yol-iz" aria-label="Konum"><Bag to={geri}><ArrowLeft size={14} aria-hidden="true" /> Geri</Bag><span>{baslik}</span></nav>
       <MinikTahta g={g} ben="ben" gonder={gonder} saat={Date.now} ad={() => 'Sen'} tekKisi
-        sonButon={<div className="mn-gezinti"><button type="button" className="mn-dugme" onClick={yeniden}>Yeniden başla</button><Bag to={geri} className="mn-dugme is-ikinci">Bitir</Bag></div>} />
+        sonButon={<div className="mn-gezinti">
+          {sonraki && <Bag to={sonraki} className="mn-dugme">Sonraki seviye <ArrowRight size={18} aria-hidden="true" /></Bag>}
+          <button type="button" className={`mn-dugme${sonraki ? ' is-ikinci' : ''}`} onClick={yeniden}>Yeniden başla</button>
+          <Bag to={geri} className="mn-dugme is-ikinci">Bitir</Bag>
+        </div>} />
       {g.asama === 'acik' && <div className="mn-gezinti"><button type="button" className="mn-dugme" onClick={ileri} autoFocus>Sonraki <ArrowRight size={18} /></button></div>}
     </>
   );
@@ -210,11 +227,27 @@ export const SEVIYELER = [
 export function seviyeSorulari(no: number): string[] {
   const s = SEVIYELER[no]; if (!s) return [];
   const l = kova(s.tur, s.z);
-  return [0, 1, 2, 3, 4].map((i) => l[(i * 7 + no) % l.length].id);
+  // Tohumlu karıştırma: aynı seviye her yerde aynı 5 farklı soruyu verir (eski (i*7+no) % n formülü yineliyordu)
+  return karis(mulberry(ozet(`zeka-seviye:${s.tur}-${s.z}`)), l).slice(0, 5).map((x) => x.id);
 }
-function yildizOku(): Record<number, number> { try { return JSON.parse(localStorage.getItem(SEVIYE_ANAHTAR) || '{}'); } catch { return {}; } }
-function yildizYaz(no: number, y: number) { try { const l = yildizOku(); l[no] = Math.max(l[no] || 0, y); localStorage.setItem(SEVIYE_ANAHTAR, JSON.stringify(l)); } catch { /* yok */ } }
-const acikMi = (no: number, l: Record<number, number>) => no === 0 || (l[no - 1] || 0) >= 1;
+/** İlerleme anahtarı dizi sırasına değil, seviyenin kendisine bağlı: `${tur}-${z}` */
+const seviyeAnahtar = (no: number) => { const s = SEVIYELER[no]; return s ? `${s.tur}-${s.z}` : String(no); };
+function yildizOku(): Record<string, number> {
+  try {
+    const ham = JSON.parse(localStorage.getItem(SEVIYE_ANAHTAR) || '{}') as Record<string, number>;
+    // Göç: eski kayıt seviye numarasıyla tutuluyordu ("12": 3) → tür-zorluk anahtarına taşı
+    let degisti = false;
+    const l: Record<string, number> = {};
+    for (const [k, v] of Object.entries(ham)) {
+      if (/^\d+$/.test(k)) { const a = seviyeAnahtar(Number(k)); l[a] = Math.max(l[a] || 0, Number(v) || 0); degisti = true; } else l[k] = Math.max(l[k] || 0, Number(v) || 0);
+    }
+    if (degisti) localStorage.setItem(SEVIYE_ANAHTAR, JSON.stringify(l));
+    return l;
+  } catch { return {}; }
+}
+const yildizAl = (l: Record<string, number>, no: number) => l[seviyeAnahtar(no)] || 0;
+function yildizYaz(no: number, y: number) { try { const l = yildizOku(); const a = seviyeAnahtar(no); l[a] = Math.max(l[a] || 0, y); localStorage.setItem(SEVIYE_ANAHTAR, JSON.stringify(l)); } catch { /* yok */ } }
+const acikMi = (no: number, l: Record<string, number>) => no === 0 || yildizAl(l, no - 1) >= 1;
 
 function SeviyeYolu() {
   const l = yildizOku();
@@ -229,9 +262,10 @@ function SeviyeYolu() {
           <ol className="mn-seviyeler">
             {SEVIYELER.map((s, i) => ({ s, i })).filter(({ s }) => s.z === z).map(({ s, i }) => {
               const acik = acikMi(i, l);
-              const ic = <><b>{i + 1}</b><span>{TUR_BILGI[s.tur].ad}</span><small aria-hidden="true">{acik ? `${'★'.repeat(l[i] || 0)}${'☆'.repeat(3 - (l[i] || 0))}` : <Lock size={12} />}</small></>;
+              const y = yildizAl(l, i);
+              const ic = <><b>{i + 1}</b><span>{TUR_BILGI[s.tur].ad}</span><small aria-hidden="true">{acik ? [1, 2, 3].map((k) => <Star key={k} size={12} fill={k <= y ? 'currentColor' : 'none'} />) : <Lock size={12} />}</small></>;
               return <li key={i}>{acik
-                ? <Bag to={`${KOK}/seviye/${i}`} className="mn-seviye" label={`Seviye ${i + 1}: ${TUR_BILGI[s.tur].ad}, ${l[i] || 0} yıldız`}>{ic}</Bag>
+                ? <Bag to={`${KOK}/seviye/${i}`} className="mn-seviye" label={`Seviye ${i + 1}: ${TUR_BILGI[s.tur].ad}, ${y} yıldız`}>{ic}</Bag>
                 : <span className="mn-seviye is-kilitli" aria-label={`Seviye ${i + 1} kilitli`}>{ic}</span>}</li>;
             })}
           </ol>
@@ -244,5 +278,5 @@ function SeviyeOyna({ no }: { no: number }) {
   const s = SEVIYELER[no];
   if (!s || !acikMi(no, yildizOku())) return <p className="mn-bos">Bu seviye henüz kilitli. <Bag to={`${KOK}/seviye`}>Seviye Yolu</Bag></p>;
   return <YerelOyun ayar={{ minikKip: 'seviye', minikSorular: seviyeSorulari(no) }} baslik={`Seviye ${no + 1} · ${TUR_BILGI[s.tur].ad}`} geri={`${KOK}/seviye`}
-    bitince={(g) => yildizYaz(no, g.yildiz?.ben ?? 1)} />;
+    bitince={(g) => yildizYaz(no, g.yildiz?.ben ?? 1)} sonraki={SEVIYELER[no + 1] ? `${KOK}/seviye/${no + 1}` : undefined} />;
 }

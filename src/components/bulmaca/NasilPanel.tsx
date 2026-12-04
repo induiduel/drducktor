@@ -75,7 +75,7 @@ export default function NasilPanel({ id, renk, acik }: { id: string; renk: strin
       <div className="bl-nasil-ic">
         <ol>{b.adim.map((a) => <li key={a}>{a}</li>)}</ol>
         <figure>
-          <svg viewBox="0 0 240 104" role="img" aria-label={b.alt}><rect x={0.5} y={0.5} width={239} height={103} rx={12} fill={R} stroke={C} />{b.ciz(renk)}</svg>
+          <svg viewBox="0 0 240 104" role="img" aria-label={b.alt} style={{ color: renk }}><rect x={0.5} y={0.5} width={239} height={103} rx={12} fill={R} stroke={C} />{b.ciz('currentColor')}</svg>
           <figcaption>{b.alt}</figcaption>
         </figure>
       </div>

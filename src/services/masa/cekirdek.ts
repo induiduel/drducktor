@@ -54,7 +54,7 @@ export interface Deps {
   notifyStudent: (target: { uid?: string | null }, n: { type: string; title: string; message: string; deepLinkUrl?: string; dedupeKey?: string }) => unknown;
 }
 
-export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye'];
+export const TURLER: OyunTur[] = ['yedili', 'takim', 'yuzbir', 'uno', 'go', 'cizgi', 'xox', 'remi', 'kastet', 'duz', 'pisti', 'domino', 'tabu', 'cizbil', 'bilgi', 'harita', 'yabanci', 'isimsehir', 'zincir', 'tavla', 'batak', 'kelimezinciri', 'kurtgecesi', 'dortbagla', 'mangala', 'sayi', 'king', 'gozkarari', 'dama', 'satranc', 'sessizsira', 'frekans', 'hikaye', 'kilitli', 'emoji', 'yakin', 'blof', 'kelimeavi', 'minik', 'agac', 'hediye', 'atessu'];
 const BOT_ADLARI = ['Defne', 'Aras', 'Mira', 'Kaan', 'Ece', 'Poyraz', 'Lina'];
 const KOD = /^[A-Z0-9]{5}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -520,15 +520,17 @@ export class MasaCekirdek {
     const hm = (h as any)?.t;
     const geriAlinir = oda.tur !== 'uno' && (hm === 'ac' || hm === 'ac101' || hm === 'isle' || hm === 'duzenle')
       && !olaylar.some((o) => o.t === 'hediye' || o.t === 'elBitti' || o.t === 'sira' || o.t === 'cektim');
-    // Go / XOX bota karşı: insanın taş koyması (bot yanıtıyla birlikte) geri alınabilir; botun hamlesi yığını silmez
+    // Tahta oyunları bota karşı: insanın taş koyması / oynaması (bot yanıtıyla birlikte) geri alınabilir; botun hamlesi yığını silmez
     const ben = oda.oyuncular.find((k) => k.id === oyuncu);
-    const botaKarsi = (oda.tur === 'go' || oda.tur === 'xox') && oda.oyuncular.every((k) => k.id === oyuncu || k.bot);
-    const tahtaGeri = botaKarsi && !ben?.bot && hm === 'koy' && !(onceki as { saat?: unknown })?.saat && !olaylar.some((o) => o.t === 'elBitti');
+    const tahtaGeriHamle: Partial<Record<OyunTur, string>> = { go: 'koy', xox: 'koy', dortbagla: 'birak', mangala: 'oyna', dama: 'oyna', satranc: 'oyna', sayi: 'tahmin' };
+    const geriTur = tahtaGeriHamle[oda.tur] != null;
+    const botaKarsi = geriTur && oda.oyuncular.every((k) => k.id === oyuncu || k.bot);
+    const tahtaGeri = botaKarsi && !ben?.bot && hm === tahtaGeriHamle[oda.tur] && !(onceki as { saat?: unknown })?.saat && !olaylar.some((o) => o.t === 'elBitti');
     if (geriAlinir || tahtaGeri) {
       if (oda.geri?.kim !== oyuncu) oda.geri = { kim: oyuncu, durumlar: [] };
       oda.geri.durumlar.push(onceki);
       if (oda.geri.durumlar.length > 30) oda.geri.durumlar.shift();
-    } else if (!((oda.tur === 'go' || oda.tur === 'xox') && ben?.bot)) oda.geri = undefined;
+    } else if (!(geriTur && ben?.bot)) oda.geri = undefined;
     const s = motor.sonuc(oda.durum);
     if (s) {
       oda.asama = 'elSonu'; oda.elSonuc = s;

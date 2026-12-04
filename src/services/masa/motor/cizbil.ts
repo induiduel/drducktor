@@ -25,6 +25,8 @@ export interface CizbilDurum {
   tur: 'cizbil';
   elNo: number;
   oyuncular: string[];
+  /** Bot koltukları: tahmin edemezler, erken bitiş yalnız insanları bekler */
+  botlar?: string[];
   sure: number;
   turSayisi: number;
   zorluk: 'karisik' | 'kolay' | 'orta' | 'zor';
@@ -134,7 +136,7 @@ export const cizbilMotor: Motor = {
   elBaslat({ oyuncular, elNo, rng, ayar, baslayan }) {
     const ids = oyuncular.map((o) => o.id);
     const d: CizbilDurum = {
-      tur: 'cizbil', elNo, oyuncular: ids,
+      tur: 'cizbil', elNo, oyuncular: ids, botlar: oyuncular.filter((o) => o.bot).map((o) => o.id),
       sure: [60, 80, 100].includes(Number(ayar?.cizSure)) ? Number(ayar!.cizSure) : 80,
       turSayisi: ids.length * ([1, 2, 3].includes(Number(ayar?.cizTur)) ? Number(ayar!.cizTur) : 2),
       zorluk: (['kolay', 'orta', 'zor'] as const).find((z) => z === ayar?.cizZorluk) || 'karisik',
@@ -173,7 +175,9 @@ export const cizbilMotor: Motor = {
         return { durum: d, olaylar: turBitir(d, simdi, rng) };
       }
       case 'atla': {
-        if (oyuncu !== ciz || d.asama !== 'sec') return { hata: 'Şu an atlanamaz.' };
+        // Bot çizer: çizim aşamasına düşse de (ör. süre doldu) turu bitirir
+        const botCizer = (d.botlar || []).includes(oyuncu) && d.asama === 'ciz';
+        if (oyuncu !== ciz || (d.asama !== 'sec' && !botCizer)) return { hata: 'Şu an atlanamaz.' };
         return { durum: d, olaylar: [{ t: 'atlandi', o: oyuncu }, ...turBitir(d, simdi, rng)] };
       }
       case 'sec': {
@@ -200,7 +204,9 @@ export const cizbilMotor: Motor = {
           d.puan[ciz] = (d.puan[ciz] || 0) + Math.round(25 * kat);
           d.bilenler.push(oyuncu);
           const olaylar: Olay[] = [{ t: 'bildi', o: oyuncu, puan: kazanc }];
-          if (d.bilenler.length >= d.oyuncular.length - 1) olaylar.push(...turBitir(d, simdi, rng));
+          // Erken bitiş: çizer dışındaki bütün İNSAN oyuncular bildiyse (botlar tahmin edemez)
+          const bekleyen = d.oyuncular.filter((o) => o !== ciz && !(d.botlar || []).includes(o) && !d.bilenler.includes(o));
+          if (!bekleyen.length) olaylar.push(...turBitir(d, simdi, rng));
           return { durum: d, olaylar };
         }
         d.tahminler = [...d.tahminler, { o: oyuncu, metin }].slice(-TAHMIN_MAKS);
@@ -263,7 +269,7 @@ export const cizbilMotor: Motor = {
 
   botHamle(durum, bot) {
     const d = durum as CizbilDurum;
-    return d.asama === 'sec' && cizen(d) === bot ? { t: 'atla' } : null;
+    return (d.asama === 'sec' || d.asama === 'ciz') && cizen(d) === bot ? { t: 'atla' } : null;
   },
   sonuc(durum) { return (durum as CizbilDurum).sonuc; },
   sureSonu(durum) { const d = durum as CizbilDurum; if (d.asama === 'bitti') return null; const v = ipucuVade(d); return v != null ? Math.min(v, d.bitis) : d.bitis; },

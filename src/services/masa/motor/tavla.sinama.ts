@@ -98,4 +98,19 @@ sina('zor bot kolay bota karşı çoğunlukla kazanır', () => {
   assert(zor > N * 0.55);
 });
 
+sina('teslim: sıra beklemeden; hiç pul toplamadıysa mars (2), topladıysa 1 puan', () => {
+  const rng = tohumlu(3);
+  const d = tavlaMotor.elBaslat({ oyuncular: [{ id: 'a' }, { id: 'b' }], elNo: 1, baslayan: 0, rng }) as TavlaDurum;
+  const sirada = d.oyuncular[d.kim], oteki = d.oyuncular[1 - d.kim];
+  const r = tavlaMotor.uygula(d, oteki, { t: 'teslim' }, rng) as { durum: TavlaDurum; olaylar: { t: string }[] };
+  assert.deepEqual(r.durum.sonuc!.kazananlar, [sirada]);
+  assert.equal(r.durum.sonuc!.satirlar.find((x) => x.id === sirada)!.puan, 2);
+  assert(r.olaylar.some((o) => o.t === 'mars'));
+  assert.equal(d.sonuc, null);
+  const d2: TavlaDurum = { ...d, cik: { A: 3, B: 3 } };
+  const r2 = tavlaMotor.uygula(d2, sirada, { t: 'teslim' }, rng) as { durum: TavlaDurum };
+  assert.equal(r2.durum.sonuc!.satirlar.find((x) => x.id === oteki)!.puan, 1);
+  assert('hata' in tavlaMotor.uygula(r2.durum, oteki, { t: 'zar' }, rng));
+});
+
 console.log(`\nTAMAM: ${adet} sınama`);

@@ -171,4 +171,14 @@ t('altın kart: her 5. kart; doğru +2, görünümde işaretli', () => {
   assert.equal(d.puan[tk], once + 2);
   assert.equal((tabuMotor.gorunum(d, ortak(d)) as TabuGorunum).altin, false);
 });
+t('anlatıcı başlatmazsa hazır süresi dolunca tur puansız geçer', () => {
+  const d = yeni();
+  const ilk = anlatan(d);
+  assert.equal(tabuMotor.sureSonu!(d), d.hazirBitis);
+  assert.throws(() => uy(d, ilk, { t: 'sureBitti' }, d.hazirBitis! - 5000));
+  const d2 = uy(d, ilk, { t: 'sureBitti' }, d.hazirBitis! + 1);
+  assert.equal(d2.asama, 'hazir');
+  assert.notEqual(anlatan(d2), ilk);
+  assert.equal(d2.puan.A + d2.puan.B, 0);
+});
 console.log(`${n} sınama geçti.`);

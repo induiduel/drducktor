@@ -3,7 +3,7 @@
  * Tartışma masanın sohbet penceresinde yapılır.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Eye, Moon, Shield, Skull, Sun, Vote } from 'lucide-react';
+import { Eye, Moon, PawPrint, Shield, Skull, Sparkles, Stethoscope, Sun, Vote, Wheat, type LucideIcon } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { ROL_AD, type KurtGorunum, type KurtRol } from '../../../services/masa/motor/kurtGecesi';
@@ -17,7 +17,8 @@ const ROL_ACIKLAMA: Record<KurtRol, string> = {
   doktor: 'Her gece birini koru (kendini de). Aynı kişiyi iki gece üst üste koruyamazsın.',
   koylu: 'Gece uyursun. Gündüz konuş, dinle ve kurtları bul.',
 };
-const ROL_EMOJI: Record<KurtRol, string> = { kurt: '🐺', kahin: '🔮', doktor: '🩺', koylu: '🌾' };
+const ROL_IKON: Record<KurtRol, LucideIcon> = { kurt: PawPrint, kahin: Sparkles, doktor: Stethoscope, koylu: Wheat };
+function RolIkon({ rol, boy = 14 }: { rol: KurtRol; boy?: number }) { const I = ROL_IKON[rol]; return <I size={boy} aria-hidden="true" />; }
 
 export default function KurtMasa({ oda }: { oda: OdaGorunum }) {
   const g = (oda.oyun as unknown as KurtGorunum | undefined)?.tur === 'kurtgecesi' ? (oda.oyun as unknown as KurtGorunum) : null;
@@ -78,17 +79,23 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KurtGorunum }) {
         <span className="kg-evre">
           {g.asama === 'gece' ? <><Moon size={18} aria-hidden="true" /> {g.gun}. gece</> : g.asama === 'gunduz' ? <><Sun size={18} aria-hidden="true" /> {g.gun}. gün · tartışma</> : g.asama === 'oy' ? <><Vote size={18} aria-hidden="true" /> {g.gun}. gün · oylama</> : 'Oyun bitti'}
         </span>
-        <span className="kg-roller">{(['kurt', 'kahin', 'doktor', 'koylu'] as KurtRol[]).filter((r) => g.rolSayilari[r]).map((r) => `${ROL_EMOJI[r]} ${g.rolSayilari[r]}`).join('  ')}</span>
+        <ul className="kg-roller" aria-label="Masadaki roller">
+          {(['kurt', 'kahin', 'doktor', 'koylu'] as KurtRol[]).filter((r) => g.rolSayilari[r]).map((r) => (
+            <li key={r} aria-label={`${ROL_AD[r]}: ${g.rolSayilari[r]}`} title={ROL_AD[r]}><RolIkon rol={r} /> {g.rolSayilari[r]}</li>
+          ))}
+        </ul>
         {g.asama !== 'bitti' && <span className={`kg-sn${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}>{kalan}</span>}
       </header>
 
       {rol && (
         <button type="button" className={`kg-rol is-${rol}${rolAcik || g.asama === 'bitti' || !g.yasiyorum ? ' is-acik' : ''}`}
-          onPointerDown={() => setRolAcik(true)} onPointerUp={() => setRolAcik(false)} onPointerLeave={() => setRolAcik(false)}
+          onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* eski tarayıcı */ } setRolAcik(true); }}
+          onPointerUp={() => setRolAcik(false)} onPointerCancel={() => setRolAcik(false)} onLostPointerCapture={() => setRolAcik(false)}
+          onContextMenu={(e) => e.preventDefault()} onBlur={() => setRolAcik(false)}
           onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setRolAcik(true); }} onKeyUp={() => setRolAcik(false)}
           aria-label="Rolünü görmek için basılı tut">
           {rolAcik || g.asama === 'bitti' || !g.yasiyorum ? (
-            <><span className="kg-rol-emoji" aria-hidden="true">{ROL_EMOJI[rol]}</span><span><b>{ROL_AD[rol]}{!g.yasiyorum ? ' · öldün' : ''}</b><small>{!g.yasiyorum ? 'Artık herkesin rolünü görüyorsun; sohbette ipucu verme.' : ROL_ACIKLAMA[rol]}</small></span></>
+            <><span className="kg-rol-ikon"><RolIkon rol={rol} boy={32} /></span><span><b>{ROL_AD[rol]}{!g.yasiyorum ? ' · öldün' : ''}</b><small>{!g.yasiyorum ? 'Artık herkesin rolünü görüyorsun; sohbette ipucu verme.' : ROL_ACIKLAMA[rol]}</small></span></>
           ) : <><Eye size={22} aria-hidden="true" /><span><b>Rolünü görmek için basılı tut</b><small>Yanındakiler görmesin.</small></span></>}
         </button>
       )}
@@ -107,18 +114,23 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KurtGorunum }) {
           const secilebilir = canli && ((g.asama === 'gece' && geceSecebilir(p.id)) || (g.asama === 'oy' && oySecebilir(p.id)));
           const kurtHedefi = g.kurtSecimleri ? Object.entries(g.kurtSecimleri).filter(([, h]) => h === p.id).map(([k]) => k) : [];
           const bilinen = g.bildiklerim[p.id];
+          // Seçilemeyen oyuncu: nedeni ekran okuyucuya ve ipucu olarak söylenir
+          const neden = secilebilir || !canli ? '' : !p.yasiyor ? 'öldü'
+            : g.asama === 'gece' ? (rol === 'kurt' && p.rol === 'kurt' ? 'kurt ortağın' : rol === 'kahin' && p.id === ben ? 'kendine bakamazsın' : rol === 'doktor' && p.id === g.dunKorunan ? 'dün korundu, üst üste korunamaz' : '')
+              : g.asama === 'oy' ? (p.id === ben ? 'kendine oy veremezsin' : '')
+                : g.asama === 'gunduz' ? 'oylama başlayınca seçilir' : '';
           return (
             <li key={p.id}>
-              <button type="button" disabled={!secilebilir} onClick={() => tikla(p.id)}
-                className={`kg-kisi${p.yasiyor ? '' : ' is-olu'}${secili ? ' is-secili' : ''}${secilebilir ? ' is-secilebilir' : ''}${p.rol === 'kurt' ? ' is-kurt' : ''}`}>
+              <button type="button" aria-disabled={!secilebilir} onClick={() => tikla(p.id)} title={neden || undefined}
+                className={`kg-kisi${!secilebilir ? ' is-pasif' : ''}${p.yasiyor ? '' : ' is-olu'}${secili ? ' is-secili' : ''}${secilebilir ? ' is-secilebilir' : ''}${p.rol === 'kurt' ? ' is-kurt' : ''}`}>
                 <Avatar ad={oy[p.id]?.ad || '?'} foto={oy[p.id]?.foto} bot={oy[p.id]?.bot} id={p.id} boy={40} />
-                <span className="kg-kisi-ad">{ad(p.id)}</span>
+                <span className="kg-kisi-ad">{ad(p.id)}{neden && <span className="tm-gizli">, seçilemez: {neden}</span>}</span>
                 <span className="kg-etiketler">
                   {!p.yasiyor && <Skull size={14} aria-label="öldü" />}
-                  {p.rol && p.id !== ben && <em>{ROL_EMOJI[p.rol]} {ROL_AD[p.rol]}</em>}
+                  {p.rol && p.id !== ben && <em><RolIkon rol={p.rol} boy={12} /> {ROL_AD[p.rol]}</em>}
                   {bilinen !== undefined && p.yasiyor && !p.rol && <em className={bilinen ? 'is-kotu' : 'is-iyi'}>{bilinen ? 'Kurt!' : 'Kurt değil'}</em>}
                   {g.dunKorunan === p.id && g.asama === 'gece' && <em><Shield size={12} aria-hidden="true" /> dün korundu</em>}
-                  {kurtHedefi.length > 0 && <em className="is-kotu">🐺 {kurtHedefi.map((k) => ad(k)).join(', ')}</em>}
+                  {kurtHedefi.length > 0 && <em className="is-kotu"><PawPrint size={12} aria-label="Kurtların seçimi" /> {kurtHedefi.map((k) => ad(k)).join(', ')}</em>}
                   {g.asama === 'gunduz' && p.yasiyor && p.hazir && <em>hazır</em>}
                   {g.asama === 'oy' && p.oyVerdi && <em>oy verdi</em>}
                   {g.oylar && oySayim[p.id] ? <em className="is-kotu">{oySayim[p.id]} oy</em> : null}

@@ -62,3 +62,9 @@ html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-k
 html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-cz-yaris-iz { background: var(--a-cizgi); }
 html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .tm-cz-yaris-orta { background: var(--a-yazi-3); }
 html:not([data-arayuz="klasik"]) :is([data-tema="klasik"], [data-tema=""], .mk-kabuk:not([data-tema])) .ds-ikon.is-siyah { border-color: var(--a-cizgi-2); }
+
+/* Tahta hücreleri: klavye odağı (tahtaHucre.ts gezici tabindex) — iki temada da --a-vurgu */
+.tm-hucre { outline: none; }
+.tm-hucre:focus-visible { stroke: var(--a-vurgu); stroke-width: 3px; vector-effect: non-scaling-stroke; outline: 3px solid var(--a-vurgu); outline-offset: -3px; }
+/* Yalnız ekran okuyucu için (masa durum özetleri) */
+.tm-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

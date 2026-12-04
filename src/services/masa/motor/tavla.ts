@@ -4,14 +4,14 @@
  * `n[i]` > 0: o hanede A pulu sayısı, < 0: B pulu sayısı. Kırılan pul `bar`a gider, girmeden başka pul oynanamaz.
  * Kurallar: zar iki kez atılır sayılır (çiftte 4 hamle); oynanabildiği kadar zar oynamak zorunludur; yalnız biri oynanabiliyorsa
  *   büyüğü oynanır. Bütün pullar evdeyken toplanır (tam zarla; büyük zarla yalnız daha geride pul yoksa).
- * Puan: bitiren 1, rakip hiç pul toplamadıysa mars 2. Maç hedefi (`tavlaHedef` 3/5/7) oda çekirdeğinde.
+ * Puan: bitiren 1, rakip hiç pul toplamadıysa mars 2. Teslim olan kaybeder (hiç pul toplamadıysa mars). Maç hedefi (`tavlaHedef` 3/5/7) oda çekirdeğinde.
  * Durum düz JSON; `uygula` girdiyi değiştirmez. Zar sunucunun rng'siyle atılır.
  */
 import type { ElSonuc, Motor, OdaAyar, Olay, Rng, Takim } from '../tipler';
 
 export type TavlaRenk = 'A' | 'B';
 /** k: kaynak hane (−1 = bar), z: kullanılan zar */
-export type TavlaHamle = { t: 'zar' } | { t: 'oyna'; k: number; z: number };
+export type TavlaHamle = { t: 'zar' } | { t: 'oyna'; k: number; z: number } | { t: 'teslim' };
 /** Yasal adım: h = hedef hane (−2 = topla) */
 export interface TavlaAdim { k: number; z: number; h: number; kir?: boolean }
 
@@ -257,8 +257,24 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown, rng: Rng): { dur
   if (!d0 || d0.tur !== 'tavla' || !Array.isArray(d0.n)) return { hata: 'Geçersiz durum.' };
   if (d0.sonuc) return { hata: 'Oyun bitti.' };
   if (!d0.oyuncular.includes(oyuncu)) return { hata: 'Bu masada oyuncu değilsin.' };
-  if (d0.oyuncular[d0.kim] !== oyuncu) return { hata: 'Sıra sende değil.' };
   const h = hamle as Partial<TavlaHamle> | null;
+  // Teslim: sıra beklemeden; teslim olan hiç pul toplamadıysa mars (2 puan)
+  if (h?.t === 'teslim') {
+    const d = kopya(d0), rr = d.renk[oyuncu], kazanan = d.oyuncular.find((x) => x !== oyuncu)!, mars = d.cik[rr] === 0;
+    d.zar = null;
+    d.sonuc = {
+      neden: 'bitti', kazananlar: [kazanan],
+      satirlar: [
+        { id: kazanan, puan: mars ? 2 : 1, kalan: 0, kazandi: true, cezalar: [], aciklama: mars ? 'Rakip teslim oldu, mars (2 puan)' : 'Rakip teslim oldu (1 puan)' },
+        { id: oyuncu, puan: 0, kalan: 15 - d.cik[rr], kazandi: false, cezalar: [], aciklama: mars ? 'Teslim oldu, hiç pul toplamamıştı: mars' : 'Teslim oldu' },
+      ],
+    };
+    const olaylar: Olay[] = [{ t: 'teslim', o: oyuncu }];
+    if (mars) olaylar.push({ t: 'mars', o: kazanan });
+    olaylar.push({ t: 'elBitti' });
+    return { durum: d, olaylar };
+  }
+  if (d0.oyuncular[d0.kim] !== oyuncu) return { hata: 'Sıra sende değil.' };
   const r = d0.renk[oyuncu];
   const d = kopya(d0);
   const olaylar: Olay[] = [];

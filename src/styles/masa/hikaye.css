@@ -1,12 +1,12 @@
 /* Hikâye Zinciri */
-.hk { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; box-sizing: border-box; }
+.hk { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: var(--a-yazi); box-sizing: border-box; }
 .hk-ust { display: flex; align-items: center; gap: 10px; }
 .hk-evre { flex: 1; font-weight: 800; }
 .hk-sn { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-.hk-sn.is-az { color: #fca5a5; }
+.hk-sn.is-az { color: var(--a-hata); }
 .hk-kelimeler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hk-kelimeler small { font-weight: 700; opacity: .8; }
-.hk-kelimeler span { display: inline-flex; align-items: center; gap: 3px; padding: 4px 12px; border-radius: 999px; background: #ffd166; color: #1d2b2a; font-weight: 800; }
+.hk-kelimeler span { display: inline-flex; align-items: center; gap: 3px; padding: 4px 12px; border-radius: 999px; background: var(--a-isik); color: #1d2b2a; font-weight: 800; }
 .hk-kelimeler span.is-tamam { background: #52b788; }
 .hk-hikaye { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: #fffaf0; color: #2b2d42; font-family: Georgia, 'Times New Roman', serif; line-height: 1.5; }
 .hk-hikaye p { margin: 0; overflow-wrap: anywhere; }

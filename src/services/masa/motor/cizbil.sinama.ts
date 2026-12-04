@@ -143,4 +143,21 @@ t('harf ipucu: %50 süre dolunca bir harf açılır (vade sureSonu ile bildirili
   assert.equal(cizbilMotor.sureSonu!(d), d.bitis);
   assert.equal(d.asama, 'ciz');
 });
+t('botlar beklenmez: insanlar bilince tur biter; bot çizer çizim aşamasında turu bitirir', () => {
+  const d0 = cizbilMotor.elBaslat({ oyuncular: O.map((id) => ({ id, bot: id === 'd' })), elNo: 1, baslayan: 0, rng }) as CizbilDurum;
+  let d = baslat(d0);
+  const ciz = cizen(d);
+  const once = d.turId;
+  const kelime = gor(d, ciz).kelime!;
+  const insanlar = O.filter((o) => o !== ciz && o !== 'd');
+  for (const o of insanlar) d = uy(d, o, { t: 'tahmin', metin: kelime }, 2000).durum;
+  assert.ok(d.turId > once, 'bot beklenmeden tur bitmeli');
+  // Bot çizer: 'ciz' aşamasındaysa atla ile tur biter
+  const b = { ...d0, oyuncular: ['d', 'a'], botlar: ['d'], baslangic: 0 } as CizbilDurum;
+  const bb = uy(b, 'd', { t: 'sec', i: 0 }, 1000).durum;
+  assert.equal(bb.asama, 'ciz');
+  assert.deepEqual(cizbilMotor.botHamle(bb, 'd', rng), { t: 'atla' });
+  const son = uy(bb, 'd', { t: 'atla' }, 1500);
+  assert.ok(son.olaylar.some((o) => o.t === 'atlandi'));
+});
 console.log(`${n} sınama geçti.`);

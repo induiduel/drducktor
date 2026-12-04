@@ -23,7 +23,8 @@ const BITTI_ODUL = 15, BITTI_CEZA = 10;
 const katlanmis = (s: unknown) => katla(String(s ?? '')).replace(/[^a-z0-9]/g, '');
 const IL_SET = new Set([...ILLER.map(katlanmis), ...Object.keys(IL_ES)]);
 const ULKE_SET = new Set(ULKELER.map(katlanmis));
-const ilk = (s: string) => s.trim().charAt(0).toLocaleUpperCase('tr-TR');
+/** İlk harf, kategori eşleşmesiyle aynı katlamayla (İ/I, Ş/S… klavye farkı sorun olmasın) */
+const ilk = (s: string) => katla(s.trim().charAt(0));
 
 export interface IsimSatir { o: string; kat: string; metin: string; gecerli: boolean; puan: number; neden?: string }
 export interface IsimDurum {
@@ -59,7 +60,7 @@ export function listeDenetim(kat: string, metin: string): boolean | null {
 export function otoNeden(kat: string, metin: string, harf: string): string | null {
   const m = String(metin ?? '').trim();
   if (!m) return 'boş';
-  if (ilk(m) !== harf) return `“${harf}” ile başlamıyor`;
+  if (ilk(m) !== katla(harf)) return `“${harf}” ile başlamıyor`;
   if (katlanmis(m).length < 2) return 'çok kısa';
   if (listeDenetim(kat, m) === false) return kat === 'sehir' ? 'il listesinde yok' : 'ülke listesinde yok';
   return null;

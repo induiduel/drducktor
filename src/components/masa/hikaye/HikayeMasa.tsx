@@ -3,7 +3,7 @@
  * ve sonda en iyi cümle oylaması (motor/hikaye.ts).
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Send, Vote } from 'lucide-react';
+import { BookOpen, Check, Send, Vote, X } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import type { HikayeGorunum } from '../../../services/masa/motor/hikaye';
 import { masa } from '../../../services/masa/istemci';
@@ -41,7 +41,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HikayeGorunum }) {
   return (
     <div className="hk">
       <header className="hk-ust">
-        <span className="hk-evre">{g.asama === 'yaz' ? `Cümle ${Math.min(g.cumleler.length + 1, g.toplamCumle)}/${g.toplamCumle}` : g.asama === 'oy' ? 'En iyi cümle oylaması' : 'Hikâye bitti'}</span>
+        <span className="hk-evre" aria-live="polite">{g.asama === 'yaz' ? `Cümle ${Math.min(g.cumleler.length + 1, g.toplamCumle)}/${g.toplamCumle}` : g.asama === 'oy' ? 'En iyi cümle oylaması' : 'Hikâye bitti'}</span>
         {g.asama !== 'bitti' && <span className={`hk-sn${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}>{kalan}</span>}
       </header>
 
@@ -52,7 +52,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HikayeGorunum }) {
         </section>
       )}
 
-      <article className="hk-hikaye" aria-label="Hikâye">
+      <article className="hk-hikaye" aria-label="Hikâye" aria-live="polite">
         <p className="hk-baslangic"><BookOpen size={16} aria-hidden="true" /> {g.baslangic}</p>
         {g.cumleler.map((c, i) => {
           const oylanir = g.asama === 'oy' && c.metin && c.o !== ben && g.oyuncular.includes(ben);
@@ -60,7 +60,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HikayeGorunum }) {
           return (
             <p key={i} className={`hk-cumle${g.enIyi.includes(i) ? ' is-eniyi' : ''}${oyum ? ' is-oyum' : ''}`}>
               <b>{ad(c.o)}</b>
-              <span>{c.metin || <em>(süre doldu)</em>}{c.yerlesen.length > 0 && <small className="hk-yerlesen"> ✓ {c.yerlesen.join(', ')}</small>}</span>
+              <span>{c.metin || <em>(süre doldu)</em>}{c.yerlesen.length > 0 && <small className="hk-yerlesen"> <Check size={12} aria-label="Yerleşen kelimeler" /> {c.yerlesen.join(', ')}</small>}</span>
               {oylanir && <button type="button" className={`mk-cip${oyum ? ' is-on' : ''}`} aria-pressed={oyum} onClick={() => masa.hamle({ t: 'oy', cumle: i })}><Vote size={14} /> {oyum ? 'Oyum' : 'Oy ver'}</button>}
               {g.oylar?.[i] ? <small className="hk-oy">{g.oylar[i]} oy</small> : null}
             </p>
@@ -79,7 +79,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: HikayeGorunum }) {
       {g.asama === 'bitti' && (
         <section className={`hk-sonuc${g.kazandi ? ' is-kazan' : ''}`} role="status">
           <h3>{g.kazandi ? 'Bütün gizli kelimeler hikâyede!' : 'Bazı kelimeler hikâyeye giremedi.'}</h3>
-          {g.kelimeler && <ul>{Object.entries(g.kelimeler).map(([o, l]) => <li key={o}>{ad(o)}: {l.map((k) => `${k.tamam ? '✓' : '✗'} ${k.k}`).join(', ')}</li>)}</ul>}
+          {g.kelimeler && <ul>{Object.entries(g.kelimeler).map(([o, l]) => <li key={o}>{ad(o)}: {l.map((k, j) => <span key={k.k} className={`hk-k${k.tamam ? ' is-tamam' : ''}`}>{j > 0 && ', '}{k.tamam ? <Check size={12} aria-label="Yerleşti" /> : <X size={12} aria-label="Yerleşmedi" />} {k.k}</span>)}</li>)}</ul>}
         </section>
       )}
     </div>

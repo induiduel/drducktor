@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Hand, Megaphone, Send, SkipForward, Timer } from 'lucide-react';
+import { Check, Hand, HelpCircle, Megaphone, Redo2, Send, SkipForward, Star, Timer, X } from 'lucide-react';
 import type { OdaGorunum, TabuGorunum, Takim } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { azHareket, sesCal, titret } from '../ortak';
@@ -64,6 +64,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: TabuGorunum }) {
         {g.aktif.map((t) => <TakimKutu key={t} t={t} g={g} ad={ad} ben={benimTakim === t} />)}
       </header>
 
+      <p className="mp-sr" role="status" aria-live="polite">{g.gecmis.length ? (() => { const x = g.gecmis[g.gecmis.length - 1]; return `Son kart ${x.kelime}: ${x.sonuc === 'dogru' ? 'doğru' : x.sonuc === 'tabu' ? 'tabu' : 'pas'}`; })() : ''}</p>
       <main className="tb-sahne">
         {g.asama === 'hazir' ? <Hazir g={g} ad={ad} oda={oda} /> : (
           <>
@@ -118,6 +119,7 @@ function Hazir({ g, ad, oda }: { g: TabuGorunum; ad: Record<string, string>; oda
         : g.rol === 'tahminci' ? 'Takım arkadaşın anlatacak; tahminlerini yaz, ilk doğru tahmin puan getirir.'
         : g.rol === 'gozcu' ? 'Karşı takım anlatacak. Kartı sen de göreceksin; yasak kelime geçerse TABU bas!' : 'İzliyorsun.'}</p>
       {ben && <button type="button" className="mk-dugme is-ana is-buyuk" onClick={() => masa.hamle({ t: 'basla' })}><Timer size={20} /> Başla ({g.sure} sn)</button>}
+      {ben && <small className="tb-not">30 saniye içinde başlatmazsan sıra geçer.</small>}
     </div>
   );
 }
@@ -126,14 +128,14 @@ function Kart({ g }: { g: TabuGorunum }) {
   if (!g.kart) {
     return (
       <div className={`tb-kart is-kapali${g.altin ? ' is-altin' : ''}`} aria-label={g.altin ? 'Altın kart gizli: çift puan' : 'Kart gizli'}>
-        <span>{g.altin ? '★' : '?'}</span><small>{g.altin ? 'ALTIN KART · doğru +2, Tabu −2' : g.rol === 'tahminci' ? 'Kelimeyi tahmin et' : 'Kart anlatıcıda'}</small>
+        <span aria-hidden="true">{g.altin ? <Star size={40} fill="currentColor" /> : <HelpCircle size={40} />}</span><small>{g.altin ? 'ALTIN KART · doğru +2, Tabu −2' : g.rol === 'tahminci' ? 'Kelimeyi tahmin et' : 'Kart anlatıcıda'}</small>
       </div>
     );
   }
   const [kelime, ...yasak] = g.kart;
   return (
     <motion.div key={g.kartNo} className={`tb-kart${g.altin ? ' is-altin' : ''}`} initial={azHareket() ? false : { rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: .3 }}>
-      {g.altin && <div className="tb-altin-serit" aria-label="Altın kart: çift puan">★ ALTIN KART · ×2</div>}
+      {g.altin && <div className="tb-altin-serit" aria-label="Altın kart: çift puan"><Star size={14} fill="currentColor" aria-hidden="true" /> ALTIN KART · ×2</div>}
       <div className="tb-kart-bas">{kelime}</div>
       <ul>{yasak.map((y) => <li key={y}>{y}</li>)}</ul>
     </motion.div>
@@ -196,7 +198,7 @@ function Gecmis({ g, ad }: { g: TabuGorunum; ad: Record<string, string> }) {
     <ol className="tb-gecmis" aria-label="Son kartlar">
       {g.gecmis.slice().reverse().map((x, i) => (
         <li key={i} className={`is-${x.sonuc}`} title={x.o ? `${ad[x.o] || ''}${x.neden ? ` · ${x.neden}` : ''}` : undefined}>
-          {x.sonuc === 'dogru' ? '✓' : x.sonuc === 'tabu' ? '✗' : '↷'} {x.kelime}
+          {x.sonuc === 'dogru' ? <Check size={14} aria-label="Doğru" /> : x.sonuc === 'tabu' ? <X size={14} aria-label="Tabu" /> : <Redo2 size={14} aria-label="Pas" />} {x.kelime}
         </li>
       ))}
     </ol>

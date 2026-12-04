@@ -111,8 +111,6 @@ export const resimMotor: BulmacaMotor<ResimD, ResimH> = {
   id: 'resim',
   ad: 'Resimli Bulmaca',
   kisa: 'Sayılara bakarak gizli resmi boya.',
-  simge: '🖼️',
-  renk: '#e0567a',
   beceri: 'Mantık',
   kural: [
     'Satır ve sütun başındaki sayılar, art arda boyanacak kare gruplarıdır.',

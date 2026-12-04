@@ -1,6 +1,6 @@
 /** Kaçış Odası sınamaları: npx tsx src/services/masa/motor/kilitli.sinama.ts */
 import assert from 'node:assert/strict';
-import { IPUCU_CEZA, YANLIS_CEZA, kilitliMotor, parcaDizinleri, type KilitliDurum, type KilitliGorunum } from './kilitli';
+import { IPUCU_CEZA, YANLIS_BEKLE, YANLIS_CEZA, kilitliMotor, parcaDizinleri, type KilitliDurum, type KilitliGorunum } from './kilitli';
 import { KILITLI_ODALAR } from './kilitliOdalar';
 
 let n = 0;
@@ -40,7 +40,7 @@ t('yanlış kod süre düşürür; ipucu bir kez ve süre düşürür; doğru ko
   assert.equal(d.bitis, b0 - YANLIS_CEZA - IPUCU_CEZA);
   assert.ok(gor(d, 'a').ipucu);
   assert.throws(() => uy(d, 'a', { t: 'ipucu' }));
-  for (let i = 0; i < 3; i++) d = uy(d, i % 2 ? 'a' : 'b', { t: 'kod', kod: ` ${KILITLI_ODALAR[d.oda].bulmacalar[i].cevap.toLocaleLowerCase('tr-TR')} ` });
+  for (let i = 0; i < 3; i++) d = uy(d, i % 2 ? 'a' : 'b', { t: 'kod', kod: ` ${KILITLI_ODALAR[d.oda].bulmacalar[i].cevap.toLocaleLowerCase('tr-TR')} ` }, Date.now() + YANLIS_BEKLE + 1000);
   assert.equal(d.asama, 'bitti'); assert.equal(d.kazandi, true);
   assert.deepEqual(kilitliMotor.sonuc(d)!.kazananlar, ['a', 'b']);
   assert.ok(gor(d, 'a').tumParcalar);
@@ -52,5 +52,14 @@ t('süre biterse kaybedilir; izleyici kod giremez', () => {
   d = uy(d, 'a', { t: 'sureBitti' }, d.bitis + 1);
   assert.equal(d.kazandi, false);
   assert.equal(kilitliMotor.botHamle(d, 'a', rng), null);
+});
+t('bot koltuğunun parçaları herkese açık; yanlış koddan sonra 5 sn bekleme', () => {
+  let d = kilitliMotor.elBaslat({ oyuncular: [{ id: 'a' }, { id: 'b', bot: true }], elNo: 1, baslayan: 0, rng }) as KilitliDurum;
+  assert.deepEqual(gor(d, 'a').parcalarim.map((p) => p.harf), ['A', 'B', 'C', 'D']);
+  const z = Date.now();
+  d = uy(d, 'a', { t: 'kod', kod: 'yanlis' }, z);
+  assert.throws(() => uy(d, 'a', { t: 'kod', kod: 'yine' }, z + 1000), /bekle/i);
+  d = uy(d, 'a', { t: 'kod', kod: 'yine' }, z + YANLIS_BEKLE);
+  assert.equal(d.denemeler.length, 2);
 });
 console.log(`${n} sınama geçti.`);

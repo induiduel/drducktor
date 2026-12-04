@@ -3,7 +3,7 @@
  * Sıra yoktur; düğme her an basılabilir (motor/sessizSira.ts).
  */
 import { useEffect, useMemo } from 'react';
-import { Heart, Star } from 'lucide-react';
+import { Heart, Star, X } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import type { SessizGorunum } from '../../../services/masa/motor/sessizSira';
 import { masa } from '../../../services/masa/istemci';
@@ -84,7 +84,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: SessizGorunum }) {
       )}
 
       {g.asama === 'ara' && <p className="ss-bilgi">Yeni seviye birazdan: herkese {g.seviye + 1} sayı.</p>}
-      {g.atilan.length > 0 && <p className="ss-atilan">Atılanlar: {g.atilan.map((a) => `${a.k}${a.neden === 'yildiz' ? '★' : '✗'}`).join(' · ')}</p>}
+      {g.atilan.length > 0 && <p className="ss-atilan">Atılanlar: {g.atilan.map((a, i) => <span key={i}>{i > 0 && ' · '}{a.k}{a.neden === 'yildiz' ? <Star size={12} fill="currentColor" aria-label="yıldızla" /> : <X size={12} aria-label="hatayla" />}</span>)}</p>}
       {g.asama === 'bitti' && (
         <section className={`ss-sonuc${g.kazandi ? ' is-kazan' : ''}`} role="status">
           <h3>{g.kazandi ? 'Kusursuz uyum! Bütün seviyeler geçildi.' : `Canlar bitti: ${g.seviye - 1}/${g.sonSeviye} seviye geçildi.`}</h3>

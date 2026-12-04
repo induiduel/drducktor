@@ -10,7 +10,7 @@
  *   - En çok taş alan dizi zorunludur (taş/dama ayrımı yok).
  *   - Taş, hamlesi uç sırada biterse dama olur (alma dizisinin ortasında uç sıraya değmek yetmez).
  *   - Hamlesi kalmayan (taşı bitmiş ya da kımıldayamayan) kaybeder. Teslim olan kaybeder.
- *   - Berabere: iki tarafta da yalnız birer dama kaldıysa ya da 50 yarım hamle boyunca alma ve taş (dama olmayan) hamlesi yoksa.
+ *   - Berabere: iki tarafta da yalnız birer dama kaldıysa ya da 50 yarım hamle (her taraf 25) boyunca alma ve taş (dama olmayan) hamlesi yoksa.
  * Bot: alfa-beta arama (kolay 1, orta 3, zor 5 kat derinlik; düğüm bütçeli).
  */
 import type { BotZorluk, ElSonuc, Motor, OdaAyar, Olay, Rng, Takim } from '../tipler';
@@ -260,7 +260,7 @@ export const damaMotor: Motor = {
     } else if (say('b').length === 1 && say('s').length === 1 && damaMi(say('b')[0]) && damaMi(say('s')[0])) {
       y.sonuc = sonuclandir(d, null, 'Birer dama kaldı: berabere'); olaylar.push({ t: 'elBitti' });
     } else if (y.sessiz >= 50) {
-      y.sonuc = sonuclandir(d, null, '50 hamledir alma yok: berabere'); olaylar.push({ t: 'elBitti' });
+      y.sonuc = sonuclandir(d, null, '50 yarım hamledir alma ya da taş hamlesi yok: berabere'); olaylar.push({ t: 'elBitti' });
     } else olaylar.push({ t: 'sira', o: idOf(d, y.sira) });
     return { durum: y, olaylar };
   },

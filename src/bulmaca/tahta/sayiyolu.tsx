@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TahtaOzellik } from '../tipler';
 import type { SayiyoluD, SayiyoluH } from '../motor/sayiyolu';
 import '../../styles/bulmaca/sayiyolu.css';
@@ -47,7 +48,7 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<SayiyoluD,
             type="button"
             className={`bs-yol-hucre${d.verili[i] ? ' bs-yol-verili' : x ? ' bs-yol-dolu' : ''}${ipucu?.i === i ? ' bs-yol-ipucu' : ''}`}
             disabled={bitti || d.verili[i]}
-            aria-label={x ? `Sayı ${x}` : 'Boş kare'}
+            aria-label={d.verili[i] ? `Verili ${x}` : x ? `${x}, satır ${Math.floor(i / n) + 1} sütun ${(i % n) + 1}` : `Boş, satır ${Math.floor(i / n) + 1} sütun ${(i % n) + 1}`}
             onClick={() => dokun(i)}
           >
             {x ? <span key={x} className="bs-yol-sayi">{x}</span> : ipucu?.i === i ? <span className="bs-yol-oneri">{ipucu.v}</span> : null}
@@ -55,12 +56,12 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<SayiyoluD,
         ))}
       </div>
       <div className="bs-yol-secici" aria-live="polite">
-        <button type="button" className="bs-yol-ok" disabled={bitti || !sira} onClick={() => degistir(-1)} aria-label="Önceki eksik sayı">‹</button>
+        <button type="button" className="bs-yol-ok" disabled={bitti || !sira} onClick={() => degistir(-1)} aria-label="Önceki eksik sayı"><ChevronLeft size={24} aria-hidden="true" /></button>
         <div className="bs-yol-sira">
           <small>Sıradaki sayı</small>
-          <strong>{sira || '✓'}</strong>
+          <strong>{sira || <Check size={26} aria-label="Tamam" />}</strong>
         </div>
-        <button type="button" className="bs-yol-ok" disabled={bitti || !sira} onClick={() => degistir(1)} aria-label="Sonraki eksik sayı">›</button>
+        <button type="button" className="bs-yol-ok" disabled={bitti || !sira} onClick={() => degistir(1)} aria-label="Sonraki eksik sayı"><ChevronRight size={24} aria-hidden="true" /></button>
       </div>
       <p className="bs-yol-not">Boş kareye dokun: sıradaki sayı yazılır. Yazdığın sayıya dokununca silinir.</p>
     </div>

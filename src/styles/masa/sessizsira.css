@@ -1,10 +1,10 @@
 /* Sayı Sırası */
-.ss { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; box-sizing: border-box; }
+.ss { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: var(--a-yazi); box-sizing: border-box; }
 .ss-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .ss-seviye { font-weight: 700; }
 .ss-seviye b { font-size: 1.3rem; }
 .ss-can { display: inline-flex; gap: 2px; color: #ef476f; }
-.ss-yildiz { display: inline-flex; gap: 2px; color: #ffd166; }
+.ss-yildiz { display: inline-flex; gap: 2px; color: var(--a-isik); }
 .ss-masa { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 12px; border-radius: 20px; background: radial-gradient(circle at 50% 30%, #2f6b3a, #1d4426); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .08); }
 .ss-masa small { opacity: .8; font-weight: 700; }
 .ss-masa > b { font-size: clamp(3rem, 18vw, 5rem); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -15,14 +15,14 @@
 .ss-bilgi.is-hata { background: #9b2335; }
 .ss-oyuncular { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ss-oyuncular li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, .06); }
-.ss-oyuncular li.is-ben { box-shadow: inset 0 0 0 2px #ffd166; }
+.ss-oyuncular li.is-ben { box-shadow: inset 0 0 0 2px var(--a-isik); }
 .ss-oyuncular span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ss-oyuncular b { display: flex; flex-wrap: wrap; gap: 2px; max-width: 60px; }
 .ss-oyuncular i { width: 7px; height: 11px; border-radius: 2px; background: #fffaf0; }
 .ss-el { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
 .ss-kartlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ss-kart { display: grid; place-items: center; width: 46px; height: 62px; border-radius: 10px; background: #fffaf0; color: #1d2b2a; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.ss-kart.is-ilk { background: #ffd166; transform: translateY(-4px); }
+.ss-kart.is-ilk { background: var(--a-isik); transform: translateY(-4px); }
 .ss-birak { min-height: 64px; font-size: 1.25rem; }
 .ss-yildiz-kutu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .ss-atilan { margin: 0; font-size: .82rem; opacity: .8; overflow-wrap: anywhere; }

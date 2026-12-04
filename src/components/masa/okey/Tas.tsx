@@ -60,7 +60,7 @@ export function TasGorsel({ tas, renkler, tema, boy, okey, kapali, className, st
   const t = tema === 'seker' ? 'seker' : 'klasik';
   const sahte = tas.s === 0;
   const joker = !!okey && !sahte && tas.s === okey.s && tas.r === okey.r;
-  const renk = renkler[sahte && okey ? okey.r : tas.r] || '#1d1d1f';
+  const renk = renkler[sahte && okey ? okey.r : tas.r] || 'var(--a-koyu)';
   const st = { ...(boy ? { '--om-b': `${boy}px` } : null), '--om-renk': renk, ...style } as React.CSSProperties;
   const sinif = `om-tas om-tas--${t}${kapali ? ' om-tas--kapali' : ''}${joker ? ' om-tas--okey' : ''}${sahte ? ' om-tas--sahteokey' : ''}${className ? ` ${className}` : ''}`;
   if (kapali) {

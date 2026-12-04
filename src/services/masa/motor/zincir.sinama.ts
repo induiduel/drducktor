@@ -1,6 +1,6 @@
 /** Kulaktan Kulağa Çiz sınamaları: npx tsx src/services/masa/motor/zincir.sinama.ts */
 import assert from 'node:assert/strict';
-import { zincirMotor, zincirNo, type ZincirDurum } from './zincir';
+import { BOT_YER_TUTUCU, zincirMotor, zincirNo, type ZincirDurum } from './zincir';
 import type { ZincirGorunum } from '../tipler';
 
 let n = 0;
@@ -76,5 +76,13 @@ t('beğeni: başkasının öğesine +3, kendi öğene olmaz, değiştirilebilir 
   assert.equal(gor(d, 'a').begeni![0].benim, i); assert.equal(gor(d, 'b').begeni![0].sayi[i], 1);
   d = uy(d, 'a', { t: 'begen', zincir: 0, oge: i });
   assert.deepEqual(d.puan, p0, 'geri alındı');
+});
+t('bot adımını yer tutucuyla geçer; süre geçince yazı reddedilir', () => {
+  const d = yeni();
+  assert.deepEqual(zincirMotor.botHamle(d, 'a', rng), { t: 'tamam' });
+  assert.throws(() => uy(d, 'a', { t: 'tamam' }, d.bitis + 1000), /Süre doldu/);
+  let d2 = uy(d, 'a', { t: 'tamam' }); d2 = uy(d2, 'b', { t: 'tamam' }); d2 = uy(d2, 'c', { t: 'tamam' });
+  const h = zincirMotor.botHamle(d2, 'a', rng) as { t: string; metin: string };
+  assert.equal(h.t, 'yaz'); assert.equal(h.metin, BOT_YER_TUTUCU);
 });
 console.log(`${n} sınama geçti.`);

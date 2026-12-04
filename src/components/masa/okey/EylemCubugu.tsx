@@ -56,7 +56,7 @@ export default function EylemCubugu({ eylemler, durum, kisa, children }: { eylem
                   <span className="om-arac-baslik">{g.baslik}</span>
                   {g.liste.map((e) => (
                     <button key={e.ad} type="button" role="menuitem" className="om-arac-satir" disabled={!e.etkin} title={e.ipucu || e.etiket} data-om-eylem={e.ad} onClick={() => { setAcik(false); e.calis(); }}>
-                      {e.ikon}<span>{e.etiket}</span>
+                      {e.ikon}<span>{e.etiket}{!e.etkin && e.ipucu && <small className="om-arac-neden">{e.ipucu}</small>}</span>
                     </button>
                   ))}
                 </div>

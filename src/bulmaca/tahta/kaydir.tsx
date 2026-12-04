@@ -35,10 +35,11 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<KaydirD, K
           <button
             key={v}
             type="button"
-            className={`bs-kaydir-tas${dogru ? ' bs-kaydir-dogru' : ''}${ipucu?.i === i ? ' bs-kaydir-ipucu' : ''}`}
+            className={`bs-kaydir-tas${dogru ? ' bs-kaydir-dogru' : ''}${oynar ? '' : ' bs-kaydir-sabit'}${ipucu?.i === i ? ' bs-kaydir-ipucu' : ''}`}
             style={{ transform: `translate(${c * 100}%, ${r * 100}%)` }}
             disabled={bitti}
-            aria-label={`Taş ${v}`}
+            aria-disabled={!oynar || undefined}
+            aria-label={`Taş ${v}, satır ${r + 1} sütun ${c + 1}${dogru ? ', yerinde' : ''}${oynar ? '' : ', kayamaz'}`}
             onClick={() => oynar && oyna({ t: 'tas', i })}
           >
             <span>{v}</span>

@@ -49,3 +49,14 @@
 .gr-hata { color: var(--a-hata); font-size: 13px; font-weight: 700; }
 .gr-bosluk { flex: 1; }
 .gr-misafir { align-self: center; min-height: 44px; border: 0; background: none; color: var(--a-vurgu); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+
+/* Tablet (tuval: tablet/TGiris): solda koyu kahraman, sağda form */
+@media (min-width: 760px) {
+  .gr { flex-direction: row; gap: 24px; padding: 24px; box-sizing: border-box; }
+  .gr-kahraman { flex: 1.2; justify-content: flex-end; align-items: flex-start; text-align: left; gap: 18px; padding: 56px; border-radius: 32px; }
+  .gr-kahraman h1 { font-size: 40px; line-height: 46px; }
+  .gr-kahraman p { max-width: 420px; font-size: 17px; line-height: 25px; }
+  .gr-icerik { flex: 1; max-width: 480px; padding: 32px 8px; justify-content: center; }
+  .gr-bosluk { flex: 0 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gr-taslar span { transform: none !important; } }

@@ -1,6 +1,6 @@
 .bs-buz {
-  --buz-zemin: #e8f4fb;
-  --buz-cizgi: #cfe6f3;
+  --buz-zemin: var(--a-camgobegi-yumusak);
+  --buz-cizgi: var(--a-cizgi);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -16,9 +16,9 @@
   aspect-ratio: 1;
   padding: 6px;
   box-sizing: border-box;
-  background: linear-gradient(160deg, var(--buz-zemin), #d7ecf8);
-  border-radius: var(--bl-yaricap, 18px);
-  box-shadow: var(--bl-golge), inset 0 0 0 1px var(--buz-cizgi);
+  background: linear-gradient(160deg, var(--buz-zemin), var(--a-alan));
+  border-radius: var(--a-r);
+  box-shadow: inset 0 0 0 1px var(--a-cizgi), inset 0 0 0 1px var(--buz-cizgi);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -28,16 +28,16 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  border: 1px solid #ffffff80;
+  border: 1px solid color-mix(in srgb, var(--a-kar) 50%, transparent);
   font-size: clamp(0.8rem, calc(22vw / var(--n)), 1.3rem);
   line-height: 1;
 }
 .bs-buz-duvar {
   margin: 2px;
   border: 0;
-  border-radius: calc(var(--bl-yaricap, 18px) * 0.35);
-  background: linear-gradient(160deg, #94a3b8, #64748b);
-  box-shadow: inset 0 -3px 0 #0002;
+  border-radius: calc(var(--a-r) * 0.35);
+  background: linear-gradient(160deg, var(--a-cizgi-2), var(--a-yazi-3));
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--a-koyu) 13%, transparent);
 }
 .bs-buz-hedef {
   margin: 12%;
@@ -49,7 +49,7 @@
   margin: 4px;
   border: 0;
   border-radius: 28%;
-  background: color-mix(in srgb, currentColor 30%, #fff);
+  background: color-mix(in srgb, currentColor 30%, var(--a-kar));
   box-shadow: inset 0 0 0 3px currentColor;
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
@@ -58,9 +58,9 @@
   margin: 14%;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, currentColor 35%, #fff);
+  background: color-mix(in srgb, currentColor 35%, var(--a-kar));
 }
-.bs-buz-ok { color: var(--bl-ana); font-weight: 900; font-size: clamp(1rem, calc(30vw / var(--n)), 1.8rem); }
+.bs-buz-ok { color: var(--a-vurgu); font-weight: 900; font-size: clamp(1rem, calc(30vw / var(--n)), 1.8rem); }
 
 .bs-buz-blok {
   position: absolute;
@@ -83,15 +83,15 @@
   width: 100%;
   height: 100%;
   border-radius: 26%;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--renk) 70%, #fff), var(--renk));
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--renk) 70%, #000), inset 0 2px 0 #fff6;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--renk) 70%, var(--a-kar)), var(--renk));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--renk) 70%, var(--a-koyu)), inset 0 2px 0 color-mix(in srgb, var(--a-kar) 40%, transparent);
   transition: background 0.3s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .bs-buz-blok:disabled { cursor: default; }
 .bs-buz-blok:focus-visible { outline: none; }
-.bs-buz-blok:focus-visible > span { outline: 3px solid var(--bl-yazi); outline-offset: 2px; }
-.bs-buz-secili > span { transform: scale(1.06); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--renk), 0 4px 0 color-mix(in srgb, var(--renk) 70%, #000); }
-.bs-buz-yerinde > span::after { content: '✓'; display: grid; place-items: center; height: 100%; color: #fff; font-weight: 900; font-size: clamp(0.8rem, calc(24vw / var(--n)), 1.4rem); }
+.bs-buz-blok:focus-visible > span { outline: 3px solid var(--a-yazi); outline-offset: 2px; }
+.bs-buz-secili > span { transform: scale(1.06); box-shadow: 0 0 0 3px var(--a-kar), 0 0 0 6px var(--renk), 0 4px 0 color-mix(in srgb, var(--renk) 70%, var(--a-koyu)); }
+.bs-buz-yerinde > span::after { content: ''; display: none; color: var(--a-yuzey); font-weight: 900; font-size: clamp(0.8rem, calc(24vw / var(--n)), 1.4rem); }
 .bs-buz-ipucu > span { animation: bs-buz-nabiz 1s ease-in-out infinite; }
 
 .bs-buz-oklar {
@@ -103,11 +103,11 @@
 .bs-buz-okd {
   border: 0;
   border-radius: 14px;
-  background: var(--bl-kart);
+  background: var(--a-yuzey);
   color: var(--renk);
   font-size: 1.5rem;
   font-weight: 900;
-  box-shadow: var(--bl-golge);
+  box-shadow: inset 0 0 0 1px var(--a-cizgi);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 0.1s ease;
@@ -119,20 +119,20 @@
 .bs-buz-okd-a { grid-column: 2; grid-row: 2; }
 .bs-buz-okd-g { grid-column: 3; grid-row: 2; }
 .bs-buz-okd.bs-buz-ipucu { animation: bs-buz-nabiz-d 1s ease-in-out infinite; }
-.bs-buz-ipucu-sonra { outline: 2px dashed var(--bl-ana); outline-offset: 2px; }
-.bs-buz-bitti .bs-buz-tahta { box-shadow: var(--bl-golge), inset 0 0 0 3px var(--bl-dogru); }
+.bs-buz-ipucu-sonra { outline: 2px dashed var(--a-vurgu); outline-offset: 2px; }
+.bs-buz-bitti .bs-buz-tahta { box-shadow: inset 0 0 0 1px var(--a-cizgi), inset 0 0 0 3px var(--a-ok); }
 
 @keyframes bs-buz-nabiz {
-  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 0 var(--bl-ana); }
-  50% { filter: brightness(1.15); box-shadow: 0 0 0 5px var(--bl-ana-acik); }
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 0 var(--a-vurgu); }
+  50% { filter: brightness(1.15); box-shadow: 0 0 0 5px var(--a-vurgu-yumusak); }
 }
 @keyframes bs-buz-nabiz-d {
-  0%, 100% { box-shadow: 0 0 0 0 var(--bl-ana); }
-  50% { box-shadow: 0 0 0 5px var(--bl-ana-acik); }
+  0%, 100% { box-shadow: 0 0 0 0 var(--a-vurgu); }
+  50% { box-shadow: 0 0 0 5px var(--a-vurgu-yumusak); }
 }
 @media (prefers-reduced-motion: reduce) {
   .bs-buz-blok, .bs-buz-blok > span, .bs-buz-kilit { transition: none; }
-  .bs-buz-ipucu > span, .bs-buz-okd.bs-buz-ipucu { animation: none; outline: 3px solid var(--bl-ana); }
+  .bs-buz-ipucu > span, .bs-buz-okd.bs-buz-ipucu { animation: none; outline: 3px solid var(--a-vurgu); }
 }
 /* Düğme içinde yüzde yükseklik çözülmüyor: renkli katman düğmeyi tam kaplasın */
 .bs-buz-blok { padding: 0; }
@@ -143,28 +143,28 @@
   padding: 8px;
   border-radius: 22px;
   background:
-    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.75), transparent 55%),
-    linear-gradient(165deg, #dff1fb 0%, #bfe1f3 55%, #a9d4ec 100%);
-  box-shadow: inset 0 0 0 4px #7fb6d6, inset 0 0 0 6px rgba(255,255,255,.6), inset 0 10px 24px rgba(40,110,160,.25), 0 14px 30px -18px rgba(20,60,90,.8);
+    radial-gradient(120% 80% at 20% 0%, color-mix(in srgb, var(--a-kar) 75%, transparent), transparent 55%),
+    linear-gradient(165deg, var(--a-camgobegi-yumusak) 0%, color-mix(in srgb, var(--a-camgobegi) 18%, var(--a-yuzey)) 55%, color-mix(in srgb, var(--a-camgobegi) 28%, var(--a-yuzey)) 100%);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--a-camgobegi) 45%, var(--a-yuzey)), inset 0 0 0 6px color-mix(in srgb, var(--a-kar) 60%, transparent), inset 0 10px 24px color-mix(in srgb, var(--a-koyu) 25%, transparent), 0 14px 30px -18px color-mix(in srgb, var(--a-koyu) 80%, transparent);
 }
 /* Buz karoları: ince çatlak çizgisi ve köşegen parıltı */
-.bs-buz-hucre { border: 0; box-shadow: inset 0 0 0 .5px rgba(90,150,190,.35); position: relative; }
+.bs-buz-hucre { border: 0; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--a-koyu) 35%, transparent); position: relative; }
 .bs-buz-hucre:not(.bs-buz-duvar):not(.bs-buz-hedef):not(.bs-buz-kilit):not(.bs-buz-boya)::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(135deg, transparent 42%, rgba(255,255,255,.55) 48%, transparent 54%);
+  background: linear-gradient(135deg, transparent 42%, color-mix(in srgb, var(--a-kar) 55%, transparent) 48%, transparent 54%);
   opacity: .35;
 }
 /* Kaya duvar: üstte kar örtüsü, yan gölge, düzensiz köşeler */
 .bs-buz-duvar {
   margin: 3px; border-radius: 30% 24% 28% 22% / 26% 30% 22% 28%;
-  background: radial-gradient(80% 70% at 35% 30%, #9aa6b4, #6b7787 60%, #4d5867);
-  box-shadow: inset 0 -5px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.25), 0 3px 4px rgba(20,40,60,.35);
+  background: radial-gradient(80% 70% at 35% 30%, var(--a-cizgi-2), var(--a-yazi-3) 60%, var(--a-yazi-2));
+  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--a-koyu) 22%, transparent), inset 0 2px 0 color-mix(in srgb, var(--a-kar) 25%, transparent), 0 3px 4px color-mix(in srgb, var(--a-koyu) 35%, transparent);
   position: relative;
 }
 .bs-buz-duvar::after {
   content: ""; position: absolute; left: 10%; right: 10%; top: 4%; height: 26%;
   border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
-  background: linear-gradient(#ffffff, #e4f1f8); box-shadow: 0 1px 0 rgba(0,0,0,.08);
+  background: linear-gradient(var(--a-kar), var(--a-alan)); box-shadow: 0 1px 0 color-mix(in srgb, var(--a-koyu) 8%, transparent);
 }
 /* Hedef: buzda parlayan halka */
 .bs-buz-hedef {
@@ -178,17 +178,28 @@
 .bs-buz-blok > span {
   inset: 9%; border-radius: 24%;
   background:
-    linear-gradient(160deg, rgba(255,255,255,.55) 0 18%, transparent 40%),
-    linear-gradient(180deg, color-mix(in srgb, var(--renk) 85%, #fff), var(--renk) 55%, color-mix(in srgb, var(--renk) 80%, #000));
-  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--renk) 60%, #000), inset 0 0 0 2px rgba(255,255,255,.25), 0 6px 8px -2px color-mix(in srgb, var(--renk) 45%, rgba(20,50,80,.5));
+    linear-gradient(160deg, color-mix(in srgb, var(--a-kar) 55%, transparent) 0 18%, transparent 40%),
+    linear-gradient(180deg, color-mix(in srgb, var(--renk) 85%, var(--a-kar)), var(--renk) 55%, color-mix(in srgb, var(--renk) 80%, var(--a-koyu)));
+  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--renk) 60%, var(--a-koyu)), inset 0 0 0 2px color-mix(in srgb, var(--a-kar) 25%, transparent), 0 6px 8px -2px color-mix(in srgb, var(--renk) 45%, color-mix(in srgb, var(--a-koyu) 50%, transparent));
 }
-.bs-buz-secili > span { transform: none; box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--renk) 60%, #000), inset 0 0 0 2px rgba(255,255,255,.25), 0 0 0 3px #fff, 0 0 0 5px var(--renk), 0 6px 14px -2px color-mix(in srgb, var(--renk) 60%, transparent); }
+.bs-buz-secili > span { transform: none; box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--renk) 60%, var(--a-koyu)), inset 0 0 0 2px color-mix(in srgb, var(--a-kar) 25%, transparent), 0 0 0 3px var(--a-kar), 0 0 0 5px var(--renk), 0 6px 14px -2px color-mix(in srgb, var(--renk) 60%, transparent); }
 .bs-buz-blok:active > span { transform: scale(.95); }
 /* Kayarken hafif hız izi */
 .bs-buz-blok { transition: transform .32s cubic-bezier(.2, .9, .25, 1.05); }
 
 /* Yön tuşları: kalın, dokunması kolay */
 .bs-buz-oklar { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 52px); gap: 8px; }
-.bs-buz-okd { border-radius: 16px; background: #fff; color: var(--renk); font-size: 1.6rem; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--renk) 35%, #e6dfcf), 0 3px 0 color-mix(in srgb, var(--renk) 30%, #d9d0bd); }
-.bs-buz-okd:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--renk) 35%, #e6dfcf), 0 1px 0 color-mix(in srgb, var(--renk) 30%, #d9d0bd); }
+.bs-buz-okd { border-radius: 16px; background: var(--a-kar); color: var(--renk); font-size: 1.6rem; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--renk) 35%, var(--a-cizgi)), 0 3px 0 color-mix(in srgb, var(--renk) 30%, var(--a-cizgi-2)); }
+.bs-buz-okd:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--renk) 35%, var(--a-cizgi)), 0 1px 0 color-mix(in srgb, var(--renk) 30%, var(--a-cizgi-2)); }
 @media (prefers-reduced-motion: reduce) { .bs-buz-hedef { animation: none; } }
+
+/* Blok ve hedef numarası: renge ek olarak eşleşmeyi sayıyla gösterir (renk körlüğü) */
+.bs-buz-blok > span { display: grid; place-items: center; }
+.bs-buz-no { position: relative; z-index: 1; color: var(--a-yuzey); font-weight: 900; font-size: clamp(0.85rem, calc(26vw / var(--n)), 1.5rem); line-height: 1; }
+.bs-buz-yerinde .bs-buz-no::after { content: ' ✓'; }
+.bs-buz-hedef { color: inherit; font-weight: 900; }
+.bs-buz-hedef > span { color: var(--a-yazi); font-size: clamp(0.75rem, calc(20vw / var(--n)), 1.2rem); }
+.bs-buz-kilit svg, .bs-buz-boya svg { width: 60%; height: 60%; }
+.bs-buz-okd { display: grid; place-items: center; min-width: var(--a-hedef); min-height: var(--a-hedef); background: var(--a-yuzey); }
+.bs-buz-okd:focus-visible { outline: 3px solid var(--a-vurgu); outline-offset: 2px; }
+.bs-buz-ok svg { width: 70%; height: 70%; }

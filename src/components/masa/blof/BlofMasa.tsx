@@ -2,11 +2,11 @@
  * Yalancı masası: rakipler (kart sayısı, sıra), ortada yığın + istenen değer + son beyan, "Yalan!/Geç" düğmeleri,
  * açılışta konan kartlar ve hüküm, elindeki kartlar (dokunarak seç, "Koy"). Kurallar motor/blof.ts.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Hand, Layers, SkipForward } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import { DEGER_AD, kartDeger, kartRenk, type BlofGorunum } from '../../../services/masa/motor/blof';
-import { masa } from '../../../services/masa/istemci';
+import { masa, useMasa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { Avatar } from '../kabukOrtak';
 import { SureCubuk, useAd, useKalanMs } from '../yeniOrtak';
@@ -33,6 +33,15 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BlofGorunum }) {
   const { oy, ad } = useAd(oda);
   const kalan = useKalanMs(g.bitis);
   const [secim, setSecim] = useState<number[]>([]);
+  const [bekle, setBekle] = useState(false);
+  const [uyari, setUyari] = useState<{ metin: string; n: number } | null>(null);
+  const { hata } = useMasa();
+  const sonHata = useRef(hata?.at ?? 0);
+  // Çift basışa karşı: yanıt (yeni aşama/beyan) ya da hata gelene dek itiraz düğmeleri kilitli
+  useEffect(() => { setBekle(false); }, [g.asama, g.beyan?.o, g.beyan?.adet, g.yigin, g.itirazHakkim, g.gecenler.length]);
+  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setBekle(false); } }, [hata]);
+  useEffect(() => { if (!uyari) return; const t = setTimeout(() => setUyari((u) => (u?.n === uyari.n ? null : u)), 2400); return () => clearTimeout(t); }, [uyari]);
+  const itiraz = (h: { t: 'yalan' } | { t: 'gec' }) => { if (bekle) return; setBekle(true); masa.hamle(h); };
   const benimSira = g.asama === 'oyna' && g.sira === oda.ben && !oda.durdu;
   const elKey = g.el.join(',');
   useEffect(() => { setSecim((s) => s.filter((k) => g.el.includes(k))); }, [elKey]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -46,7 +55,10 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BlofGorunum }) {
     }
   }), [oda.ben]);
 
-  const sec = (k: number) => setSecim((s) => (s.includes(k) ? s.filter((x) => x !== k) : s.length >= 4 ? s : [...s, k]));
+  const sec = (k: number) => {
+    if (!secim.includes(k) && secim.length >= 4) { setUyari({ metin: 'En fazla 4 kart koyabilirsin.', n: Date.now() }); titret(20); return; }
+    setSecim((s) => (s.includes(k) ? s.filter((x) => x !== k) : s.length >= 4 ? s : [...s, k]));
+  };
   const koy = () => { if (!benimSira || !secim.length) return; masa.hamle({ t: 'oyna', kartlar: secim }); setSecim([]); };
   const rakipler = useMemo(() => {
     const i = g.oyuncular.findIndex((p) => p.id === oda.ben);
@@ -83,8 +95,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BlofGorunum }) {
         {g.asama !== 'bitti' && <SureCubuk kalanMs={kalan} sure={g.sure} etiket={g.asama === 'itiraz' ? 'İtiraz' : g.asama === 'acik' ? 'Devam' : undefined} />}
         {g.itirazHakkim && (
           <div className="bf-itiraz">
-            <button type="button" className="mk-dugme bf-yalan" onClick={() => masa.hamle({ t: 'yalan' })}><Hand size={18} aria-hidden="true" /> Yalan!</button>
-            <button type="button" className="mk-dugme" onClick={() => masa.hamle({ t: 'gec' })}><SkipForward size={18} aria-hidden="true" /> Geç</button>
+            <button type="button" className="mk-dugme is-tehlike" disabled={bekle} onClick={() => itiraz({ t: 'yalan' })}><Hand size={18} aria-hidden="true" /> Yalan!</button>
+            <button type="button" className="mk-dugme is-acik" disabled={bekle} onClick={() => itiraz({ t: 'gec' })}><SkipForward size={18} aria-hidden="true" /> Geç</button>
           </div>
         )}
       </section>
@@ -98,6 +110,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: BlofGorunum }) {
       {g.el.length > 0 && (
         <section className="bf-el" aria-label={`Elin: ${g.el.length} kart`}>
           <div className="bf-kartlar">{g.el.map((k) => <Kart key={k} k={k} secili={secim.includes(k)} tikla={benimSira ? () => sec(k) : undefined} />)}</div>
+          {uyari && <p key={uyari.n} className="bf-uyari" role="status">{uyari.metin}</p>}
           {benimSira && (
             <button type="button" className="mk-dugme mk-dugme--birincil bf-koy" disabled={!secim.length} onClick={koy}>
               {secim.length ? `${secim.length} tane “${istenen}” diye koy` : 'Kart seç'}

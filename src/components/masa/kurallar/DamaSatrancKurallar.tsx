@@ -19,7 +19,7 @@ export function DamaKurallar() {
         <li>Aldıktan sonra yine alabiliyorsan almaya devam edersin; alınan taş hemen tahtadan kalkar.</li>
         <li>Birden çok alma yolu varsa <b>en çok taş alan</b> yolu oynamak zorunludur.</li>
         <li><b>Dama</b> yatay ya da dikey istediği kadar gider; aradaki kareler boşsa uzaktaki taşı alır ve arkasındaki boş karelerden birine konar. Alma sırasında geldiği yöne geri dönemez.</li>
-        <li>İki tarafta da yalnız birer dama kalırsa ya da 50 hamle boyunca hiç taş alınmaz ve taş (dama olmayan) oynanmazsa oyun berabere biter.</li>
+        <li>İki tarafta da yalnız birer dama kalırsa ya da 50 yarım hamle (her taraf 25) boyunca hiç taş alınmaz ve taş (dama olmayan) oynanmazsa oyun berabere biter.</li>
       </ul>
       <h3>Masada</h3>
       <ul>

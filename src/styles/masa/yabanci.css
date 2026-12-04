@@ -1,10 +1,10 @@
 /* Casus */
-.yb { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; }
+.yb { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: var(--a-yazi); }
 .yb-ust { display: flex; align-items: center; gap: 10px; }
 .yb-evre { font-weight: 800; }
 .yb-paket { flex: 1; width: fit-content; padding: 3px 10px; border-radius: 999px; background: rgba(61, 64, 91, .7); font-size: .78rem; font-weight: 700; }
 .yb-sn { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-.yb-sn.is-az { color: #fca5a5; }
+.yb-sn.is-az { color: var(--a-hata); }
 .yb-rol { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #fffaf0; color: #1d2b2a; }
 .yb-rol.is-yabanci { background: #3d405b; color: #fff; }
 .yb-rol.is-yabanci small { display: block; opacity: .85; }
@@ -14,7 +14,7 @@
 .yb-kelime b { font-size: 1.7rem; letter-spacing: .02em; }
 .yb-kelime em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: .78rem; color: #52615f; }
 .yb-adaylar { padding: 10px 14px; border-radius: 14px; background: rgba(0, 0, 0, .22); }
-.yb-adaylar summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.yb-adaylar summary { display: flex; align-items: center; cursor: pointer; font-weight: 700; min-height: var(--a-hedef, 44px); }
 .yb-adaylar ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .yb-adaylar li > span { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: .88rem; }
 .yb-adaylar .is-dogru { background: #16a34a; }
@@ -40,7 +40,7 @@
 .yb-sonuc h3 { margin: 0 0 4px; font-size: 1.3rem; }
 .yb-sonuc p { margin: 0; }
 .yb-sonuc ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: .86rem; opacity: .9; }
-.yb :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+.yb :focus-visible { outline: 3px solid var(--a-vurgu); outline-offset: 2px; }
 .yb-aday.is-yok { justify-content: center; border-style: dashed; }
 
 .yb-erken { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }

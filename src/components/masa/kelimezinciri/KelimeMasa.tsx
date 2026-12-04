@@ -3,10 +3,11 @@
  */
 import { KELIME_KONULARI } from '../../../services/masa/tipler';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Heart, Send, X } from 'lucide-react';
+import { Asterisk, Check, Heart, Send, X } from 'lucide-react';
+import { KonuIkon } from './konuIkon';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import { masa, useMasa } from '../../../services/masa/istemci';
-import { sonHarf, type KelimeGorunum } from '../../../services/masa/motor/kelimeZinciri';
+import { ilkKatla, sonHarf, type KelimeGorunum } from '../../../services/masa/motor/kelimeZinciri';
 import { sesCal, titret } from '../ortak';
 import { Avatar, sadeAd } from '../kabukOrtak';
 import '../../../styles/masa/kelimezinciri.css';
@@ -44,10 +45,16 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KelimeGorunum }) {
       else if (o.t === 'oylama') sesCal('dagit');
     }
   }), [ben]);
-  useEffect(() => { if (siraBende) { setYazi(''); setTimeout(() => giris.current?.focus(), 50); } }, [siraBende, g.harf, g.zincir.length]);
+  useEffect(() => {
+    if (!siraBende) return;
+    setYazi('');
+    const t = setTimeout(() => giris.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, [siraBende, g.harf, g.zincir.length]);
   useEffect(() => { akis.current?.scrollTo({ top: akis.current.scrollHeight, behavior: 'smooth' }); }, [g.zincir.length]);
   const sonHata = useRef(hata?.at ?? 0);
-  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setSars(1); titret(30); setTimeout(() => setSars(0), 320); } }, [hata]);
+  useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setSars((n) => n + 1); titret(30); } }, [hata]);
+  useEffect(() => { if (!sars) return; const t = setTimeout(() => setSars(0), 320); return () => clearTimeout(t); }, [sars]);
   // Son saniyeler tıkırtısı
   const sonTik = useRef(0);
   useEffect(() => { if (siraBende && kalan <= 3 && kalan > 0 && sonTik.current !== kalan) { sonTik.current = kalan; sesCal('tas'); } }, [kalan, siraBende]);
@@ -58,11 +65,11 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KelimeGorunum }) {
     if (!k || !siraBende) return;
     masa.hamle({ t: 'kelime', kelime: k } as never);
   };
-  const harf = (g.harf ?? '★').toLocaleUpperCase('tr-TR');
+  const harf = (g.harf ?? '').toLocaleUpperCase('tr-TR');
   const konu = KELIME_KONULARI.find((k) => k.id === g.konu);
   const harfYazi = g.harf ? `“${harf}” ile başlayan` : 'herhangi bir harfle başlayan';
   const yuzde = g.sure > 0 ? Math.min(100, (kalanMs / (g.sure * 1000)) * 100) : 0;
-  const yanlisHarf = !!yazi && !!g.harf && yazi.toLocaleLowerCase('tr-TR')[0] !== g.harf;
+  const yanlisHarf = !!yazi && !!g.harf && ilkKatla(yazi.toLocaleLowerCase('tr-TR')[0]) !== ilkKatla(g.harf);
 
   return (
     <div className="kz">
@@ -78,10 +85,10 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: KelimeGorunum }) {
       </ul>
 
       <section className={`kz-sahne${siraBende ? ' is-ben' : ''}`}>
-        <div className={`kz-harf${g.harf ? '' : ' is-serbest'}`} aria-label={g.harf ? `Harf: ${harf}` : 'Harf serbest'}><b key={harf}>{harf}</b></div>
+        <div className={`kz-harf${g.harf ? '' : ' is-serbest'}`} aria-label={g.harf ? `Harf: ${harf}` : 'Harf serbest'}><b key={harf || 'serbest'}>{harf || <Asterisk size={28} aria-hidden="true" />}</b></div>
         <div className="kz-bilgi">
-          <span>{g.asama === 'bitti' ? `${ad(g.kazanan)} kazandı!` : g.asama === 'oy' ? `“${g.oylama?.kelime}” ${konu ? 'konu listesinde' : 'sözlükte'} yok: oylanıyor` : siraBende ? `Sıra sende: ${harfYazi} bir ${konu ? `${konu.ad.toLocaleLowerCase('tr-TR')} kelimesi` : 'kelime'}` : `${ad(g.sira)} düşünüyor…`}</span>
-          {konu && <span className="kz-konu">{konu.ikon} {konu.ad}{g.harf ? '' : ' · harf serbest'}</span>}
+          <span role="status" aria-live="polite">{g.asama === 'bitti' ? `${ad(g.kazanan)} kazandı!` : g.asama === 'oy' ? `“${g.oylama?.kelime}” ${konu ? 'konu listesinde' : 'sözlükte'} yok: oylanıyor` : siraBende ? `Sıra sende: ${harfYazi} bir ${konu ? `${konu.ad.toLocaleLowerCase('tr-TR')} kelimesi` : 'kelime'}` : `${ad(g.sira)} düşünüyor…`}</span>
+          {konu && <span className="kz-konu"><KonuIkon ikon={konu.ikon} size={14} /> {konu.ad}{g.harf ? '' : ' · harf serbest'}</span>}
           {g.asama !== 'bitti' && <div className={`kz-sure${kalan <= 3 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}><i style={{ width: `${yuzde}%` }} /><b>{kalan}</b></div>}
         </div>
       </section>

@@ -8,8 +8,8 @@
  * Her türün motoru ve tahtası src/bulmaca/ altında; kabuk hepsini aynı biçimde yürütür.
  */
 import NasilPanel from './NasilPanel';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Flame, Lightbulb, Lock, RotateCcw, Star, Timer, Undo2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Flame, Lightbulb, Lock, Puzzle, RotateCcw, Star, Timer, Type, Undo2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { adr, bagTikla, git } from '../../vitrin/yol';
 import { BULMACA_KARTLAR, KELIME_KARTLAR, gunlukSecim, kartBul, kokBul, modulYukle } from '../../bulmaca/kayit';
@@ -18,8 +18,8 @@ import { acikMi, bugun, gunlukKaydet, gunlukler, seri, toplamYildiz, yildizHesap
 import '../../styles/bulmaca.css';
 
 const KOK = '/bulmaca';
-const Bag = ({ to, children, className, label }: { to: string; children: React.ReactNode; className?: string; label?: string }) => (
-  <a href={adr(to)} onClick={bagTikla} className={className} aria-label={label}>{children}</a>
+const Bag = ({ to, children, className, label, autoFocus }: { to: string; children: React.ReactNode; className?: string; label?: string; autoFocus?: boolean }) => (
+  <a href={adr(to)} onClick={bagTikla} className={className} aria-label={label} autoFocus={autoFocus}>{children}</a>
 );
 const kademeAlt = (k: Kademe, ks: number) => { const i = KADEMELER.indexOf(k); return `${i * ks + 1}–${(i + 1) * ks}. seviye`; };
 const KADEME_ANAHTAR = 'bulmaca.kademe';
@@ -53,13 +53,13 @@ function Merkez({ kelime }: { kelime: boolean }) {
       <header className="bl-bas">
         <h1>{kelime ? 'Kelime Oyunları' : 'Bulmacalar'}</h1>
         <p>{kelime ? `${KARTLAR.length} kelime oyunu, her birinde ${toplam} seviye. Harf çarkı ve kelime avı; ilkokuldan liseye adım adım zorlaşır.` : `${KARTLAR.length} bulmaca türü, her birinde ${toplam} seviye. İlkokuldan liseye adım adım zorlaşır.`}</p>
-        <Bag to={kelime ? KOK : '/kelime'} className="bl-dugme is-ince bl-bolum-gec">{kelime ? '🧩 Bulmacalar' : '🔤 Kelime Oyunları'} <ChevronRight size={16} /></Bag>
+        <Bag to={kelime ? KOK : '/kelime'} className="bl-dugme is-ince bl-bolum-gec">{kelime ? <><Puzzle size={16} aria-hidden="true" /> Bulmacalar</> : <><Type size={16} aria-hidden="true" /> Kelime Oyunları</>} <ChevronRight size={16} /></Bag>
       </header>
 
-      {!kelime && <section className="bl-gunluk" style={{ '--r': gk.renk } as React.CSSProperties}>
+      {!kelime && <section className="bl-gunluk" data-kat={gk.kat} style={{ '--r': gk.renk } as React.CSSProperties}>
         <div className="bl-gunluk-sol">
           <span className="bl-etiket"><CalendarDays size={14} /> Günlük Mücadele{g.zor && <b className="bl-zor">Zor gün</b>}</span>
-          <h2>{gk.simge} {gk.ad} <small>· {g.seviye}. seviye</small></h2>
+          <h2><gk.Ikon size={20} aria-hidden="true" /> {gk.ad} <small>· {g.seviye}. seviye</small></h2>
           <p>{s > 0 ? <><Flame size={15} /> {s} günlük seri</> : 'Her gün yeni bir bulmaca. Seriyi başlat.'}</p>
         </div>
         <div className="bl-gunluk-sag">
@@ -84,9 +84,9 @@ function Merkez({ kelime }: { kelime: boolean }) {
           const devam = kSeviyeler.find((n) => !l[n] && acikMi(l, n, ks)) || ilk;
           return (
             <motion.li key={b.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
-              <div className="bl-kart" style={{ '--r': b.renk } as React.CSSProperties}>
+              <div className="bl-kart" data-kat={b.kat} style={{ '--r': b.renk } as React.CSSProperties}>
                 <Bag to={`${kokBul(b.id)}/${b.id}`} className="bl-kart-ust" label={`${b.ad}: seviyeler`}>
-                  <span className="bl-simge" aria-hidden="true">{b.simge}</span>
+                  <span className="bl-simge" aria-hidden="true"><b.Ikon size={24} /></span>
                   <span className="bl-kart-metin"><b>{b.ad}</b><small>{b.kisa}</small></span>
                 </Bag>
                 <div className="bl-kart-alt">
@@ -120,8 +120,8 @@ function Seviyeler({ id }: { id: string }) {
   return (
     <>
       <Bag to={kok} className="vt-geri"><ArrowLeft size={18} /> {kok === KOK ? 'Bulmacalar' : 'Kelime Oyunları'}</Bag>
-      <header className="bl-bas is-tur" style={{ '--r': b.renk } as React.CSSProperties}>
-        <span className="bl-simge is-buyuk" aria-hidden="true">{b.simge}</span>
+      <header className="bl-bas is-tur" data-kat={b.kat} style={{ '--r': b.renk } as React.CSSProperties}>
+        <span className="bl-simge is-buyuk" aria-hidden="true"><b.Ikon size={32} /></span>
         <div><h1>{b.ad}</h1><p>{b.kisa}</p><p className="bl-soluk"><Star size={14} /> {toplamYildiz(l)} / {toplam * 3}</p></div>
       </header>
       <NasilPanel id={id} renk={b.renk} acik={!Object.keys(l).length} />
@@ -186,50 +186,110 @@ function Oyun({ id, seviye, ek = '', baslik, geri, bitince, sonraki }: { id: str
   const { m, hata } = useModul(id);
   const b = kartBul(id)!;
   if (hata) return <p className="bl-bos">Bulmaca yüklenemedi. Bağlantını denetleyip sayfayı yenile.</p>;
-  if (!m) return <div className="bl-yukleniyor" aria-busy="true"><span className="bl-simge is-buyuk">{b.simge}</span><p>Bulmaca hazırlanıyor…</p></div>;
+  if (!m) return <div className="bl-yukleniyor" aria-busy="true"><span className="bl-simge is-buyuk" aria-hidden="true"><b.Ikon size={32} /></span><p>Bulmaca hazırlanıyor…</p></div>;
   return <OyunIc m={m} id={id} seviye={seviye} ek={ek} baslik={baslik} geri={geri} bitince={bitince} sonraki={sonraki} />;
 }
+
+/** Yarım kalan seviye: geçmiş, ipucu sayısı ve geçen süre her hamlede saklanır; kazanınca silinir */
+interface Kayitli { gecmis: unknown[]; ipucuSay: number; sure: number }
+const oyunAnahtar = (id: string, seviye: number, ek: string) => `bulmaca.oyun.${id}.${seviye}${ek}`;
+function oyunOku(anahtar: string, ilkJson: string): Kayitli | null {
+  try {
+    const k = JSON.parse(localStorage.getItem(anahtar) || 'null') as Kayitli | null;
+    if (!k || !Array.isArray(k.gecmis) || !k.gecmis.length || JSON.stringify(k.gecmis[0]) !== ilkJson) return null;
+    return { gecmis: k.gecmis, ipucuSay: Number(k.ipucuSay) || 0, sure: Number(k.sure) || 0 };
+  } catch { return null; }
+}
+const oyunYaz = (anahtar: string, k: Kayitli) => { try { localStorage.setItem(anahtar, JSON.stringify(k)); } catch { /* dolu */ } };
+const oyunSil = (anahtar: string) => { try { localStorage.removeItem(anahtar); } catch { /* yok */ } };
 
 function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: BulmacaModul; id: string; seviye: number; ek: string; baslik?: string; geri: string; bitince: (y: number) => void; sonraki?: string }) {
   const b = kartBul(id)!;
   const { motor, Tahta } = m;
   const ilk = useMemo(() => motor.uret(baglam(id, seviye, ek)), [motor, id, seviye, ek]);
-  const [gecmis, setGecmis] = useState<unknown[]>([ilk]);
-  const [ipucuSay, setIpucuSay] = useState(0);
+  const ilkJson = useMemo(() => JSON.stringify(ilk), [ilk]);
+  const anahtar = oyunAnahtar(id, seviye, ek);
+  const [kayitli] = useState(() => { const k = oyunOku(anahtar, ilkJson); return k && !motor.bitti(k.gecmis[k.gecmis.length - 1]) ? k : null; });
+  const [gecmis, setGecmis] = useState<unknown[]>(() => kayitli?.gecmis ?? [ilk]);
+  const [ipucuSay, setIpucuSay] = useState(kayitli?.ipucuSay ?? 0);
   const [ipucuH, setIpucuH] = useState<unknown>(null);
-  const [bas] = useState(() => Date.now());
-  const [simdi, setSimdi] = useState(() => Date.now());
+  const [ipucuSira, setIpucuSira] = useState(0);
+  const [sure, setSure] = useState(kayitli?.sure ?? 0);
   const [sonuc, setSonuc] = useState<{ y: number; sure: number } | null>(null);
   const d = gecmis[gecmis.length - 1];
-  const hamle = gecmis.length - 1;
+  // Sıfırla başlangıç durumunu geçmişe ekler; hamle sayısı son başlangıç durumundan sonrası
+  const hamle = useMemo(() => {
+    for (let i = gecmis.length - 1; i >= 0; i--) if (gecmis[i] === ilk || JSON.stringify(gecmis[i]) === ilkJson) return gecmis.length - 1 - i;
+    return gecmis.length - 1;
+  }, [gecmis, ilk, ilkJson]);
+  const basta = hamle === 0;
   const hedef = motor.hedefHamle?.(ilk);
   const bitti = motor.bitti(d);
+  const geriAlVar = !motor.geriAlYok;
 
-  useEffect(() => { if (bitti) return; const t = setInterval(() => setSimdi(Date.now()), 1000); return () => clearInterval(t); }, [bitti]);
+  // Süre: sekme gizliyken durur
+  const son = useRef(Date.now());
+  const sureRef = useRef(sure); sureRef.current = sure;
+  useEffect(() => {
+    if (bitti) return;
+    son.current = Date.now();
+    const tik = () => { const n = Date.now(); if (!document.hidden) setSure((s) => s + (n - son.current)); son.current = n; };
+    const gorunum = () => {
+      const n = Date.now();
+      if (document.hidden) { const s = sureRef.current + (n - son.current); setSure(s); sureRef.current = s; kaydet(); }
+      son.current = n;
+    };
+    const t = setInterval(tik, 1000);
+    document.addEventListener('visibilitychange', gorunum);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', gorunum); };
+  }, [bitti]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Kayıt: her hamlede ve sekme gizlenince
+  const durum = useRef({ gecmis, ipucuSay }); durum.current = { gecmis, ipucuSay };
+  const kaydet = () => {
+    const g = durum.current;
+    if (g.gecmis.length < 2 && !g.ipucuSay) { oyunSil(anahtar); return; }
+    oyunYaz(anahtar, { gecmis: g.gecmis, ipucuSay: g.ipucuSay, sure: sureRef.current });
+  };
+  useEffect(() => { if (!bitti) kaydet(); }, [gecmis, ipucuSay]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!bitti || sonuc) return;
+    oyunSil(anahtar);
     const y = yildizHesap(hamle, ipucuSay, hedef);
     bitince(y);
-    const t = setTimeout(() => setSonuc({ y, sure: Date.now() - bas }), 450); // tahtadaki son animasyon görünsün
+    const s = sureRef.current;
+    const t = setTimeout(() => setSonuc({ y, sure: s }), 450); // tahtadaki son animasyon görünsün
     return () => clearTimeout(t);
   }, [bitti]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const oyna = useCallback((h: unknown) => {
     setGecmis((g) => { const yeni = motor.hamle(g[g.length - 1], h); return yeni === null ? g : [...g, yeni]; });
-    setIpucuH(null);
+    setIpucuH(null); setIpucuSira(0);
   }, [motor]);
-  const geriAl = () => { if (gecmis.length > 1 && !bitti) { setGecmis((g) => g.slice(0, -1)); setIpucuH(null); } };
-  const sifirla = () => { setGecmis([ilk]); setIpucuH(null); };
-  const ipucu = () => { const h = motor.ipucu?.(d) ?? null; if (h !== null) { setIpucuH(h); setIpucuSay((n) => n + 1); } };
+  const geriAl = () => { if (geriAlVar && gecmis.length > 1 && !bitti) { setGecmis((g) => g.slice(0, -1)); setIpucuH(null); setIpucuSira(0); } };
+  const sifirla = () => { if (!basta) setGecmis((g) => [...g, ilk]); setIpucuH(null); setIpucuSira(0); };
+  const ipucu = () => {
+    const h = motor.ipucu?.(d) ?? null;
+    if (h === null) return;
+    const ayni = ipucuH !== null && JSON.stringify(h) === JSON.stringify(ipucuH);
+    if (!ayni) { setIpucuH(h); setIpucuSira(0); setIpucuSay((n) => n + 1); return; }
+    // Aynı ipucu: yalnız daha fazlasını açıyorsa sayılır
+    if (ipucuSira + 1 < (motor.ipucuDerin ?? 1)) { setIpucuSira((n) => n + 1); setIpucuSay((n) => n + 1); }
+  };
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); geriAl(); } };
+    const k = (e: KeyboardEvent) => {
+      if (sonuc && e.key === 'Escape') { e.preventDefault(); setSonuc(null); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); geriAl(); }
+    };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   });
 
+  const yeniden = () => { setSonuc(null); setGecmis([ilk]); setIpucuH(null); setIpucuSira(0); setIpucuSay(0); setSure(0); sureRef.current = 0; oyunSil(anahtar); };
   const ozetYazi = motor.ozet?.(ilk);
   return (
-    <div className="bl-oyun" style={{ '--r': b.renk } as React.CSSProperties}>
+    <div className="bl-oyun" data-kat={b.kat} style={{ '--r': b.renk } as React.CSSProperties}>
       <header className="bl-oyun-ust">
         <Bag to={geri} className="bl-ikon-dugme" label="Geri"><ChevronLeft size={22} /></Bag>
         <div className="bl-oyun-baslik">
@@ -238,17 +298,17 @@ function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: Bulm
         </div>
         <span className="bl-sayaclar">
           <span title="Hamle"><b key={hamle} className={hamle ? 'is-zipla' : ''}>{hamle}</b>{hedef !== undefined && <small>/{hedef}</small>} hamle</span>
-          <span title="Süre"><Timer size={14} /> {sureYazi((sonuc ? bas + sonuc.sure : simdi) - bas)}</span>
+          <span title="Süre"><Timer size={14} /> {sureYazi(sonuc ? sonuc.sure : sure)}</span>
         </span>
       </header>
 
       <div className={`bl-tahta-alan${bitti ? ' is-bitti' : ''}`}>
-        <Tahta d={d} oyna={oyna} bitti={bitti} ipucu={ipucuH} />
+        <Tahta d={d} oyna={oyna} bitti={bitti} ipucu={ipucuH} ipucuSira={ipucuSira} />
       </div>
 
       <nav className="bl-arac" aria-label="Bulmaca araçları">
-        <button type="button" onClick={geriAl} disabled={gecmis.length < 2 || bitti}><Undo2 size={18} /> Geri al</button>
-        <button type="button" onClick={sifirla} disabled={gecmis.length < 2 || bitti}><RotateCcw size={18} /> Sıfırla</button>
+        {geriAlVar && <button type="button" onClick={geriAl} disabled={gecmis.length < 2 || bitti}><Undo2 size={18} /> Geri al</button>}
+        <button type="button" onClick={sifirla} disabled={basta || bitti}><RotateCcw size={18} /> Sıfırla</button>
         {motor.ipucu && <button type="button" className="is-ipucu" onClick={ipucu} disabled={bitti}><Lightbulb size={18} /> İpucu{ipucuSay ? ` (${ipucuSay})` : ''}</button>}
       </nav>
 
@@ -257,7 +317,7 @@ function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: Bulm
       <AnimatePresence>
         {sonuc && <Konfeti key="k" adet={sonuc.y * 22} />}
         {sonuc && (
-          <motion.div className="bl-sonuc-perde" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="bl-sonuc-perde" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(e) => { if (e.target === e.currentTarget) setSonuc(null); }}>
             <motion.div className="bl-sonuc" role="dialog" aria-modal="true" aria-labelledby="bl-sonuc-b" initial={{ scale: 0.85, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
               <h2 id="bl-sonuc-b">Çözdün!</h2>
               <div className="bl-sonuc-yildiz" aria-label={`${sonuc.y} yıldız`}>
@@ -266,8 +326,8 @@ function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: Bulm
               <p>{hamle} hamle · {sureYazi(sonuc.sure)}{ipucuSay ? ` · ${ipucuSay} ipucu` : ''}</p>
               {sonuc.y < 3 && <p className="bl-soluk">{ipucuSay ? 'İpucusuz çöz, üç yıldızı al.' : hedef !== undefined ? `${hedef} hamlede çöz, üç yıldızı al.` : ''}</p>}
               <div className="bl-sonuc-dugmeler">
-                {sonraki && <Bag to={sonraki} className="bl-dugme">Sonraki seviye <ChevronRight size={18} /></Bag>}
-                <button type="button" className="bl-dugme is-ince" onClick={() => { setSonuc(null); sifirla(); setIpucuSay(0); }}>Yeniden oyna</button>
+                {sonraki && <Bag to={sonraki} className="bl-dugme" autoFocus>Sonraki seviye <ChevronRight size={18} /></Bag>}
+                <button type="button" className="bl-dugme is-ince" onClick={yeniden} autoFocus={!sonraki}>Yeniden oyna</button>
                 <Bag to={geri} className="bl-dugme is-ince">{sonraki ? 'Seviyeler' : 'Takvim'}</Bag>
               </div>
             </motion.div>
@@ -278,7 +338,7 @@ function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: Bulm
   );
 }
 
-const KONFETI_RENK = ['#ffc531', '#4f7cff', '#22a06b', '#e0567a', '#7a5cf0', '#2bb3c0', '#f0803c'];
+const KONFETI_RENK = ['var(--a-isik)', 'var(--a-vurgu)', 'var(--a-ok)', 'var(--a-hata)', 'var(--a-mor)', 'var(--a-camgobegi)', 'var(--a-uyari)'];
 /** Yıldız sayısıyla artan konfeti yağmuru (salt CSS; hareket azaltma tercihinde gizli) */
 function Konfeti({ adet }: { adet: number }) {
   const l = useMemo(() => Array.from({ length: adet }, (_, i) => ({
@@ -322,7 +382,7 @@ function Takvim() {
             return (
               <span key={g} className={`bl-takvim-gun${y ? ' is-cozuldu' : ''}${g === gun ? ' is-bugun' : ''}${gelecek ? ' is-gelecek' : ''}`} title={`${kart.ad}${sec_.zor ? ' · zor gün' : ''}`}>
                 <b>{i + 1}</b>
-                {y ? <small aria-label={`${y} yıldız`}>{'★'.repeat(y)}</small> : <small aria-hidden="true">{gelecek ? '' : kart.simge}</small>}
+                {y ? <small aria-label={`${y} yıldız`}>{'★'.repeat(y)}</small> : <small aria-hidden="true">{gelecek ? '' : <kart.Ikon size={14} />}</small>}
                 {sec_.zor && <i className="bl-takvim-zor" aria-label="zor gün" />}
               </span>
             );

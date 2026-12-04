@@ -115,8 +115,6 @@ export const kelimeaviMotor: BulmacaMotor<KelimeAviD, KelimeAviH> = {
   id: 'kelimeavi',
   ad: 'Kelime Avı',
   kisa: 'Harf ızgarasında temadaki kelimeleri bul.',
-  simge: '🔍',
-  renk: '#22a06b',
   beceri: 'Kelime',
   kural: [
     'Listedeki kelimeler ızgarada düz bir çizgi üzerinde gizli.',
@@ -127,5 +125,7 @@ export const kelimeaviMotor: BulmacaMotor<KelimeAviD, KelimeAviH> = {
   hamle,
   bitti: (d) => d.kelimeler.every((w) => w.bulundu),
   ipucu: (d) => { const w = d.kelimeler.find((x) => !x.bulundu); return w ? { t: 'sec', bas: w.bas, son: w.son } : null; },
+  /** 1. basış ilk harfi, 2. basış son harfi (yönü) de gösterir */
+  ipucuDerin: 2,
   ozet: (d) => `${d.tema} · ${d.n}×${d.n} · ${d.kelimeler.length} kelime`,
 };

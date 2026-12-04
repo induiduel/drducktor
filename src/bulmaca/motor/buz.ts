@@ -167,8 +167,6 @@ export const buzMotor: BulmacaMotor<BuzD, BuzH> = {
   id: 'buz',
   ad: 'Buz Kaydırma',
   kisa: 'Blokları buzda kaydır, her birini kendi rengindeki hedefe oturt.',
-  simge: '🧊',
-  renk: '#0ea5e9',
   beceri: 'Uzamsal',
   kural: [
     'Bir bloğa dokunup kaydır ya da ok düğmelerine bas.',

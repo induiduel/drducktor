@@ -67,6 +67,9 @@ function bitir(d: YabanciDurum, kazanan: 'halk' | 'yabanci' | 'kimse'): Olay[] {
   return [{ t: 'elBitti', kazanan }];
 }
 
+/** Bot ipuçları: kelimeyi ele vermeyen kalıp cümleler */
+const BOT_IPUCLARI = ['Herkes bilir', 'Günlük hayatta var', 'Bence tanıdık', 'Sık rastlanır', 'Akla hemen gelir', 'Çoğu yerde görülür'];
+
 function oylariSay(d: YabanciDurum, simdi: number): Olay[] {
   const sayi: Record<string, number> = {};
   // Küçük masada yalnız halkın oyu sayılır
@@ -121,6 +124,7 @@ export const yabanciMotor: Motor = {
       }
       case 'ipucu': {
         if (d.asama !== 'ipucu' || sirada(d) !== oyuncu) return { hata: 'Sıra sende değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         const metin = String(h.metin || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 60);
         if (!metin) return { hata: 'İpucu boş olamaz.' };
         if (oyuncu !== d.yabanci && normal(metin).replace(/\s/g, '').includes(normal(d.kelime).replace(/\s/g, ''))) return { hata: 'Kelimenin kendisini yazamazsın.' };
@@ -129,6 +133,7 @@ export const yabanciMotor: Motor = {
       }
       case 'oy': {
         if (d.asama !== 'oy') return { hata: 'Oylama zamanı değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler oy veremez.' };
         const yok = h.hedef === 'yok' && d.kucuk;
         if (!yok && (!d.oyuncular.includes(String(h.hedef)) || h.hedef === oyuncu)) return { hata: 'Kendine oy veremezsin; başka bir oyuncu seç.' };
@@ -139,12 +144,14 @@ export const yabanciMotor: Motor = {
       }
       case 'erken': {
         if ((d.asama !== 'ipucu' && d.asama !== 'oy') || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Erken tahmini yalnız casus, oylama bitmeden yapabilir.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!d.adaylar.includes(String(h.kelime))) return { hata: 'Listeden bir kelime seç.' };
         d.tahmin = String(h.kelime); d.erken = true;
         return { durum: d, olaylar: [{ t: 'tahminEtti', o: oyuncu, kelime: d.tahmin, erken: true }, ...bitir(d, d.tahmin === d.kelime ? 'yabanci' : 'halk')] };
       }
       case 'tahmin': {
         if (d.asama !== 'tahmin' || !d.yabanci || oyuncu !== d.yabanci) return { hata: 'Tahmini yalnız yakalanan casus yapar.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!d.adaylar.includes(String(h.kelime))) return { hata: 'Listeden bir kelime seç.' };
         d.tahmin = String(h.kelime);
         return { durum: d, olaylar: [{ t: 'tahminEtti', o: oyuncu, kelime: d.tahmin }, ...bitir(d, d.tahmin === d.kelime ? 'yabanci' : 'halk')] };
@@ -172,7 +179,17 @@ export const yabanciMotor: Motor = {
       yabanci: bitti || d.asama === 'tahmin' ? d.yabanci : null, tahmin: d.tahmin, kazanan: d.kazanan, erken: !!d.erken,
     };
   },
-  botHamle() { return null; },
+  botHamle(durum, bot, rng) {
+    // Bot kelimeyi anlatamaz: kalıp bir ipucu verir, rastgele oy kullanır; casussa adaylardan rastgele tahmin eder
+    const d = durum as YabanciDurum;
+    if (d.asama === 'ipucu' && sirada(d) === bot) return { t: 'ipucu', metin: BOT_IPUCLARI[Math.floor(rng() * BOT_IPUCLARI.length)] };
+    if (d.asama === 'oy' && d.oyuncular.includes(bot) && !d.oylar[bot]) {
+      const secenek = [...d.oyuncular.filter((o) => o !== bot), ...(d.kucuk ? ['yok'] : [])];
+      return secenek.length ? { t: 'oy', hedef: secenek[Math.floor(rng() * secenek.length)] } : null;
+    }
+    if (d.asama === 'tahmin' && d.yabanci === bot && d.adaylar.length) return { t: 'tahmin', kelime: d.adaylar[Math.floor(rng() * d.adaylar.length)] };
+    return null;
+  },
   sonuc(durum) { return (durum as YabanciDurum).sonuc; },
   sureSonu(durum) { const d = durum as YabanciDurum; return d.asama === 'bitti' ? null : d.bitis; },
   saatKaydir(durum, ms) { const d = kopya(durum as YabanciDurum); d.bitis += ms; return d; },

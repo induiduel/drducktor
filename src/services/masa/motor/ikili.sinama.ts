@@ -154,6 +154,7 @@ const syHazir = (a = '1234', b = '5678') => {
   return d;
 };
 const tah = (d: SayiDurum, o: string, s: string) => ok(sayiMotor.uygula(d, o, { t: 'tahmin', sayi: s }, tohumlu(0))) as SayiDurum;
+const DOLGU = Array.from({ length: 9000 }, (_, k) => String(9876 - k)).filter((s) => new Set(s).size === 4 && s[0] !== '0'); // b'nin tahminleri: hep farklı (aynı sayı yinelenemez)
 
 dene('sayı: geçerli sayı ve ipucu', () => {
   assert.ok(gecerliSayi('1023'));
@@ -210,7 +211,7 @@ dene('sayı: zor bot ortalama 8 tahminden az bulur', () => {
   for (let t = 0; t < 8; t++) {
     const rng = tohumlu(t + 50);
     let d = syHazir(['1234', '5678', '9012', '3456', '7890', '2468', '1357', '9753'][t], '1023');
-    for (let n = 0; n < 20; n++) { const s = sayiBotTahmin({ ...d, zorluk: 'zor' }, 'a', rng); d = tah(d, 'a', s); if (s === '1023') { top += n + 1; break; } d = tah(d, 'b', '9876'); }
+    for (let n = 0; n < 20; n++) { const s = sayiBotTahmin({ ...d, zorluk: 'zor' }, 'a', rng); d = tah(d, 'a', s); if (s === '1023') { top += n + 1; break; } d = tah(d, 'b', DOLGU[n]); }
   }
   assert.ok(top / 8 < 8, `ortalama ${top / 8}`);
 });

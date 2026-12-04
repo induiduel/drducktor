@@ -70,4 +70,9 @@ t('bot: örnek kelimeyi tanır, bilinmeyende ortaya yakın; düşünme süresind
   const h = frekansMotor.botHamle(d, veren, rng) as { t: string; metin: string };
   assert.equal(h.t, 'ipucu'); assert.equal(h.metin, botIpucu(d.cift, d.hedef));
 });
+t('süre geçince (500 ms payından sonra) ipucu reddedilir', () => {
+  const d = yeni();
+  const v = gor(d, null).sira!;
+  assert.throws(() => uy(d, v, { t: 'ipucu', metin: 'deneme' }, d.bitis + 1000), /Süre doldu/);
+});
 console.log(`${n} sınama geçti.`);

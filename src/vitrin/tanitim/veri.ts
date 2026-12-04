@@ -490,6 +490,22 @@ export const TANITIM: Record<OyunTur, Tanitim> = {
     kazan: ['Ağaç dolunca en çok puanı olan kazanır.'],
     ipucu: ['Rakibe tek renkli sırayı bitirme fırsatı bırakma.', 'Son dallara doğru yıldızı hesapla.'],
   },
+  atessu: {
+    amac: 'Kor ile Damla’yı birlikte kendi kapılarına ulaştırmak.',
+    ag: { t: 'puan', p: [['Kor', 5], ['Damla', 5]], alt: '8 bölüm, birlikte kazanılır' },
+    kurulum: ['2 kişi: masa koduyla iki cihazda gerçek zamanlı, ya da bot koltuğuyla aynı cihazda.', 'Kor ateş, Damla su karakteri; telefonda dokunmatik tuşlar, bilgisayarda oklar ve WASD.'],
+    adim: [
+      ['Sıvılar', 'Kor lavdan geçer ama suda söner; Damla sudan geçer ama lavda buharlaşır. Yeşil zehir ikinizi de bitirir.'],
+      ['Elmas', 'Kendi rengindeki elmasları topla: kırmızılar Kor’un, maviler Damla’nın.'],
+      ['Düğme ve kol', 'Düğmede durdukça geçit açılır ya da asansör kalkar; kol itildiği yönde kalır.'],
+      ['Kutu ve taş', 'Kutuyu it: basamak olur ya da düğmeyi basılı tutar. Taş ağırdır, yavaş itilir.'],
+      ['Tahterevalli, makara, anahtar', 'Ağır gelen kefe iner, öbürü kalkar. Anahtarı alan kilitli geçidi açar.'],
+      ['Tuzaklar', 'Asılı tahtalar üstünde durunca düşer; dikenli ezici inip kalkar.'],
+      ['Kapı', 'İkiniz de kendi kapınızda durunca bölüm biter.'],
+    ],
+    kazan: ['Sekiz bölümü bitirince birlikte kazanırsınız; biri düşerse bölüm baştan başlar.'],
+    ipucu: ['Önce konuşun: kim düğmede bekleyecek?', 'Zıplarken tavana dikkat: alçak yerde zıplama kısalır.'],
+  },
   hediye: {
     amac: 'Karlı bahçede rakiplerinden çok hediye toplamak.',
     ag: { t: 'puan', p: [['Leblebi', 9], ['Fındık', 7]], alt: 'Hediyeler 1–3 puan' },

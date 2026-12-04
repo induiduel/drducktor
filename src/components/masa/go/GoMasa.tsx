@@ -10,6 +10,7 @@ import { masa } from '../../../services/masa/istemci';
 import { azHareket, sesCal, titret } from '../ortak';
 import { Onay } from '../kabukOrtak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
+import { useIzgaraKlavye } from '../tahtaHucre';
 import '../../../styles/masa/tahta.css';
 
 const HARF = 'ABCDEFGHJKLMNOPQRST';
@@ -35,6 +36,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
   const alanS = useMemo(() => new Set(g.alan?.S || []), [g.alan]);
   const alanB = useMemo(() => new Set(g.alan?.B || []), [g.alan]);
   const az = azHareket();
+  const klavye = useIzgaraKlavye({ sutun: n, satir: n, baslangic: Math.floor((n * n) / 2) });
 
   // Sıra değişince seçim düşer; taş sesi
   useEffect(() => { setSecim(null); }, [g.hamleSayisi, g.asama]);
@@ -89,18 +91,18 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
       <div className="tm-go-sahne">
         <svg className="tm-go-tahta" viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${n}×${n} Go tahtası`}>
           <defs>
-            <radialGradient id="tm-go-s" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#6b6b6b" /><stop offset=".35" stopColor="#262626" /><stop offset="1" stopColor="#050505" /></radialGradient>
-            <radialGradient id="tm-go-b" cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#ece9e1" /><stop offset="1" stopColor="#c9c3b6" /></radialGradient>
-            <linearGradient id="tm-go-zemin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e9c27a" /><stop offset=".5" stopColor="#ddb065" /><stop offset="1" stopColor="#cf9f55" /></linearGradient>
+            <radialGradient id="tm-go-s" cx="35%" cy="30%" r="75%"><stop offset="0" className="tm-go-s1" /><stop offset=".35" className="tm-go-s2" /><stop offset="1" className="tm-go-s3" /></radialGradient>
+            <radialGradient id="tm-go-b" cx="35%" cy="30%" r="80%"><stop offset="0" className="tm-go-b1" /><stop offset=".6" className="tm-go-b2" /><stop offset="1" className="tm-go-b3" /></radialGradient>
+            <linearGradient id="tm-go-zemin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="tm-go-z1" /><stop offset=".5" className="tm-go-z2" /><stop offset="1" className="tm-go-z3" /></linearGradient>
             <filter id="tm-go-golge" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".05" dy=".08" stdDeviation=".05" floodOpacity=".45" /></filter>
           </defs>
           <rect x="0" y="0" width={W} height={W} rx=".25" fill="url(#tm-go-zemin)" />
           {/* ağaç damarı */}
           {Array.from({ length: 9 }, (_, k) => (
-            <path key={k} d={`M0 ${(k + 0.5) * W / 9} C ${W * 0.3} ${(k + 0.2) * W / 9}, ${W * 0.6} ${(k + 0.9) * W / 9}, ${W} ${(k + 0.4) * W / 9}`} stroke="#b5823f" strokeOpacity=".18" strokeWidth=".06" fill="none" />
+            <path key={k} d={`M0 ${(k + 0.5) * W / 9} C ${W * 0.3} ${(k + 0.2) * W / 9}, ${W * 0.6} ${(k + 0.9) * W / 9}, ${W} ${(k + 0.4) * W / 9}`} className="tm-go-damar" strokeWidth=".06" fill="none" />
           ))}
           {Array.from({ length: n }, (_, k) => (
-            <g key={k} stroke="#2a1c0c" strokeWidth={k === 0 || k === n - 1 ? 0.045 : 0.028}>
+            <g key={k} className="tm-go-cizgi" strokeWidth={k === 0 || k === n - 1 ? 0.045 : 0.028}>
               <line x1={P} y1={P + k} x2={P + n - 1} y2={P + k} />
               <line x1={P + k} y1={P} x2={P + k} y2={P + n - 1} />
             </g>
@@ -111,7 +113,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
               <text x={P * 0.42} y={P + k} textAnchor="middle" dominantBaseline="middle">{n - k}</text>
             </g>
           ))}
-          {g.yildiz.map((i) => { const p = xy(i); return <circle key={`y${i}`} cx={p.x} cy={p.y} r=".09" fill="#2a1c0c" />; })}
+          {g.yildiz.map((i) => { const p = xy(i); return <circle key={`y${i}`} cx={p.x} cy={p.y} r=".09" className="tm-go-yildiz" />; })}
 
           {/* sayım: alan noktaları */}
           {sayim && g.tahta.map((_, i) => {
@@ -128,7 +130,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
             return (
               <motion.g key={`t${i}-${t}`} initial={az ? false : { scale: 1.25, opacity: 0.4 }} animate={{ scale: 1, opacity: o ? 0.42 : 1 }} transition={{ type: 'spring', stiffness: 520, damping: 22 }} style={{ transformOrigin: `${p.x}px ${p.y}px`, transformBox: 'view-box' }}>
                 <circle cx={p.x} cy={p.y} r={r} fill={`url(#tm-go-${t === 'S' ? 's' : 'b'})`} filter="url(#tm-go-golge)" />
-                {o && <path d={`M${p.x - 0.2} ${p.y - 0.2}L${p.x + 0.2} ${p.y + 0.2}M${p.x + 0.2} ${p.y - 0.2}L${p.x - 0.2} ${p.y + 0.2}`} stroke="#c0392b" strokeWidth=".08" strokeLinecap="round" />}
+                {o && <path d={`M${p.x - 0.2} ${p.y - 0.2}L${p.x + 0.2} ${p.y + 0.2}M${p.x + 0.2} ${p.y - 0.2}L${p.x - 0.2} ${p.y + 0.2}`} className="tm-go-olu" strokeWidth=".08" strokeLinecap="round" />}
               </motion.g>
             );
           })}
@@ -142,8 +144,8 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
             })}
           </AnimatePresence>
 
-          {g.son && g.son.i >= 0 && g.tahta[g.son.i] && (() => { const p = xy(g.son.i); return <circle cx={p.x} cy={p.y} r=".2" fill="none" stroke={g.tahta[g.son.i] === 'S' ? '#fff' : '#111'} strokeWidth=".06" />; })()}
-          {g.ko != null && !sayim && (() => { const p = xy(g.ko); return <rect x={p.x - 0.14} y={p.y - 0.14} width=".28" height=".28" fill="none" stroke="#7a1f12" strokeWidth=".06" />; })()}
+          {g.son && g.son.i >= 0 && g.tahta[g.son.i] && (() => { const p = xy(g.son.i); return <circle cx={p.x} cy={p.y} r=".2" fill="none" className={`tm-go-son is-${g.tahta[g.son.i]}`} strokeWidth=".06" />; })()}
+          {g.ko != null && !sayim && (() => { const p = xy(g.ko); return <rect x={p.x - 0.14} y={p.y - 0.14} width=".28" height=".28" fill="none" className="tm-go-ko" strokeWidth=".06" />; })()}
 
           {/* koy → onayla: yarı saydam taş + kesişim vurgu çizgileri */}
           {secim != null && (() => {
@@ -160,13 +162,13 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
           {/* dokunma alanları (asistan açıkken yasal noktalarda gölge) */}
           {g.tahta.map((t, i) => {
             const p = xy(i);
-            const gol = asistan && siraBende && !t && yasal.has(i) && secim == null && n <= 9;
+            const gol = asistan && siraBende && !t && yasal.has(i) && secim == null;
             return (
               <g key={`d${i}`}>
-                {gol && <circle cx={p.x} cy={p.y} r=".09" className="tm-go-golge-nokta" />}
-                <rect x={p.x - 0.5} y={p.y - 0.5} width="1" height="1" fill="transparent" role="gridcell"
-                  aria-label={`${HARF[i % n]}${n - Math.floor(i / n)}${t ? (t === 'S' ? ' siyah taş' : ' beyaz taş') : ''}`}
-                  onClick={() => dokun(i)} style={{ cursor: etkin && (sayim ? !!t : siraBende && !t) ? 'pointer' : 'default' }} />
+                {gol && <circle cx={p.x} cy={p.y} r={n <= 9 ? '.09' : '.07'} className={`tm-go-golge-nokta${n <= 9 ? '' : ' is-hafif'}`} />}
+                <rect x={p.x - 0.5} y={p.y - 0.5} width="1" height="1" fill="transparent" role="gridcell" className="tm-hucre"
+                  aria-label={`${HARF[i % n]}${n - Math.floor(i / n)}${t ? (t === 'S' ? ' siyah taş' : ' beyaz taş') : siraBende && !sayim ? (yasal.has(i) ? ' boş' : ' boş, yasak') : ' boş'}${secim === i ? ', seçili: onaylamak için yine bas' : ''}`}
+                  {...klavye.hucre(i, () => dokun(i))} style={{ cursor: etkin && (sayim ? !!t : siraBende && !t) ? 'pointer' : 'default' }} />
               </g>
             );
           })}
@@ -184,6 +186,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
       <OyuncuSerit oda={oda} id={ben} alt isaret={<><i className={`tm-go-ikon is-${benRenk}`} />{renkAd(benRenk)}{benRenk === 'B' && <small> · komi {String(g.komi).replace('.', ',')}</small>}{g.handikap > 1 && <small> · handikap {g.handikap}</small>}</>}
         sag={<><Saat g={g} renk={benRenk} aktif={!sayim && siraBende} /><Kase renk={benRenk === 'S' ? 'B' : 'S'} sayi={benRenk === 'S' ? esirS : esirB} /></>} />
 
+      {!sayim && g.son?.i === -1 && !g.bitti && <p className="tm-not" role="status">{g.son.renk === benRenk ? 'Pas dedin.' : 'Rakip pas dedi. Sen de pas dersen sayıma geçilir.'}</p>}
       {oyuncu && (
         <div className="tm-eylem">
           <button type="button" className="mk-dugme is-soluk" onClick={() => setTeslim(true)} disabled={!etkin} aria-label="Teslim ol"><Flag size={18} /></button>
@@ -202,7 +205,6 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: GoGorunum }) {
           )}
         </div>
       )}
-      {!sayim && g.son?.i === -1 && !g.bitti && <p className="tm-not" role="status">{g.son.renk === benRenk ? 'Pas dedin.' : 'Rakip pas dedi. Sen de pas dersen sayıma geçilir.'}</p>}
       <Onay ac={teslim} kapat={() => setTeslim(false)} baslik="Teslim ol" onayAd="Teslim ol" tehlike onay={() => masa.hamle({ t: 'teslim' })} metin="Bu eli rakibe bırakırsın." />
     </div>
   );

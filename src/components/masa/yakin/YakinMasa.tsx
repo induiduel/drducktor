@@ -14,6 +14,15 @@ import { PuanSirasi, SureCubuk, useAd, useKalanMs } from '../yeniOrtak';
 const RENK = ['#06d6a0', '#118ab2', '#ef476f', '#ffd166', '#8338ec', '#fb8500', '#3a86ff', '#ff006e', '#8ac926', '#adb5bd'];
 const sayiYaz = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
 
+/** Kullanıcı sayısı: virgül ondalıktır; nokta yalnız ardından tam 3 rakamlı öbekler geliyorsa binlik ayırıcıdır ("1.500" → 1500, "1.5" → 1,5) */
+function sayiOku(ham: string): number {
+  const s = ham.replace(/\s/g, '');
+  if (!s) return NaN;
+  if (s.includes(',')) return Number(s.replace(/\./g, '').replace(',', '.'));
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, ''));
+  return Number(s);
+}
+
 export default function YakinMasa({ oda }: { oda: OdaGorunum }) {
   const g = (oda.oyun as unknown as YakinGorunum | undefined)?.tur === 'yakin' ? (oda.oyun as unknown as YakinGorunum) : null;
   if (!g) return null;
@@ -38,7 +47,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YakinGorunum }) {
 
   const gonder = (e: React.FormEvent) => {
     e.preventDefault();
-    const n = Number(sayi.replace(/\./g, '').replace(',', '.'));
+    const n = sayiOku(sayi);
     if (!sayi.trim() || !Number.isFinite(n) || kilit) return;
     masa.hamle({ t: 'tahmin', n });
   };
@@ -88,7 +97,7 @@ function Dogru({ g, renk, ad, oy }: { g: YakinGorunum; renk: (o: string) => stri
       <div className="yk-dogru-yazi">Doğru cevap: <b>{sayiYaz(dogru)}</b> {g.birim}</div>
       <div className="yk-cizgi" role="img" aria-label={`Sayı doğrusu: doğru ${sayiYaz(dogru)}; ${l.map((s) => `${ad(s.o)} ${sayiYaz(s.n)}`).join(', ')}`}>
         <i className="yk-eksen" />
-        <span className="yk-igne" style={{ left: `${x(dogru)}%` }} />
+        <span className="yk-igne" style={{ left: `${x(dogru)}%` }}><i className="yk-igne-ok"><Check size={12} strokeWidth={3} aria-label="Doğru cevap" /></i></span>
         {[...l].reverse().map((s, i) => (
           <span key={s.o} className="yk-nokta" style={{ left: `${x(s.n)}%`, background: renk(s.o), animationDelay: `${(l.length - 1 - i) * 0.25 + 0.3}s`, top: `${8 + ((l.length - 1 - i) % 3) * 16}px` }} title={`${ad(s.o)}: ${sayiYaz(s.n)}`}>
             {(oy[s.o]?.ad || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}

@@ -45,6 +45,7 @@ export const OYUN_AYAR: Record<string, OyunAyarTanim> = {
   satranc: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü ve süre kurulumda ve lobide seçilir.' },
   dortbagla: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
   agac: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Ağaç boyu ve bot gücü kurulumda ve lobide seçilir.' },
+  atessu: { cihaz: ['ses', 'titresim'], ozel: [], kurallar: 'Aynı cihazda iki kişi için masaya bot ekle: bot koltuğundaki karakteri yanındaki kişi yönetir.' },
   hediye: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
   mangala: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },
   sayi: { cihaz: ['ses', 'anlatici', 'titresim'], ozel: [], kurallar: 'Bot gücü kurulumda ve lobide seçilir.' },

@@ -6,7 +6,7 @@
 import crypto from 'crypto';
 import type express from 'express';
 import { bildirimYaz, db, gorundu, hesapAl, istekUid, uidBul } from './hesap';
-import { DENEME_GENEL, DENEME_KISI, DENEME_PENCERE_MS, KOD_UZUNLUK, kodTemiz, kodUret } from '../src/services/hesap/ebeveynKod';
+import { YENI_HESAP_MS, DENEME_GENEL, DENEME_KISI, DENEME_PENCERE_MS, KOD_UZUNLUK, kodTemiz, kodUret } from '../src/services/hesap/ebeveynKod';
 
 db.exec(`
   create table if not exists ebeveyn_bag (
@@ -110,15 +110,19 @@ export function ebeveynYollari(app: express.Express) {
     if ((db.prepare('select count(*) n from ebeveyn_deneme where uid = ? and zaman >= ?').get(uid, pencere) as { n: number }).n > DENEME_KISI)
       return res.status(429).json({ error: 'Çok fazla deneme; 10 dakika sonra yeniden dene.' });
     const genel = (db.prepare('select count(*) n from ebeveyn_deneme where zaman >= ?').get(pencere) as { n: number }).n;
-    if (genel === DENEME_GENEL) console.warn(`[ebeveyn] son 10 dakikada ${genel} bağlama denemesi: olası kod tahmini.`);
+    if (genel >= DENEME_GENEL) {
+      // site geneli yoğun tahmin: yeni (24 saatten genç) hesaplar durur, eski hesaplar etkilenmez
+      if (genel === DENEME_GENEL) console.warn(`[ebeveyn] son 10 dakikada ${genel} bağlama denemesi: olası kod tahmini.`);
+      if (z - (hesapAl(uid)?.olusturma ?? 0) < YENI_HESAP_MS) return res.status(429).json({ error: 'Şu an çok fazla deneme var; biraz sonra yeniden dene.' });
+    }
     const s = db.prepare('select cocuk from ebeveyn_kod where kod = ? and bitis > ?').get(kod, z) as { cocuk: string } | undefined;
     if (!s) return res.status(404).json({ error: 'Kod geçersiz ya da süresi dolmuş.' });
-    db.prepare('delete from ebeveyn_deneme where rowid = ?').run(d.lastInsertRowid);
     if (s.cocuk === uid) return res.status(400).json({ error: 'Kendine ebeveyn olamazsın.' });
     if (bagliMi(uid, s.cocuk)) return res.status(409).json({ error: 'Bu hesap zaten bağlı.' });
     if ((db.prepare('select count(*) n from ebeveyn_bag where cocuk = ?').get(s.cocuk) as { n: number }).n >= EBEVEYN_MAKS) return res.status(409).json({ error: 'Bu hesaba en çok 2 ebeveyn bağlanabilir.' });
     if ((db.prepare('select count(*) n from ebeveyn_bag where ebeveyn = ?').get(uid) as { n: number }).n >= COCUK_MAKS) return res.status(409).json({ error: 'En çok 10 çocuk hesabı bağlayabilirsin.' });
     db.prepare('insert into ebeveyn_bag (ebeveyn, cocuk, zaman) values (?, ?, ?)').run(uid, s.cocuk, Date.now());
+    db.prepare('delete from ebeveyn_deneme where rowid = ?').run(d.lastInsertRowid); // bağ kuruldu: deneme sayılmaz
     db.prepare('delete from ebeveyn_kod where cocuk = ?').run(s.cocuk);
     const ben = hesapAl(uid)!, c = hesapAl(s.cocuk)!;
     bildirimYaz(s.cocuk, { type: 'ebeveyn', title: 'Ebeveyn bağlandı', message: `${ben.ad} artık hesabının ebeveyni.`, deepLinkUrl: '/ayarlar', dedupeKey: `ebeveyn:${ben.kimlik}` });

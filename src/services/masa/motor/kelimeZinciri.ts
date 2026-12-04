@@ -64,6 +64,9 @@ export interface KelimeDurum {
   konu?: string | null;
 }
 
+/** Baştaki ı/i harfi aynı sayılır (klavyede İ/I karışıklığı) */
+export const ilkKatla = (h: string) => (h === 'ı' ? 'i' : h);
+
 /** Konu modunda bu harfle başlayan, kullanılmamış konu kelimesi bundan azsa harf serbest bırakılır (zincir tıkanmasın) */
 const KONU_HARF_ESIK = 3;
 function harfAyarla(d: KelimeDurum, harf: string) {
@@ -202,10 +205,11 @@ function uygula(durum: unknown, oyuncu: string, hamle: unknown): { durum: unknow
   if (h.t !== 'kelime') return { hata: 'Bilinmeyen hamle.' };
   if (d.asama !== 'yaz') return { hata: 'Oylama sürüyor.' };
   if (siradaki(d) !== oyuncu) return { hata: 'Sıra sende değil.' };
+  if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
   const kelime = kelimeNormal(String(h.kelime ?? '')).slice(0, 30);
   if (!/^[a-zçğıöşüâîû]+$/.test(kelime)) return { hata: 'Yalnız harflerden oluşan tek bir kelime yaz.' };
   if (kelime.length < 3) return { hata: 'Kelime en az 3 harf olmalı.' };
-  if (d.harf && kelime[0] !== d.harf) return { hata: `Kelime “${d.harf.toLocaleUpperCase('tr-TR')}” ile başlamalı.` };
+  if (d.harf && ilkKatla(kelime[0]) !== ilkKatla(d.harf)) return { hata: `Kelime “${d.harf.toLocaleUpperCase('tr-TR')}” ile başlamalı.` };
   if (d.kullanilan.includes(kelime)) return { hata: `“${kelime}” bu oyunda söylendi; başka kelime bul.` };
   // Konu modunda kelime konu listesinde olmalı (yoksa oylanır: "bu kelime konuya uyuyor mu?")
   if (d.konu ? konuda(d.konu, kelime) : sozluktedir(kelime)) { kabulEt(d, oyuncu, kelime, true, simdi, olaylar); return { durum: d, olaylar }; }

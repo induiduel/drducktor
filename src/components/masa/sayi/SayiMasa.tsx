@@ -3,11 +3,12 @@
  * Rakamlara dokunarak not alabilirsin (eledim / var): yalnız senin ekranında. Kurallar motor/sayi.ts.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Delete, Flag, Lock, Send } from 'lucide-react';
+import { Delete, Flag, Lock, Pencil, RotateCcw, Send } from 'lucide-react';
 import type { OdaGorunum, SayiGorunum, SayiTahmin } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { sesCal, titret } from '../ortak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
+import { Onay } from '../kabukOrtak';
 import '../../../styles/masa/tahta.css';
 import '../../../styles/masa/ikili.css';
 
@@ -55,6 +56,8 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: SayiGorunum }) {
   // Not: rakam → 0 yok, 1 eledim, 2 var
   const [notlar, setNotlar] = useState<Record<string, 1 | 2>>({});
   const [notKip, setNotKip] = useState(false);
+  const [teslim, setTeslim] = useState(false);
+  const [uyari, setUyari] = useState('');
 
   const benim = g.tahminler.filter((t) => t.o === ben), onun = g.tahminler.filter((t) => t.o !== ben);
   const sayi = g.tahminler.length;
@@ -69,10 +72,13 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: SayiGorunum }) {
   const bas = (r: string) => {
     if (notKip) { setNotlar((n) => { const v = n[r]; const y = { ...n }; if (!v) y[r] = 1; else if (v === 1) y[r] = 2; else delete y[r]; return y; }); return; }
     if (!yazabilir || giris.length >= 4 || giris.includes(r) || (r === '0' && !giris)) { sesCal('hata'); return; }
-    setGiris(giris + r); titret(6);
+    setGiris(giris + r); setUyari(''); titret(6);
   };
+  const yineleme = siraBende && giris.length === 4 && benim.some((t) => t.sayi === giris);
   const gonder = () => {
     if (!gecerli(giris)) { sesCal('hata'); return; }
+    if (yineleme) { sesCal('hata'); setUyari(`${giris} sayısını zaten denedin. Başka bir sayı yaz.`); return; }
+    setUyari('');
     masa.hamle(secimde ? { t: 'sec', sayi: giris } : { t: 'tahmin', sayi: giris });
     setGiris('');
   };
@@ -103,7 +109,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: SayiGorunum }) {
       <OyuncuSerit oda={oda} id={ben} alt sag={g.acik?.[ben] ? <b className="ik-sy-acik">{g.acik[ben]}</b> : <small>{benim.length}/{g.sinir}</small>} />
       {oyuncu && (
         <div className="ik-sy-alt">
-          <p className="tm-not" aria-live="polite">{durum}</p>
+          <p className={`tm-not${uyari || yineleme ? ' is-uyari' : ''}`} aria-live="polite">{uyari || (yineleme ? `${giris} sayısını zaten denedin.` : durum)}</p>
           {!g.bitti && <>
             <div className="ik-sy-giris" aria-label="Yazdığın sayı">
               {[0, 1, 2, 3].map((i) => <span key={i} className={giris[i] ? 'is-dolu' : ''}>{giris[i] || ''}</span>)}
@@ -111,20 +117,23 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: SayiGorunum }) {
             <div className="ik-sy-tus" role="group" aria-label="Rakamlar">
               {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((r) => (
                 <button key={r} type="button" className={`${notlar[r] === 1 ? 'is-elendi' : notlar[r] === 2 ? 'is-var' : ''}${giris.includes(r) ? ' is-kullan' : ''}`}
-                  disabled={!notKip && (!yazabilir || giris.includes(r) || (r === '0' && !giris))} onClick={() => bas(r)}>{r}</button>
+                  disabled={!notKip && (!yazabilir || giris.includes(r) || (r === '0' && !giris))} onClick={() => bas(r)}
+                  aria-label={`${r}${notlar[r] === 1 ? ', elendi' : notlar[r] === 2 ? ', var' : ''}${notKip ? ' (not kipi)' : ''}`}>{r}</button>
               ))}
               <button type="button" className="is-sil" disabled={notKip || !giris} onClick={() => setGiris(giris.slice(0, -1))} aria-label="Sil"><Delete size={18} /></button>
             </div>
             <div className="tm-eylem">
-              <button type="button" className={`mk-dugme is-soluk${notKip ? ' is-on' : ''}`} aria-pressed={notKip} onClick={() => setNotKip(!notKip)} title="Rakamlara not al: bir dokunuş eledim, iki dokunuş var">Not</button>
-              <button type="button" className="mk-dugme is-ana" disabled={!yazabilir || !gecerli(giris)} onClick={gonder}>
+              <button type="button" className={`mk-dugme is-soluk${notKip ? ' is-on' : ''}`} aria-pressed={notKip} onClick={() => setNotKip(!notKip)} title="Rakamlara not al: bir dokunuş eledim, iki dokunuş var"><Pencil size={16} aria-hidden="true" /> Not</button>
+              <button type="button" className="mk-dugme is-ana" disabled={!yazabilir || !gecerli(giris) || yineleme} onClick={gonder}>
                 {secimde ? <><Lock size={16} /> Sayımı kilitle</> : <><Send size={16} /> Tahmin et</>}
               </button>
-              <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => masa.hamle({ t: 'teslim' })} aria-label="Teslim ol"><Flag size={18} /></button>
+              {(oda.geriAl ?? 0) > 0 && <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => masa.geriAl()} aria-label="Son tahminini geri al" title="Son tahminini (ve botun yanıtını) geri al"><RotateCcw size={18} /></button>}
+              <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => setTeslim(true)} aria-label="Teslim ol"><Flag size={18} /></button>
             </div>
           </>}
         </div>
       )}
+      <Onay ac={teslim} kapat={() => setTeslim(false)} baslik="Teslim ol" onayAd="Teslim ol" tehlike onay={() => masa.hamle({ t: 'teslim' })} metin="Bu eli rakibe bırakırsın." />
     </div>
   );
 }

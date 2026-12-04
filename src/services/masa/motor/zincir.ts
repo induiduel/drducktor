@@ -14,6 +14,8 @@ import { CIZ_KOLAY, CIZ_ORTA } from './cizKelime';
 
 const SURE = { ciz: 70_000, yaz: 35_000, sergi: 20_000 };
 const BEGENI = 3;
+/** Botun yazma adımında bıraktığı yer tutucu */
+export const BOT_YER_TUTUCU = '(bot geçti)';
 const PARCA_MAKS = 240, NOKTA_MAKS = 30_000;
 
 export interface ZincirOge { tip: 'kelime' | 'cizim' | 'tahmin'; o: string | null; metin?: string; cizim?: CizCizgi[] }
@@ -134,6 +136,7 @@ export const zincirMotor: Motor = {
       }
       case 'yaz': {
         if (d.asama !== 'adim' || tip(d.adim) !== 'yaz') return { hata: 'Şimdi yazma adımı değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler oynayamaz.' };
         const metin = String(h.metin || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
         if (!metin) return { hata: 'Bir şey yaz.' };
@@ -145,6 +148,7 @@ export const zincirMotor: Motor = {
       }
       case 'tamam': {
         if (d.asama !== 'adim' || tip(d.adim) !== 'ciz') return { hata: 'Şimdi çizim adımı değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler oynayamaz.' };
         if (!d.tamam.includes(oyuncu)) d.tamam.push(oyuncu);
         const olaylar: Olay[] = [{ t: 'tamam', o: oyuncu }];
@@ -208,7 +212,12 @@ export const zincirMotor: Motor = {
       })),
     };
   },
-  botHamle() { return null; },
+  botHamle(durum, bot) {
+    // Bot çizemez ve tahmin edemez: adımını yer tutucuyla geçer (zincir beklemesin)
+    const d = durum as ZincirDurum;
+    if (d.asama !== 'adim' || !d.oyuncular.includes(bot) || d.tamam.includes(bot)) return null;
+    return tip(d.adim) === 'ciz' ? { t: 'tamam' } : { t: 'yaz', metin: BOT_YER_TUTUCU };
+  },
   sonuc(durum) { return (durum as ZincirDurum).sonuc; },
   sureSonu(durum) { const d = durum as ZincirDurum; return d.asama === 'bitti' ? null : d.bitis; },
   saatKaydir(durum, ms) { const d = kopya(durum as ZincirDurum); d.bitis += ms; return d; },

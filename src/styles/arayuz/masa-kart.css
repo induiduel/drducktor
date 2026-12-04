@@ -51,6 +51,7 @@ html:not([data-arayuz="klasik"]) .pm-koltuk.is-ortak .pm-ad { color: var(--a-cam
 html:not([data-arayuz="klasik"]) .pm-sayac { color: var(--a-yazi-3); opacity: 1; }
 html:not([data-arayuz="klasik"]) .pm-yer.is-hazir { box-shadow: 0 0 0 2px var(--a-vurgu); }
 html:not([data-arayuz="klasik"]) .pm-yer.is-hedef { background: var(--a-yuzey); box-shadow: 0 0 0 3px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .pm-ust-kim { background: var(--a-yuzey); color: var(--a-yazi); box-shadow: 0 1px 0 var(--a-cizgi-2); }
 html:not([data-arayuz="klasik"]) .pm-rozet { background: var(--a-koyu); color: var(--a-koyu-yazi); border-color: var(--a-yuzey); }
 html:not([data-arayuz="klasik"]) .pm-ipucu { background: var(--a-alan); color: var(--a-yazi); }
 html:not([data-arayuz="klasik"]) .pm-ipucu:hover { background: var(--a-cizgi); }

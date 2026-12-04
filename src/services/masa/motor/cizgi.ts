@@ -9,6 +9,7 @@
  *     kadar geriler (çizgisi baştan kısalır, kale hücresi kalır). Eşitlikte bir şey olmaz. Mağlubun yalnız kale hücresi
  *     kaldıysa ve yine kaybederse galip kaleyi alır, el biter. Mağlup geri çekilirken çizgisi yan geçiş köşesini geçerse
  *     galibin önü açılır, kapışma kendiliğinden biter.
+ *   - Teslim olan (sırası beklemeden) kaybeder.
  *   - Yüz yüze gelme tam orta çizgide olursa (ikisi de kendi yarısında) kapışma yoktur; önü kapalı olan yana geçmelidir.
  * Eğlenceli mod (`cizgiMod: 'eglence'`, kullanıcı kararı 2026-11-10): pistte iki oyuncuya ayna simetrik özel kareler. Başın
  *   düz ya da yan adımla bastığı kare tüketilir: ileri (+3 adım), yan (+1 yan hakkı), zar (tur bitince yeniden zar),
@@ -159,6 +160,12 @@ export const cizgiMotor: Motor = {
   uygula(durum, oyuncu, hamle, rng) {
     const d0 = durum as CizgiDurum, h = hamle as { t?: string; yon?: string };
     if (d0.sonuc) return { hata: 'El bitti.' };
+    // Teslim: sıra beklemeden; rakip kazanır
+    if (h?.t === 'teslim') {
+      if (!d0.oyuncular.includes(oyuncu)) return { hata: 'Bu masada oyuncu değilsin.' };
+      const kazanan = d0.oyuncular[0] === oyuncu ? d0.oyuncular[1] : d0.oyuncular[0];
+      return { durum: { ...kopya(d0), zar: null, kalan: 0, sonuc: sonuclandir(d0, kazanan, 'Rakip teslim oldu') }, olaylar: [{ t: 'teslim', o: oyuncu }, { t: 'elBitti' }] };
+    }
     if (d0.oyuncular[d0.kim] !== oyuncu) return { hata: 'Sıra sende değil.' };
     const d = kopya(d0), k = d.kim, o = oyuncu, rk = rakipK(k), ro = d.oyuncular[rk];
     const olaylar: Olay[] = [];

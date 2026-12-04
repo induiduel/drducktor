@@ -1,5 +1,5 @@
 /** Kulaktan Kulağa Çiz masası: adım adım çiz / yaz (herkes aynı anda), sonra zincirlerin sergisi. Kurallar motor/zincir.ts. */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Heart, Send } from 'lucide-react';
 import type { CizCizgi, OdaGorunum, ZincirGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
@@ -41,7 +41,7 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: ZincirGorunum }) {
   return (
     <div className="zc">
       <header className="cb-ust">
-        <div className="cb-kelime">
+        <div className="cb-kelime" aria-live="polite">
           {g.asama === 'adim' ? (g.gorev?.tip === 'ciz' ? <><small>Bunu çiz</small><b className="cb-acik">{g.gorev.metin}</b></> : g.gorev?.tip === 'yaz' ? <span className="cb-bilgi">Bu çizim ne? Yaz!</span> : <span className="cb-bilgi">İzliyorsun</span>)
             : <span className="cb-bilgi">{g.asama === 'sergi' ? `Zincir ${g.sergiNo + 1}/${g.oyuncular.length}` : 'Bütün zincirler'}</span>}
           <small>{g.asama === 'adim' ? `Adım ${g.adim}/${g.adimSayisi} · ${g.tamam.length}/${g.oyuncular.length} hazır` : ''}</small>
@@ -63,10 +63,19 @@ function CizAdim({ adim }: { adim: number }) {
   const [ilk, setIlk] = useState<CizCizgi[]>(() => { const s = masa.sonAkisTam as { id?: number; cizimler?: CizCizgi[] } | null; return s?.id === adim && s.cizimler ? s.cizimler : []; });
   useEffect(() => masa.akisDinle((m) => { if (m.t === 'akisTam') { const v = m.v as { id: number; cizimler: CizCizgi[] }; if (v.id === adim) setIlk(v.cizimler); } }), [adim]);
   const gonder = useCallback((p: { n: number; r: number; k: number; p: number[] }) => masa.akis({ id: adim, ...p }), [adim]);
+  // Son çizgi parçası akıştan gitsin diye kısa gecikme; çift basış olmasın, adım değişince zamanlayıcı temizlensin
+  const [gonderildi, setGonderildi] = useState(false);
+  const zaman = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (zaman.current) clearTimeout(zaman.current); }, []);
+  const hazir = () => {
+    if (gonderildi) return;
+    setGonderildi(true);
+    zaman.current = setTimeout(() => masa.hamle({ t: 'tamam' }), 200);
+  };
   return (
     <>
       <CizimTuval cizgiler={ilk} duzen etiket="Çizim tuvalin" gonder={gonder} geri={() => masa.hamle({ t: 'geri' })} temizle={() => masa.hamle({ t: 'temizle' })} />
-      <button type="button" className="mk-dugme is-ana is-buyuk" onClick={() => { setTimeout(() => masa.hamle({ t: 'tamam' }), 200); }}><Check size={18} /> Çizimim hazır</button>
+      <button type="button" className="mk-dugme is-ana is-buyuk" disabled={gonderildi} onClick={hazir}><Check size={18} /> {gonderildi ? 'Gönderiliyor…' : 'Çizimim hazır'}</button>
     </>
   );
 }

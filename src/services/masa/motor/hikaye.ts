@@ -170,12 +170,14 @@ export const hikayeMotor: Motor = {
       }
       case 'yaz': {
         if (d.asama !== 'yaz' || sirada(d) !== oyuncu) return { hata: 'Sıra sende değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         const metin = String(h.metin || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAKS);
         if (normal(metin).split(' ').filter(Boolean).length < 3) return { hata: 'En az üç sözcüklük bir cümle yaz.' };
         return { durum: d, olaylar: cumleEkle(d, oyuncu, metin, simdi) };
       }
       case 'oy': {
         if (d.asama !== 'oy') return { hata: 'Oylama zamanı değil.' };
+        if (simdi > d.bitis + 500) return { hata: 'Süre doldu.' };
         if (!d.oyuncular.includes(oyuncu)) return { hata: 'İzleyiciler oy veremez.' };
         const i = Number(h.cumle);
         if (!Number.isInteger(i) || !oylanir(d, i, oyuncu)) return { hata: 'Kendi cümlen dışında bir cümle seç.' };

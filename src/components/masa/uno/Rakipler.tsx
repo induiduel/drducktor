@@ -22,7 +22,7 @@ interface Props {
 const YELPAZE_EN_COK = 8;
 const IZ_AD: Record<UnoRenk, string> = { k: 'kırmızı', s: 'sarı', y: 'yeşil', m: 'mavi' };
 /** Takım renkleri (takım numarasına göre halka) */
-export const TAKIM_RENK = ['#ffd21f', '#4fc3f7', '#ff8a65', '#b388ff'];
+export const TAKIM_RENK = ['var(--a-isik)', 'color-mix(in srgb, var(--a-sus-m) 55%, var(--a-kar))', 'var(--a-kedi)', 'color-mix(in srgb, var(--a-mor) 45%, var(--a-kar))'];
 
 /** Masanın çevresindeki rakipler: kart yelpazesi (Flip'te öbür yüzleri açık), ad, sıra ışığı, UNO rozeti, mod rozetleri, Yakala düğmesi */
 export default function Rakipler({ oda, oyun, yer, tema, etkin, sarsilan, oneriHedef, onYakala, renkIzi }: Props) {

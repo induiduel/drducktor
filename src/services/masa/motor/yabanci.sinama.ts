@@ -101,4 +101,16 @@ t('erken tahmin: yalnız yabancı; doğruysa +4 ile kazanır, yanlışsa halk ka
   const yanlis = uy(d, d.yabanci!, { t: 'erken', kelime: d.adaylar.find((k) => k !== d.kelime)! });
   assert.equal(yanlis.kazanan, 'halk');
 });
+t('bot: sırası gelince kalıp ipucu, oylamada rastgele oy; süre geçince hamle reddedilir', () => {
+  let d = yeni();
+  const sira = gor(d, null).sira!;
+  const h = yabanciMotor.botHamle(d, sira, rng) as { t: string; metin: string };
+  assert.equal(h.t, 'ipucu'); assert.ok(h.metin);
+  assert.throws(() => uy(d, sira, { t: 'ipucu', metin: 'geç kaldım' }, d.bitis + 1000), /Süre doldu/);
+  d = ipuclariBitir(d);
+  assert.equal(d.asama, 'oy');
+  const oy = yabanciMotor.botHamle(d, 'a', rng) as { t: string; hedef: string };
+  assert.equal(oy.t, 'oy'); assert.notEqual(oy.hedef, 'a');
+  uy(d, 'a', oy);
+});
 console.log(`${n} sınama geçti.`);

@@ -1,0 +1,41 @@
+/**
+ * Ateş ve Su betik oynatıcı (sınama ve bölüm doğrulama için). Betik adımları:
+ *   [kim, 'git', x]           kim, merkezi x olana dek yürür (gerekirse engelde zıplar değil: düz yürür)
+ *   [kim, 'atla', yon, kare]  kim zıplar ve `kare` adım boyunca yon (-1/0/1) tutar, sonra yere inmeyi bekler
+ *   ['bekle', kare]           ikisi de durur
+ * Adımlar sırayla oynar; öbür karakter o sırada durur (ya da `tut` ile bir girdi basılı kalır).
+ */
+import { adim, hazirla, ikisiKapida, KAR_G, SAG, SOL, YUKARI, yeniDunya, type Dunya, type Hazir, type Kim } from './atesSuFizik';
+import type { AtesSuBolum } from './atesSuBolumler';
+
+export type BetikAdim = [Kim, 'git', number] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number];
+
+export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazir; d: Dunya; bitti: boolean } {
+  const h = hazirla(b), d = yeniDunya(h);
+  const yap = (g: Record<Kim, number>) => { adim(h, d, g); };
+  const merkez = (k: Kim) => d[k].x + KAR_G / 2;
+  for (const a of betik) {
+    if (d.olum) break;
+    if (a[0] === 'bekle') { for (let i = 0; i < a[1]; i++) yap({ ates: 0, su: 0 }); continue; }
+    const kim = a[0];
+    const g = (bit: number) => (kim === 'ates' ? { ates: bit, su: 0 } : { ates: 0, su: bit });
+    if (a[1] === 'git') {
+      for (let i = 0; i < 1200 && Math.abs(merkez(kim) - a[2]) > 0.06 && !d.olum; i++) {
+        const fark = a[2] - merkez(kim);
+        if (Math.abs(fark) <= 0.06) break;
+        yap(g(fark > 0 ? SAG : SOL));
+      }
+      for (let i = 0; i < 20; i++) yap(g(0));
+    } else {
+      const yon = a[2], n = a[3];
+      const bit = (yon > 0 ? SAG : yon < 0 ? SOL : 0);
+      yap(g(bit | YUKARI));
+      for (let i = 1; i < n; i++) yap(g(bit));
+      for (let i = 0; i < 120 && !(d[kim].yerde > 0 && d[kim].vy === 0) && !d.olum; i++) yap(g(0));
+      for (let i = 0; i < 6; i++) yap(g(0));
+    }
+    if (iz) console.log(JSON.stringify(a), 't', d.t, 'kutu', d.kutular.map((k) => k.x.toFixed(2) + ',' + k.y.toFixed(2)).join(' '), 'ates', d.ates.x.toFixed(2), d.ates.y.toFixed(2), 'su', d.su.x.toFixed(2), d.su.y.toFixed(2), d.olum ? 'ÖLÜM ' + JSON.stringify(d.olum) : '');
+  }
+  for (let i = 0; i < 5; i++) yap({ ates: 0, su: 0 });
+  return { h, d, bitti: ikisiKapida(d) };
+}

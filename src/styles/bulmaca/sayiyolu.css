@@ -1,5 +1,5 @@
 .bs-yol {
-  --yol-renk: #10b981;
+  --yol-renk: var(--a-ok);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -16,9 +16,9 @@
   aspect-ratio: 1;
   padding: 8px;
   box-sizing: border-box;
-  background: var(--bl-kart);
-  border-radius: var(--bl-yaricap, 18px);
-  box-shadow: var(--bl-golge);
+  background: var(--a-yuzey);
+  border-radius: var(--a-r);
+  box-shadow: inset 0 0 0 1px var(--a-cizgi);
 }
 .bs-yol-cizgi {
   position: absolute;
@@ -41,10 +41,10 @@
   place-items: center;
   min-width: 0;
   padding: 0;
-  border: 2px solid var(--bl-ince);
-  border-radius: calc(var(--bl-yaricap, 18px) * 0.45);
-  background: var(--bl-zemin);
-  color: var(--bl-yazi);
+  border: 2px solid var(--a-cizgi);
+  border-radius: calc(var(--a-r) * 0.45);
+  background: var(--a-alan);
+  color: var(--a-yazi);
   font-weight: 700;
   font-size: clamp(0.8rem, calc(30vw / var(--n)), 1.45rem);
   cursor: pointer;
@@ -53,48 +53,48 @@
   transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 .bs-yol-hucre:active:not(:disabled) { transform: scale(0.93); }
-.bs-yol-hucre:focus-visible { outline: 3px solid var(--bl-ana); outline-offset: 1px; }
+.bs-yol-hucre:focus-visible { outline: 3px solid var(--a-vurgu); outline-offset: 1px; }
 .bs-yol-hucre:disabled { cursor: default; }
 .bs-yol-sayi { position: relative; z-index: 2; animation: bs-yol-belir 0.22s ease-out; }
-.bs-yol-verili { background: var(--bl-ana-acik); border-color: transparent; color: var(--bl-yazi); font-weight: 800; }
+.bs-yol-verili { background: var(--a-vurgu-yumusak); border-color: transparent; color: var(--a-yazi); font-weight: 800; }
 .bs-yol-dolu { border-color: var(--yol-renk); color: var(--yol-renk); }
-.bs-yol-oneri { color: var(--bl-ana); opacity: 0.75; }
-.bs-yol-ipucu { animation: bs-yol-nabiz 1s ease-in-out infinite; border-color: var(--bl-ana); }
-.bs-yol-bitti .bs-yol-hucre { border-color: var(--bl-dogru); }
-.bs-yol-bitti .bs-yol-cizgi line { stroke: var(--bl-dogru); opacity: 0.8; }
+.bs-yol-oneri { color: var(--a-vurgu); opacity: 0.75; }
+.bs-yol-ipucu { animation: bs-yol-nabiz 1s ease-in-out infinite; border-color: var(--a-vurgu); }
+.bs-yol-bitti .bs-yol-hucre { border-color: var(--a-ok); }
+.bs-yol-bitti .bs-yol-cizgi line { stroke: var(--a-ok); opacity: 0.8; }
 
 .bs-yol-secici {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 6px;
-  background: var(--bl-kart);
+  background: var(--a-yuzey);
   border-radius: 999px;
-  box-shadow: var(--bl-golge);
+  box-shadow: inset 0 0 0 1px var(--a-cizgi);
 }
 .bs-yol-ok {
   width: 48px;
   height: 48px;
   border: 0;
   border-radius: 50%;
-  background: var(--bl-zemin);
-  color: var(--bl-yazi);
-  font-size: 1.6rem;
-  line-height: 1;
+  background: var(--a-alan);
+  color: var(--a-yazi);
+  display: grid;
+  place-items: center;
   cursor: pointer;
   touch-action: manipulation;
 }
 .bs-yol-ok:disabled { opacity: 0.4; cursor: default; }
 .bs-yol-sira { display: flex; flex-direction: column; align-items: center; min-width: 96px; }
-.bs-yol-sira small { color: var(--bl-yazi-2); font-size: 0.75rem; }
-.bs-yol-sira strong { color: var(--yol-renk); font-size: 1.6rem; line-height: 1.1; }
-.bs-yol-not { margin: 0; color: var(--bl-yazi-2); font-size: 0.8rem; text-align: center; }
+.bs-yol-sira small { color: var(--a-yazi-2); font-size: 0.75rem; }
+.bs-yol-sira strong { display: inline-flex; color: var(--a-yazi); font-size: 1.6rem; line-height: 1.1; }
+.bs-yol-not { margin: 0; color: var(--a-yazi-2); font-size: 0.8rem; text-align: center; }
 
 @keyframes bs-yol-belir { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes bs-yol-ciz { from { opacity: 0; } }
 @keyframes bs-yol-nabiz {
-  0%, 100% { box-shadow: 0 0 0 0 var(--bl-ana); }
-  50% { box-shadow: 0 0 0 4px var(--bl-ana-acik); }
+  0%, 100% { box-shadow: 0 0 0 0 var(--a-vurgu); }
+  50% { box-shadow: 0 0 0 4px var(--a-vurgu-yumusak); }
 }
 @media (prefers-reduced-motion: reduce) {
   .bs-yol-hucre { transition: none; }
@@ -104,12 +104,12 @@
 .bs-yol-tahta { grid-template-rows: repeat(var(--n), 1fr); }
 
 /* ================= Modelleme: harita kâğıdı, yuvarlak durak taşları, kalın yol ================= */
-.bs-yol-tahta { padding: 8px; gap: 4px; border-radius: 20px; background: #efe8d8; box-shadow: inset 0 0 0 1px #ddd2bb, 0 14px 30px -20px rgba(0,0,0,.9); }
-.bs-yol-hucre { border: 0; border-radius: 12px; background: #fbf7ee; box-shadow: inset 0 -2px 0 #e6dcc6; }
-.bs-yol-dolu { background: color-mix(in srgb, var(--bl-ana) 14%, #fbf7ee); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bl-ana) 25%, #e6dcc6); }
-.bs-yol-verili .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #2f3a33; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.bs-yol-tahta { padding: 8px; gap: 4px; border-radius: var(--a-r-kart); background: var(--a-alan); box-shadow: inset 0 0 0 1px var(--a-cizgi), 0 14px 30px -20px color-mix(in srgb, var(--a-yazi) 60%, transparent); }
+.bs-yol-hucre { border: 0; border-radius: var(--a-r-kucuk); background: var(--a-yuzey); box-shadow: inset 0 -2px 0 var(--a-cizgi); }
+.bs-yol-dolu { background: var(--a-ok-yumusak); box-shadow: inset 0 -2px 0 var(--a-cizgi-2); }
+.bs-yol-verili .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: var(--a-koyu); color: var(--a-koyu-yazi); box-shadow: 0 2px 0 color-mix(in srgb, var(--a-koyu) 40%, transparent); }
 .bs-yol-cizgi line { stroke-linecap: round; opacity: .85; }
 /* Oyuncunun yazdığı sayı: yol çizgisinin üstünde, kendi rozetinde (yeşil yazı yeşil çizgide kayboluyordu) */
-.bs-yol-dolu { color: #0b5e44; }
-.bs-yol-dolu .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #fff; color: #0b5e44; font-weight: 800; box-shadow: 0 0 0 3px var(--yol-renk), 0 2px 0 3px rgba(0,0,0,.18); }
-.bs-yol-oneri { position: relative; z-index: 2; display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--bl-ana); opacity: 1; }
+.bs-yol-dolu { color: var(--a-yazi); }
+.bs-yol-dolu .bs-yol-sayi { display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: var(--a-yuzey); color: var(--a-yazi); font-weight: 800; box-shadow: 0 0 0 3px var(--yol-renk), 0 2px 0 3px color-mix(in srgb, var(--a-yazi) 18%, transparent); }
+.bs-yol-oneri { position: relative; z-index: 2; display: inline-grid; place-items: center; min-width: 1.9em; aspect-ratio: 1; border-radius: 50%; background: var(--a-yuzey); box-shadow: 0 0 0 2px var(--a-vurgu); opacity: 1; }

@@ -121,7 +121,8 @@ function pasIsle(d: DominoDurum, koyabilirdi: boolean, olaylar: Olay[]) {
   if (d.deste.length === 0 && d.pasSayisi >= d.oyuncular.length) {
     const en = Math.min(...d.oyuncular.map((o) => elToplam(o.el)));
     d.sonuc = sonuclandir(d, d.oyuncular.filter((o) => elToplam(o.el) === en).map((o) => o.id), 'berabere');
-    olaylar.push({ t: 'kilit' }, { t: 'elBitti' });
+    // kilit olayı herkesin el toplamını taşır (el bitti, gizli bilgi değil)
+    olaylar.push({ t: 'kilit', toplam: Object.fromEntries(d.oyuncular.map((o) => [o.id, elToplam(o.el)])) }, { t: 'elBitti' });
     return;
   }
   siraGec(d, olaylar);

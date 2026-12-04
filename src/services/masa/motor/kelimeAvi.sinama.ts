@@ -88,4 +88,10 @@ t('büyük sözlükle: önek/kök bakışı, ızgara çözümü hızlı, botlar 
     assert.equal(e.bulunan.b.length, d.botPlan.b.length);
   } finally { Date.now = gercek; }
 });
+t('ızgarada ı yoksa yazılan ı, i sayılır (KIM → kim)', () => {
+  let d = yeni();
+  d.izgara = IZGARA; d.kokler = [];
+  d = uy(d, 'a', { t: 'kelime', kelime: 'KIM' }, d.basZ + 1000);
+  assert.deepEqual(gor(d, 'a').benim.map((k) => k.w), ['kim']);
+});
 console.log(`${n} sınama geçti.`);

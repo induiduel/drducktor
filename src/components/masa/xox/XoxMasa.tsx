@@ -2,19 +2,22 @@
  * XOX masası: kâğıt tahta, elle çizilir gibi X/O (çizilme animasyonu), kazanan diziye çekilen çizgi, beraberlikte sarsıntı.
  * Kurallar motor/xox.ts.
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useAnimationControls } from 'motion/react';
 import { Flag, RotateCcw } from 'lucide-react';
 import type { OdaGorunum, XoxGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { azHareket, sesCal, titret } from '../ortak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
+import { Onay } from '../kabukOrtak';
+import { useIzgaraKlavye } from '../tahtaHucre';
 import { useOyunTema } from '../../../temalar/tema';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
 import '../../../styles/masa/tahta.css';
 import '../../../styles/temalar/xox.css';
 
-const RENK = { X: 'var(--xox-x, #c2410c)', O: 'var(--xox-o, #1d4ed8)' };
+/** Renkler tahta.css'teki .tm-xox değişkenlerinden (temalar xox.css'te ezer) */
+const RENK = { X: 'var(--xox-x)', O: 'var(--xox-o)' };
 
 export default function XoxMasa({ oda }: { oda: OdaGorunum }) {
   const x = oda.oyun?.tur === 'xox' ? (oda.oyun as XoxGorunum) : null;
@@ -43,9 +46,13 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
   const S = 100, W = n * S;
   const ayar = useOyunAyar('xox');
   const kont = useAnimationControls();
+  const [teslim, setTeslim] = useState(false);
+  const [uyari, setUyari] = useState('');
+  const klavye = useIzgaraKlavye({ sutun: n, satir: n, baslangic: Math.floor((n * n) / 2) });
   const dolu = x.tahta.filter(Boolean).length;
   const onceki = useRef(dolu);
   useEffect(() => {
+    setUyari('');
     if (dolu > onceki.current) sesCal('tas');
     onceki.current = dolu;
     if (x.bitti && !x.cizgi && !azHareket()) void kont.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.45 } });
@@ -62,7 +69,7 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
         <motion.svg animate={kont} className="tm-xox-tahta" viewBox={`-10 -10 ${W + 20} ${W + 20}`} role="grid" aria-label={`${n}×${n} XOX tahtası`}>
           <rect x="-10" y="-10" width={W + 20} height={W + 20} rx="18" className="tm-xox-kagit" />
           {Array.from({ length: n - 1 }, (_, k) => (
-            <g key={k} stroke="var(--xox-cizgi, #3b3b3b)" strokeOpacity="var(--xox-cizgi-op, .55)" strokeWidth="3.5" strokeLinecap="round">
+            <g key={k} className="tm-xox-cizgi" stroke="var(--xox-cizgi)" strokeOpacity="var(--xox-cizgi-op)" strokeWidth="3.5" strokeLinecap="round">
               <path d={`M${(k + 1) * S + (k % 2 ? 1.5 : -1.5)} 8Q${(k + 1) * S + 2} ${W / 2} ${(k + 1) * S - 1} ${W - 8}`} fill="none" />
               <path d={`M8 ${(k + 1) * S - 1}Q${W / 2} ${(k + 1) * S + 2.5} ${W - 8} ${(k + 1) * S + 1}`} fill="none" />
             </g>
@@ -72,11 +79,19 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
             return (
               <g key={i}>
                 {t && <g className={x.silinecek === i ? 'tm-xox-silinecek' : undefined}><Isaret t={t} cx={m.x} cy={m.y} s={S} cizim={ayar.cizim} /></g>}
-                {ayar.sonHamle && x.son === i && t && <circle cx={m.x + S * 0.36} cy={m.y - S * 0.36} r="5" fill={RENK[t]} />}
-                <rect x={m.x - S / 2} y={m.y - S / 2} width={S} height={S} fill="transparent" role="gridcell"
-                  aria-label={`${Math.floor(i / n) + 1}. satır ${(i % n) + 1}. sütun${t ? ` ${t}` : ' boş'}`}
+                {ayar.sonHamle && x.son === i && t && (
+                  <g pointerEvents="none">
+                    <rect x={m.x - S * 0.44} y={m.y - S * 0.44} width={S * 0.88} height={S * 0.88} rx="12" fill="none" stroke={RENK[t]} strokeWidth="3" strokeDasharray="8 6" strokeOpacity=".7" />
+                    <circle cx={m.x + S * 0.36} cy={m.y - S * 0.36} r="9" fill={RENK[t]} />
+                  </g>
+                )}
+                <rect x={m.x - S / 2} y={m.y - S / 2} width={S} height={S} fill="transparent" role="gridcell" className="tm-hucre"
+                  aria-label={`${Math.floor(i / n) + 1}. satır ${(i % n) + 1}. sütun${t ? ` ${t}` : ' boş'}${x.son === i ? ', son hamle' : ''}`}
                   style={{ cursor: siraBende && !t ? 'pointer' : 'default' }}
-                  onClick={() => { if (siraBende && !t) { masa.hamle({ t: 'koy', i }); titret(10); } else if (siraBende) sesCal('hata'); }} />
+                  {...klavye.hucre(i, () => {
+                    if (siraBende && !t) { masa.hamle({ t: 'koy', i }); titret(10); setUyari(''); }
+                    else if (siraBende) { sesCal('hata'); setUyari(`${Math.floor(i / n) + 1}. satır ${(i % n) + 1}. sütun dolu (${t}). Boş bir kare seç.`); }
+                  })} />
               </g>
             );
           })}
@@ -85,7 +100,7 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
             const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, u = S * 0.32;
             return (
               <motion.line x1={a.x - (dx / l) * u} y1={a.y - (dy / l) * u} x2={b.x + (dx / l) * u} y2={b.y + (dy / l) * u}
-                stroke="var(--xox-kazan, #111)" strokeOpacity=".75" strokeWidth="9" strokeLinecap="round"
+                stroke="var(--xox-kazan)" strokeOpacity=".75" strokeWidth="9" strokeLinecap="round"
                 initial={azHareket() ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.25 }} />
             );
           })()}
@@ -94,11 +109,12 @@ function Tahta({ oda, x }: { oda: OdaGorunum; x: XoxGorunum }) {
       <OyuncuSerit oda={oda} id={ben} alt isaret={ikon(benIs)} sag={<small>{n}×{n}{x.kaybolan ? ' · kaybolan' : ''}</small>} />
       {oyuncu && (
         <div className="tm-eylem">
-          <p className="tm-not">{x.bitti ? (x.cizgi ? 'Dizi tamamlandı.' : x.kaybolan ? 'Hamle sınırı doldu: berabere.' : 'Tahta doldu: berabere.') : siraBende ? (x.kaybolan && x.silinecek != null ? 'Boş bir kareye dokun; soluk işaretin silinecek.' : 'Boş bir kareye dokun.') : 'Rakip düşünüyor…'}</p>
+          <p className="tm-not" aria-live="polite">{uyari && !x.bitti ? uyari : x.bitti ? (x.cizgi ? 'Dizi tamamlandı.' : x.kaybolan ? 'Hamle sınırı doldu: berabere.' : 'Tahta doldu: berabere.') : siraBende ? (x.kaybolan && x.silinecek != null ? 'Boş bir kareye dokun; soluk işaretin silinecek.' : 'Boş bir kareye dokun.') : 'Rakip düşünüyor…'}</p>
           {(oda.geriAl ?? 0) > 0 && <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => masa.geriAl()} aria-label="Son hamleni geri al" title="Son hamleni (ve botun yanıtını) geri al"><RotateCcw size={18} /></button>}
-          <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => masa.hamle({ t: 'teslim' })} aria-label="Teslim ol"><Flag size={18} /></button>
+          <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => setTeslim(true)} aria-label="Teslim ol"><Flag size={18} /></button>
         </div>
       )}
+      <Onay ac={teslim} kapat={() => setTeslim(false)} baslik="Teslim ol" onayAd="Teslim ol" tehlike onay={() => masa.hamle({ t: 'teslim' })} metin="Bu eli rakibe bırakırsın." />
     </div>
   );
 }

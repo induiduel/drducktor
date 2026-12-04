@@ -74,8 +74,6 @@ export const kaydirMotor: BulmacaMotor<KaydirD, KaydirH> = {
   id: 'kaydir',
   ad: 'Kaydırmalı Sayılar',
   kisa: 'Taşları boşluğa kaydırarak sayıları sıraya diz.',
-  simge: '🔢',
-  renk: '#6366f1',
   beceri: 'Uzamsal',
   kural: [
     'Boşluğun yanındaki taşa dokununca taş boşluğa kayar.',
@@ -86,7 +84,7 @@ export const kaydirMotor: BulmacaMotor<KaydirD, KaydirH> = {
     const { kademe, oran, rng } = b;
     const n = kademe === 'ilkokul' ? 3 : kademe === 'ortaokul' ? 4 : 5;
     const m = kademe === 'ilkokul' ? egri(oran, 6, 24) : kademe === 'ortaokul' ? egri(oran, 14, 60) : egri(oran, 24, 110);
-    for (;;) {
+    for (let deneme = 0; deneme < 100; deneme++) {
       const t = [...Array(n * n).keys()].map((i) => (i === n * n - 1 ? 0 : i + 1));
       const geri: number[] = [];
       let e = n * n - 1, onceki = -1;
@@ -100,6 +98,10 @@ export const kaydirMotor: BulmacaMotor<KaydirD, KaydirH> = {
       if (n === 3) { const y = kaydirEnKisa(n, t); if (y) en = y.length; }
       return { n, t, geri, en };
     }
+    // Yedek (deneme sınırı aşılırsa): son taşı boşluğa kaydırmış tek hamlelik tahta
+    const t = [...Array(n * n).keys()].map((i) => (i === n * n - 1 ? 0 : i + 1));
+    t[n * n - 1] = t[n * n - 2]; t[n * n - 2] = 0;
+    return { n, t, geri: [n * n - 1], en: 1 };
   },
   hamle(d, h) {
     if (!h || h.t !== 'tas' || !Number.isInteger(h.i) || h.i < 0 || h.i >= d.n * d.n) return null;

@@ -1,47 +1,46 @@
+/* Lambalar — gece panosu; yalnız --a-* jetonları (açık ve klasik tema) */
+.bs-lamba-sar { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
 .bs-lamba {
-  --lamba-sari: #fbbf24;
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
   gap: clamp(6px, 2vw, 12px);
   width: min(100%, 420px);
   aspect-ratio: 1;
   margin: 0 auto;
-  padding: clamp(10px, 3vw, 18px);
+  padding: 10px;
   box-sizing: border-box;
-  background: var(--bl-kart);
-  border-radius: var(--bl-yaricap, 18px);
-  box-shadow: var(--bl-golge);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--a-koyu-yazi) 8%, var(--a-koyu)), var(--a-koyu) 75%);
+  border-radius: var(--a-r-kart);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-koyu-yazi) 10%, transparent), 0 14px 30px -18px color-mix(in srgb, var(--a-koyu) 80%, transparent);
 }
 .bs-lamba-hucre {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: var(--bl-zemin);
-  border-radius: 50%;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  display: grid; place-items: center; min-width: var(--a-hedef); min-height: var(--a-hedef);
+  padding: 0; border: 0; background: transparent; border-radius: var(--a-r);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease;
 }
+.bs-lamba-hucre:hover:not(:disabled) { background: color-mix(in srgb, var(--a-koyu-yazi) 5%, transparent); }
 .bs-lamba-hucre:active:not(:disabled) { transform: scale(0.92); }
 .bs-lamba-hucre:disabled { cursor: default; }
-.bs-lamba-hucre:focus-visible { outline: 3px solid var(--bl-ana); outline-offset: 2px; }
+.bs-lamba-hucre:focus-visible { outline: 3px solid var(--a-koyu-vurgu); outline-offset: 2px; }
 .bs-lamba-ampul {
-  width: 78%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff55, transparent 55%), var(--bl-ince);
-  box-shadow: inset 0 -3px 6px #0002;
+  position: relative; display: grid; place-items: center;
+  width: 78%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--a-koyu-yazi) 30%, transparent), transparent 38%),
+    color-mix(in srgb, var(--a-koyu-yazi) 16%, var(--a-koyu));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--a-koyu-yazi) 12%, transparent), inset 0 -4px 8px color-mix(in srgb, var(--a-koyu) 60%, transparent);
   transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
+/* Yanık: renk + kalın açık halka + iç ampul simgesi (yalnız renge dayanmaz) */
 .bs-lamba-yanik .bs-lamba-ampul {
-  background: radial-gradient(circle at 35% 30%, #fffbe8, transparent 60%), var(--lamba-sari);
-  box-shadow: 0 0 14px 3px #fbbf2499, 0 0 32px 6px #fbbf2444, inset 0 -3px 6px #d9770644;
+  background: radial-gradient(circle at 35% 28%, var(--a-kar), transparent 40%), var(--a-isik);
+  box-shadow: 0 0 0 3px var(--a-koyu-yazi), 0 0 22px 6px color-mix(in srgb, var(--a-isik) 55%, transparent), 0 0 60px 14px color-mix(in srgb, var(--a-isik) 25%, transparent);
   transform: scale(1.04);
 }
-.bs-lamba-ipucu { animation: bs-lamba-nabiz 1s ease-in-out infinite; box-shadow: 0 0 0 3px var(--bl-ana); }
-.bs-lamba-bitti .bs-lamba-ampul { background-color: var(--bl-dogru); opacity: 0.35; }
+.bs-lamba-simge { width: 46%; height: 46%; color: var(--a-koyu); stroke-width: 2.4; }
+.bs-lamba-ipucu { animation: bs-lamba-nabiz 1s ease-in-out infinite; box-shadow: 0 0 0 3px var(--a-koyu-vurgu); }
+.bs-lamba-bitti .bs-lamba-ampul { background: var(--a-ok-yumusak); opacity: 0.5; }
+.bs-lamba-durum { margin: 0; color: var(--a-yazi-2); font-weight: 700; font-size: .95rem; }
 @keyframes bs-lamba-nabiz {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.09); }
@@ -50,12 +49,3 @@
   .bs-lamba-hucre, .bs-lamba-ampul { transition: none; }
   .bs-lamba-ipucu { animation: none; }
 }
-
-/* ================= Modelleme: gece panosu, cam ampuller ================= */
-.bs-lamba { padding: 10px; border-radius: 22px; background: radial-gradient(120% 90% at 50% 0%, #2a3550, #151b2b 75%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 10px 30px rgba(0,0,0,.4), 0 14px 30px -18px rgba(0,0,0,.9); }
-.bs-lamba-hucre { background: transparent; border: 0; border-radius: 16px; }
-.bs-lamba-hucre:hover:not(:disabled) { background: rgba(255,255,255,.04); }
-.bs-lamba-ampul { position: relative; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.35), transparent 38%), radial-gradient(circle at 50% 60%, #3b4660, #232b3e 70%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.08), inset 0 -4px 8px rgba(0,0,0,.4), 0 3px 6px rgba(0,0,0,.4); }
-.bs-lamba-ampul::after { content: ""; position: absolute; left: 38%; right: 38%; top: 40%; height: 22%; border: 2px solid rgba(255,255,255,.18); border-top: 0; border-radius: 0 0 40% 40%; }
-.bs-lamba-yanik .bs-lamba-ampul { background: radial-gradient(circle at 35% 28%, #fffef4, transparent 40%), radial-gradient(circle at 50% 55%, #ffe27a, #fbbf24 60%, #e89a10); box-shadow: 0 0 0 2px rgba(255,236,160,.6), 0 0 22px 6px rgba(251,191,36,.55), 0 0 60px 14px rgba(251,191,36,.25), inset 0 -4px 8px rgba(217,119,6,.45); }
-.bs-lamba-yanik .bs-lamba-ampul::after { border-color: rgba(160,90,0,.55); }

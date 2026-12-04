@@ -43,9 +43,6 @@ export interface BulmacaMotor<D, H> {
   ad: string;
   /** Kartta görünen tek cümle */
   kisa: string;
-  /** Kart simgesi (emoji) */
-  simge: string;
-  renk: string;
   beceri: Beceri;
   /** "Nasıl oynanır" adımları (kısa) */
   kural: string[];
@@ -53,6 +50,10 @@ export interface BulmacaMotor<D, H> {
   hamle(d: D, h: H): D | null;
   bitti(d: D): boolean;
   ipucu?(d: D): H | null;
+  /** Aynı ipucuna art arda basılınca kaç kademe daha açılır (1 = tekrar sayılmaz; varsayılan 1) */
+  ipucuDerin?: number;
+  /** Bu tür için Geri al kapalı (ör. yanlış denemeler geçmişe girmez) */
+  geriAlYok?: boolean;
   /** Üç yıldız için en çok hamle (varsa) */
   hedefHamle?(d: D): number | undefined;
   /** Seviye başlığının altında görünen kısa bilgi (ör. "9×9 · 3 renk") */
@@ -65,6 +66,8 @@ export interface TahtaOzellik<D, H> {
   bitti: boolean;
   /** İpucu düğmesine basılınca gösterilecek hamle (vurgulanır, uygulanmaz) */
   ipucu: H | null;
+  /** Aynı ipucu kaçıncı kez istendi (0 = ilk); tahta tekrarda daha fazlasını gösterebilir */
+  ipucuSira?: number;
 }
 
 export interface BulmacaModul<D = any, H = any> { // eslint-disable-line @typescript-eslint/no-explicit-any

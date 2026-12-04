@@ -53,7 +53,10 @@ export default function Istaka(p: IstakaProps) {
             {Array.from({ length: p.yuva.sutun }, (_, c) => {
               const i = k * p.yuva.sutun + c, id = p.yuva.d[i], tas = id === null ? undefined : p.taslar.get(id);
               return (
-                <div className="om-yuva" key={c} data-om-hedef="yuva" data-i={i} onClick={() => p.onYuva(i)}>
+                <div className="om-yuva" key={c} data-om-hedef="yuva" data-i={i} onClick={() => p.onYuva(i)}
+                  // Boş yuva klavyeyle de hedef olur (dolu yuvada taşın kendisi düğmedir)
+                  {...(!tas ? { role: 'button', tabIndex: 0, 'aria-label': `Boş yuva, ${k + 1}. sıra ${c + 1}${p.secili.size ? ': seçili taşları buraya taşı' : ''}`,
+                    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.onYuva(i); } } } : null)}>
                   {tas && (
                     <div
                       className={`om-elt${p.secili.has(tas.id) ? ' om-elt--secili' : ''}${p.kaynak.has(tas.id) ? ' om-elt--kaynak' : ''}${p.ipucu.has(tas.id) ? ' om-elt--ipucu' : ''}${p.gizli.has(tas.id) ? ' om-gizli' : ''}${p.yeni.has(tas.id) ? ' om-elt--yeni' : ''}${p.sarsilan.has(`t${tas.id}`) ? ' om-sars' : ''}${p.yandan === tas.id ? ' om-elt--yandan' : ''}`}

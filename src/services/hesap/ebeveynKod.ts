@@ -6,8 +6,10 @@ export const KOD_ABECE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const KOD_UZUNLUK = 8;
 /** 10 dakikada kullanıcı başına en çok yanlış deneme */
 export const DENEME_KISI = 10;
-/** 10 dakikada bütün sitedeki deneme sayısı bunu bulunca uyarı yazılır (kimse kilitlenmez) */
+/** 10 dakikada bütün sitedeki deneme bu sayıya ulaşınca uyarı yazılır ve yeni hesaplar durdurulur (eski hesaplar kilitlenmez) */
 export const DENEME_GENEL = 200;
+/** Site geneli sınırın kapsadığı yeni hesap yaşı */
+export const YENI_HESAP_MS = 24 * 3_600_000;
 export const DENEME_PENCERE_MS = 10 * 60_000;
 
 /** Rastgele kod; `rastgele` kriptografik bayt verir */

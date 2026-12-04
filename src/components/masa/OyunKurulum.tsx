@@ -26,8 +26,8 @@ import { oyunBul } from '../../vitrin/katalog';
 import '../../styles/masa/lobi.css';
 import '../../styles/masa/kurulum-sahne.css';
 
-const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7], dama: [1], satranc: [1], sessizsira: [1, 2, 3, 4, 5, 6, 7], frekans: [1, 2, 3, 4, 5, 6, 7, 8, 9], hikaye: [1, 2, 3, 4, 5, 6, 7], kilitli: [], emoji: [1, 2, 3, 4, 5, 6, 7, 8, 9], yakin: [1, 2, 3, 4, 5, 6, 7, 8, 9], blof: [1, 2, 3, 4, 5, 6, 7], kelimeavi: [1, 2, 3, 4, 5], minik: [0, 1, 2, 3, 4, 5, 6, 7], agac: [1, 2, 3], hediye: [1, 2, 3] };
-const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0, emoji: 3, yakin: 3, blof: 3, kelimeavi: 2, minik: 1, agac: 1, hediye: 1 };
+const BOT_SECENEK: Record<OyunTur, number[]> = { yedili: [1, 2, 3, 4, 5], takim: [1, 3, 5], yuzbir: [1, 2, 3], uno: [1, 2, 3, 4, 5, 6, 7], go: [1], cizgi: [1], xox: [1], remi: [1, 2, 3], kastet: [1, 2, 3], duz: [1, 2, 3], pisti: [1, 3], domino: [1, 2, 3], tabu: [], cizbil: [], bilgi: [1, 2, 3, 4, 5, 6, 7, 8, 9], harita: [1, 2, 3], yabanci: [], isimsehir: [], zincir: [], tavla: [1], batak: [1, 2, 3], kelimezinciri: [1, 2, 3, 4, 5], kurtgecesi: [3, 4, 5, 6, 7], dortbagla: [1], mangala: [1], sayi: [1], king: [3], gozkarari: [1, 2, 3, 4, 5, 6, 7], dama: [1], satranc: [1], sessizsira: [1, 2, 3, 4, 5, 6, 7], frekans: [1, 2, 3, 4, 5, 6, 7, 8, 9], hikaye: [1, 2, 3, 4, 5, 6, 7], kilitli: [], emoji: [1, 2, 3, 4, 5, 6, 7, 8, 9], yakin: [1, 2, 3, 4, 5, 6, 7, 8, 9], blof: [1, 2, 3, 4, 5, 6, 7], kelimeavi: [1, 2, 3, 4, 5], minik: [0, 1, 2, 3, 4, 5, 6, 7], agac: [1, 2, 3], hediye: [1, 2, 3], atessu: [1] };
+const BOT_VARSAYILAN: Record<OyunTur, number> = { yedili: 2, takim: 3, yuzbir: 3, uno: 3, go: 1, cizgi: 1, xox: 1, remi: 1, kastet: 3, duz: 3, pisti: 1, domino: 1, tabu: 0, cizbil: 0, bilgi: 3, harita: 2, yabanci: 0, isimsehir: 0, zincir: 0, tavla: 1, batak: 3, kelimezinciri: 2, kurtgecesi: 5, dortbagla: 1, mangala: 1, sayi: 1, king: 3, gozkarari: 2, dama: 1, satranc: 1, sessizsira: 1, frekans: 2, hikaye: 2, kilitli: 0, emoji: 3, yakin: 3, blof: 3, kelimeavi: 2, minik: 1, agac: 1, hediye: 1, atessu: 1 };
 /** El sayısının anlamlı olduğu (maç birden çok elden oluşan) oyunlar: tek oturumluk oyunlarda gizlenir */
 const ELSIZ: readonly OyunTur[] = ['king'];
 const HEDEFLER: Partial<Record<OyunTur, number[]>> = { pisti: [101, 151], domino: [100, 200], tavla: [3, 5, 7] };
@@ -87,7 +87,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip, onAya
   };
 
   const tek = botN === 1 && botSecenek.length <= 1;
-  const dugme = !bot ? 'Masayı kur ve kodu paylaş' : botN === 0 ? 'Tek başına başla' : tek ? 'Bota karşı başla' : `${botN} botla başla`;
+  const dugme = !bot ? 'Masayı kur ve kodu paylaş' : botN === 0 ? 'Tek başına başla' : tur === 'atessu' ? 'Aynı ekranda başla' : tek ? 'Bota karşı başla' : `${botN} botla başla`;
 
   // Bota karşı: önemli ayarlar üstte, sık değişmeyenler "Diğer ayarlar"da
   const diger = bot ? [
@@ -104,7 +104,7 @@ export default function OyunKurulum({ tur, kur, kurallarAc, bekle, ilkKip, onAya
       {!botYok && (
         <div className="mk-secim" role="radiogroup" aria-label="Oyun biçimi">
           <button type="button" role="radio" aria-checked={kip === 'bot'} className={kip === 'bot' ? 'is-on' : ''} onClick={() => setKip('bot')}>
-            <Bot size={22} aria-hidden="true" /><b>Bota karşı</b><span>Hemen başlar, botlar oturur.</span>
+            <Bot size={22} aria-hidden="true" /><b>{tur === 'atessu' ? 'Aynı ekranda iki kişi' : 'Bota karşı'}</b><span>{tur === 'atessu' ? 'Tablet ya da PC: iki kişi tek cihazda.' : 'Hemen başlar, botlar oturur.'}</span>
           </button>
           <button type="button" role="radio" aria-checked={kip === 'arkadas'} className={kip === 'arkadas' ? 'is-on' : ''} onClick={() => setKip('arkadas')}>
             <Users size={22} aria-hidden="true" /><b>Arkadaşlarla</b><span>Masa kur, kodu paylaş.</span>

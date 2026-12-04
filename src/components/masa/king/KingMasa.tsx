@@ -3,14 +3,27 @@ import { Lightbulb, Table2, X } from 'lucide-react';
 import type { OdaGorunum, Olay } from '../../../services/masa/tipler';
 import { masa, useMasa } from '../../../services/masa/istemci';
 import { KING_CEZALAR, KING_EL, KING_OYUN_AD, KING_OYUN_PUAN, kingOneri, type KingGorunum, type KingOyuncuGorunum, type KingOyun } from '../../../services/masa/motor/king';
-import { PISTI_RENK_AD, PISTI_RENK_SIMGE, PISTI_RENKLER, type PistiRenk } from '../../../services/masa/motor/pisti';
+import { PISTI_RENK_AD, PISTI_RENK_SIMGE, PISTI_RENKLER, kartAd, type PistiRenk } from '../../../services/masa/motor/pisti';
 import { benOnde, oyuncuAdi, sesCal, titret } from '../ortak';
 import { Kart, KartArka } from '../pisti/Kart';
+import { Avatar } from '../kabukOrtak';
 import '../../../styles/masa/pisti.css';
 import '../../../styles/masa/batak.css';
 import '../../../styles/masa/king.css';
 
 const KIRMIZI = new Set<PistiRenk>(['kupa', 'karo']);
+/** Oynanamayan karta dokununca kısa gerekçe (kural motor/king.ts kingYasal) */
+function yasakNeden(k: KingGorunum['elim'][number], g: KingGorunum): string {
+  if (!g.masa.length) {
+    if (g.oyun === 'koz' && k.renk === g.koz) return 'Koz açılmadan kozla başlayamazsın.';
+    if ((g.oyun === 'kupaAlmaz' || g.oyun === 'rifki') && k.renk === 'kupa') return 'Kupa kırılmadan kupayla başlayamazsın.';
+    return 'Bu kart şu an oynanamaz.';
+  }
+  const ilk = g.masa[0].kart.renk;
+  if (g.elim.some((x) => x.renk === ilk)) return 'Elindeki renkten oynamalısın.';
+  if (g.oyun === 'koz' && g.koz && g.elim.some((x) => x.renk === g.koz)) return k.renk === g.koz ? 'Yerdeki kozu geçen bir koz oynamalısın.' : 'Rengin yok: koz atmalısın.';
+  return 'Rengin yok: ceza kartını atmalısın.';
+}
 const oyunYazi = (o: KingOyun | null, koz: PistiRenk | null) => (o === 'koz' && koz ? `Koz ${PISTI_RENK_SIMGE[koz]}` : o ? KING_OYUN_AD[o] : '');
 
 /** King masası: Batak'ın çuha düzeni; üstte elin oyunu, seçimde oyun paneli, çizelgede 20 elin dökümü */
@@ -31,6 +44,8 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: KingGorunum }) {
   const [cizelge, setCizelge] = useState(false);
   const [oneri, setOneri] = useState<{ kart?: number; oyun?: KingOyun; metin: string } | null>(null);
   const [duyuru, setDuyuru] = useState<{ metin: string; n: number } | null>(null);
+  const [uyari, setUyari] = useState<{ metin: string; n: number } | null>(null);
+  const cizelgeDugme = useRef<HTMLButtonElement>(null);
   const no = useRef(1);
 
   const sira = benOnde(oyun.oyuncular, ben);
@@ -55,6 +70,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: KingGorunum }) {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [oda.kod, ben]);
+  useEffect(() => { if (!uyari) return; const t = setTimeout(() => setUyari((u) => (u?.n === uyari.n ? null : u)), 2200); return () => clearTimeout(t); }, [uyari]);
   useEffect(() => { if (!duyuru) return; const t = setTimeout(() => setDuyuru((d) => (d?.n === duyuru.n ? null : d)), 2600); return () => clearTimeout(t); }, [duyuru]);
   const sonHata = useRef(hata?.at ?? 0);
   useEffect(() => { if (hata && hata.at !== sonHata.current) { sonHata.current = hata.at; setBekle(false); titret(30); } }, [hata]);
@@ -81,9 +97,9 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: KingGorunum }) {
           ? <span className={`bt-koz${oyun.koz && KIRMIZI.has(oyun.koz) ? ' is-kirmizi' : ''}`}>{oyun.oyun === 'koz' && oyun.koz ? <>Koz <b>{PISTI_RENK_SIMGE[oyun.koz]}</b>{!oyun.kirik && <small> · açılmadı</small>}</> : <>{KING_OYUN_AD[oyun.oyun]}{(oyun.oyun === 'kupaAlmaz' || oyun.oyun === 'rifki') && !oyun.kirik && <small> · kupa kırılmadı</small>}</>}</span>
           : <span>{ad(oyun.secen)} seçiyor</span>}
       </div>
-      <button type="button" className="kg-cizelge-dugme" onClick={() => setCizelge(true)} aria-label="Puan çizelgesi"><Table2 size={16} aria-hidden="true" /><span>Çizelge</span></button>
+      <button ref={cizelgeDugme} type="button" className="kg-cizelge-dugme" aria-haspopup="dialog" onClick={() => setCizelge(true)} aria-label="Puan çizelgesi"><Table2 size={16} aria-hidden="true" /><span>Çizelge</span></button>
 
-      {rakipler.map((p, i) => <Koltuk key={p.id} p={p} ad={oyuncuAdi(oda, p.id)} yer={yerler[i]} sira={oyun.sira === p.id && !oyun.bitti} secen={oyun.secen === p.id} asama={oyun.asama} />)}
+      {rakipler.map((p, i) => <Koltuk key={p.id} p={p} ad={oyuncuAdi(oda, p.id)} bilgi={oda.oyuncular.find((o) => o.id === p.id)} yer={yerler[i]} sira={oyun.sira === p.id && !oyun.bitti} secen={oyun.secen === p.id} asama={oyun.asama} />)}
 
       <div className="pm-orta">
         <div className={`bt-el-alan${eski ? ' is-eski' : ''}`} aria-label={eski ? `Son eli ${ad(oyun.sonAlan!)} aldı` : 'Yerdeki kartlar'}>
@@ -108,9 +124,11 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: KingGorunum }) {
             <div className="kg-secenek">
               {KING_CEZALAR.map((c) => {
                 const acik = oyun.secenekler.includes(c);
+                const neden = acik ? '' : oyun.cezaSay[c] >= 2 ? `${oyun.cezaSay[c]}/2 kullanıldı` : benim && benim.ceza >= 3 ? 'Ceza hakkın bitti' : 'Seçilemez';
                 return (
                   <button key={c} type="button" className={`bt-dugme kg-oyun${oneri?.oyun === c ? ' is-oneri' : ''}`} disabled={bekle || !acik} onClick={() => gonder({ t: 'sec', oyun: c })}>
                     <b>{KING_OYUN_AD[c]}</b><small>{KING_OYUN_PUAN[c]} · {oyun.cezaSay[c]}/2</small>
+                    {neden && <small className="kg-neden">{neden}</small>}
                   </button>
                 );
               })}
@@ -138,29 +156,52 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: KingGorunum }) {
           const n = oyun.elim.length;
           const aci = (i - (n - 1) / 2) * Math.min(4, 28 / n);
           const oynar = siraBende && oyun.asama === 'oyun' && yasal.has(k.id);
+          const yasak = siraBende && oyun.asama === 'oyun' && !oynar;
+          const dokun = () => { if (oynar) gonder({ t: 'oyna', kart: k.id }); else if (yasak) { setUyari({ metin: yasakNeden(k, oyun), n: Date.now() }); titret(20); } };
           return (
-            <div key={k.id} role="button" tabIndex={oynar ? 0 : -1} aria-disabled={!oynar}
+            <div key={k.id} role="button" tabIndex={siraBende && oyun.asama === 'oyun' ? 0 : -1} aria-disabled={!oynar}
+              aria-label={`${kartAd(k)}${yasak ? ', şu an oynanamaz' : ''}`}
               className={`pm-el-yuva bt-el-yuva${oynar ? ' is-oynar' : siraBende && oyun.asama === 'oyun' ? ' is-kapali' : ''}${oneri?.kart === k.id ? ' is-oneri' : ''}`}
               style={{ transform: `rotate(${aci}deg) translateY(${Math.abs(aci) * 0.6}px)` }}
-              onClick={() => oynar && gonder({ t: 'oyna', kart: k.id })}
-              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && oynar) { e.preventDefault(); gonder({ t: 'oyna', kart: k.id }); } }}>
-              <Kart kart={k} />
+              onClick={dokun}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dokun(); } }}>
+              <Kart kart={k} aria-hidden="true" />
             </div>
           );
         })}
       </div>
 
       {oneri && <div className="pm-balon" role="status">{oneri.metin}</div>}
+      {uyari && <div key={uyari.n} className="pm-balon pm-uyari" role="status">{uyari.metin}</div>}
       {duyuru && <div key={duyuru.n} className="bt-duyuru" role="status">{duyuru.metin}</div>}
-      {cizelge && <Cizelge oyun={oyun} ad={ad} kapat={() => setCizelge(false)} />}
+      {cizelge && <Cizelge oyun={oyun} ad={ad} kapat={() => { setCizelge(false); cizelgeDugme.current?.focus(); }} />}
     </div>
   );
 }
 
 function Cizelge({ oyun, ad, kapat }: { oyun: KingGorunum; ad: (id: string) => string; kapat: () => void }) {
+  const kutu = useRef<HTMLDivElement>(null);
+  const kapatRef = useRef(kapat);
+  useEffect(() => { kapatRef.current = kapat; });
+  useEffect(() => {
+    kutu.current?.querySelector<HTMLButtonElement>('.kg-cizelge-bas button')?.focus();
+    const tus = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); kapatRef.current(); return; }
+      if (e.key !== 'Tab' || !kutu.current) return;
+      // Odak pencerede kalsın
+      const od = kutu.current.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])');
+      if (!od.length) return;
+      const ilk = od[0], son = od[od.length - 1];
+      if (e.shiftKey && document.activeElement === ilk) { e.preventDefault(); son.focus(); }
+      else if (!e.shiftKey && document.activeElement === son) { e.preventDefault(); ilk.focus(); }
+    };
+    document.addEventListener('keydown', tus);
+    return () => document.removeEventListener('keydown', tus);
+  }, []);
   return (
-    <div className="kg-cizelge" role="dialog" aria-label="Puan çizelgesi">
-      <div className="kg-cizelge-bas"><b>Çizelge</b><button type="button" onClick={kapat} aria-label="Kapat"><X size={18} /></button></div>
+    <div className="kg-perde" onClick={kapat}>
+    <div ref={kutu} className="kg-cizelge" role="dialog" aria-modal="true" aria-labelledby="kg-cizelge-baslik" onClick={(e) => e.stopPropagation()}>
+      <div className="kg-cizelge-bas"><b id="kg-cizelge-baslik">Puan çizelgesi</b><button type="button" onClick={kapat} aria-label="Kapat"><X size={18} aria-hidden="true" /></button></div>
       <div className="kg-tablo-kap">
         <table className="kg-tablo">
           <thead><tr><th>El</th>{oyun.oyuncular.map((p) => <th key={p.id}>{ad(p.id)}</th>)}</tr></thead>
@@ -183,17 +224,20 @@ function Cizelge({ oyun, ad, kapat }: { oyun: KingGorunum; ad: (id: string) => s
         {oyun.oyuncular.map((p) => <span key={p.id}>{ad(p.id)}: ceza <b>{p.ceza}/3</b> · koz <b>{p.koz}/2</b></span>)}
       </div>
     </div>
+    </div>
   );
 }
 
-function Koltuk({ p, ad, yer, sira, secen, asama }: { p: KingOyuncuGorunum; ad: string; yer: string; sira: boolean; secen: boolean; asama: string }) {
+function Koltuk({ p, ad, bilgi, yer, sira, secen, asama }: { p: KingOyuncuGorunum; ad: string; bilgi?: { ad: string; foto?: string; bot?: boolean }; yer: string; sira: boolean; secen: boolean; asama: string }) {
+  const bot = bilgi?.bot ?? /\(bot\)$/i.test(ad);
+  const sade = ad.replace(/\s*\(bot\)$/i, '');
   const goster = Math.min(p.kartSayisi, 6);
   return (
     <div className={`pm-koltuk pm-k-${yer}${sira ? ' is-sira' : ''}${secen ? ' bt-ihaleci' : ''}`}>
       <div className="pm-koltuk-el" aria-hidden="true">
         {Array.from({ length: goster }, (_, i) => <KartArka key={i} style={{ transform: `rotate(${(i - (goster - 1) / 2) * 7}deg)` }} />)}
       </div>
-      <span className="pm-ad">{ad.replace(/\s*\(bot\)$/i, '')}{/\(bot\)$/i.test(ad) ? ' · bot' : ''}</span>
+      <span className="pm-ad kg-ad"><Avatar ad={sade} foto={bilgi?.foto} id={p.id} bot={bot} boy={22} /><span>{sade}</span>{bot && <span className="pm-gizli"> (bot)</span>}</span>
       <span className="pm-sayac">{asama === 'secim' && sira ? 'Seçiyor…' : `${p.alinan} el · ${p.elPuan > 0 ? '+' : ''}${p.elPuan}`} · <b>{p.toplam}</b></span>
     </div>
   );

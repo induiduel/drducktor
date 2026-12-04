@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { Lightbulb } from 'lucide-react';
 import type { OdaGorunum, Olay } from '../../../services/masa/tipler';
 import { masa, useMasa } from '../../../services/masa/istemci';
-import { pistiOneri, type PistiGorunum, type PistiKart, type PistiOyuncuGorunum } from '../../../services/masa/motor/pisti';
+import { kartAd, pistiOneri, type PistiGorunum, type PistiKart, type PistiOyuncuGorunum } from '../../../services/masa/motor/pisti';
 import { azHareket, benOnde, oyuncuAdi, sesCal, titret } from '../ortak';
 import { Kart, KartArka } from './Kart';
 import { useOyunAyar } from '../../../oyunlar/ayarlar';
@@ -28,7 +28,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
   const sayacAcik = !!useOyunAyar('pisti').sayac;
 
   const kokRef = useRef<HTMLDivElement>(null);
-  const yerRef = useRef<HTMLDivElement>(null);
+  const yerRef = useRef<HTMLButtonElement>(null);
   const koltuk = useRef(new Map<string, HTMLElement>());
   const [secili, setSecili] = useState<number | null>(null);
   const [bekleyen, setBekleyen] = useState<number | null>(null);
@@ -38,6 +38,8 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
   const [oneriKart, setOneriKart] = useState<number | null>(null);
   const [surukle, setSurukle] = useState<{ id: number; dx: number; dy: number; ustunde: boolean } | null>(null);
   const no = useRef(1);
+  // Üstteki kartı kim attı (görünümde yok; olaydan izlenir)
+  const [ustKim, setUstKim] = useState<{ kart: number; o: string } | null>(null);
 
   // Oturma: ben altta; 2 kişide rakip üstte, 4 kişide sol–üst–sağ (saat yönü)
   const sira = benOnde(oyun.oyuncular, ben);
@@ -58,6 +60,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
       const kim = typeof ol.o === 'string' ? ol.o : '';
       if (ol.t === 'oynadi') {
         sesCal('birak');
+        if (ol.kart && typeof (ol.kart as PistiKart).id === 'number') setUstKim({ kart: (ol.kart as PistiKart).id, o: kim });
         if (kim !== ben && !azHareket()) {
           const a = merkez(koltuk.current.get(kim)), b = merkez(yerRef.current);
           if (a && b) ucur({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, kart: ol.kart as PistiKart });
@@ -141,6 +144,7 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
   };
 
   const n = oyun.elim.length;
+  const ustSahip = oyun.ust && ustKim?.kart === oyun.ust.id ? (ustKim.o === ben ? 'Sen' : oyuncuAdi(oda, ustKim.o).replace(/\s*\(bot\)$/i, '')) : null;
   return (
     <div ref={kokRef} className={`pm-masa pm-n${oyun.oyuncular.length}`}>
       {sayacAcik && <KartSayaci g={oyun} />}
@@ -154,15 +158,17 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
           {oyun.deste > 0 ? <><KartArka className="pm-deste-k2" /><KartArka /></> : <div className="pk-kart pm-bos" />}
           <span className="pm-rozet">{oyun.deste}</span>
         </div>
-        <div ref={yerRef} className={`pm-yer${surukle?.ustunde ? ' is-hedef' : ''}${secili !== null && siraBende ? ' is-hazir' : ''}`}
-          onClick={() => { if (secili !== null) oyna(secili); }} aria-label={`Yerde ${oyun.yerSayisi} kart`}>
+        <button type="button" ref={yerRef} className={`pm-yer${surukle?.ustunde ? ' is-hedef' : ''}${secili !== null && siraBende ? ' is-hazir' : ''}`}
+          onClick={() => { if (secili !== null) oyna(secili); }}
+          aria-label={`Yerde ${oyun.yerSayisi} kart${oyun.ust ? `, üstte ${kartAd(oyun.ust)}${ustSahip ? ` (${ustSahip} attı)` : ''}` : ''}${secili !== null && siraBende ? '. Seçili kartı oynamak için bas' : ''}`}>
           {oyun.yerSayisi === 0 && <div className="pk-kart pm-bos"><span>Yer boş</span></div>}
           {Array.from({ length: Math.min(oyun.yerSayisi - (oyun.ust ? 1 : 0), 4) }, (_, i) => (
             <KartArka key={i} className="pm-yer-alt" style={{ transform: `translate(${(i - 1.5) * 3}px, ${-i * 2}px) rotate(${(i % 2 ? 1 : -1) * (4 + i * 2)}deg)` }} />
           ))}
-          {oyun.ust && <Kart key={oyun.ust.id} kart={oyun.ust} className="pm-ust" />}
-          {oyun.yerSayisi > 0 && <span className="pm-rozet">{oyun.yerSayisi}</span>}
-        </div>
+          {oyun.ust && <Kart key={oyun.ust.id} kart={oyun.ust} className="pm-ust" aria-hidden="true" />}
+          {oyun.yerSayisi > 0 && <span className="pm-rozet" aria-hidden="true">{oyun.yerSayisi}</span>}
+          {oyun.ust && ustSahip && <span className="pm-ust-kim" aria-hidden="true">{ustSahip}</span>}
+        </button>
       </div>
 
       {benim && (
@@ -183,8 +189,14 @@ function Masa({ oda, oyun }: { oda: OdaGorunum; oyun: PistiGorunum }) {
             <div key={k.id} className={`pm-el-yuva${secili === k.id ? ' is-secili' : ''}${oneriKart === k.id ? ' is-oneri' : ''}${s ? ' is-surukle' : ''}${bekleyen === k.id ? ' is-bekle' : ''}`}
               style={s ? { transform: `translate(${surukle!.dx}px, ${surukle!.dy}px) scale(1.06)` } : { transform: `rotate(${aci}deg) translateY(${Math.abs(aci) * 0.8}px)` }}
               onPointerDown={(e) => onDown(e, k.id)} role="button" tabIndex={etkin ? 0 : -1}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oyna(k.id); } }}>
-              <Kart kart={k} />
+              aria-pressed={secili === k.id} aria-label={`${kartAd(k)}${secili === k.id ? ', seçili: oynamak için yeniden bas' : ''}`}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                // dokunmadaki gibi: önce seç, seçiliyi yeniden onayla
+                if (secili === k.id) oyna(k.id); else { setSecili(k.id); sesCal('tas'); }
+              }}>
+              <Kart kart={k} aria-hidden="true" />
             </div>
           );
         })}

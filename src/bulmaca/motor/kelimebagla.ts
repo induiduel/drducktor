@@ -141,8 +141,6 @@ export const kelimebaglaMotor: BulmacaMotor<KelimeBaglaD, KelimeBaglaH> = {
   id: 'kelimebagla',
   ad: 'Kelime Bağla',
   kisa: 'Çarktaki harfleri birleştir, çapraz bulmacayı doldur.',
-  simge: '🔤',
-  renk: '#4f7cff',
   beceri: 'Kelime',
   kural: [
     'Çarktaki harfleri parmağını kaldırmadan sırayla birleştir.',
@@ -153,5 +151,7 @@ export const kelimebaglaMotor: BulmacaMotor<KelimeBaglaD, KelimeBaglaH> = {
   hamle,
   bitti: (d) => d.kelimeler.every((w) => w.acik),
   ipucu: (d) => { const w = d.kelimeler.find((x) => !x.acik); return w ? { t: 'yaz', kelime: w.k } : null; },
+  /** Aynı ipucuna her basış bir harf daha açar */
+  ipucuDerin: 6,
   ozet: (d) => `${d.harfler.length} harf · ${d.kelimeler.length} kelime`,
 };

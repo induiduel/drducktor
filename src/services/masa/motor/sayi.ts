@@ -3,7 +3,7 @@
  *   - Önce herkes gizli bir sayı seçer: 4 basamaklı, rakamları birbirinden farklı, ilk rakamı 0 değil.
  *   - Sonra sırayla rakibin sayısını tahmin edersiniz. Her tahmine ipucu: +n (doğru rakam doğru yerde), −n (doğru rakam yanlış yerde).
  *   - +4 bulan kazanır. İlk tahmin eden bulursa ikinciye son bir hak verilir: o da bulursa berabere.
- *   - Oyuncu başına en çok `SINIR` tahmin; ikisi de dolarsa berabere.
+ *   - Oyuncu başına en çok `SINIR` tahmin; ikisi de dolarsa berabere. Aynı sayı iki kez tahmin edilemez.
  * Gizlilik: gizli sayılar görünümde yalnız sahibine gösterilir; el bitince açılır.
  * Bot: tutarlı aday eleme. kolay: zaman zaman tutarsız tahmin; orta: tutarlı adaylardan rastgele; zor: en kötü durumu en küçük
  *   bırakan tahmin (adaylar azalınca).
@@ -66,8 +66,11 @@ function enIyiTahmin(l: string[]): string {
 export function sayiBotTahmin(d: SayiDurum, bot: string, rng: Rng = Math.random): string {
   const z = d.zorluk ?? 'orta';
   const l = adaylar(d.tahminler, bot);
-  if (!l.length) return rastgeleSayi(rng);
-  if (z === 'kolay' && l.length > 1 && rng() < 0.4) return rastgeleSayi(rng);
+  // Aynı sayı iki kez denenmez (motor reddeder): rastgele seçim denenmemiş bir sayıya düşene dek yinelenir
+  const denenen = new Set(d.tahminler.filter((t) => t.o === bot).map((t) => t.sayi));
+  const rastgele = () => { for (let i = 0; i < 200; i++) { const s = rastgeleSayi(rng); if (!denenen.has(s)) return s; } return l.find((x) => !denenen.has(x)) ?? rastgeleSayi(rng); };
+  if (!l.length) return rastgele();
+  if (z === 'kolay' && l.length > 1 && rng() < 0.4) return rastgele();
   if (z === 'zor' && l.length > 2 && l.length <= 600) return enIyiTahmin(l);
   return l[Math.floor(rng() * l.length)];
 }
@@ -115,6 +118,7 @@ export const sayiMotor: Motor = {
     if (d.asama !== 'tahmin') return { hata: 'Önce ikiniz de sayı seçmelisiniz.' };
     if (ben !== d.sira) return { hata: 'Sıra sende değil.' };
     if (!gecerliSayi(h.sayi)) return { hata: '4 farklı rakam; ilk rakam 0 olamaz.' };
+    if (d.tahminler.some((t) => t.o === oyuncu && t.sayi === h.sayi)) return { hata: `${h.sayi} sayısını zaten denedin.` };
     const [arti, eksi] = ipucu(d.gizli[rakip]!, h.sayi);
     const tahminler = [...d.tahminler, { o: oyuncu, sayi: h.sayi, arti, eksi }];
     const y: SayiDurum = { ...d, tahminler, sira: (1 - ben) as 0 | 1 };

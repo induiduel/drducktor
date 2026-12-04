@@ -3,8 +3,9 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { ArrowDownToLine, Lightbulb, SkipForward } from 'lucide-react';
 import type { OdaGorunum, Tas } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
-import { uyar, type DominoGorunum, type DominoHamle, type DominoUc } from '../../../services/masa/motor/domino';
+import { elToplam, uyar, type DominoGorunum, type DominoHamle, type DominoUc } from '../../../services/masa/motor/domino';
 import { benOnde, oyuncuAdi, sesCal, titret, useTercih } from '../ortak';
+import { Avatar } from '../kabukOrtak';
 import { TasGorsel, TAS_ORAN } from '../okey/Tas';
 import '../../../styles/masa/okey.css';
 import '../../../styles/masa/domino.css';
@@ -39,6 +40,12 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: DominoGorunum }) {
   const [secili, setSecili] = useState<number | null>(null);
   const [ipucu, setIpucu] = useState<{ tas: number; uc: DominoUc } | null>(null);
   const [sars, setSars] = useState<number | null>(null);
+  // Kilitlenen el: herkesin kalan taş toplamı ('kilit' olayından)
+  const [kilitToplam, setKilitToplam] = useState<{ elNo: number; toplam: Record<string, number> } | null>(null);
+  const elNo = g.elNo;
+  useEffect(() => masa.olayDinle((olaylar) => {
+    for (const o of olaylar) if (o.t === 'kilit') setKilitToplam({ elNo, toplam: (o.toplam as Record<string, number> | undefined) ?? {} });
+  }), [elNo]);
   const alanRef = useRef<HTMLDivElement | null>(null);
   const [alan, setAlan] = useState({ w: 600, h: 300 });
 
@@ -121,14 +128,24 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: DominoGorunum }) {
   };
 
   const rakipler = benOnde(g.oyuncular, ben).filter((o) => o.id !== ben);
-  const durum = g.bitti ? 'El bitti' : !siraBende ? `Sıra: ${oyuncuAdi(oda, g.sira)}` : g.tur_.ek ? 'Ek hamle! Bir taş daha koyabilirsin' : g.tur_.cekti ? 'Çektiğin taş uyuyor: koy ya da pas' : 'Sıra sende';
+  const kilitlendi = g.bitti && (kilitToplam?.elNo === g.elNo || oda.elSonuc?.neden === 'berabere');
+  const adKisa = (id: string) => (id === ben ? 'Sen' : oyuncuAdi(oda, id).replace(/\s*\(bot\)$/i, ''));
+  const kilitYazi = () => {
+    const t = kilitToplam?.elNo === g.elNo ? kilitToplam.toplam : g.elim.length ? { [ben]: elToplam(g.elim) } : {};
+    const parca = g.oyuncular.filter((o) => typeof t[o.id] === 'number').map((o) => `${adKisa(o.id)} ${t[o.id]}`);
+    return `Oyun kilitlendi: kimse koyamıyor${parca.length ? ` · kalan toplam: ${parca.join(', ')}` : ''}. En düşük toplam kazanır.`;
+  };
+  const cekNeden = g.cekOlur ? '' : kilit ? 'Oyun şu an kapalı' : !siraBende ? 'Sıra sende değil' : g.tur_.ek ? 'Ek hamlede çekilmez' : g.tur_.cekti ? 'Bu tur zaten çektin' : g.deste === 0 ? 'Deste bitti' : 'Şu an çekemezsin';
+  const pasNeden = g.pasOlur ? '' : kilit ? 'Oyun şu an kapalı' : !siraBende ? 'Sıra sende değil' : g.deste > 0 ? 'Önce desteden çekmelisin' : g.secenekler.length ? 'Koyabileceğin taş var' : 'Şu an pas diyemezsin';
+  const durum = kilitlendi ? kilitYazi() : g.bitti ? 'El bitti' : !siraBende ? `Sıra: ${oyuncuAdi(oda, g.sira)}` : g.tur_.ek ? 'Ek hamle! Bir taş daha koyabilirsin' : g.tur_.cekti ? 'Çektiğin taş uyuyor: koy ya da pas' : 'Sıra sende';
 
   return (
     <div className={`om-kok om-kok--${tema} dm-kok ${tercih.boyut === '3b' ? 'om-3b' : 'om-2b'}${kilit ? ' dm-kok--kilit' : ''}`}>
       <div className="dm-ust">
         {rakipler.map((o) => (
           <div key={o.id} className={`dm-rakip${g.sira === o.id ? ' is-sira' : ''}`}>
-            <span className="dm-rakip-ad">{oyuncuAdi(oda, o.id)}</span>
+            {(() => { const b = oda.oyuncular.find((x) => x.id === o.id); return <Avatar ad={b?.ad || oyuncuAdi(oda, o.id)} foto={b?.foto} id={o.id} bot={b?.bot} boy={26} />; })()}
+            <span className="dm-rakip-ad">{adKisa(o.id)}{oda.oyuncular.find((x) => x.id === o.id)?.bot && <span className="dm-gizli"> (bot)</span>}{g.sira === o.id && <span className="dm-gizli">, sırası</span>}</span>
             <span className="dm-rakip-say" aria-label={`${o.tasSayisi} taş`}>{o.tasSayisi}</span>
           </div>
         ))}
@@ -152,13 +169,16 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: DominoGorunum }) {
       </div>
 
       <div className="dm-alt">
-        <div className={`dm-durum${siraBende ? ' is-ben' : ''}`} role="status">{durum}</div>
+        <div className={`dm-durum${siraBende ? ' is-ben' : ''}${kilitlendi ? ' is-kilit' : ''}`} role="status">{durum}</div>
         <div className="dm-el" onPointerMove={tasi} onPointerUp={birak} onPointerCancel={iptal}>
           {g.elim.map((t) => {
             const vurgu = asistan && siraBende && uygunTas.has(t.id);
             return (
               <button key={t.id} type="button" className={`dm-tas${secili === t.id ? ' is-secili' : ''}${vurgu ? ' is-uygun' : ''}${ipucu?.tas === t.id ? ' is-ipucu' : ''}${sars === t.id ? ' is-sars' : ''}`}
-                onPointerDown={(e) => basla(e, t.id)} disabled={kilit} aria-pressed={secili === t.id}>
+                onPointerDown={(e) => basla(e, t.id)} disabled={kilit} aria-pressed={secili === t.id}
+                aria-label={`${t.s} taşı, ${t.r + 1}. renk${vurgu ? ', konabilir' : ''}`}
+                // Klavye (Enter/Boşluk) ve yardımcı teknolojiler: detail 0 olan tık seçimi değiştirir; fare/dokunma işaretçi olaylarında işlenir
+                onClick={(e) => { if (e.detail === 0 && !kilit) { setSecili((x) => (x === t.id ? null : t.id)); sesCal('tas'); } }}>
                 <TasGorsel tas={t} renkler={renkler} tema={tema} boy={elB} />
               </button>
             );
@@ -168,15 +188,19 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: DominoGorunum }) {
           {asistan && (
             <button type="button" className="om-dugme" disabled={!siraBende || !g.secenekler.length}
               onClick={() => { const k = g.secenekler[0]; if (k) { setIpucu(k); setSecili(k.tas); } }}>
-              <Lightbulb size={17} /> İpucu
+              <Lightbulb size={17} aria-hidden="true" /> İpucu
             </button>
           )}
-          <button type="button" className="om-dugme om-dugme--birincil" disabled={!g.cekOlur} onClick={() => { sesCal('cek'); gonder({ t: 'cek' }); }}>
-            <ArrowDownToLine size={17} /> Çek
+          <button type="button" className="om-dugme om-dugme--birincil" disabled={!g.cekOlur} onClick={() => { sesCal('cek'); gonder({ t: 'cek' }); }}
+            title={cekNeden || undefined} aria-describedby={cekNeden ? 'dm-cek-neden' : undefined}>
+            <ArrowDownToLine size={17} aria-hidden="true" /> Çek
           </button>
-          <button type="button" className="om-dugme" disabled={!g.pasOlur} onClick={() => gonder({ t: 'pas' })}>
-            <SkipForward size={17} /> Pas
+          <button type="button" className="om-dugme" disabled={!g.pasOlur} onClick={() => gonder({ t: 'pas' })}
+            title={pasNeden || undefined} aria-describedby={pasNeden ? 'dm-pas-neden' : undefined}>
+            <SkipForward size={17} aria-hidden="true" /> Pas
           </button>
+          {cekNeden && <span id="dm-cek-neden" className="dm-gizli">Çek kapalı: {cekNeden}</span>}
+          {pasNeden && <span id="dm-pas-neden" className="dm-gizli">Pas kapalı: {pasNeden}</span>}
         </div>
       </div>
     </div>

@@ -50,6 +50,8 @@ export interface TabuDurum {
   kartNo: number;
   pasKalan: number;
   bitis: number | null;
+  /** 'hazir' aşamasında anlatıcının turu başlatması için son an (geçerse tur atlanır) */
+  hazirBitis?: number | null;
   puan: Record<Takim, number>;
   turPuan: number;
   ipuclari: { metin: string }[];
@@ -124,13 +126,16 @@ function kartBitir(d: TabuDurum, sonuc: 'dogru' | 'pas' | 'tabu', rng: Rng, o?: 
   return [{ t: sonuc, o, kelime: TABU_KARTLAR[kart][0], neden, takim: d.siraTakim, ...(carpan > 1 ? { altin: true } : {}) }];
 }
 
-function turBitir(d: TabuDurum): Olay[] {
+/** Anlatıcı turu başlatmazsa bu süre sonunda tur puansız geçer */
+export const TABU_HAZIR_SURE = 30_000;
+
+function turBitir(d: TabuDurum, simdi: number = Date.now()): Olay[] {
   const olaylar: Olay[] = [{ t: 'turBitti', takim: d.siraTakim, puan: d.turPuan }];
   d.anlaticiSira[d.siraTakim]++;
   d.tamam++;
   const l = aktifler(d);
   d.siraTakim = l[(l.indexOf(d.siraTakim) + 1) % l.length];
-  d.asama = 'hazir'; d.kart = null; d.bitis = null; d.ipuclari = []; d.tahminler = []; d.turPuan = 0; d.pasKalan = d.pasHak;
+  d.asama = 'hazir'; d.hazirBitis = simdi + TABU_HAZIR_SURE; d.kart = null; d.bitis = null; d.ipuclari = []; d.tahminler = []; d.turPuan = 0; d.pasKalan = d.pasHak;
   if (d.tamam >= d.turSayisi * (d.ortak ? d.takimlar.A.length : aktifler(d).length)) {
     d.asama = 'bitti';
     const l = aktifler(d);
@@ -180,7 +185,7 @@ export const tabuMotor: Motor = {
       takimlar: { A, B, C }, aktif, ortak,
       anlaticiSira: { A: ilk % Math.max(1, A.length), B: ilk % Math.max(1, B.length), C: ilk % Math.max(1, C.length) },
       siraTakim: aktif[(elNo - 1) % aktif.length],
-      tamam: 0, asama: 'hazir', havuz, deste: karistir(havuz, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null,
+      tamam: 0, asama: 'hazir', havuz, deste: karistir(havuz, rng), kart: null, kartNo: 0, pasKalan: 3, bitis: null, hazirBitis: Date.now() + TABU_HAZIR_SURE,
       puan: { A: 0, B: 0, C: 0 }, turPuan: 0, ipuclari: [], tahminler: [], gecmis: [], tabuKart: -1, sonuc: null,
     };
     return d;
@@ -197,17 +202,21 @@ export const tabuMotor: Motor = {
     const anlatan = anlatici(d);
 
     if (h.t === 'sureBitti') {
+      if (d.asama === 'hazir') {
+        if (d.hazirBitis == null || simdi < d.hazirBitis - 250) return { hata: 'Süre bitmedi.' };
+        return { durum: d, olaylar: [{ t: 'atlandi', o: anlatan }, ...turBitir(d, simdi)] };
+      }
       if (d.asama !== 'anlat' || d.bitis == null || simdi < d.bitis - 250) return { hata: 'Süre bitmedi.' };
-      return { durum: d, olaylar: turBitir(d) };
+      return { durum: d, olaylar: turBitir(d, simdi) };
     }
     if (h.t === 'atla') { // bot anlatıcı: turu puansız geç
       if (d.asama !== 'hazir' || oyuncu !== anlatan) return { hata: 'Şu an atlanamaz.' };
-      return { durum: d, olaylar: [{ t: 'atlandi', o: oyuncu }, ...turBitir(d)] };
+      return { durum: d, olaylar: [{ t: 'atlandi', o: oyuncu }, ...turBitir(d, simdi)] };
     }
     if (h.t === 'basla') {
       if (d.asama !== 'hazir') return { hata: 'Tur zaten başladı.' };
       if (oyuncu !== anlatan) return { hata: 'Turu anlatıcı başlatır.' };
-      d.asama = 'anlat'; d.bitis = simdi + d.sure * 1000; d.pasKalan = d.pasHak; d.turPuan = 0; d.tahminler = [];
+      d.asama = 'anlat'; d.hazirBitis = null; d.bitis = simdi + d.sure * 1000; d.pasKalan = d.pasHak; d.turPuan = 0; d.tahminler = [];
       kartCek(d, rng);
       return { durum: d, olaylar: [{ t: 'turBasladi', o: oyuncu, takim: d.siraTakim }] };
     }
@@ -284,6 +293,6 @@ export const tabuMotor: Motor = {
   },
 
   sonuc(durum) { return (durum as TabuDurum).sonuc; },
-  sureSonu(durum) { const d = durum as TabuDurum; return d.asama === 'anlat' ? d.bitis : null; },
-  saatKaydir(durum, ms) { const d = kopya(durum as TabuDurum); if (d.bitis != null) d.bitis += ms; return d; },
+  sureSonu(durum) { const d = durum as TabuDurum; return d.asama === 'anlat' ? d.bitis : d.asama === 'hazir' ? d.hazirBitis ?? null : null; },
+  saatKaydir(durum, ms) { const d = kopya(durum as TabuDurum); if (d.bitis != null) d.bitis += ms; if (d.hazirBitis != null) d.hazirBitis += ms; return d; },
 };

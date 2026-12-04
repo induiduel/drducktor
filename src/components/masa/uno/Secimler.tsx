@@ -117,7 +117,7 @@ export function BeyanSecici({ kart, oyun, tema, onSec, onVazgec }: { kart: UnoKa
         </div>
         <div className="um-beyan-renkler" role="radiogroup" aria-label={deger === '+4' ? '+4 sonrası geçerli renk' : 'Söylenen renk'}>
           {UNO_SIRA.map((r) => (
-            <button key={r} type="button" role="radio" aria-checked={renk === r} className={`um-beyan-renk${renk === r ? ' um-secik' : ''}`} style={{ background: palet[r].ana, color: r === 's' ? '#1d1a16' : '#fff' }} onClick={() => setRenk(r)}>
+            <button key={r} type="button" role="radio" aria-checked={renk === r} className={`um-beyan-renk${renk === r ? ' um-secik' : ''}${r === 's' ? ' um-renk-acik' : ''}`} style={{ background: palet[r].ana }} onClick={() => setRenk(r)}>
               <svg viewBox="-10 -10 20 20" aria-hidden="true"><RenkBicimi renk={r} b={5.5} /></svg>
               <span>{palet[r].ad}</span>
             </button>

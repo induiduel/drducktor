@@ -1,7 +1,7 @@
 /** Kelime Zinciri sınaması: `npx tsx src/services/masa/motor/kelimeZinciri.sinama.ts` */
 import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
-import { kelimeMotor, sonHarf, type KelimeDurum, type KelimeGorunum } from './kelimeZinciri';
+import { ilkKatla, kelimeMotor, sonHarf, type KelimeDurum, type KelimeGorunum } from './kelimeZinciri';
 import { SOZLUK, konuHarfleBaslayan, konuKur, konuda, ogrenilenEkle, ogrenilirMi, sozlukKur, sozluktedir } from './kelimeSozluk';
 import { readFileSync } from 'node:fs';
 
@@ -122,4 +122,9 @@ sina('konu modu: konu listesi, oylama, serbest harf, botlar', () => {
   }
 });
 
+sina('baştaki ı/i aynı sayılır', () => {
+  assert.equal(ilkKatla('ı'), 'i');
+  assert.equal(ilkKatla('i'), 'i');
+  assert.equal(ilkKatla('k'), 'k');
+});
 console.log(`\nTAMAM: ${adet} sınama`);

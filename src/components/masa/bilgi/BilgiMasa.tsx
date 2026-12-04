@@ -23,7 +23,7 @@ export default function BilgiMasa({ oda }: { oda: OdaGorunum }) {
 
 function useKalanMs(bitis: number) {
   const [simdi, setSimdi] = useState(() => masa.sunucuSaat());
-  useEffect(() => { const t = setInterval(() => setSimdi(masa.sunucuSaat()), 100); return () => clearInterval(t); }, [bitis]);
+  useEffect(() => { const t = setInterval(() => setSimdi(masa.sunucuSaat()), 250); return () => clearInterval(t); }, [bitis]);
   return Math.max(0, bitis - simdi);
 }
 

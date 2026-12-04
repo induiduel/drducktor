@@ -68,6 +68,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
   const elendim = !!benO?.elendi;
   const etkin = oda.asama === 'oyun' && !oda.durdu && !oyun.bitti && benOyuncu && !elendim;
   const bekle = oyun.bekle;
+  const bekleAnahtar = JSON.stringify(bekle ?? null);
   const asistan = oda.ayar.asistan !== false;
   const ad = (id: string) => oyuncuAdi(oda, id);
 
@@ -110,6 +111,10 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
   const [bekleyen, setBekleyen] = useState<number | null>(null);
   const [taslak, setTaslak] = useState<Taslak | null>(null);
   const [unoBasili, setUnoBasili] = useState(false);
+  // Pencere kararları (kabul/itiraz/inan/yalan/sorgula/yeter) için çift basış kilidi
+  const [kararBekle, setKararBekle] = useState(false);
+  useEffect(() => { setKararBekle(false); }, [bekleAnahtar]);
+  const karar = (h: UnoHamle) => { if (kararBekle) return; setKararBekle(true); masa.hamle(h); };
   const [surukle, setSurukle] = useState(false);
   const [balon, setBalon] = useState<Balon | null>(null);
   const [oneriH, setOneriH] = useState<UnoHamle | null>(null);
@@ -194,6 +199,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
     if (!hata || hata.at === sonHata.current) return;
     sonHata.current = hata.at;
     if (bekleyenRef.current !== null) { geriAl(bekleyenRef.current); setBekleyen(null); }
+    setKararBekle(false);
     titret(30);
   }, [hata, geriAl]);
   useEffect(() => {
@@ -432,7 +438,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
                 aria-pressed={unoDe ? undefined : unoBasili}
                 aria-label={unoDe ? (oyun.yakalanabilir.includes(ben) ? 'UNO de (yakalanmadan)' : 'Ortağın için UNO de') : unoBasili ? 'UNO denecek: kartını oyna' : 'Kartı oynarken UNO de'}
               >
-                {!sikisik && <Megaphone size={18} aria-hidden="true" />}<span className="um-dugme-yazi um-hep">{unoDe ? (oyun.yakalanabilir.includes(ben) ? 'UNO de!' : 'Ortağa UNO!') : unoBasili ? 'UNO ✓' : 'UNO!'}</span>
+                {!sikisik && <Megaphone size={18} aria-hidden="true" />}<span className="um-dugme-yazi um-hep">{unoDe ? (oyun.yakalanabilir.includes(ben) ? 'UNO de!' : 'Ortağa UNO!') : unoBasili ? <>UNO <Check size={14} aria-hidden="true" className="um-uno-tik" /></> : 'UNO!'}</span>
               </button>
             )}
           </div>
@@ -456,7 +462,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
         </div>
       )}
       {yalanDiyebilir && bekle?.tur === 'yalan' && (
-        <button type="button" className="um-yalan-dugme" style={{ left: yer.atik.x, top: Math.max(8, yer.atik.y - yer.kw * 1.25) }} onClick={() => { masa.hamle({ t: 'yalan' }); titret(25); }}>
+        <button type="button" className="um-yalan-dugme" style={{ left: yer.atik.x, top: Math.max(8, yer.atik.y - yer.kw * 1.25) }} disabled={kararBekle} onClick={() => { karar({ t: 'yalan' }); titret(25); }}>
           <Gavel size={16} aria-hidden="true" /> “{beyanAd(bekle.beyan)}” mi? <b>Yalan!</b>
         </button>
       )}
@@ -470,8 +476,8 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
               : <>Kabul edersen {n} kart çekersin, sıran geçer. İtiraz edersen eli kontrol edilir: elinde önceki renkten kart vardıysa kart kuralsızdır ve <b>o {n} çeker</b>, sen oynarsın; yoksa <b>sen {n + 2} çekersin</b>.</>}
           >
             <div className="um-pencere-dugmeler">
-              <button type="button" className="um-dugme" onClick={() => { masa.hamle({ t: 'kabul' }); titret(15); }}><Check size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">Kabul et</span></button>
-              <button type="button" className="um-dugme um-dugme-uno" onClick={() => { masa.hamle({ t: 'itiraz' }); titret(25); }}><Gavel size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">İtiraz et</span></button>
+              <button type="button" className="um-dugme" disabled={kararBekle} onClick={() => { karar({ t: 'kabul' }); titret(15); }}><Check size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">Kabul et</span></button>
+              <button type="button" className="um-dugme um-dugme-uno" disabled={kararBekle} onClick={() => { karar({ t: 'itiraz' }); titret(25); }}><Gavel size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">İtiraz et</span></button>
             </div>
           </Pencere>
         );
@@ -481,8 +487,8 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
           alt={<>“<b>{beyanAd(bekle.beyan)}</b>” dedi. İnanırsan kart öyle sayılır ve oyun sürer. “Yalan!” dersen kart açılır: yalansa kartı geri alıp 1 kart çeker ve sırası geçer; doğruysa <b>sen 1 kart çekersin</b>.</>}
         >
           <div className="um-pencere-dugmeler">
-            <button type="button" className="um-dugme" onClick={() => { masa.hamle({ t: 'inan' }); titret(15); }}><Check size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">İnan</span></button>
-            <button type="button" className="um-dugme um-dugme-uno" onClick={() => { masa.hamle({ t: 'yalan' }); titret(25); }}><Gavel size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">Yalan!</span></button>
+            <button type="button" className="um-dugme" disabled={kararBekle} onClick={() => { karar({ t: 'inan' }); titret(15); }}><Check size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">İnan</span></button>
+            <button type="button" className="um-dugme um-dugme-uno" disabled={kararBekle} onClick={() => { karar({ t: 'yalan' }); titret(25); }}><Gavel size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">Yalan!</span></button>
           </div>
         </Pencere>
       )}
@@ -492,7 +498,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
         >
           <div className="um-liste">
             {bekle.konan.map((id) => (
-              <button key={id} type="button" className="um-liste-oge" onClick={() => { masa.hamle({ t: 'sorgula', hedef: id }); titret(20); }}>
+              <button key={id} type="button" className="um-liste-oge" disabled={kararBekle} onClick={() => { karar({ t: 'sorgula', hedef: id }); titret(20); }}>
                 <span className="um-avatar" aria-hidden="true">{ad(id).trim().charAt(0).toLocaleUpperCase('tr')}</span>
                 <span className="um-liste-ad">{ad(id)}</span>
                 <span className="um-liste-sayi">Sorgula</span>
@@ -500,7 +506,7 @@ function Masa({ oda, oyun, W, H, tema }: { oda: OdaGorunum; oyun: UnoGorunum; W:
             ))}
           </div>
           <div className="um-pencere-dugmeler">
-            <button type="button" className="um-dugme um-dugme-gec" onClick={() => masa.hamle({ t: 'yeter' })}><SkipForward size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">Yeter, devam et</span></button>
+            <button type="button" className="um-dugme um-dugme-gec" disabled={kararBekle} onClick={() => karar({ t: 'yeter' })}><SkipForward size={18} aria-hidden="true" /> <span className="um-dugme-yazi um-hep">Yeter, devam et</span></button>
           </div>
         </Pencere>
       )}

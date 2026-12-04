@@ -784,14 +784,18 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: OkeyGorunum }) {
                 <span className="om-deste-say">{g.deste}</span>
               </div>
               {g.gosterge && (
-                <div className="om-gosterge" title="Gösterge taşı: okey bunun bir üstü">
+                <div className="om-gosterge" title="Gösterge taşı: okey bunun bir üstü" role="group"
+                  aria-label={`Gösterge taşı ${g.gosterge.s}${okey ? `; okey ${okey.s}, bir üstü` : ''}`}>
                   <TasGorsel tas={g.gosterge} renkler={renkler} tema={tema} />
                   <span className="om-gosterge-yazi">Gösterge</span>
-                  {okey && <span className="om-okeybilgi">Okey <b style={{ color: renkler[okey.r] }}>{okey.s}</b></span>}
+                  {okey && <span className="om-okeybilgi">Okey <b style={{ color: renkler[okey.r] }}>{okey.s}</b><small className="om-okeybilgi-not"> · bir üstü</small></span>}
                 </div>
               )}
               {atikli && benO && (
-                <div className="om-benatik" onClick={() => hedefeDokun(() => { if (secili.length) at(secili); })}>
+                <div className="om-benatik" role="button" tabIndex={0}
+                  aria-label={secili.length ? 'Seçili taşı at' : 'Atık yığının: atmak için önce bir taş seç'} aria-disabled={!secili.length}
+                  onClick={() => hedefeDokun(() => { if (secili.length) at(secili); })}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hedefeDokun(() => { if (secili.length) at(secili); }); } }}>
                   <AtikYigini o={benO} oda={oda} okey={okey} gizli={can.gizli} ben hedef={atikHedef} />
                 </div>
               )}
