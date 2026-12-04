@@ -1,9 +1,10 @@
 /* Bulmacalar kabuğu: merkez, seviye haritası, oyun ekranı, takvim. Türlerin tahtaları styles/bulmaca/<tür>.css */
 .bl-sayfa {
-  --bl-zemin: #f4f6fb; --bl-kart: #ffffff; --bl-yazi: #1d2433; --bl-yazi-2: #6b7488; --bl-ince: #e3e7f0;
-  --bl-ana: var(--r, #4f7cff); --bl-ana-acik: color-mix(in srgb, var(--bl-ana) 14%, white);
-  --bl-dogru: #22a06b; --bl-yanlis: #e5484d; --bl-golge: 0 1px 2px rgb(16 24 40 / .06), 0 6px 20px rgb(16 24 40 / .07); --bl-yaricap: 16px;
-  max-width: 980px; margin: 0 auto; padding: 18px; border-radius: 22px; background: var(--bl-zemin); color: var(--bl-yazi);
+  /* Sayfa çerçevesi sitenin temasını izler (tema seçicideki renkler) */
+  --bl-zemin: var(--zemin, #14231c); --bl-kart: var(--zemin-2, #1c3026); --bl-yazi: var(--yazi, #f4efe3); --bl-yazi-2: var(--yazi-2, #c9bfa6); --bl-ince: var(--cizgi, rgba(244,239,227,.12));
+  --bl-ana: var(--r, #4f7cff); --bl-ana-acik: color-mix(in srgb, var(--bl-ana) 22%, var(--bl-kart));
+  --bl-dogru: #2fb67c; --bl-yanlis: #e5484d; --bl-golge: inset 0 0 0 1px var(--bl-ince); --bl-yaricap: 16px;
+  max-width: 980px; margin: 0 auto; padding: 18px; border-radius: 22px; background: transparent; color: var(--bl-yazi);
   display: flex; flex-direction: column; gap: 16px; font-variant-numeric: tabular-nums;
 }
 .bl-sayfa .vt-geri { align-self: flex-start; }
@@ -23,7 +24,7 @@
 .bl-ikon-dugme { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--bl-kart); color: var(--bl-yazi); box-shadow: inset 0 0 0 1px var(--bl-ince); cursor: pointer; flex: none; }
 .bl-ikon-dugme:disabled { opacity: .35; cursor: default; }
 
-.bl-cip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--bl-ana-acik); color: color-mix(in srgb, var(--bl-ana) 75%, black); font-size: .75rem; font-weight: 700; }
+.bl-cip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--bl-ana-acik); color: color-mix(in srgb, var(--bl-ana) 55%, var(--bl-yazi)); font-size: .75rem; font-weight: 700; }
 .bl-simge { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 16px; font-size: 1.7rem; background: var(--bl-ana-acik); }
 .bl-simge.is-buyuk { width: 72px; height: 72px; font-size: 2.4rem; border-radius: 22px; }
 
@@ -39,7 +40,7 @@
 .bl-gunluk .bl-dugme.is-ince { background: rgb(255 255 255 / .18); color: #fff; }
 
 /* kademe seçici */
-.bl-kademe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: #e8ecf5; }
+.bl-kademe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 18px; background: color-mix(in srgb, var(--bl-yazi) 6%, transparent); box-shadow: inset 0 0 0 1px var(--bl-ince); }
 .bl-kademe button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 52px; padding: 6px; border: 0; border-radius: 13px; background: transparent; color: var(--bl-yazi-2); font: inherit; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
 .bl-kademe button small { font-size: .72rem; }
 .bl-kademe button.is-on { background: var(--bl-kart); color: var(--bl-yazi); box-shadow: var(--bl-golge); }
@@ -64,7 +65,7 @@
 .bl-seviye:hover { transform: translateY(-2px); }
 .bl-seviye b { font-size: 1.15rem; }
 .bl-seviye.is-cozuldu { background: var(--bl-ana); color: #fff; }
-.bl-seviye.is-kilitli { background: #eceff5; color: #a5adbd; box-shadow: none; }
+.bl-seviye.is-kilitli { background: color-mix(in srgb, var(--bl-yazi) 4%, transparent); color: var(--bl-yazi-2); opacity: .55; }
 .bl-yildizlar { display: flex; gap: 1px; font-size: .7rem; line-height: 1; }
 .bl-yildizlar i { font-style: normal; color: rgb(0 0 0 / .18); } .bl-yildizlar i.is-dolu { color: #ffc531; }
 .bl-seviye.is-cozuldu .bl-yildizlar i { color: rgb(255 255 255 / .35); } .bl-seviye.is-cozuldu .bl-yildizlar i.is-dolu { color: #ffd65a; }
@@ -129,7 +130,7 @@
 .bl-takvim-ust h2 { margin: 0; font-size: 1.2rem; }
 .bl-takvim-izgara { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .bl-takvim-gun-ad { text-align: center; font-size: .75rem; font-weight: 700; color: var(--bl-yazi-2); }
-.bl-takvim-gun { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 12px; background: #f1f3f8; font-size: .9rem; }
+.bl-takvim-gun { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 12px; background: color-mix(in srgb, var(--bl-yazi) 6%, transparent); font-size: .9rem; }
 .bl-takvim-gun small { font-size: .62rem; line-height: 1; color: #ffd65a; }
 .bl-takvim-gun.is-cozuldu { background: #22a06b; color: #fff; }
 .bl-takvim-gun.is-bugun { box-shadow: 0 0 0 3px #4f7cff; }
@@ -147,3 +148,20 @@
 }
 @media (prefers-reduced-motion: reduce) { .bl-konfeti { display: none; } .bl-sonuc-yildiz span { animation: none; } .bl-tahta-alan.is-bitti, .bl-sayaclar b.is-zipla { animation: none; } .bl-kart, .bl-seviye, .bl-dugme, .bl-ilerleme i { transition: none; } .bl-yukleniyor .bl-simge { animation: none; } }
 .bl-tahta-alan .bs-kb-cark-kap { width: min(100%, 300px, max(220px, 32dvh)); }
+
+/* Oyun yüzeyi ve sonuç penceresi: okunaklı açık "kâğıt" — soğuk beyaz yerine sitenin krem tonu.
+   Türlerin tahta stilleri bu değişkenlerle çizilir. */
+.bl-tahta-alan, .bl-sonuc {
+  --bl-zemin: #f1ece0; --bl-kart: #fffdf8; --bl-yazi: #1f2a24; --bl-yazi-2: #6c6a5e; --bl-ince: #e4dccb;
+  --bl-ana-acik: color-mix(in srgb, var(--bl-ana) 14%, #fffdf8); --bl-dogru: #22a06b;
+  --bl-golge: 0 1px 2px rgb(20 35 28 / .08), 0 6px 18px rgb(20 35 28 / .08);
+  color: var(--bl-yazi);
+}
+.bl-tahta-alan { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--bl-ana) 9%, #fffdf8) 0%, #f7f2e7 70%); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.bl-sonuc { background: #fffdf8; }
+.bl-seviye.is-cozuldu .bl-yildizlar i { color: rgb(255 255 255 / .3); }
+.bl-arac button { box-shadow: inset 0 0 0 1px var(--bl-ince); }
+.bl-arac button.is-ipucu:not(:disabled) { background: color-mix(in srgb, #e8b04a 22%, var(--bl-kart)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #e8b04a 60%, transparent); }
+.bl-arac button.is-ipucu:not(:disabled) svg { color: #e8b04a; }
+.bl-kart:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bl-ana) 60%, transparent); }
+.bl-takvim-gun small { color: #e8b04a; }

@@ -35,6 +35,18 @@ function usYaz(m: string): React.ReactNode {
   return l;
 }
 
+/** Sorudaki □ / ? yerine yazılan cevabı canlı gösterir (üs konumundaysa üst simge olarak) */
+function kutuYaz(m: string, giris: string, bitti: boolean): React.ReactNode {
+  const p = m.split(/(□|\?)/);
+  if (p.length === 1) return usYaz(m);
+  return p.map((x, i) => {
+    if (x !== '□' && x !== '?') return <React.Fragment key={i}>{usYaz(x.endsWith('^') ? x.slice(0, -1) : x)}</React.Fragment>;
+    const us = (p[i - 1] || '').endsWith('^');
+    const kutu = <span className={`bs-mat-kutu${giris ? ' is-dolu' : ''}${bitti ? ' is-dogru' : ''}`}>{giris ? giris.replace('-', '−') : x}</span>;
+    return us ? <sup key={i} className="bs-mat-us">{kutu}</sup> : <React.Fragment key={i}>{kutu}</React.Fragment>;
+  });
+}
+
 export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<MatD, MatH>) {
   const [giris, setGiris] = useState('');
   const [salla, setSalla] = useState(0);
@@ -82,7 +94,7 @@ export default function Tahta({ d, oyna, bitti, ipucu }: TahtaOzellik<MatD, MatH
           </div>
         )}
         {d.satirlar.map((s, k) => (
-          <p key={k} className={`bs-mat-satir${k === d.satirlar.length - 1 && d.satirlar.length > 1 ? ' bs-mat-satir--soru' : ''}`}>{usYaz(s)}</p>
+          <p key={k} className={`bs-mat-satir${k === d.satirlar.length - 1 && d.satirlar.length > 1 ? ' bs-mat-satir--soru' : ''}`}>{k === d.satirlar.length - 1 ? kutuYaz(s, gosterilen, bitti) : usYaz(s)}</p>
         ))}
         {ipucu && !bitti && <p className="bs-mat-kural" role="status">💡 {d.kural}</p>}
       </div>
