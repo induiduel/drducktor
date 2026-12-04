@@ -264,3 +264,37 @@
 .vt-bulmaca-kart b { font-size: .92rem; white-space: nowrap; }
 .vt-bulmaca-kart small { color: color-mix(in srgb, var(--r) 70%, var(--yazi)); font-weight: 700; font-size: .75rem; }
 @media (prefers-reduced-motion: reduce) { .vt-bulmaca-kart { transition: none; } }
+
+/* ================= Sade, modern oyun ekranı ================= */
+/* Düz yüzeyler, ince kenarlar, bol boşluk; süs yerine net hiyerarşi */
+.vt { gap: 36px; }
+.vt-baslik { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
+.vt-bolum-bas .vt-baslik .vt-nokta { width: 8px; height: 8px; border-radius: 50%; transform: none; }
+
+/* Öne çıkan: desen yok, tek yumuşak renk ışığı */
+.vt-one::after { display: none; }
+.vt-one { background: radial-gradient(90% 120% at 100% 50%, color-mix(in srgb, var(--r) 30%, transparent), transparent 65%), var(--zemin-2); box-shadow: inset 0 0 0 1px var(--cizgi); }
+.vt-one h1 { font-weight: 800; letter-spacing: -.035em; }
+
+/* Düğmeler: düz, gölgesiz */
+.vt-dugme { border-radius: 12px; }
+.vt-dugme.is-ana, .vt-dugme.is-ana.is-ince { box-shadow: none; }
+.vt-dugme.is-ana:hover:not(:disabled) { background: color-mix(in srgb, var(--vurgu) 88%, #fff); }
+
+/* Kartlar: düz yüzey, üzerine gelince ince renkli kenar ve "Oyna" */
+.vt-kart { position: relative; border-radius: 16px; background: var(--zemin-2); box-shadow: inset 0 0 0 1px var(--cizgi); }
+.vt-kart-sahne { overflow: hidden; }
+.vt-kart-sahne svg { filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+.vt-kart-metin { padding: 12px 14px 14px; }
+.vt-kart-metin b { font-weight: 800; letter-spacing: -.01em; }
+.vt-kart:not(.is-yakinda) .vt-kart-sahne::before { content: "Oyna"; position: absolute; z-index: 2; right: 10px; bottom: 10px; padding: 5px 12px; border-radius: 999px; background: var(--yazi); color: var(--zemin); font-weight: 800; font-size: .76rem; opacity: 0; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+@media (hover: hover) {
+  .vt-kart:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r) 70%, transparent), 0 16px 32px -20px rgba(0,0,0,.9); }
+  .vt-kart:hover .vt-kart-sahne svg { transform: scale(1.04); }
+  .vt-kart:not(.is-yakinda):hover .vt-kart-sahne::before { opacity: 1; transform: none; }
+}
+.vt-rozet { background: rgba(0,0,0,.45); font-weight: 700; letter-spacing: .02em; }
+
+/* Kutular ve şeritler: aynı ince kenar dili */
+.vt-kutu, .vt-bulmaca { border-color: transparent; box-shadow: inset 0 0 0 1px var(--cizgi); }
+.vt-bulmaca { background: var(--zemin-2); }

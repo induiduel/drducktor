@@ -11,3 +11,12 @@ button { font: inherit; }
 .site-marka { display: inline-flex; align-items: center; gap: 10px; color: var(--yazi); text-decoration: none; font-weight: 700; letter-spacing: .2px; }
 .site-icerik { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 16px; }
 @media (max-width: 640px) { .site-icerik { padding: 12px; } }
+
+/* ---------- Oyun havası: atmosferik zemin, tema uyumlu kaydırma çubuğu, seçim rengi ---------- */
+body { background: radial-gradient(1000px 500px at 80% -15%, color-mix(in srgb, var(--vurgu) 6%, transparent), transparent 60%), var(--zemin) fixed; }
+html { scrollbar-color: color-mix(in srgb, var(--yazi) 22%, transparent) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 8px; } ::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--yazi) 20%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::selection { background: color-mix(in srgb, var(--vurgu) 45%, transparent); }
+.site-ust { background: color-mix(in srgb, var(--zemin) 80%, transparent); backdrop-filter: blur(14px) saturate(1.2); }
+.site-marka { font-weight: 900; letter-spacing: -.01em; font-size: 1.05rem; }
