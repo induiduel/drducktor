@@ -2,7 +2,7 @@ import React from 'react';
 import { MessageCircle, Moon, Sun, Vote } from 'lucide-react';
 import { Akis, Kunye } from './gorsel';
 
-/** Kurt Gecesi kuralları (motor `services/masa/motor/kurtGecesi.ts` ile birebir) */
+/** Kurt Adam kuralları (motor `services/masa/motor/kurtGecesi.ts` ile birebir) */
 export default function KurtKurallar(_: { renkler?: string[] }) {
   return (
     <article className="mk-kural" role="tabpanel">

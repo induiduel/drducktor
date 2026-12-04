@@ -1,4 +1,4 @@
-/** Çiz Zinciri masası: adım adım çiz / yaz (herkes aynı anda), sonra zincirlerin sergisi. Kurallar motor/zincir.ts. */
+/** Kulaktan Kulağa Çiz masası: adım adım çiz / yaz (herkes aynı anda), sonra zincirlerin sergisi. Kurallar motor/zincir.ts. */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Heart, Send } from 'lucide-react';
 import type { CizCizgi, OdaGorunum, ZincirGorunum } from '../../../services/masa/tipler';

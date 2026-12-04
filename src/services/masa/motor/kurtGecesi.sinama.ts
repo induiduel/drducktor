@@ -1,4 +1,4 @@
-/** Kurt Gecesi sınaması: `npx tsx src/services/masa/motor/kurtGecesi.sinama.ts` */
+/** Kurt Adam sınaması: `npx tsx src/services/masa/motor/kurtGecesi.sinama.ts` */
 import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
 import { kurtMotor, rolDagilimi, type KurtDurum, type KurtGorunum } from './kurtGecesi';

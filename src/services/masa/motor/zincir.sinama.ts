@@ -1,4 +1,4 @@
-/** Çiz Zinciri sınamaları: npx tsx src/services/masa/motor/zincir.sinama.ts */
+/** Kulaktan Kulağa Çiz sınamaları: npx tsx src/services/masa/motor/zincir.sinama.ts */
 import assert from 'node:assert/strict';
 import { zincirMotor, zincirNo, type ZincirDurum } from './zincir';
 import type { ZincirGorunum } from '../tipler';

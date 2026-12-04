@@ -19,15 +19,14 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
     <article className="vt-sayfa" style={{ '--r': oyun.renk } as React.CSSProperties}>
       <button type="button" className="vt-geri" onClick={() => geri('/')}><ArrowLeft size={18} /> Oyunlar</button>
       <header className="vt-sayfa-bas">
-        <div className="vt-sayfa-sahne"><OyunGorsel oyun={oyun} /></div>
+        <div className="vt-sayfa-sahne" aria-hidden="true"><OyunGorsel oyun={oyun} /></div>
         <div className="vt-sayfa-bilgi">
-          <span className="vt-ust-yazi" style={{ color: kat.renk }}>{kat.ad}</span>
           <h1>{oyun.ad}</h1>
           <p>{oyun.cumle}</p>
           <ul className="vt-meta">
             <li><Users size={14} aria-hidden="true" /> {oyun.oyuncu}</li>
             {oyun.sure && <li><Clock size={14} aria-hidden="true" /> {oyun.sure}</li>}
-            {oyun.etiket?.map((e) => <li key={e}>{e}</li>)}
+            <li style={{ color: kat.renk }}>{kat.ad}</li>
           </ul>
         </div>
       </header>
@@ -56,7 +55,7 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
 
       {!!benzer.length && (
         <section className="vt-bolum">
-          <h2 className="vt-baslik">Benzer oyunlar</h2>
+          <h2 className="vt-baslik is-kucuk">Benzer oyunlar</h2>
           <div className="vt-benzer">
             {benzer.map((o) => (
               <a key={o.id} href={adr(`/oyun/${o.id}`)} onClick={bagTikla} className={`vt-benzer-kart${o.tur ? '' : ' is-yakinda'}`} style={{ '--r': o.renk } as React.CSSProperties}>

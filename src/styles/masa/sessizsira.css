@@ -1,4 +1,4 @@
-/* Sessiz Sıra */
+/* Sayı Sırası */
 .ss { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; box-sizing: border-box; }
 .ss-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .ss-seviye { font-weight: 700; }

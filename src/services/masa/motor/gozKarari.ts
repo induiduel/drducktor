@@ -1,5 +1,5 @@
 /**
- * Göz Kararı — özgün simge eşleme refleks oyunu, 2–8 oyuncu, aynı anda oynanır.
+ * Eşini Bul — özgün simge eşleme refleks oyunu, 2–8 oyuncu, aynı anda oynanır.
  *  - Deste: 7. mertebeden sonlu projektif düzlem → 57 kart, her kartta 8 simge; HER İKİ KART TAM BİR ortak simge paylaşır.
  *  - Başta herkese bir kart (kendi yığınının üstü), kalan kartlar ortadaki desteye. Ortada bir kart açıktır.
  *  - Herkes aynı anda kendi üst kartıyla ortadaki kartın ortak simgesine dokunur. Sunucu doğrular; ilk doğru dokunan
@@ -96,7 +96,7 @@ function bitir(d: GkDurum): void {
 
 function elBaslat(g: { oyuncular: { id: string; takim?: Takim; bot?: boolean }[]; elNo: number; baslayan: number; rng: Rng; ayar?: Partial<OdaAyar> }): GkDurum {
   const oyuncular = g.oyuncular.map((o) => o.id);
-  if (oyuncular.length < 2 || oyuncular.length > 8 || new Set(oyuncular).size !== oyuncular.length) throw new Error('Göz Kararı 2–8 oyuncuyla oynanır.');
+  if (oyuncular.length < 2 || oyuncular.length > 8 || new Set(oyuncular).size !== oyuncular.length) throw new Error('Eşini Bul 2–8 oyuncuyla oynanır.');
   const deste = DESTE.map((_, i) => i);
   for (let i = deste.length - 1; i > 0; i--) { const j = rs(g.rng, i + 1); [deste[i], deste[j]] = [deste[j], deste[i]]; }
   const z = (g.ayar as { botZorluk?: string } | undefined)?.botZorluk;

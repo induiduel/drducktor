@@ -1,5 +1,5 @@
 /**
- * Bilgi Düellosu masası: soru kartı, 4 şık (A–D; klavyede 1–4 ya da A–D) ya da sayı kutusu, süre çubuğu,
+ * Bilgi Yarışması masası: soru kartı, 4 şık (A–D; klavyede 1–4 ya da A–D) ya da sayı kutusu, süre çubuğu,
  * kim cevapladı (cevaplar gizli), açılışta doğru şık + herkesin seçimi + kazançlar, puan tablosu.
  * Kurallar motor/bilgi.ts. Erişilebilirlik: şıklar radyo grubu, süre ve sonuç aria-live.
  */

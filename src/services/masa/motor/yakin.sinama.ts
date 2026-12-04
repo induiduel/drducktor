@@ -1,4 +1,4 @@
-/** Kim Daha Yakın? sınamaları: npx tsx src/services/masa/motor/yakin.sinama.ts */
+/** Tahmin Yarışı sınamaları: npx tsx src/services/masa/motor/yakin.sinama.ts */
 import assert from 'node:assert/strict';
 import { puanla, yakinMotor, YAKIN_HAVUZ, type YakinDurum, type YakinGorunum } from './yakin';
 import { YAKIN_SORULAR } from './yakinSorular';

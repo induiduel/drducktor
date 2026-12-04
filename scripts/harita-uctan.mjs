@@ -1,4 +1,4 @@
-// Uçtan uca Harita Hâkimi: 1 sınayıcı + 2 bot, 2 savaş turu; yayılma, savaş, bitiş, istatistik. node scripts/harita-uctan.mjs [port]
+// Uçtan uca Harita Savaşı: 1 sınayıcı + 2 bot, 2 savaş turu; yayılma, savaş, bitiş, istatistik. node scripts/harita-uctan.mjs [port]
 import WebSocket from 'ws';
 const PORT = process.argv[2] || 5180, KOK = `http://localhost:${PORT}`;
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));

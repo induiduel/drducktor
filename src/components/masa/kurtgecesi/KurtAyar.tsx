@@ -1,4 +1,4 @@
-/** Kurt Gecesi ayarı: gündüz tartışma süresi */
+/** Kurt Adam ayarı: gündüz tartışma süresi */
 import type { OdaAyar } from '../../../services/masa/tipler';
 
 export default function KurtAyar({ ayar, degistir, kilitli }: { ayar: Partial<OdaAyar>; degistir: (a: Partial<OdaAyar>) => void; kilitli?: boolean }) {

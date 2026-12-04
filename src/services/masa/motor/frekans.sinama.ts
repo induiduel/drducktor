@@ -1,4 +1,4 @@
-/** Aynı Frekans sınamaları: npx tsx src/services/masa/motor/frekans.sinama.ts */
+/** Ortak Akıl sınamaları: npx tsx src/services/masa/motor/frekans.sinama.ts */
 import assert from 'node:assert/strict';
 import { botIpucu, botTahmin, frekansMotor, ipucuHatasi, yakinlikPuan, type FrekansDurum, type FrekansGorunum } from './frekans';
 import { FREKANS_CIFTLER } from './frekansCiftler';

@@ -10,7 +10,7 @@ import { sadeAd } from '../components/masa/kabukOrtak';
 import type { KuralSekme } from '../components/masa/MasaKurallar';
 import type { KurFn } from '../components/masa/OyunKurulum';
 import { KATEGORILER, ONE_CIKAN, OYUNLAR, oyunBul, type KategoriId, type OyunKarti } from './katalog';
-import KategoriSerit, { HIZLI, type HizliSecim } from './KategoriSerit';
+import { HIZLI, type HizliSecim } from './KategoriSerit';
 import OyunGorsel from './OyunGorsel';
 import OyunSayfa from './OyunSayfa';
 import Arkadaslar from '../hesap/Arkadaslar';
@@ -65,10 +65,6 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
   const [kat, setKat] = useState<KategoriId | 'hepsi'>('hepsi');
   const [secim, setSecim] = useState<HizliSecim | null>(null);
   const [ara, setAra] = useState('');
-  const kategoriAc = (k: KategoriId) => {
-    setKat(k); setSecim(null);
-    requestAnimationFrame(() => document.getElementById('vt-oyunlar')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
-  };
   const [odalar, setOdalar] = useState<OdaOzet[] | null>(null);
 
   useEffect(() => {
@@ -113,7 +109,7 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
         </section>
       )}
 
-      <KategoriSerit sec={kategoriAc} />
+
 
       <section className="vt-bolum" aria-labelledby="vt-ne">
         <h2 id="vt-ne" className="vt-baslik"><Sparkles size={18} /> Ne oynasak?</h2>

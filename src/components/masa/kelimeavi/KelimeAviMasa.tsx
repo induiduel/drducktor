@@ -1,5 +1,5 @@
 /**
- * Kelime Avı masası: harf ızgarası (dokun ya da parmağını sürükle; komşu kareler, çapraz dahil), yazarak da gönderilebilir,
+ * Kelime Bulmaca masası: harf ızgarası (dokun ya da parmağını sürükle; komşu kareler, çapraz dahil), yazarak da gönderilebilir,
  * bulduğun kelimeler, ötekilerin kelime sayısı; tur sonunda herkesin listesi (ortak kelimeler işaretli) ve kaçan kelimeler.
  * Kurallar motor/kelimeAvi.ts.
  */

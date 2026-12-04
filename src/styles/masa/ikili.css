@@ -1,4 +1,4 @@
-/* Dört Bağla, Mangala, Sayı Bulmaca — `ik-` önekli; tahta.css (`tm-`) üstüne kurulur. 375 px'te yatay kaydırma yok. */
+/* Dört Bağla, Mangala, Sayı Tahmin — `ik-` önekli; tahta.css (`tm-`) üstüne kurulur. 375 px'te yatay kaydırma yok. */
 
 .ik-sahne { position: relative; z-index: 1; flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 
@@ -50,7 +50,7 @@ button.ik-mg-kuyu:disabled { opacity: 1; }
 .ik-mg-benekler i.is-r2 { background: #eaa3a3; } .ik-mg-benekler i.is-r3 { background: #b9d99a; }
 @keyframes ik-dus { from { transform: translate(-50%, -90%) scale(.6); opacity: 0; } }
 
-/* ---------------- Sayı Bulmaca ---------------- */
+/* ---------------- Sayı Tahmin ---------------- */
 .ik-sy { background: linear-gradient(#123b4f, #0b2533); }
 .ik-sy-govde { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ik-sy-liste { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .08); }

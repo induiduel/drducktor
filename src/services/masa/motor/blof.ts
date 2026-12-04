@@ -112,7 +112,7 @@ function sureSonu(d: BlofDurum) { return d.asama === 'bitti' ? null : d.bitis; }
 
 function elBaslat(g: { oyuncular: { id: string; bot?: boolean }[]; elNo: number; baslayan: number; rng: Rng; ayar?: { botZorluk?: string } }): BlofDurum {
   const ids = g.oyuncular.map((o) => o.id);
-  if (ids.length < 2) throw new Error('Blöf en az 2 oyuncuyla oynanır.');
+  if (ids.length < 2) throw new Error('Yalan en az 2 oyuncuyla oynanır.');
   const deste = Array.from({ length: 52 }, (_, i) => i);
   for (let i = deste.length - 1; i > 0; i--) { const j = Math.floor(g.rng() * (i + 1)); [deste[i], deste[j]] = [deste[j], deste[i]]; }
   const dagit = ids.length === 2 ? 26 : 52;

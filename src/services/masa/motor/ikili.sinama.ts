@@ -1,5 +1,5 @@
 /**
- * Dört Bağla, Mangala, Sayı Bulmaca sınaması: `npx tsx src/services/masa/motor/ikili.sinama.ts` (hata → çıkış ≠ 0)
+ * Dört Bağla, Mangala, Sayı Tahmin sınaması: `npx tsx src/services/masa/motor/ikili.sinama.ts` (hata → çıkış ≠ 0)
  */
 import assert from 'node:assert/strict';
 import type { DortGorunum, MangalaGorunum, Motor, Rng, SayiGorunum } from '../tipler';

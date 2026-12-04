@@ -1,7 +1,7 @@
 /**
  * Kurulum sahnesi: her oyunun kurulum ekranının başında, seçimlere göre canlı değişen küçük masa görünümü.
  * Kart oyunları çuhada kartlarla, okey/domino ahşap masada ıstakalarla, tahta oyunları kendi tahtasıyla,
- * parti/bilgi oyunları kendi ortamında (Kurt Gecesi gece, kelime oyunları kâğıt) çizilir. Koltuklar seçilen
+ * parti/bilgi oyunları kendi ortamında (Kurt Adam gece, kelime oyunları kâğıt) çizilir. Koltuklar seçilen
  * bot sayısına ya da arkadaş masasına göre dizilir; eşli/takımlı oyunlarda ortaklar aynı renkte görünür.
  */
 import type { CSSProperties } from 'react';

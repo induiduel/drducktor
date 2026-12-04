@@ -17,6 +17,7 @@ import YeniOyunAyar, { YENI_OYUN } from './YeniOyunAyar';
 import KurtAyar from './kurtgecesi/KurtAyar';
 import IsimAyar from './isimsehir/IsimAyar';
 import { kategoriAdi, oyuncuYazi } from './oyunKatalog';
+import { ASISTANLI, AYRI_BOT_GUCU, BotGucu, Dilim } from './Dilim';
 import '../../styles/masa/lobi.css';
 import type { KuralSekme } from './MasaKurallar';
 
@@ -38,7 +39,8 @@ const isik = (hex: string) => {
 const kontrast = (hex: string) => { const a = isik(FILDISI) + 0.05, b = isik(hex) + 0.05; return a > b ? a / b : b / a; };
 const fark = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
 
-const OZET: Record<OyunTur, string[]> = {
+/** Her oyunun kısa "nasıl oynanır" adımları: lobide ve oyun sayfasındaki kurulumda gösterilir */
+export const OZET: Record<OyunTur, string[]> = {
   minik: ['6–8 yaş için BİLSEM tarzı resimli zekâ soruları: 5 beceri alanında 18 soru türü.', 'Herkes aynı anda bir resme dokunur; doğru cevap 10 puan, hızlı olana 5 puana kadar ek. Yanlışta ceza yok.', 'Kip, soru türleri ve zorluk seçilir.'],
   emoji: ['Ekranda bir emoji dizisi çıkar: film/dizi, şarkı, atasözü ya da deyim. Herkes aynı anda yazarak tahmin eder.', 'Yazım esnektir: büyük/küçük harf, noktalama ve tek harf hatası sorun değil. Süre ilerledikçe harfler açılır.', 'Erken bilen çok puan alır; ilk bilen +30. Bilmeceler bitince en çok puanı alan kazanır.'],
   yakin: ['Herkes aynı sayısal soruyu (Galata Kulesi kaç metre?) gizlice tahmin eder.', 'Süre bitince tahminler açılır ve sayı doğrusunda yakınlığa göre dizilir.', 'En yakın 100, sonrakiler 60 · 35 · 20 · 10; tam isabet +50, %10 içinde kalan +15. Son soru çift puan.'],
@@ -61,7 +63,7 @@ const OZET: Record<OyunTur, string[]> = {
   batak: ['2–4 kişi. İhalede kaç el alacağını söylersin; en yüksek sözü veren kozu seçer ve başlar.', 'Renge uymak zorunlu; uyarken yerdeki en büyüğü geçebiliyorsan geçersin. Rengin yoksa koz atarsın.', 'Koz açılmadan kozla başlanmaz. İhaleyi alan sözünü tutturursa aldığı el kadar, tutturamazsa −ihale puan alır; öbürleri aldıkları el kadar.', 'Eşli (4 kişi): karşılıklı oturanlar ortak; ihale takımın toplam eliyle tutar, puanı takım alır.'],
   zincir: ['Herkes aynı anda oynar: önce kendi kelimeni çizersin.', 'Çizimin bir sonraki oyuncuya geçer; o ne olduğunu yazar. Yazı da bir sonrakine geçer; o çizer…', 'Herkes her zincire bir kez katkı yapınca zincirler tek tek gösterilir. Bakalım kelime nereye vardı!', 'Başlangıç kelimesini bilen tahmine ve onu çizene 10’ar puan.'],
   isimsehir: ['Her turda bir harf açılır; seçili kategorilere o harfle başlayan kelimeler yazarsın.', 'Bütün kutuları dolduran “Bitti!” der: herkese 10 saniye kalır.', 'Sonra cevaplar açılır; şehir ve ülke listeyle denetlenir, diğerlerine itiraz edilebilir (çoğunluk geçersiz sayar).', 'Kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5 puan.'],
-  yabanci: ['Herkes gizli kelimeyi görür; aranızdaki yabancı görmez (2–3 kişide belki yabancı yoktur!). 12 adaylık listeyi herkes görür.', 'Sırayla tek satır ipucu yazın: yabancıyı ele verecek kadar açık, kelimeyi yabancıya verecek kadar değil.', 'Sonra herkes yabancı sandığını oylar; en çok oyu alan tekse yakalanır.', 'Yakalanan yabancı kelimeyi listeden bilirse yine kazanır. Halk kazanırsa 1 (yabancıyı oylayana 2), yabancı kazanırsa 3 puan.'],
+  yabanci: ['Herkes gizli kelimeyi görür; aranızdaki casus görmez (2–3 kişide belki casus yoktur!). 12 adaylık listeyi herkes görür.', 'Sırayla tek satır ipucu yazın: casusu ele verecek kadar açık, kelimeyi casusa verecek kadar değil.', 'Sonra herkes casus sandığını oylar; en çok oyu alan tekse yakalanır.', 'Yakalanan casus kelimeyi listeden bilirse yine kazanır. Halk kazanırsa 1 (casusu oylayana 2), casus kazanırsa 3 puan.'],
   harita: ['Herkes köşedeki kalesiyle (3 can) başlar.', 'Yayılma: herkese aynı sayısal soru; en yakın 2, sonrakiler 1 bölge seçer. Harita dolunca savaş başlar.', 'Savaş: sırayla komşu düşman bölgesine saldır; ikiniz de aynı soruyu cevaplarsınız, ikiniz de bilirseniz sayısal eşitlik sorusu.', 'Kalesinin canı biten elenir, toprakları saldırana geçer. Turlar bitince en değerli toprak kazanır.'],
   bilgi: ['Herkes aynı soruyu aynı anda cevaplar; cevaplar süre bitince açılır.', 'Doğru cevaba 100 puan, hızlı olana en çok 50 ek puan.', 'Her 5. soru sayısaldır: en yakın tahmin 100 (tam isabet +50), ikinci 50 puan.', 'Sorular bitince en çok puanı alan kazanır. Botlarla da oynanır.'],
   cizbil: ['Sırayla herkes çizer: çizer 3 kelimeden birini seçer, diğerleri yazarak tahmin eder.', 'Erken bilen çok puan alır; çizer, bilen her kişi için puan kazanır.', 'Yanlış tahminler herkese görünür, doğru tahmin gizlenir; bir harf yakınsan “çok yakın” uyarısı gelir.', 'Herkes ayarlanan sayıda çizince en çok puanı alan kazanır.'],
@@ -217,16 +219,9 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             {!kurucu && <small className="mk-salt">Yalnız kurucu değiştirir</small>}
           </div>
 
-          {oda.tur !== 'king' && <div className="mk-alan">
-            <span className="mk-alan-ad">Kaç el oynanacak</span>
-            <div className="mk-dilim" role="radiogroup" aria-label="El sayısı">
-              {EL_SECENEK.map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={oda.ayar.elSayisi === n} disabled={!kurucu} className={oda.ayar.elSayisi === n ? 'is-on' : ''} onClick={() => masa.ayar({ elSayisi: n })}>{n === 0 ? 'Bitirene dek' : n}</button>
-              ))}
-            </div>
-            {oda.ayar.elSayisi === 0 && <small className="mk-alan-not">Maç, kurucu menüden “Oyunu bitir” diyene dek sürer.</small>}
-            {oda.tur === 'uno' && unoModTanim(oda.ayar.unoMod).hedef > 0 && <small className="mk-alan-not">Bu modda maç <b>{unoModTanim(oda.ayar.unoMod).hedef} puana</b> ulaşılınca da biter.</small>}
-          </div>}
+          {oda.tur !== 'king' && <Dilim<number> ad="Kaç el" deger={oda.ayar.elSayisi} sec={(n) => masa.ayar({ elSayisi: n })} kilitli={!kurucu}
+            secenek={EL_SECENEK.map((n) => [n, n === 0 ? 'Bitirene dek' : String(n), n === 0 ? 'kurucu menüden “Oyunu bitir” diyene dek sürer.' : `${n} el sonunda en çok puanı olan kazanır.${oda.tur === 'uno' && unoModTanim(oda.ayar.unoMod).hedef > 0 ? ` Bu modda ${unoModTanim(oda.ayar.unoMod).hedef} puana ulaşılınca da biter.` : ''}`] as const)} />}
+          {AYRI_BOT_GUCU.includes(oda.tur) && oda.oyuncular.some((o) => o.bot) && <BotGucu tur={oda.tur} ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
           {tahta && <TahtaAyar tur={oda.tur} ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
@@ -242,7 +237,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
           {oda.tur === 'cizbil' && <CizbilAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
           {oda.tur === 'tabu' && <TabuAyar ayar={oda.ayar} degistir={(a) => masa.ayar(a)} kilitli={!kurucu} />}
 
-          {((!tahta && !botsuz(oda.tur) && oda.tur !== 'bilgi' && oda.tur !== 'harita' && !YENI_OYUN.includes(oda.tur)) || oda.tur === 'go') && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
+          {ASISTANLI.includes(oda.tur) && <OyunModu tur={oda.tur} asistan={oda.ayar.asistan} sec={(a) => masa.ayar({ asistan: a })} kilitli={!kurucu} />}
 
           {oda.tur === 'takim' && (
             <div className="mk-alan">
@@ -262,31 +257,12 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
             </div>
           )}
 
-          {oda.tur === 'batak' && (
-            <div className="mk-alan">
-              <span className="mk-alan-ad">Oyun</span>
-              <div className="mk-dilim" role="radiogroup" aria-label="Tekli ya da eşli">
-                {([false, true] as const).map((e) => (
-                  <button key={String(e)} type="button" role="radio" aria-checked={(oda.ayar.batakEsli === true) === e} disabled={!kurucu} className={(oda.ayar.batakEsli === true) === e ? 'is-on' : ''} onClick={() => masa.ayar({ batakEsli: e })}>{e ? 'Eşli' : 'Tekli'}</button>
-                ))}
-              </div>
-              <small className="mk-alan-not">{oda.ayar.batakEsli ? (oda.oyuncular.length === 4 ? 'Karşılıklı oturanlar ortak (1.–3. ve 2.–4. koltuk). İhalede ikinizin aldığı el sayılır.' : 'Eşli oyun 4 kişiyle oynanır; masa 4 kişi değilse tekli oynanır.') : 'Herkes kendi için oynar.'}</small>
-            </div>
-          )}
+          {oda.tur === 'batak' && <Dilim<boolean> ad="Oyun" deger={oda.ayar.batakEsli === true} sec={(e) => masa.ayar({ batakEsli: e })} kilitli={!kurucu}
+            secenek={[[false, 'Tekli', 'herkes kendi için oynar.'], [true, 'Eşli', oda.oyuncular.length === 4 ? 'karşılıklı oturanlar ortak (1.–3. ve 2.–4. koltuk); ihalede ikinizin aldığı el sayılır.' : 'eşli oyun 4 kişiyle oynanır; masa 4 kişi değilse tekli oynanır.']] as const} />}
           {(oda.tur === 'pisti' || oda.tur === 'domino' || oda.tur === 'tavla') && (() => {
             const anahtar = oda.tur === 'pisti' ? 'pistiHedef' : oda.tur === 'tavla' ? 'tavlaHedef' : 'dominoHedef';
-            const deger = (oda.ayar[anahtar] as number | undefined) || 0;
-            return (
-              <div className="mk-alan">
-                <span className="mk-alan-ad">Hedef puan</span>
-                <div className="mk-dilim" role="radiogroup" aria-label="Hedef puan">
-                  {[0, ...(oda.tur === 'pisti' ? [101, 151] : oda.tur === 'tavla' ? [3, 5, 7] : [100, 200])].map((n) => (
-                    <button key={n} type="button" role="radio" aria-checked={deger === n} disabled={!kurucu} className={deger === n ? 'is-on' : ''} onClick={() => masa.ayar({ [anahtar]: n })}>{n === 0 ? 'Yok' : n}</button>
-                  ))}
-                </div>
-                <small className="mk-alan-not">{deger ? `Toplamda ${deger} puana ilk ulaşan maçı kazanır.` : 'Maç el sayısıyla biter.'}</small>
-              </div>
-            );
+            return <Dilim<number> ad="Hedef puan" deger={(oda.ayar[anahtar] as number | undefined) || 0} sec={(n) => masa.ayar({ [anahtar]: n })} kilitli={!kurucu}
+              secenek={[0, ...(oda.tur === 'pisti' ? [101, 151] : oda.tur === 'tavla' ? [3, 5, 7] : [100, 200])].map((n) => [n, n === 0 ? 'Yok' : String(n), n === 0 ? 'maç el sayısıyla biter.' : `${n} puana ilk ulaşan maçı kazanır.`] as const)} />;
           })()}
           {/* Pişti kendi kart görünümünü kullanır: Uno/okey temaları burada anlamsız */}
           {!tahta && oda.tur !== 'pisti' && oda.tur !== 'tavla' && oda.tur !== 'batak' && oda.tur !== 'kelimezinciri' && oda.tur !== 'kurtgecesi' && oda.tur !== 'king' && oda.tur !== 'gozkarari' && !YENI_OYUN.includes(oda.tur) && <div className="mk-alan">

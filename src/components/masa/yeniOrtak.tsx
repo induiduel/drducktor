@@ -1,4 +1,4 @@
-/** Emoji Bilmece, Kim Daha Yakın?, Blöf ve Kelime Avı masalarının ortak parçaları: kalan süre, süre çubuğu, puan sırası */
+/** Emoji Bilmece, Tahmin Yarışı, Yalan ve Kelime Bulmaca masalarının ortak parçaları: kalan süre, süre çubuğu, puan sırası */
 import React, { useEffect, useMemo, useState } from 'react';
 import type { OdaGorunum } from '../../services/masa/tipler';
 import { masa } from '../../services/masa/istemci';

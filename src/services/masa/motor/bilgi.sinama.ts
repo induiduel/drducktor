@@ -1,4 +1,4 @@
-/** Bilgi Düellosu sınamaları: npx tsx src/services/masa/motor/bilgi.sinama.ts */
+/** Bilgi Yarışması sınamaları: npx tsx src/services/masa/motor/bilgi.sinama.ts */
 import assert from 'node:assert/strict';
 import { bilgiMotor, type BilgiDurum } from './bilgi';
 import { COKTAN, SAYISAL } from './sorular';

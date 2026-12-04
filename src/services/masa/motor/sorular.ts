@@ -1,5 +1,5 @@
 /**
- * Soru bankası (Bilgi Düellosu; Harita Hâkimi de kullanır). Yalnız SONA ekle: soru numarası dizideki sıradır.
+ * Soru bankası (Bilgi Yarışması; Harita Savaşı de kullanır). Yalnız SONA ekle: soru numarası dizideki sıradır.
  * Büyük bölüm veri/sorular/*.json'da; burada ilk el yazımı 161 soru durur.
  *  - Çoktan seçmeli: { s, c: [4 şık], d: doğru şık no, k: kategori, z: 1 kolay · 2 orta · 3 zor }
  *  - Sayısal: { s, n: doğru sayı, b: birim, k, z } — en yakın tahmin kazanır (kaynaklara göre değişebilen

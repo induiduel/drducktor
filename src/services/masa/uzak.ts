@@ -38,7 +38,7 @@ export class UzakSoket {
   private saatFark = 0;
   /** Aynı vade için art arda dürtme olmasın (sunucu ilerletemezse geri çekil) */
   private bosTik = 0;
-  /** Yalnız Çiz Bil'de, çizen için doğrudan akış: diğer oyunlarda akış gizli olabilir (Çiz Zinciri: ilet null) → yalnız sunucuya gider */
+  /** Yalnız Çiz Bil'de, çizen için doğrudan akış: diğer oyunlarda akış gizli olabilir (Kulaktan Kulağa Çiz: ilet null) → yalnız sunucuya gider */
   private cizer: string | null = null;
 
   constructor() {

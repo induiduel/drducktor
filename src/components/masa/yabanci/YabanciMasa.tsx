@@ -1,5 +1,5 @@
 /**
- * Aramızdaki Yabancı masası: rol kartı (kelime ya da "Sen yabancısın"), 12 aday, ipucu akışı, oylama, yabancının tahmini.
+ * Casus masası: rol kartı (kelime ya da "Sen casussun"), 12 aday, ipucu akışı, oylama, casusun tahmini.
  * "Kelimemi gizle" ayarı: kelime yalnız basılı tutunca görünür (yan yana oynayanlar için).
  */
 import React, { useEffect, useMemo, useState } from 'react';
@@ -49,14 +49,14 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
   return (
     <div className="yb">
       <header className="yb-ust">
-        <span className="yb-evre">{g.asama === 'ipucu' ? `İpucu turu ${Math.min(g.tur_, g.ipucuTur)}/${g.ipucuTur}` : g.asama === 'oy' ? 'Oylama' : g.asama === 'tahmin' ? 'Yabancının tahmini' : 'Sonuç'}</span>
+        <span className="yb-evre">{g.asama === 'ipucu' ? `İpucu turu ${Math.min(g.tur_, g.ipucuTur)}/${g.ipucuTur}` : g.asama === 'oy' ? 'Oylama' : g.asama === 'tahmin' ? 'Casusun tahmini' : 'Sonuç'}</span>
         <span className="yb-paket">{g.paket}</span>
         {g.asama !== 'bitti' && <span className={`yb-sn${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}>{kalan}</span>}
       </header>
 
       <section className={`yb-rol is-${g.rol}`} aria-live="polite">
         {g.rol === 'yabanci' && g.asama !== 'bitti' ? (
-          <><UserSearch size={28} aria-hidden="true" /><div><b>Sen yabancısın!</b><small>Kelimeyi bilmiyorsun. İpuçlarından anla, belli etme.</small></div></>
+          <><UserSearch size={28} aria-hidden="true" /><div><b>Sen casussun!</b><small>Kelimeyi bilmiyorsun. İpuçlarından anla, belli etme.</small></div></>
         ) : g.rol === 'izleyici' ? (<div><b>İzliyorsun</b></div>) : (
           <button type="button" className="yb-kelime" aria-label={kelimeGorunur ? `Kelime: ${g.kelime}` : 'Kelimeyi görmek için basılı tut'}
             onPointerDown={() => setGoster(true)} onPointerUp={() => setGoster(false)} onPointerLeave={() => setGoster(false)} onKeyDown={(e) => e.key === ' ' && setGoster(true)} onKeyUp={() => setGoster(false)}>
@@ -94,24 +94,24 @@ function Masa({ oda, g }: { oda: OdaGorunum; g: YabanciGorunum }) {
       {g.asama === 'ipucu' && g.sira === ben && <IpucuKutusu />}
       {g.asama === 'oy' && g.rol !== 'izleyici' && (
         <section className="yb-oy" aria-label="Oylama">
-          <h3><Vote size={18} /> Yabancı kim?</h3>
+          <h3><Vote size={18} /> Casus kim?</h3>
           <div>{g.oyuncular.filter((o) => o !== ben).map((o) => (
             <button key={o} type="button" aria-pressed={g.benimOyum === o} className={`yb-aday${g.benimOyum === o ? ' is-on' : ''}`} onClick={() => masa.hamle({ t: 'oy', hedef: o })}>
               <Avatar ad={oy[o]?.ad || '?'} id={o} boy={32} /><span>{ad(o)}</span>{g.oyVerenler.includes(o) && <small>oy verdi</small>}
             </button>
           ))}
-          {g.kucuk && <button type="button" aria-pressed={g.benimOyum === 'yok'} className={`yb-aday is-yok${g.benimOyum === 'yok' ? ' is-on' : ''}`} onClick={() => masa.hamle({ t: 'oy', hedef: 'yok' })}><span>Yabancı yok</span></button>}
+          {g.kucuk && <button type="button" aria-pressed={g.benimOyum === 'yok'} className={`yb-aday is-yok${g.benimOyum === 'yok' ? ' is-on' : ''}`} onClick={() => masa.hamle({ t: 'oy', hedef: 'yok' })}><span>Casus yok</span></button>}
           </div>
-          {g.kucuk && <p className="yb-not">Küçük masa: yabancı olmayabilir! Yalnız halkın oyu sayılır.</p>}
+          {g.kucuk && <p className="yb-not">Küçük masa: casus olmayabilir! Yalnız halkın oyu sayılır.</p>}
           <p className="yb-not">{g.oyVerenler.length}/{g.oyuncular.length} oy verildi. Süre bitene dek oyunu değiştirebilirsin.</p>
         </section>
       )}
       {g.asama === 'tahmin' && <p className="yb-durum">{g.rol === 'yabanci' ? 'Yakalandın! Kelimeyi listeden seç; bilirsen yine kazanırsın.' : `${ad(g.yabanci)} yakalandı! Kelimeyi tahmin ediyor…`}</p>}
       {g.asama === 'bitti' && (
         <section className={`yb-sonuc is-${g.kazanan}`} role="status">
-          <h3>{g.kazanan === 'yabanci' ? 'Yabancı kazandı!' : g.kazanan === 'kimse' ? 'Yanlış alarm!' : 'Halk kazandı!'}</h3>
-          <p>{g.yabanci ? <>Yabancı: <b>{ad(g.yabanci)}</b></> : <b>Bu elde yabancı yoktu.</b>} · Kelime: <b>{g.kelime}</b>{g.tahmin ? ` · ${g.erken ? 'Erken tahmini' : 'Tahmini'}: ${g.tahmin}` : ''}{!g.yakalanan ? ' · Kimse yakalanmadı' : g.yakalanan === 'yok' ? ' · Oylama: yabancı yok' : g.yakalanan !== g.yabanci ? ` · Yanlış kişi seçildi: ${ad(g.yakalanan)}` : ''}</p>
-          {g.oylar && <ul>{Object.entries(g.oylar).map(([o, h]) => <li key={o}>{ad(o)} → {h === 'yok' ? 'yabancı yok' : ad(h)}</li>)}</ul>}
+          <h3>{g.kazanan === 'yabanci' ? 'Casus kazandı!' : g.kazanan === 'kimse' ? 'Yanlış alarm!' : 'Halk kazandı!'}</h3>
+          <p>{g.yabanci ? <>Casus: <b>{ad(g.yabanci)}</b></> : <b>Bu elde casus yoktu.</b>} · Kelime: <b>{g.kelime}</b>{g.tahmin ? ` · ${g.erken ? 'Erken tahmini' : 'Tahmini'}: ${g.tahmin}` : ''}{!g.yakalanan ? ' · Kimse yakalanmadı' : g.yakalanan === 'yok' ? ' · Oylama: casus yok' : g.yakalanan !== g.yabanci ? ` · Yanlış kişi seçildi: ${ad(g.yakalanan)}` : ''}</p>
+          {g.oylar && <ul>{Object.entries(g.oylar).map(([o, h]) => <li key={o}>{ad(o)} → {h === 'yok' ? 'casus yok' : ad(h)}</li>)}</ul>}
         </section>
       )}
     </div>

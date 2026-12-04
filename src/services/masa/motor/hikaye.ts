@@ -1,5 +1,5 @@
 /**
- * Ortak Hikâye — ortak (co-op) saf kural motoru (2–8 oyuncu, botlarla da).
+ * Hikâye Zinciri — ortak (co-op) saf kural motoru (2–8 oyuncu, botlarla da).
  * Sırayla herkes hikâyeye bir cümle ekler. Her oyuncunun 2 GİZLİ kelimesi vardır; hikâye bitmeden kendi cümlelerinde
  * doğal biçimde geçirmelidir. Sunucu kelimeyi Türkçe eklerle de tanır (kitap → kitabı, ağaç → ağacın, renk → rengi).
  * Cümle sayısı: kişi başı 4 (2 kişi), 3 (3–4 kişi), 2 (5+ kişi). Sonda herkes en iyi cümleyi oylar (kendi cümlesine değil).

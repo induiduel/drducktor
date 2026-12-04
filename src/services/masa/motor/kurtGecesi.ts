@@ -1,5 +1,5 @@
 /**
- * Kurt Gecesi — saf kural motoru (4–12 oyuncu; boş koltuklara bot oturur).
+ * Kurt Adam — saf kural motoru (4–12 oyuncu; boş koltuklara bot oturur).
  * Roller: Kurt (5'e dek 1, 8'e dek 2, üstü 3), Kâhin (her masada), Doktor (5+ oyuncu), kalanı Köylü.
  *  Gece: kurtlar birlikte bir kurbanı seçer (çoğunluk; eşitlikte ilk seçilen), kâhin bir kişinin kurt olup olmadığını öğrenir,
  *        doktor bir kişiyi korur (üst üste aynı kişiyi değil). Herkes seçince ya da süre dolunca sabah olur.
@@ -164,7 +164,7 @@ function oylariSay(d: KurtDurum, simdi: number, olaylar: Olay[]): void {
 
 function elBaslat(g: { oyuncular: { id: string; takim?: Takim; bot?: boolean }[]; elNo: number; baslayan: number; rng: Rng; ayar?: Partial<OdaAyar> }): KurtDurum {
   const ids = g.oyuncular.map((o) => o.id);
-  if (ids.length < 4) throw new Error('Kurt Gecesi en az 4 oyuncuyla oynanır (boş koltuklara bot ekleyebilirsin).');
+  if (ids.length < 4) throw new Error('Kurt Adam en az 4 oyuncuyla oynanır (boş koltuklara bot ekleyebilirsin).');
   const roller = rolDagilimi(ids.length);
   for (let i = roller.length - 1; i > 0; i--) { const j = Math.floor((g.rng() || 0) * (i + 1)) % (i + 1); [roller[i], roller[j]] = [roller[j], roller[i]]; }
   const gunduz = [60, 90, 120].includes(Number((g.ayar as { kurtSure?: number })?.kurtSure)) ? Number((g.ayar as { kurtSure?: number }).kurtSure) : 90;

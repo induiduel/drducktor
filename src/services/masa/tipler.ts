@@ -637,7 +637,7 @@ export interface CizbilGorunum {
   gecmis: { kelime: string; cizen: string; bilen: number }[];
 }
 
-/* ---- Bilgi Düellosu ---- */
+/* ---- Bilgi Yarışması ---- */
 export type BilgiHamle = { t: 'cevap'; i?: number; n?: number } | { t: 'joker'; j: 'yari' | 'cift' } | { t: 'sureBitti' };
 export interface BilgiGorunum {
   tur: 'bilgi';
@@ -668,7 +668,7 @@ export interface BilgiGorunum {
   cift: string[];
 }
 
-/* ---- Harita Hâkimi (Türkiye) ---- */
+/* ---- Harita Savaşı (Türkiye) ---- */
 export type HaritaHamle = { t: 'cevap'; i?: number; n?: number } | { t: 'sec'; hucre: number } | { t: 'saldir'; hucre: number } | { t: 'tahkim'; hucre: number } | { t: 'joker' } | { t: 'sureBitti' };
 export interface HaritaGorunum {
   tur: 'harita';
@@ -698,7 +698,7 @@ export interface HaritaGorunum {
   savasTur: number; savasToplam: number; savasta: boolean;
 }
 
-/* ---- Aramızdaki Yabancı ---- */
+/* ---- Casus ---- */
 export type YabanciHamle = { t: 'ipucu'; metin: string } | { t: 'oy'; hedef: string } | { t: 'tahmin'; kelime: string } | { t: 'erken'; kelime: string } | { t: 'sureBitti' };
 export interface YabanciGorunum {
   tur: 'yabanci';
@@ -748,7 +748,7 @@ export interface IsimGorunum {
   puan: Record<string, number>;
 }
 
-/* ---- Çiz Zinciri ---- */
+/* ---- Kulaktan Kulağa Çiz ---- */
 export type ZincirHamle = { t: 'yaz'; metin: string } | { t: 'tamam' } | { t: 'temizle' } | { t: 'geri' } | { t: 'ileri' } | { t: 'begen'; zincir: number; oge: number } | { t: 'sureBitti' };
 export interface ZincirGorunum {
   tur: 'zincir';
@@ -883,16 +883,16 @@ export interface OdaAyar {
   cizZorluk?: 'karisik' | 'kolay' | 'orta' | 'zor';
   /** Tabu: takım sayısı 2 ya da 3 (3 takımda en az 6 kişi) */
   tabuTakim?: 2 | 3;
-  /** Bilgi Düellosu: soru sayısı 10/15/20, soru süresi 10/15/20 sn, kategoriler (boş = karışık) */
+  /** Bilgi Yarışması: soru sayısı 10/15/20, soru süresi 10/15/20 sn, kategoriler (boş = karışık) */
   bilgiSoru?: number;
   bilgiSure?: number;
   bilgiKategori?: string[];
   bilgiZorluk?: 'artan' | 'karisik' | 'kolay' | 'orta' | 'zor';
-  /** Harita Hâkimi: savaş turu (her oyuncu bu kadar saldırır) 2–4 */
+  /** Harita Savaşı: savaş turu (her oyuncu bu kadar saldırır) 2–4 */
   haritaTur?: number;
-  /** Harita Hâkimi oyun alanı: otomatik (oyuncu sayısına göre), 2 bölge, 4 bölge, bütün Türkiye */
+  /** Harita Savaşı oyun alanı: otomatik (oyuncu sayısına göre), 2 bölge, 4 bölge, bütün Türkiye */
   haritaAlan?: 'otomatik' | 'bolge2' | 'yarim' | 'tum';
-  /** Aramızdaki Yabancı: kelime paketi ve ipucu turu sayısı 1–3 */
+  /** Casus: kelime paketi ve ipucu turu sayısı 1–3 */
   yabanciPaket?: string;
   yabanciTur?: number;
   /** İsim Şehir: kategoriler (en az 3) ve tur sayısı 3/5/7 */
@@ -933,7 +933,7 @@ export interface OdaAyar {
   kelimeSure?: number;
   /** Kelime Zinciri konu modu (KELIME_KONULARI anahtarı; yoksa serbest) */
   kelimeKonu?: string;
-  /** Kurt Gecesi: gündüz tartışma süresi (60/90/120 sn) */
+  /** Kurt Adam: gündüz tartışma süresi (60/90/120 sn) */
   kurtSure?: number;
   /** Domino: bu puana ilk ulaşan maçı bitirir (0 = el sayısıyla) */
   dominoHedef?: number;
@@ -945,10 +945,10 @@ export interface OdaAyar {
   botZorluk?: BotZorluk;
   /** Emoji Bilmece: bilmece sayısı (10/15/20) */
   emojiTur?: number;
-  /** Kim Daha Yakın?: soru sayısı (10/15/20) ve süre (15/20/30 sn) */
+  /** Tahmin Yarışı: soru sayısı (10/15/20) ve süre (15/20/30 sn) */
   yakinSoru?: number;
   yakinSure?: number;
-  /** Kelime Avı: ızgara (4/5), tur süresi (60/90/120 sn), tur sayısı (1–3), ortak kelime 0 puan (klasik) */
+  /** Kelime Bulmaca: ızgara (4/5), tur süresi (60/90/120 sn), tur sayısı (1–3), ortak kelime 0 puan (klasik) */
   avBoyut?: number;
   avSure?: number;
   avTur?: number;
@@ -1051,7 +1051,7 @@ export const SOHBET_CIKARTMA = ['🎉', '🤝', '😤', '🥳', '😴', '🙏', 
 export const HAREKETLI_CIKARTMA = ['h:ordek', 'h:kahkaha', 'h:aglama', 'h:gg', 'h:bravo', 'h:ates', 'h:dusunce', 'h:masa', 'h:kalp', 'h:hadi', 'h:kart', 'h:zar', 'h:tac', 'h:roket'] as const;
 export const SOHBET_MAKS = 200;
 export const TEPKILER = ['👏', '😂', '😮', '😢', '🔥', '❤️', '😎', '🤔'] as const;
-export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Düellosu', harita: 'Harita Hâkimi', yabanci: 'Aramızdaki Yabancı', isimsehir: 'İsim Şehir', zincir: 'Çiz Zinciri', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Gecesi', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Bulmaca', king: 'King', gozkarari: 'Göz Kararı', dama: 'Dama', satranc: 'Satranç', sessizsira: 'Sessiz Sıra', frekans: 'Aynı Frekans', hikaye: 'Ortak Hikâye', kilitli: 'Kilitli Oda', emoji: 'Emoji Bilmece', yakin: 'Kim Daha Yakın?', blof: 'Blöf', kelimeavi: 'Kelime Avı', minik: 'Zekâ Soruları (6–8 yaş)' };
+export const OYUN_ADI: Record<OyunTur, string> = { yedili: 'Yedili Okey', takim: 'Takım Yedili', yuzbir: '101 Okey', uno: 'Uno', go: 'Go', cizgi: 'Çizgi Yarışı', xox: 'XOX', remi: 'Remi', kastet: 'Kastet', duz: 'Düz Okey', pisti: 'Pişti', domino: 'Taş Domino', tabu: 'Tabu', cizbil: 'Çiz Bil', bilgi: 'Bilgi Yarışması', harita: 'Harita Savaşı', yabanci: 'Casus', isimsehir: 'İsim Şehir', zincir: 'Kulaktan Kulağa Çiz', tavla: 'Tavla', batak: 'Batak', kelimezinciri: 'Kelime Zinciri', kurtgecesi: 'Kurt Adam', dortbagla: 'Dört Bağla', mangala: 'Mangala', sayi: 'Sayı Tahmin', king: 'King', gozkarari: 'Eşini Bul', dama: 'Dama', satranc: 'Satranç', sessizsira: 'Sayı Sırası', frekans: 'Ortak Akıl', hikaye: 'Hikâye Zinciri', kilitli: 'Kaçış Odası', emoji: 'Emoji Bilmece', yakin: 'Tahmin Yarışı', blof: 'Yalan', kelimeavi: 'Kelime Bulmaca', minik: 'Zekâ Soruları (6–8 yaş)' };
 /** Takım Yedili kişi başı taş: 5–6 oyuncuda 4, 2–4 oyuncuda kurucunun seçtiği 7 ya da 14 */
 export const takimElTas = (n: number, secim?: number): number => (n >= 5 ? 4 : secim === 14 ? 14 : 7);
 export const OYUNCU_SINIR: Record<OyunTur, [number, number]> = { yedili: [2, 6], takim: [2, 6], yuzbir: [2, 4], uno: [2, 8], go: [2, 2], cizgi: [2, 2], xox: [2, 2], remi: [2, 4], kastet: [2, 4], duz: [2, 4], pisti: [2, 4], domino: [2, 4], tabu: [2, 10], cizbil: [2, 10], bilgi: [2, 10], harita: [2, 4], yabanci: [2, 10], isimsehir: [2, 10], zincir: [2, 10], tavla: [2, 2], batak: [2, 4], kelimezinciri: [2, 10], kurtgecesi: [4, 12], dortbagla: [2, 2], mangala: [2, 2], sayi: [2, 2], king: [4, 4], gozkarari: [2, 8], dama: [2, 2], satranc: [2, 2], sessizsira: [2, 8], frekans: [2, 10], hikaye: [2, 8], kilitli: [2, 6], emoji: [2, 10], yakin: [2, 10], blof: [2, 8], kelimeavi: [2, 6], minik: [1, 8] };

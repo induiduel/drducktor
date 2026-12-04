@@ -1,5 +1,5 @@
 /**
- * Kilitli Oda — ortak (co-op) saf kural motoru (2–6 GERÇEK oyuncu; bot yok).
+ * Kaçış Odası — ortak (co-op) saf kural motoru (2–6 GERÇEK oyuncu; bot yok).
  * Asimetrik bilgi: her bulmacanın 4 ipucu parçası oyunculara dağılır; herkes yalnız kendi parçalarını görür.
  * Masa sohbetinde (ya da sesli) parçaları paylaşıp kodu bulursunuz. Kodu herkes girebilir.
  * Süre 15 dakika. Yanlış kod 45 saniye, ipucu 90 saniye düşürür (her bulmacada bir ipucu). 3 kilit açılınca kazanırsınız.

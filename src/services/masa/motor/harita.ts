@@ -1,5 +1,5 @@
 /**
- * Harita Hâkimi: Türkiye — 81 il üzerinde bilgiyle toprak kapma ve fetih (2–4 oyuncu, botlarla da). Özgün kurallar:
+ * Harita Savaşı: Türkiye — 81 il üzerinde bilgiyle toprak kapma ve fetih (2–4 oyuncu, botlarla da). Özgün kurallar:
  *
  *  0) Oyun alanı: 2 komşu bölge (~20 il), 4 bölge (~40 il) ya da bütün Türkiye. Komşuluk gerçek il sınırlarıdır.
  *  1) Başkent: her oyuncu birbirinden en uzak illerden birinde kaleyle başlar (3 can, 1000 puan).

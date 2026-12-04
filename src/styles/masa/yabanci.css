@@ -1,4 +1,4 @@
-/* Aramızdaki Yabancı */
+/* Casus */
 .yb { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 12px max(16px, env(safe-area-inset-bottom)); color: #f6efdf; }
 .yb-ust { display: flex; align-items: center; gap: 10px; }
 .yb-evre { font-weight: 800; }

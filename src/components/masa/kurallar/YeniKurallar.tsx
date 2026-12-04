@@ -28,7 +28,7 @@ export function EmojiKurallar() {
   );
 }
 
-/** Kim Daha Yakın? kuralları (motor `services/masa/motor/yakin.ts` ile birebir) */
+/** Tahmin Yarışı kuralları (motor `services/masa/motor/yakin.ts` ile birebir) */
 export function YakinKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
@@ -51,7 +51,7 @@ export function YakinKurallar() {
   );
 }
 
-/** Blöf kuralları (motor `services/masa/motor/blof.ts` ile birebir) */
+/** Yalan kuralları (motor `services/masa/motor/blof.ts` ile birebir) */
 export function BlofKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
@@ -78,7 +78,7 @@ export function BlofKurallar() {
   );
 }
 
-/** Kelime Avı kuralları (motor `services/masa/motor/kelimeAvi.ts` ile birebir) */
+/** Kelime Bulmaca kuralları (motor `services/masa/motor/kelimeAvi.ts` ile birebir) */
 export function KelimeAviKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">

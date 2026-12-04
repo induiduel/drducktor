@@ -1,5 +1,5 @@
 /**
- * Sayı Bulmaca masası: önce gizli sayını seçersin, sonra sırayla tahmin. Her tahminin yanında +/− ipucu.
+ * Sayı Tahmin masası: önce gizli sayını seçersin, sonra sırayla tahmin. Her tahminin yanında +/− ipucu.
  * Rakamlara dokunarak not alabilirsin (eledim / var): yalnız senin ekranında. Kurallar motor/sayi.ts.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';

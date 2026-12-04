@@ -142,7 +142,7 @@ export function harfleBaslayan(h: string): string[] {
   return harfOnbellek.get(h) ?? [];
 }
 
-/* ---- Kelime Avı için: önek ve kök bakışı (ızgarada derinlemesine arama) ---- */
+/* ---- Kelime Bulmaca için: önek ve kök bakışı (ızgarada derinlemesine arama) ---- */
 let onekTemel: Set<string> | null = null;
 /**
  * Büyük sözlükte `w`'den büyük-eşit ilk kelime ve çekimli mi ('~'). Dayanaklarda ikili arama, sonra en çok bir blok çözülür.

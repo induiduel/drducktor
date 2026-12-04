@@ -1,5 +1,5 @@
 /**
- * Kilitli Oda masası: oda adı ve öyküsü, geri sayım, bu bulmacadaki KENDİ ipucu parçalarım, kod girişi, ipucu düğmesi,
+ * Kaçış Odası masası: oda adı ve öyküsü, geri sayım, bu bulmacadaki KENDİ ipucu parçalarım, kod girişi, ipucu düğmesi,
  * açılan kilitler ve son denemeler. Parçalar masa sohbetinde paylaşılır (motor/kilitli.ts).
  */
 import React, { useEffect, useMemo, useState } from 'react';

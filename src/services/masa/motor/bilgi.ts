@@ -1,5 +1,5 @@
 /**
- * Bilgi Düellosu — saf kural motoru (2–10 oyuncu, botlarla da oynanır).
+ * Bilgi Yarışması — saf kural motoru (2–10 oyuncu, botlarla da oynanır).
  * Her soruyu herkes AYNI ANDA cevaplar; cevaplar süre bitene ya da herkes cevaplayana dek gizlidir, sonra açılır.
  *  - Çoktan seçmeli: doğruya 100 + hıza göre en çok 50.
  *  - Sayısal (her 5. soru): en yakın 100 (tam isabet +50), ikinci 50.
@@ -7,7 +7,7 @@
  *  - Jokerler (maç başına birer): %50 (iki yanlış şık silinir, yalnız çoktan seçmelide) ve ×2 (bu sorunun kazancı ikiye katlanır;
  *    cevaptan önce açılır). Kim ×2 açtı, cevaplar açılınca görünür.
  *  - Büyük final: son soru çift puandır (×2 jokeriyle ×4).
- * Soru bankası motor/sorular.ts; ortak seçim/bot mantığı motor/soruOrtak.ts (Harita Hâkimi de kullanır).
+ * Soru bankası motor/sorular.ts; ortak seçim/bot mantığı motor/soruOrtak.ts (Harita Savaşı de kullanır).
  */
 import type { BilgiGorunum, BilgiHamle, ElSonuc, Motor, Olay, Rng } from '../tipler';
 import { COKTAN, KATEGORI_AD, SAYISAL, type Kategori } from './sorular';

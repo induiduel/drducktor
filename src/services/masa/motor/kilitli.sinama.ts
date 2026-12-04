@@ -1,4 +1,4 @@
-/** Kilitli Oda sınamaları: npx tsx src/services/masa/motor/kilitli.sinama.ts */
+/** Kaçış Odası sınamaları: npx tsx src/services/masa/motor/kilitli.sinama.ts */
 import assert from 'node:assert/strict';
 import { IPUCU_CEZA, YANLIS_CEZA, kilitliMotor, parcaDizinleri, type KilitliDurum, type KilitliGorunum } from './kilitli';
 import { KILITLI_ODALAR } from './kilitliOdalar';

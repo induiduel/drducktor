@@ -1,11 +1,11 @@
 /**
- * Kim Daha Yakın? — saf kural motoru (2–10 oyuncu, botlarla da).
+ * Tahmin Yarışı — saf kural motoru (2–10 oyuncu, botlarla da).
  *  - Her turda herkes aynı sayısal soruyu (Galata Kulesi kaç metre?) gizlice ve aynı anda tahmin eder.
  *  - Süre bitince ya da herkes cevaplayınca tahminler açılır: yakınlığa göre sıralanır.
  *  - Puan: sıraya göre 100 · 60 · 35 · 20 · 10 (2 kişide yalnız ilk 100), tam isabet +50.
  *    Ayrıca doğrunun %10'u içinde kalan her tahmine +15 "isabetli" puanı. Eşit uzaklıkta önce cevaplayan önde.
  *  - Son soru çift puandır. En çok puan kazanır.
- * Soru havuzu: Bilgi Düellosu sayısal soruları (motor/sorular.ts) + motor/yakinSorular.ts. Durum düz JSON.
+ * Soru havuzu: Bilgi Yarışması sayısal soruları (motor/sorular.ts) + motor/yakinSorular.ts. Durum düz JSON.
  */
 import type { ElSonuc, Motor, Olay, Rng } from '../tipler';
 import { SAYISAL } from './sorular';
@@ -55,7 +55,7 @@ export interface YakinDurum {
   sonuc: ElSonuc | null;
 }
 
-/** Bilgi Düellosu'nun sayısal soruları + Türkiye temalı yenileri */
+/** Bilgi Yarışması'nun sayısal soruları + Türkiye temalı yenileri */
 export const YAKIN_HAVUZ: readonly SayiSoru[] = [...SAYISAL, ...YAKIN_SORULAR];
 const ACIK_SURE = 7000;
 const SIRA_PUAN = [100, 60, 35, 20, 10];
@@ -123,7 +123,7 @@ export const yakinMotor: Motor = {
 
   elBaslat({ oyuncular, elNo, rng, ayar }) {
     const ids = oyuncular.map((o) => o.id);
-    if (ids.length < 2) throw new Error('Kim Daha Yakın? en az 2 oyuncuyla oynanır.');
+    if (ids.length < 2) throw new Error('Tahmin Yarışı en az 2 oyuncuyla oynanır.');
     const d: YakinDurum = {
       tur: 'yakin', elNo, oyuncular: ids,
       toplam: [10, 15, 20].includes(Number(ayar?.yakinSoru)) ? Number(ayar!.yakinSoru) : 10,

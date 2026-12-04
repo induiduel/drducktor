@@ -22,11 +22,11 @@ Tema = oyunun içindeki **bütün ögelerin** (zemin, tahta/kart/taş çizimi, i
 |---|---|
 | Tabu | Stüdyo Yarışması (LED tabela, alkış) · Kamp Ateşi (ahşap tabela kart, kıvılcım) |
 | Çiz Bil | Beyaz Kâğıt · Grafiti Duvarı (sprey fırçalar) · Kara Tahta (tebeşir, silgi tozu) · Mağara Duvarı (kömür, toprak boya) |
-| Harita Hâkimi | Anadolu (bölge haritası, kale taşları) · Takımada (adalar, köprüler) · Galaksi (gezegenler, uzay üsleri) · Ortaçağ Parşömeni |
-| Aramızdaki Yabancı | Casus Filmi (dosya klasörleri, damga) · Uzay Gemisi |
-| Kurt Gecesi | Köy (ay ışığı, fener) · Gotik Şato · Kar Kasabası |
+| Harita Savaşı | Anadolu (bölge haritası, kale taşları) · Takımada (adalar, köprüler) · Galaksi (gezegenler, uzay üsleri) · Ortaçağ Parşömeni |
+| Casus | Casus Filmi (dosya klasörleri, damga) · Uzay Gemisi |
+| Kurt Adam | Köy (ay ışığı, fener) · Gotik Şato · Kar Kasabası |
 | İsim Şehir | Okul Kâğıdı · Gazete Bulmacası |
-| Kilitli Oda | Müze Soygunu · Denizaltı · Büyücü Kulesi (özgün) |
+| Kaçış Odası | Müze Soygunu · Denizaltı · Büyücü Kulesi (özgün) |
 | Okey ailesi | Kahvehane (mermer masa, çay bardağı) · Saray (kadife, altın varak) · Gece (koyu ıstaka, ışıklı taşlar) · Minimal |
 | Uno | Piksel (8-bit) · Çini (İznik deseni) · Gelecek (holografik) |
 | Pişti | Çini Deste (lale/karanfil yüz kartları) · Kumarhane yerine **Bahçe** (yeşil çuha, sarmaşık) |

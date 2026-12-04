@@ -55,7 +55,7 @@
 .mk-kurulum-tanit p { margin: 0; font-size: .92rem; color: var(--mk-murekkep); }
 .mk-kurulum-tanit small { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--mk-kece); }
 .mk-kurulum .mk-secim button svg { color: var(--mk-kece); }
-@media (max-width: 400px) { .mk-kurulum .mk-secim { grid-template-columns: 1fr; } }
+@media (max-width: 300px) { .mk-kurulum .mk-secim { grid-template-columns: 1fr; } }
 
 /* ---------- lobi: kimlik + kod ---------- */
 .mk-lobi-kimlik { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -99,3 +99,20 @@
 .tb-paket.is-on { border-color: #7c3aed; background: #f3edff; box-shadow: inset 0 0 0 1px #7c3aed; }
 .tb-paket:disabled { cursor: default; }
 .tb-paket:focus-visible { outline: 3px solid var(--mk-vurgu-koyu); outline-offset: 2px; }
+
+/* ---------- kurulum: nasıl oynanır, diğer ayarlar ---------- */
+.mk-nasil { border-radius: 14px; background: #f3ecdc; color: var(--mk-murekkep); }
+.mk-nasil summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; font-weight: 800; cursor: pointer; list-style: none; }
+.mk-nasil summary::-webkit-details-marker, .mk-diger summary::-webkit-details-marker { display: none; }
+.mk-nasil summary svg, .mk-diger summary::after { transition: transform .15s ease; }
+.mk-nasil[open] summary svg { transform: rotate(180deg); }
+.mk-nasil ol { margin: 0; padding: 0 14px 12px 34px; display: flex; flex-direction: column; gap: 6px; font-size: .9rem; line-height: 1.45; }
+.mk-diger { border-top: 1px solid var(--mk-cizgi); padding-top: 4px; }
+.mk-diger summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; cursor: pointer; list-style: none; color: var(--mk-murekkep); }
+.mk-diger summary::after { content: '▾'; margin-left: auto; font-size: .9rem; color: var(--mk-murekkep-2); }
+.mk-diger[open] summary::after { transform: rotate(180deg); }
+.mk-diger summary small { min-width: 0; font-weight: 600; font-size: .8rem; color: var(--mk-murekkep-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-diger[open] > .mk-alan { margin-top: 12px; }
+.mk-alan-not b { font-weight: 800; }
+.mk-kurulum .mk-ks { max-width: 260px; width: 100%; align-self: center; padding: 6px 8px 4px; }
+.mk-kurulum .mk-ks figcaption { font-size: .74rem; }

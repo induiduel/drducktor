@@ -1,4 +1,4 @@
-/** Dört Bağla, Mangala, Sayı Bulmaca kuralları (motorlar `dortbagla.ts`, `mangala.ts`, `sayi.ts` ile birebir) */
+/** Dört Bağla, Mangala, Sayı Tahmin kuralları (motorlar `dortbagla.ts`, `mangala.ts`, `sayi.ts` ile birebir) */
 import { ArrowDownToLine, Gem, Hash, Hand, RefreshCw, Search, Trophy } from 'lucide-react';
 import { Akis, Kunye } from './gorsel';
 import { SINIR } from '../../../services/masa/motor/sayi';

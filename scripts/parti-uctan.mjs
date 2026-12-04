@@ -1,4 +1,4 @@
-// Uçtan uca: Aramızdaki Yabancı, İsim Şehir, Çiz Zinciri — 4 gerçek hesapla tam maç. node scripts/parti-uctan.mjs [port]
+// Uçtan uca: Casus, İsim Şehir, Kulaktan Kulağa Çiz — 4 gerçek hesapla tam maç. node scripts/parti-uctan.mjs [port]
 import WebSocket from 'ws';
 const PORT = process.argv[2] || 5180, KOK = `http://localhost:${PORT}`;
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));

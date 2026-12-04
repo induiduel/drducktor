@@ -1,4 +1,4 @@
-/** Blöf sınamaları: npx tsx src/services/masa/motor/blof.sinama.ts */
+/** Yalancı sınamaları: npx tsx src/services/masa/motor/blof.sinama.ts */
 import assert from 'node:assert/strict';
 import { blofMotor, botItiraz, botKartlar, kartDeger, type BlofDurum, type BlofGorunum } from './blof';
 
