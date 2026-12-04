@@ -1,11 +1,12 @@
 /**
  * Ebeveyn denetimi (SQLite) — edge/ebeveynPg.ts ile aynı sözleşme.
- * Çocuk 10 dakikalık 6 haneli kod üretir, ebeveyn bu kodla bağlanır. Ayar çocuk başınadır (bağlı ebeveynlerin hepsi düzenler).
+ * Çocuk 10 dakikalık 8 karakterli kod üretir (src/services/hesap/ebeveynKod.ts), ebeveyn bu kodla bağlanır. Ayar çocuk başınadır (bağlı ebeveynlerin hepsi düzenler).
  * Süre: istemci görünürken 60 sn'de bir nabız atar; kullanıcı başına 55 sn'de en çok 1 dakika eklenir (gün: İstanbul saati, 14 gün tutulur).
  */
 import crypto from 'crypto';
 import type express from 'express';
 import { bildirimYaz, db, gorundu, hesapAl, istekUid, uidBul } from './hesap';
+import { DENEME_GENEL, DENEME_KISI, DENEME_PENCERE_MS, KOD_UZUNLUK, kodTemiz, kodUret } from '../src/services/hesap/ebeveynKod';
 
 db.exec(`
   create table if not exists ebeveyn_bag (
@@ -15,6 +16,9 @@ db.exec(`
   create index if not exists ebeveyn_bag_cocuk on ebeveyn_bag(cocuk);
   create table if not exists ebeveyn_ayar (cocuk text primary key references hesap(uid) on delete cascade, ayar text not null, guncel integer not null);
   create table if not exists ebeveyn_kod (cocuk text primary key references hesap(uid) on delete cascade, kod text not null unique, bitis integer not null);
+  create table if not exists ebeveyn_deneme (uid text not null, zaman integer not null);
+  create index if not exists ebeveyn_deneme_zaman on ebeveyn_deneme(zaman);
+  create index if not exists ebeveyn_deneme_uid on ebeveyn_deneme(uid, zaman);
   create table if not exists oyun_sure (
     uid text not null references hesap(uid) on delete cascade, gun text not null, dk integer not null default 0, son integer not null default 0,
     primary key (uid, gun)
@@ -85,7 +89,7 @@ export function ebeveynYollari(app: express.Express) {
     db.prepare('delete from ebeveyn_kod where bitis < ?').run(z);
     const bitis = z + KOD_MS;
     for (let i = 0; i < 20; i++) {
-      const kod = String(crypto.randomInt(1_000_000)).padStart(6, '0');
+      const kod = kodUret((n) => crypto.randomBytes(n));
       try {
         db.prepare('insert into ebeveyn_kod (cocuk, kod, bitis) values (?, ?, ?) on conflict (cocuk) do update set kod = excluded.kod, bitis = excluded.bitis').run(uid, kod, bitis);
         return res.json({ kod, bitis });
@@ -96,11 +100,16 @@ export function ebeveynYollari(app: express.Express) {
 
   app.post('/api/ebeveyn/bagla', (req, res) => {
     const uid = kim(req, res); if (!uid) return;
-    if (!hizSinir('ebbagla:' + uid, 10, 600_000)) return res.status(429).json({ error: 'Çok fazla deneme; 10 dakika sonra yeniden dene.' });
-    const kod = String(req.body?.kod ?? '').replace(/\D/g, '');
-    if (kod.length !== 6) return res.status(400).json({ error: 'Kod 6 haneli olmalı.' });
-    const s = db.prepare('select cocuk from ebeveyn_kod where kod = ? and bitis > ?').get(kod, Date.now()) as { cocuk: string } | undefined;
-    if (!s) return res.status(404).json({ error: 'Kod geçersiz ya da süresi dolmuş.' });
+    // yanlış denemeler veritabanında: kullanıcı başına ve bütün site için (dağıtık tahmini durdurur)
+    const z = Date.now(), pencere = z - DENEME_PENCERE_MS;
+    db.prepare('delete from ebeveyn_deneme where zaman < ?').run(pencere);
+    if ((db.prepare('select count(*) n from ebeveyn_deneme where uid = ? and zaman >= ?').get(uid, pencere) as { n: number }).n >= DENEME_KISI
+      || (db.prepare('select count(*) n from ebeveyn_deneme where zaman >= ?').get(pencere) as { n: number }).n >= DENEME_GENEL)
+      return res.status(429).json({ error: 'Çok fazla deneme; 10 dakika sonra yeniden dene.' });
+    const kod = kodTemiz(req.body?.kod);
+    if (kod.length !== KOD_UZUNLUK) return res.status(400).json({ error: `Kod ${KOD_UZUNLUK} karakter olmalı.` });
+    const s = db.prepare('select cocuk from ebeveyn_kod where kod = ? and bitis > ?').get(kod, z) as { cocuk: string } | undefined;
+    if (!s) { db.prepare('insert into ebeveyn_deneme (uid, zaman) values (?, ?)').run(uid, z); return res.status(404).json({ error: 'Kod geçersiz ya da süresi dolmuş.' }); }
     if (s.cocuk === uid) return res.status(400).json({ error: 'Kendine ebeveyn olamazsın.' });
     if (bagliMi(uid, s.cocuk)) return res.status(409).json({ error: 'Bu hesap zaten bağlı.' });
     if ((db.prepare('select count(*) n from ebeveyn_bag where cocuk = ?').get(s.cocuk) as { n: number }).n >= EBEVEYN_MAKS) return res.status(409).json({ error: 'Bu hesaba en çok 2 ebeveyn bağlanabilir.' });

@@ -3,6 +3,7 @@
  * Ebeveyn: çocuk seçer, bugünkü ve haftalık süreyi görür, günlük sınır ve izinleri ayarlar.
  * Çocuk: kısa süreli bağlama kodu üretir, kendi kurallarını görür.
  */
+import { KOD_UZUNLUK, kodTemiz } from '../services/hesap/ebeveynKod';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Link2, Plus, ShieldCheck, Unlink } from 'lucide-react';
 import { ebeveyn, type Cocuk, type EbeveynAyar, type EbeveynDurum } from '../services/ebeveyn';
@@ -117,14 +118,14 @@ function CocukPanel({ c, degisti, cozuldu }: { c: Cocuk; degisti: (c: Cocuk) => 
   );
 }
 
-/** Ebeveyn: çocuğun ürettiği 6 haneli kodu girer */
+/** Ebeveyn: çocuğun ürettiği 8 karakterli kodu girer */
 function Bagla({ tamam }: { tamam: () => void }) {
   const [kod, setKod] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (kod.length !== 6) return;
+    if (kod.length !== KOD_UZUNLUK) return;
     setBekle(true); setHata('');
     const r = await ebeveyn.bagla(kod);
     setBekle(false);
@@ -136,12 +137,12 @@ function Bagla({ tamam }: { tamam: () => void }) {
       <h2>Çocuğunun hesabını bağla</h2>
       <ol>
         <li>Çocuğunun cihazında bu sayfayı aç.</li>
-        <li><b>Ebeveynime bağlan</b> ile 6 haneli kod üret.</li>
+        <li><b>Ebeveynime bağlan</b> ile 8 karakterli kod üret.</li>
         <li>Kodu buraya yaz. Kod 10 dakika geçerli.</li>
       </ol>
       <form onSubmit={gonder} className="eb-kod-form">
-        <input inputMode="numeric" autoComplete="one-time-code" aria-label="Bağlama kodu" placeholder="000000" value={kod} onChange={(e) => setKod(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-        <button type="submit" className="a-dugme is-ana" disabled={kod.length !== 6 || bekle}>{bekle ? 'Bağlanıyor…' : 'Bağla'}</button>
+        <input autoCapitalize="characters" autoComplete="one-time-code" spellCheck={false} aria-label="Bağlama kodu (8 karakter)" placeholder="ABCD2345" value={kod} onChange={(e) => setKod(kodTemiz(e.target.value))} />
+        <button type="submit" className="a-dugme is-ana" disabled={kod.length !== KOD_UZUNLUK || bekle}>{bekle ? 'Bağlanıyor…' : 'Bağla'}</button>
       </form>
       {hata && <p className="eb-hata" role="alert">{hata}</p>}
     </section>

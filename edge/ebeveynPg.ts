@@ -4,6 +4,7 @@
  */
 import { sql } from './vt.ts';
 import { bildirimYaz, gorundu, jetonUid, uidBul, type Yanit } from './hesapPg.ts';
+import { DENEME_GENEL, DENEME_KISI, DENEME_PENCERE_MS, KOD_UZUNLUK, kodTemiz, kodUret } from '../src/services/hesap/ebeveynKod.ts';
 
 export interface EbeveynAyar { gunlukDk: number; sohbet: boolean; yabanciMasa: boolean; kartOyunlari: boolean; geceKilidi: boolean }
 export const AYAR_VARSAYILAN: EbeveynAyar = { gunlukDk: 0, sohbet: true, yabanciMasa: true, kartOyunlari: true, geceKilidi: false };
@@ -68,8 +69,7 @@ export async function ebeveynYolu(yontem: string, yol: string, govde: Record<str
     const z = Date.now(), bitis = z + KOD_MS;
     await sql`delete from ebeveyn_kod where bitis < ${z}`;
     for (let i = 0; i < 20; i++) {
-      const a = new Uint32Array(1); crypto.getRandomValues(a);
-      const kod = String(a[0] % 1_000_000).padStart(6, '0');
+      const kod = kodUret((n) => crypto.getRandomValues(new Uint8Array(n)));
       try {
         await sql`insert into ebeveyn_kod (cocuk, kod, bitis) values (${uid}, ${kod}, ${bitis}) on conflict (cocuk) do update set kod = excluded.kod, bitis = excluded.bitis`;
         return tamam({ kod, bitis });
@@ -78,11 +78,15 @@ export async function ebeveynYolu(yontem: string, yol: string, govde: Record<str
     return hata(500, 'Kod üretilemedi; yeniden dene.');
   }
   if (yontem === 'POST' && yol === '/ebeveyn/bagla') {
-    if (!hizSinir('ebbagla:' + uid, 10, 600_000)) return hata(429, 'Çok fazla deneme; 10 dakika sonra yeniden dene.');
-    const kod = String(govde.kod ?? '').replace(/\D/g, '');
-    if (kod.length !== 6) return hata(400, 'Kod 6 haneli olmalı.');
-    const [s] = await sql<{ cocuk: string }>`select cocuk from ebeveyn_kod where kod = ${kod} and bitis > ${Date.now()}`;
-    if (!s) return hata(404, 'Kod geçersiz ya da süresi dolmuş.');
+    // yanlış denemeler veritabanında: kullanıcı başına ve bütün site için (Edge örnekleri arasında ortak)
+    const z = Date.now(), pencere = z - DENEME_PENCERE_MS;
+    await sql`delete from ebeveyn_deneme where zaman < ${pencere}`;
+    const [{ kisi, genel }] = await sql<{ kisi: number; genel: number }>`select count(*) filter (where uid = ${uid})::int kisi, count(*)::int genel from ebeveyn_deneme where zaman >= ${pencere}`;
+    if (kisi >= DENEME_KISI || genel >= DENEME_GENEL) return hata(429, 'Çok fazla deneme; 10 dakika sonra yeniden dene.');
+    const kod = kodTemiz(govde.kod);
+    if (kod.length !== KOD_UZUNLUK) return hata(400, `Kod ${KOD_UZUNLUK} karakter olmalı.`);
+    const [s] = await sql<{ cocuk: string }>`select cocuk from ebeveyn_kod where kod = ${kod} and bitis > ${z}`;
+    if (!s) { await sql`insert into ebeveyn_deneme (uid, zaman) values (${uid}, ${z})`; return hata(404, 'Kod geçersiz ya da süresi dolmuş.'); }
     if (s.cocuk === uid) return hata(400, 'Kendine ebeveyn olamazsın.');
     if (await bagliMi(uid, s.cocuk)) return hata(409, 'Bu hesap zaten bağlı.');
     const [{ n: eb }] = await sql<{ n: number }>`select count(*)::int n from ebeveyn_bag where cocuk = ${s.cocuk}`;
