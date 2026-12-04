@@ -1,0 +1,104 @@
+.bs-yol {
+  --yol-renk: #10b981;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 460px);
+  margin: 0 auto;
+}
+.bs-yol-tahta {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 8px;
+  box-sizing: border-box;
+  background: var(--bl-kart);
+  border-radius: var(--bl-yaricap, 18px);
+  box-shadow: var(--bl-golge);
+}
+.bs-yol-cizgi {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  pointer-events: none;
+  z-index: 1;
+}
+.bs-yol-cizgi line {
+  stroke: var(--yol-renk);
+  stroke-width: 0.14;
+  stroke-linecap: round;
+  opacity: 0.55;
+  animation: bs-yol-ciz 0.25s ease-out;
+}
+.bs-yol-hucre {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid var(--bl-ince);
+  border-radius: calc(var(--bl-yaricap, 18px) * 0.45);
+  background: var(--bl-zemin);
+  color: var(--bl-yazi);
+  font-weight: 700;
+  font-size: clamp(0.8rem, calc(30vw / var(--n)), 1.45rem);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.bs-yol-hucre:active:not(:disabled) { transform: scale(0.93); }
+.bs-yol-hucre:focus-visible { outline: 3px solid var(--bl-ana); outline-offset: 1px; }
+.bs-yol-hucre:disabled { cursor: default; }
+.bs-yol-sayi { position: relative; z-index: 2; animation: bs-yol-belir 0.22s ease-out; }
+.bs-yol-verili { background: var(--bl-ana-acik); border-color: transparent; color: var(--bl-yazi); font-weight: 800; }
+.bs-yol-dolu { border-color: var(--yol-renk); color: var(--yol-renk); }
+.bs-yol-oneri { color: var(--bl-ana); opacity: 0.75; }
+.bs-yol-ipucu { animation: bs-yol-nabiz 1s ease-in-out infinite; border-color: var(--bl-ana); }
+.bs-yol-bitti .bs-yol-hucre { border-color: var(--bl-dogru); }
+.bs-yol-bitti .bs-yol-cizgi line { stroke: var(--bl-dogru); opacity: 0.8; }
+
+.bs-yol-secici {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  background: var(--bl-kart);
+  border-radius: 999px;
+  box-shadow: var(--bl-golge);
+}
+.bs-yol-ok {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bl-zemin);
+  color: var(--bl-yazi);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bs-yol-ok:disabled { opacity: 0.4; cursor: default; }
+.bs-yol-sira { display: flex; flex-direction: column; align-items: center; min-width: 96px; }
+.bs-yol-sira small { color: var(--bl-yazi-2); font-size: 0.75rem; }
+.bs-yol-sira strong { color: var(--yol-renk); font-size: 1.6rem; line-height: 1.1; }
+.bs-yol-not { margin: 0; color: var(--bl-yazi-2); font-size: 0.8rem; text-align: center; }
+
+@keyframes bs-yol-belir { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bs-yol-ciz { from { opacity: 0; } }
+@keyframes bs-yol-nabiz {
+  0%, 100% { box-shadow: 0 0 0 0 var(--bl-ana); }
+  50% { box-shadow: 0 0 0 4px var(--bl-ana-acik); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-yol-hucre { transition: none; }
+  .bs-yol-sayi, .bs-yol-cizgi line, .bs-yol-ipucu { animation: none; }
+}
+/* Satırlar da eşit yükseklikte (kare hücreler) */
+.bs-yol-tahta { grid-template-rows: repeat(var(--n), 1fr); }

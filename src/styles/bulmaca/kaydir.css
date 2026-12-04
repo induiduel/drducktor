@@ -1,0 +1,58 @@
+.bs-kaydir {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: clamp(6px, 2vw, 10px);
+  box-sizing: border-box;
+  background: var(--bl-zemin);
+  border: 1px solid var(--bl-ince);
+  border-radius: var(--bl-yaricap, 18px);
+  box-shadow: var(--bl-golge);
+  overflow: hidden;
+}
+.bs-kaydir-tas {
+  position: absolute;
+  top: clamp(6px, 2vw, 10px);
+  left: clamp(6px, 2vw, 10px);
+  width: calc((100% - 2 * clamp(6px, 2vw, 10px)) / var(--n));
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: clamp(2px, 0.8vw, 4px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.bs-kaydir-tas > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: calc(var(--bl-yaricap, 18px) * 0.6);
+  background: linear-gradient(160deg, var(--bl-ana-acik), var(--bl-ana));
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(1rem, calc(26vw / var(--n)), 2.1rem);
+  box-shadow: 0 3px 0 #0002, inset 0 1px 0 #fff4;
+  border: 3px solid transparent;
+  transition: border-color 0.25s ease, filter 0.15s ease;
+}
+.bs-kaydir-tas:active:not(:disabled) > span { filter: brightness(0.92); }
+.bs-kaydir-tas:disabled { cursor: default; }
+.bs-kaydir-tas:focus-visible { outline: none; }
+.bs-kaydir-tas:focus-visible > span { outline: 3px solid var(--bl-yazi); outline-offset: -3px; }
+.bs-kaydir-dogru > span { border-color: var(--bl-dogru); }
+.bs-kaydir-ipucu > span { animation: bs-kaydir-nabiz 1s ease-in-out infinite; }
+.bs-kaydir-bitti .bs-kaydir-tas > span { background: linear-gradient(160deg, var(--bl-dogru), var(--bl-dogru)); }
+@keyframes bs-kaydir-nabiz {
+  0%, 100% { box-shadow: 0 0 0 0 var(--bl-ana); }
+  50% { box-shadow: 0 0 0 5px var(--bl-ana-acik); filter: brightness(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-kaydir-tas, .bs-kaydir-tas > span { transition: none; }
+  .bs-kaydir-ipucu > span { animation: none; outline: 3px solid var(--bl-yazi); }
+}

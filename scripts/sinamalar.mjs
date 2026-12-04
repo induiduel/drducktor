@@ -1,9 +1,9 @@
 // Tüm oyun motoru sınamalarını sırayla çalıştırır: node scripts/sinamalar.mjs
 import { readdirSync } from 'fs';
 import { execFileSync } from 'child_process';
-const dir = 'src/services/masa/motor';
+const dizinler = ['src/services/masa/motor', 'src/bulmaca/motor'];
 let hata = 0;
-for (const f of readdirSync(dir).filter((x) => x.endsWith('.sinama.ts'))) {
+for (const dir of dizinler) for (const f of readdirSync(dir).filter((x) => x.endsWith('.sinama.ts'))) {
   try { const o = execFileSync('npx', ['tsx', `${dir}/${f}`], { encoding: 'utf8' }); console.log(`✓ ${f} — ${o.trim().split('\n').pop()}`); }
   catch (e) { hata++; console.error(`✗ ${f}\n${e.stdout || ''}${e.stderr || ''}`); }
 }

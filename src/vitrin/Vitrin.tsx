@@ -9,6 +9,7 @@ import { OYUN_ADI, type OdaOzet, type OyunTur } from '../services/masa/tipler';
 import { sadeAd } from '../components/masa/kabukOrtak';
 import type { KuralSekme } from '../components/masa/MasaKurallar';
 import type { KurFn } from '../components/masa/OyunKurulum';
+import { BULMACALAR } from '../bulmaca/kayit';
 import { KATEGORILER, ONE_CIKAN, OYUNLAR, oyunBul, type KategoriId, type OyunKarti } from './katalog';
 import { HIZLI, type HizliSecim } from './KategoriSerit';
 import OyunGorsel from './OyunGorsel';
@@ -22,6 +23,7 @@ import { useYukle, yukle } from './yukle';
 import '../styles/vitrin.css';
 
 const MinikSayfa = lazy(() => import('../components/minik/MinikSayfa'));
+const BulmacaSayfa = lazy(() => import('../components/bulmaca/BulmacaSayfa'));
 
 export interface VitrinOzellik {
   baglanti: string; ayrik: boolean; kalici: { mesaj: string; kod: string } | null;
@@ -53,6 +55,7 @@ export default function Vitrin(p: VitrinOzellik) {
       )}
       {!p.kalici && p.baglanti === 'koptu' && <div className="vt-uyari" role="status"><WifiOff size={16} /> Oyun sunucusuna yeniden bağlanılıyor…</div>}
       {/^\/(zeka|minik)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
+        : /^\/bulmaca(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><BulmacaSayfa yol={yol} /></Suspense>
         : yol.startsWith('/arkadaslar') ? <Arkadaslar /> : yol.startsWith('/ayarlar') ? <AyarlarSayfa /> : yol.startsWith('/gecmis') ? <Gecmis />
         : oyun ? <OyunSayfa oyun={oyun} kur={kur} kurallarAc={p.kurallarAc} bekle={bekle} /> : <Ana {...p} kur={kur} katil={katil} bekle={bekle} />}
     </div>
@@ -123,6 +126,21 @@ function Ana({ kur, katil, kurallarAc, istatAc, baglanti, ayrik, bekle }: Vitrin
               </button>
             );
           })}
+        </div>
+      </section>
+
+      <section className="vt-bulmaca" aria-labelledby="vt-bulmaca-b">
+        <header>
+          <h2 id="vt-bulmaca-b">Bulmacalar</h2>
+          <p>İlkokuldan liseye {BULMACALAR.length} tür, her birinde 90 seviye ve günlük mücadele.</p>
+          <a className="vt-dugme" href={adr('/bulmaca')} onClick={bagTikla}>Tümü <ArrowRight size={16} /></a>
+        </header>
+        <div className="vt-bulmaca-serit">
+          {BULMACALAR.map((b) => (
+            <a key={b.id} href={adr(`/bulmaca/${b.id}`)} onClick={bagTikla} className="vt-bulmaca-kart" style={{ '--r': b.renk } as React.CSSProperties}>
+              <span aria-hidden="true">{b.simge}</span><b>{b.ad}</b><small>{b.beceri}</small>
+            </a>
+          ))}
         </div>
       </section>
 
