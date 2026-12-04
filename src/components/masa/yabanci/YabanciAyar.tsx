@@ -9,8 +9,7 @@ export default function YabanciAyar({ ayar, degistir, kilitli }: { ayar: Partial
       <Dilim ad="Kelime paketi" deger={ayar.yabanciPaket || 'mekan'} sec={(v) => degistir({ yabanciPaket: v })} kilitli={kilitli}
         secenek={YABANCI_PAKETLER.map((p) => [p.id, p.ad] as const)} />
       <Dilim ad="İpucu turu" deger={ayar.yabanciTur || 2} sec={(v) => degistir({ yabanciTur: v })} kilitli={kilitli}
-        secenek={[[1, '1', 'Kısa; casusun saklanması kolay.'], [2, '2', 'Önerilen.'], [3, '3', 'Uzun; casus daha zor saklanır.']]}
-        not="Her turda herkes bir ipucu yazar; sonra oylama başlar." />
+        secenek={[[1, '1', 'Herkes 1 ipucu yazar, sonra oylama. Casusun saklanması kolay.'], [2, '2', 'Herkes 2 ipucu yazar, sonra oylama. Önerilen.'], [3, '3', 'Herkes 3 ipucu yazar, sonra oylama. Casus zor saklanır.']]} />
     </>
   );
 }
