@@ -298,3 +298,6 @@
 /* Kutular ve şeritler: aynı ince kenar dili */
 .vt-kutu, .vt-bulmaca { border-color: transparent; box-shadow: inset 0 0 0 1px var(--cizgi); }
 .vt-bulmaca { background: var(--zemin-2); }
+/* Oyun sayfası: aynı düz dil */
+.vt-sayfa-sahne { box-shadow: inset 0 0 0 1px var(--cizgi); border-radius: 18px; }
+.vt-benzer-kart { box-shadow: inset 0 0 0 1px var(--cizgi); }

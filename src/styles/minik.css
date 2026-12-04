@@ -248,3 +248,12 @@
   .mn-izgara-hucre { width: clamp(36px, 9vh, 56px); }
   .mn-sahne .mn-svg { width: min(160px, 40vh); }
 }
+
+/* ================= Sade, modern katman: açık beyaz yerine sitenin sıcak "kâğıt" tonu, site yazı tipi ================= */
+.mn-sayfa, .mn-masa, .mn-kural-turler, .za-kipler, .za-cipler, .za-turler {
+  --mn-zemin: #f3eee3; --mn-kart: #fffdf8; --mn-yazi: #1f2a24; --mn-yazi-2: #5f6a60; --mn-bos: #ece5d6; --mn-cizgi: #d9d0bd; --mn-ince: #e6dfcf;
+  --mn-ana: #1f6f54; --mn-ana-acik: #e3f1ea; --mn-golge: none;
+}
+.mn-sayfa, .mn-masa { font-family: inherit; }
+.mn-sayfa { border-radius: 20px; box-shadow: 0 16px 40px -24px rgba(0,0,0,.9); }
+.mn-dugme { border-radius: 12px; }

@@ -173,3 +173,14 @@
 .bl-bolumler button small { color: #e8b04a; font-size: .72rem; }
 .bl-bolumler button.is-on { background: var(--bl-ana); color: #fff; box-shadow: none; }
 .bl-bolumler button.is-on small { color: #fff; }
+
+/* ================= Sade, modern katman (ana sayfayla aynı dil) ================= */
+.bl-sayfa { padding: 8px 0 24px; }
+.bl-gunluk { background: radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, var(--r) 35%, transparent), transparent 65%), var(--bl-kart); color: var(--bl-yazi); box-shadow: inset 0 0 0 1px var(--bl-ince); }
+.bl-kart { box-shadow: inset 0 0 0 1px var(--bl-ince); border-radius: 16px; }
+.bl-kart:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bl-ana) 70%, transparent), 0 16px 32px -20px rgba(0,0,0,.9); }
+.bl-dugme { box-shadow: none; border-radius: 12px; }
+.bl-tahta-alan { background: #f7f3ea; box-shadow: 0 1px 0 rgba(255,255,255,.04), 0 16px 40px -24px rgba(0,0,0,.9); border-radius: 20px; }
+.bl-arac button, .bl-arac button.is-ipucu:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bl-ince); }
+.bl-sonuc { border-radius: 20px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.6); }
+.bl-takvim-gun.is-bugun { box-shadow: inset 0 0 0 2px var(--vurgu, #e8b04a); }
