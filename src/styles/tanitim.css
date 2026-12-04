@@ -1,0 +1,38 @@
+/* Oyun tanıtımı ve bulmaca "Nasıl oynanır" paneli: düz yüzey, ince çizgi, krem kâğıt sahneler */
+.tn { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin-top: 22px; min-width: 0; }
+.tn-baslik { margin: 0 0 2px; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+.tn h3 { margin: 0 0 6px; font-size: .95rem; font-weight: 800; }
+.tn p, .tn li { margin: 0; color: var(--yazi-2); line-height: 1.55; font-size: .93rem; }
+.tn ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.tn-blok, .tn-tur, .tn-ipucu { padding: 16px; border-radius: 16px; background: var(--zemin-2); box-shadow: inset 0 0 0 1px var(--cizgi); min-width: 0; }
+.tn-blok { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); gap: 16px; align-items: center; }
+.tn-blok > div { min-width: 0; }
+.tn-blok:not(:has(.tn-sahne)) { grid-template-columns: minmax(0, 1fr); }
+.tn-sahne { display: block; width: 100%; max-width: 320px; height: auto; }
+.tn-adimlar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: none; }
+.tn-adimlar li { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 200px); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--cizgi); }
+.tn-adimlar li:first-child { border-top: 0; padding-top: 2px; }
+.tn-adimlar li:not(:has(.tn-sahne)) { grid-template-columns: 28px minmax(0, 1fr); }
+.tn-no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--r, var(--vurgu)) 85%, #fff); color: #fff; font-weight: 800; font-size: .85rem; align-self: start; }
+.tn-adim-metin { min-width: 0; }
+.tn-adim-metin b { display: block; margin-bottom: 2px; color: var(--yazi); }
+.tn-dugme { margin-top: 12px; padding: 9px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--yazi); box-shadow: inset 0 0 0 1px var(--cizgi); font: inherit; font-weight: 700; cursor: pointer; }
+.tn-dugme:hover { background: color-mix(in srgb, var(--yazi) 6%, transparent); }
+@media (max-width: 600px) {
+  .tn-blok { grid-template-columns: minmax(0, 1fr); }
+  .tn-adimlar li { grid-template-columns: 28px minmax(0, 1fr); }
+  .tn-adimlar li .tn-sahne { grid-column: 2; }
+  .tn-sahne { max-width: 100%; }
+}
+
+/* Bulmaca "Nasıl oynanır" paneli */
+.bl-nasil { margin: 14px 0; border-radius: 16px; background: var(--zemin-2); box-shadow: inset 0 0 0 1px var(--cizgi); }
+.bl-nasil > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; cursor: pointer; font-weight: 800; list-style: none; }
+.bl-nasil > summary::-webkit-details-marker { display: none; }
+.bl-nasil[open] > summary svg { transform: rotate(180deg); }
+.bl-nasil-ic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 16px; align-items: center; padding: 0 16px 16px; }
+.bl-nasil-ic ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; color: var(--yazi-2); line-height: 1.5; font-size: .93rem; }
+.bl-nasil-ic figure { margin: 0; }
+.bl-nasil-ic figcaption { margin-top: 6px; font-size: .8rem; color: var(--yazi-2); text-align: center; }
+.bl-nasil-ic svg { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) { .bl-nasil-ic { grid-template-columns: minmax(0, 1fr); } .bl-nasil-ic figure { max-width: 300px; } }

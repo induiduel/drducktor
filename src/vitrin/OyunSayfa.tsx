@@ -8,6 +8,7 @@ import TemaSecici from '../temalar/TemaSecici';
 import { temalar } from '../temalar/tema';
 import { KATEGORILER, OYUNLAR, type OyunKarti } from './katalog';
 import OyunGorsel from './OyunGorsel';
+import Tanitim from './tanitim/Tanitim';
 import { adr, bagTikla, geri } from './yol';
 
 export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: OyunKarti; kur: KurFn; kurallarAc: (s?: KuralSekme) => void; bekle: boolean }) {
@@ -52,6 +53,8 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
           {temalar(oyun.id).length > 0 && <><h3 className="vt-panel-baslik">Planlanan temalar</h3><TemaSecici oyun={oyun.id} /></>}
         </div>
       )}
+
+      {oyun.tur && <Tanitim tur={oyun.tur} renk={oyun.renk} kurallarAc={() => kurallarAc(oyun.tur)} />}
 
       {!!benzer.length && (
         <section className="vt-bolum">

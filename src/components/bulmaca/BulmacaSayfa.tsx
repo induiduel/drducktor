@@ -7,6 +7,7 @@
  *  /bulmaca/<tür>/<seviye>  oyun: geri al, sıfırla, ipucu, süre, yıldız
  * Her türün motoru ve tahtası src/bulmaca/ altında; kabuk hepsini aynı biçimde yürütür.
  */
+import NasilPanel from './NasilPanel';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Flame, Lightbulb, Lock, RotateCcw, Star, Timer, Undo2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -123,6 +124,7 @@ function Seviyeler({ id }: { id: string }) {
         <span className="bl-simge is-buyuk" aria-hidden="true">{b.simge}</span>
         <div><h1>{b.ad}</h1><p>{b.kisa}</p><p className="bl-soluk"><Star size={14} /> {toplamYildiz(l)} / {toplam * 3}</p></div>
       </header>
+      <NasilPanel id={id} renk={b.renk} acik={!Object.keys(l).length} />
       <div className="bl-kademe is-ince" role="tablist" aria-label="Düzey">
         {KADEMELER.map((k) => <button key={k} type="button" role="tab" aria-selected={kademe === k} className={kademe === k ? 'is-on' : ''} onClick={() => { setKademe(k); setBolum(0); }}><b>{KADEME_AD[k]}</b></button>)}
       </div>
@@ -249,6 +251,8 @@ function OyunIc({ m, id, seviye, ek, baslik, geri, bitince, sonraki }: { m: Bulm
         <button type="button" onClick={sifirla} disabled={gecmis.length < 2 || bitti}><RotateCcw size={18} /> Sıfırla</button>
         {motor.ipucu && <button type="button" className="is-ipucu" onClick={ipucu} disabled={bitti}><Lightbulb size={18} /> İpucu{ipucuSay ? ` (${ipucuSay})` : ''}</button>}
       </nav>
+
+      <NasilPanel id={id} renk={b.renk} acik={seviye === 1 && !ek} />
 
       <AnimatePresence>
         {sonuc && <Konfeti key="k" adet={sonuc.y * 22} />}

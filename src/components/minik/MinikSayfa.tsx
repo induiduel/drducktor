@@ -14,6 +14,7 @@ import { BECERI_AD, BECERI_TURLER, MINIK_TURLER, TUR_BILGI, modTurler, type Bece
 import { kova, soruGetir, tumSorular, ZORLUKLAR } from '../../minik/katalog';
 import { adr, bagTikla, git } from '../../vitrin/yol';
 import MinikTahta, { SoruKart } from './MinikOyun';
+import Tanitim from '../../vitrin/tanitim/Tanitim';
 import '../../styles/minik.css';
 
 const KOK = '/zeka';
@@ -88,6 +89,7 @@ function Merkez() {
           ))}
         </div>
       </section>
+      <Tanitim tur="minik" renk="#4c6ef5" />
     </>
   );
 }
