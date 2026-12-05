@@ -4,7 +4,11 @@
 	}
 }
 
-drducktor.com, www.drducktor.com {
+www.drducktor.com {
+	redir https://drducktor.com{uri} permanent
+}
+
+drducktor.com {
 	root * /srv/arzuturk/dist
 
 	header {

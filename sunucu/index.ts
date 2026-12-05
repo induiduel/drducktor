@@ -81,6 +81,7 @@ async function basla() {
     // Uygulama içi bildirim (nabızla gelir). Web Push / FCM: docs/YOL_HARITASI.md §Bildirim
     notifyStudent: (h, n) => { if (h.uid) bildirimYaz(h.uid, n); },
   });
-  sunucu.listen(PORT, () => console.log(`🎲 Sunucu: http://localhost:${PORT}  (${uretim ? 'üretim' : 'geliştirme'})`));
+  // HOST=127.0.0.1 (sunucuda): yalnız Caddy erişsin, Node dışarıya açılmasın
+  sunucu.listen(PORT, process.env.HOST || '::', () => console.log(`🎲 Sunucu: http://localhost:${PORT}  (${uretim ? 'üretim' : 'geliştirme'})`));
 }
 void basla();

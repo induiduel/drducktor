@@ -38,7 +38,7 @@ jobs:
         env: { SUNUCU: '${{ secrets.YAYIN_SUNUCU }}' }
         run: |
           rsync -az --delete --no-links -e "ssh -i ~/.ssh/yayin -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
-            --exclude node_modules --exclude .git --exclude .github --exclude gizli --exclude data \
+            --exclude node_modules --exclude .git --exclude .github --exclude gizli --exclude data --exclude .claude --exclude uctan \
             ./ "yayin@$SUNUCU:/srv/yayin-gelen/"
       - name: Yayınla
         env: { SUNUCU: '${{ secrets.YAYIN_SUNUCU }}' }

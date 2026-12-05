@@ -16,3 +16,9 @@
 - **Sunucu dışı, 2 günde bir 04:40:** `/usr/local/sbin/arzuturk-uzak-yedek` → tutarlı kopya (`.backup`) + bütünlük denetimi + zstd → Oracle sunucusu (MeDSor), `~/yedekler/drducktor/`. Son 15 yedek (~1 ay) tutulur. Hetzner'deki anahtar (`/root/.ssh/oracle_yedek`) Oracle'da `restrict,command=` ile yalnız `~/bin/drducktor-yedek-al` komutunu çalıştırabilir. Günlük: `journalctl -t arzuturk-yedek`.
 - Bu bilgisayara elle: `bash scripts/yerel-yedek.sh` → `~/yedekler/drducktor/`.
 - Geri yükleme: `zstd -d oyun-….db.zst -o oyun.db`, servisi durdur, `/srv/arzuturk/data/oyun.db` yerine koy (sahibi `oyun`), servisi başlat.
+
+## Sıkılaştırma (2026-12)
+- Servis birimi: `docs/sunucu/arzuturk.service` (systemd kum havuzu, yalnız `data/` yazılabilir; `systemd-analyze security` 1.5). Node yalnız 127.0.0.1:5180'i dinler (`HOST`).
+- SSH: `/etc/ssh/sshd_config.d/10-sikilastir.conf` (yönlendirmeler kapalı, MaxAuthTries 3). Parola kapalı, fail2ban açık.
+- Ağ: `/etc/sysctl.d/90-arzuturk.conf` (BBR + fq, TCP Fast Open, boşta yavaş başlama kapalı, swappiness 10).
+- TLS: Let's Encrypt (Caddy kendiliğinden yeniler), yalnız TLS 1.2/1.3, HSTS. `www` → `drducktor.com` 301.
