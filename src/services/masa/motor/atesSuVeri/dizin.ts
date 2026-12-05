@@ -108,7 +108,7 @@ export const DIZIN: Readonly<Record<string, BolumBilgi>> = {
   'golge-bulutu': {"ad":"Gölge Bulutu","parca":"korbahce","elmas":2,"tema":"kuru","zorluk":2},
   'buluttan-buluta': {"ad":"Buluttan Buluta","parca":"korbahce","elmas":2,"tema":"kuru","zorluk":5},
   'ates-kelebegi': {"ad":"Ateş Kelebeği","parca":"korbahce","elmas":2,"tema":"kuru","zorluk":7},
-  'kor-cicegi': {"ad":"Kor Çiçeği","parca":"korbahce","elmas":2,"tema":"kuru","zorluk":9},
+  'kor-cicegi': {"ad":"Kor Çiçeği","parca":"korbahce","elmas":2,"tema":"kuru","zorluk":8},
   'dusen-kaya': {"ad":"Düşen Kaya","parca":"kanyon","elmas":2,"tema":"kuru","zorluk":2},
   'kaya-yagmuru': {"ad":"Kaya Yağmuru","parca":"kanyon","elmas":2,"tema":"kuru","zorluk":5},
   'kaya-kartali': {"ad":"Kaya Kartalı","parca":"kanyon","elmas":2,"tema":"kuru","zorluk":7},

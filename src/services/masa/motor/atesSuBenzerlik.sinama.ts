@@ -8,12 +8,11 @@ import { BENZERLIK_ESIK, benzerlik } from './atesSuBenzerlik';
 
 export const KOPYA_BEKLEYEN: readonly string[] = [
   'ada-tasi', 'akinti-kabugu', 'akinti-oklari', 'ambar-kapagi', 'ates-kelebegi', 'ates-mercani', 'ayrilik',
-  'bag-cubugu', 'buz-kopru', 'dalganin-tahti', 'demirci-golem', 'donan-su', 'ejder-pulu', 'gelgit-cicegi',
-  'girdap-vatozu', 'gumus-yol', 'hava-kabarcigi', 'inci-kapilar', 'inci-salonu', 'kabarciktan-kabarciga',
-  'kaya-kartali', 'kaya-yagmuru', 'kemik-ejdercik', 'kopekbaligi-gecidi', 'kor-cicegi', 'kukurt-kurbagasi',
-  'kul-yagmuru', 'kutup-suyu', 'magma-baligi', 'magma-incisi', 'mercan-kapisi', 'murekkep-baligi',
-  'nobetci-kaya', 'obsidyen-ocagi', 'ors-ezici', 'pasli-pusula', 'tek-tek', 'ters-akinti', 'ters-akinti-lav',
-  'yosun-ipi', 'yosun-tarlasi', 'yosun-yilani',
+  'bag-cubugu', 'buz-kopru', 'dalganin-tahti', 'demirci-golem', 'donan-su', 'gelgit-cicegi', 'girdap-vatozu',
+  'gumus-yol', 'hava-kabarcigi', 'inci-kapilar', 'inci-salonu', 'kabarciktan-kabarciga', 'kaya-kartali',
+  'kaya-yagmuru', 'kemik-ejdercik', 'kopekbaligi-gecidi', 'kukurt-kurbagasi', 'kul-yagmuru', 'kutup-suyu',
+  'magma-baligi', 'mercan-kapisi', 'murekkep-baligi', 'nobetci-kaya', 'obsidyen-ocagi', 'ors-ezici',
+  'pasli-pusula', 'tek-tek', 'ters-akinti', 'ters-akinti-lav', 'yosun-ipi', 'yosun-tarlasi', 'yosun-yilani',
 ];
 
 const yuksek = new Set<string>();

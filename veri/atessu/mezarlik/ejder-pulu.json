@@ -1,69 +1,137 @@
 {
-  "id": "ejder-pulu",
-  "ad": "Ejder Pulu",
-  "ipucu": "Kor ile Damla ayrı çukurlarda: kapakları birbirinize açın, sandığı kapağın altına itin. Kemik köprü yalnız birinizi taşır; taşı Kor geçirir, Damla sonra. Taş kapıların tek basamağı.",
-  "tema": "kuru",
-  "harita": [
-    "########################",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                   AS #",
-    "#                  #####",
-    "#           b      #####",
-    "#             T    #####",
-    "#####  ##ZZZZZ##  ######",
-    "#      #######         #",
-    "#s k   #######     rka #",
-    "########################",
-    "########################",
-    "########################"
+ "id": "ejder-pulu",
+ "ad": "Ejder Pulu",
+ "ipucu": "Köprüyü kırmak bir kayıp değil: sandığı tam üstüne it, ikiniz birden basın.",
+ "tema": "kuru",
+ "harita": [
+  "########################",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#         b            #",
+  "#                      #",
+  "#as  k  r              #",
+  "##########     #########",
+  "##########            ##",
+  "##########          AS##",
+  "###############ZZZZZ####",
+  "########################",
+  "########################"
+ ],
+ "dugmeler": [
+  {
+   "x": 10,
+   "y": 10,
+   "hedef": "d"
+  }
+ ],
+ "kollar": [],
+ "gecitler": [
+  {
+   "id": "g",
+   "x": 10,
+   "y": 8,
+   "w": 5,
+   "h": 1
+  },
+  {
+   "id": "d",
+   "x": 15,
+   "y": 11,
+   "w": 5,
+   "h": 1,
+   "ters": true
+  }
+ ],
+ "platformlar": [],
+ "kemikler": [
+  {
+   "x": 10,
+   "y": 8,
+   "w": 5,
+   "hedef": "g"
+  }
+ ],
+ "suslar": [
+  {
+   "x": 16,
+   "y": 7,
+   "tur": "kristal"
+  },
+  {
+   "x": 3,
+   "y": 7,
+   "tur": "ot"
+  },
+  {
+   "x": 9,
+   "y": 7,
+   "tur": "kristal"
+  },
+  {
+   "x": 18,
+   "y": 7,
+   "tur": "fener"
+  }
+ ],
+ "zorluk": 9,
+ "cozum": [
+  [
+   "ates",
+   "git",
+   8.0
   ],
-  "dugmeler": [
-    {"x":4,"y":10,"hedef":"hk"},
-    {"x":18,"y":7,"hedef":"hd"}
+  [
+   "ates",
+   "git",
+   10.0
   ],
-  "kollar": [],
-  "gecitler": [
-    {"id":"hd","x":5,"y":8,"w":2,"h":1},
-    {"id":"hk","x":16,"y":8,"w":2,"h":1},
-    {"id":"g","x":9,"y":8,"w":5,"h":1}
+  [
+   "ates",
+   "git",
+   8.6
   ],
-  "platformlar": [],
-  "kemikler": [
-    {"x":9,"y":8,"w":5,"hedef":"g"}
+  [
+   "ates",
+   "atla",
+   1,
+   30
   ],
-  "suslar": [
-    {"x":16,"y":7,"tur":"kristal"},
-    {"x":3,"y":9,"tur":"fener"},
-    {"x":22,"y":10,"tur":"ot"}
+  [
+   "ates",
+   "git",
+   13.2
   ],
-  "zorluk": 9,
-  "cozum": [
-    ["su","git",4.85],
-    ["ates","git",17.55],
-    ["ates","atla",-1,6],
-    ["ates","git",16.7],
-    ["girdi",4,0,14],
-    ["girdi",6,0,14],
-    ["bekle",20],
-    ["ates","git",18.5],
-    ["su","atla",1,6],
-    ["su","git",5.4],
-    ["girdi",0,4,14],
-    ["girdi",0,5,10],
-    ["bekle",20],
-    ["ates","git",17],
-    ["bekle",40],
-    ["su","git",12.2],
-    ["su","atla",0,20],
-    ["su","git",14.3],
-    ["su","git",17.65],
-    ["ates","atla",1,10],
-    ["ates","atla",1,30],
-    ["ates","git",20.4],
-    ["su","atla",1,10],
-    ["su","atla",1,30],
-    ["su","git",21.4]
+  [
+   "su",
+   "git",
+   8.5
+  ],
+  [
+   "su",
+   "atla",
+   1,
+   30
+  ],
+  [
+   "su",
+   "git",
+   12.0
+  ],
+  [
+   "bekle",
+   40
+  ],
+  [
+   "ates",
+   "git",
+   20.4
+  ],
+  [
+   "su",
+   "git",
+   21.4
   ]
+ ]
 }
