@@ -27,6 +27,8 @@ import '../styles/vitrin.css';
 
 const MinikSayfa = lazy(() => import('../components/minik/MinikSayfa'));
 const BulmacaSayfa = lazy(() => import('../components/bulmaca/BulmacaSayfa'));
+/** Ateş ve Su bölüm düzenleyicisi: yalnız geliştirici kipinde (üretim paketinde bu dal ve parçası hiç yok) */
+const AtesSuDuzenle = import.meta.env.DEV ? lazy(() => import('../components/masa/atessu/duzenle/AtesSuDuzenle')) : null;
 
 export interface VitrinOzellik {
   baglanti: string; ayrik: boolean; kalici: { mesaj: string; kod: string } | null;
@@ -59,7 +61,8 @@ export default function Vitrin(p: VitrinOzellik) {
         </div>
       )}
       {!p.kalici && p.baglanti === 'koptu' && <div className="vt-uyari" role="status"><WifiOff size={16} /> Oyun sunucusuna yeniden bağlanılıyor…</div>}
-      {/^\/(zeka|minik)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
+      {AtesSuDuzenle && yol.startsWith('/atessu/duzenle') ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><AtesSuDuzenle /></Suspense>
+        : /^\/(zeka|minik)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
         : /^\/(bulmaca|kelime)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><BulmacaSayfa yol={yol} /></Suspense>
         : yol.startsWith('/arkadaslar/ekle') ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><ArkadasEkle /></Suspense>
         : yol.startsWith('/profil') ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><ProfilSayfa /></Suspense>

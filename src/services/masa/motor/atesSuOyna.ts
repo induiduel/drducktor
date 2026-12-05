@@ -4,12 +4,13 @@
  *   [kim, 'atla', yon, kare]  kim zıplar (yükselirken yukarıyı basılı tutar: tam boy) ve `kare` adım boyunca yon (-1/0/1) tutar, sonra yere inmeyi bekler
  *   [kim, 'tirman', yon, kare] kim merdivende yukarı (-1) ya da aşağı (1) tutar · [kim, 'at'] bir top atar
  *   ['bekle', kare]           ikisi de durur
+ *   ['girdi', ates, su, kare] ham girdi bitleri `kare` adım boyunca (düzenleyicinin kaydettiği çözüm: kare kare aynı oyun)
  * Adımlar sırayla oynar; öbür karakter o sırada durur (ya da `tut` ile bir girdi basılı kalır).
  */
 import { adim, ASAGI, AT, hazirla, ikisiKapida, KAR_G, SAG, SOL, YUKARI, yeniDunya, type Dunya, type Hazir, type Kim } from './atesSuFizik';
 import type { AtesSuBolum } from './atesSuBolumler';
 
-export type BetikAdim = [Kim, 'git', number] | [Kim, 'tirman', -1 | 1, number] | [Kim, 'at'] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number];
+export type BetikAdim = [Kim, 'git', number] | [Kim, 'tirman', -1 | 1, number] | [Kim, 'at'] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number] | ['girdi', number, number, number];
 
 export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazir; d: Dunya; bitti: boolean } {
   const h = hazirla(b), d = yeniDunya(h);
@@ -17,6 +18,7 @@ export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazi
   const merkez = (k: Kim) => d[k].x + KAR_G / 2;
   for (const a of betik) {
     if (d.olum) break;
+    if (a[0] === 'girdi') { for (let i = 0; i < a[3] && !d.olum; i++) yap({ ates: a[1], su: a[2] }); continue; }
     if (a[0] === 'bekle') { for (let i = 0; i < a[1]; i++) yap({ ates: 0, su: 0 }); continue; }
     const kim = a[0];
     const g = (bit: number) => (kim === 'ates' ? { ates: bit, su: 0 } : { ates: 0, su: bit });
@@ -43,4 +45,15 @@ export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazi
   }
   for (let i = 0; i < 5; i++) yap({ ates: 0, su: 0 });
   return { h, d, bitti: ikisiKapida(d) };
+}
+
+/** Kare kare kaydedilmiş girdileri ([ates, su] bitleri) betiğe çevirir: art arda aynı girdiler tek `girdi` adımı, ikisi boşsa `bekle` */
+export function girdiBetik(kayit: readonly (readonly [number, number])[]): BetikAdim[] {
+  const out: BetikAdim[] = [];
+  for (const [a, s] of kayit) {
+    const son = out[out.length - 1];
+    if (a === 0 && s === 0) { if (son?.[0] === 'bekle') son[1]++; else out.push(['bekle', 1]); continue; }
+    if (son?.[0] === 'girdi' && son[1] === a && son[2] === s) son[3]++; else out.push(['girdi', a, s, 1]);
+  }
+  return out;
 }

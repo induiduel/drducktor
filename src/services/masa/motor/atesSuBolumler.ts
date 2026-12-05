@@ -50,8 +50,11 @@ export interface AtesSuBolum {
   figur?: { id: 'ducktor' | 'vak' | 'lili'; x: number; y: number; ifade?: string };
   /** çevre teması (yoksa sıraya göre) */
   tema?: 'orman' | 'kuru' | 'magara';
+  /** kayıtlı çözüm (atesSuOyna betiği; düzenleyici kaydeder, sınama oynar) */
+  cozum?: BetikAdim[];
 }
 
+import type { BetikAdim } from './atesSuOyna';
 import kivilcimIleDamla from '../../../../veri/atessu/orman/kivilcim-ile-damla.json';
 import nobetciDugmeler from '../../../../veri/atessu/orman/nobetci-dugmeler.json';
 import kutuBasamak from '../../../../veri/atessu/orman/kutu-basamak.json';

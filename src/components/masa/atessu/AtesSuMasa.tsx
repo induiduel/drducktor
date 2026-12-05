@@ -1076,3 +1076,6 @@ function testiCiz(x: CanvasRenderingContext2D, r: Renk, a: number, b: number, su
   x.strokeStyle = r['--a-ahsap-2']; x.lineWidth = 0.04; x.beginPath(); x.moveTo(cx - 0.3, alt - 0.45); x.lineTo(cx + 0.3, alt - 0.45); x.stroke();
   if (su >= 1) { x.fillStyle = r['--a-kar']; x.globalAlpha = 0.5 + 0.3 * Math.sin(zaman * 5); x.beginPath(); x.arc(cx + 0.18, b + 0.3, 0.04, 0, 7); x.fill(); x.globalAlpha = 1; }
 }
+
+/** Bölüm düzenleyicisinin "oyna" ekranı aynı çizimi kullanır (duzenle/AtesSuDuzenle.tsx; yalnız geliştirici kipinde yüklenir) */
+export const oyunCizimi = { ciz, renkOku, yeniAnim, animYurut };

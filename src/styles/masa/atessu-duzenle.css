@@ -1,0 +1,28 @@
+/* Ateş ve Su bölüm düzenleyicisi (yalnız geliştirici kipi) */
+.asdz { display: flex; flex-direction: column; gap: 10px; padding: 10px; color: var(--a-yazi); font-family: var(--a-font); font-size: 14px; }
+.asdz button, .asdz select, .asdz input, .asdz textarea { font: inherit; color: inherit; background: var(--a-yuzey); border: 1px solid var(--a-cizgi-2); border-radius: 8px; padding: 4px 8px; }
+.asdz button { cursor: pointer; text-align: left; }
+.asdz button:disabled { opacity: 0.5; cursor: default; }
+.asdz button[aria-pressed="true"] { background: var(--a-vurgu); color: var(--a-vurgu-ustune); border-color: var(--a-vurgu); }
+.asdz button.is-ana { background: var(--a-vurgu); color: var(--a-vurgu-ustune); border-color: var(--a-vurgu); font-weight: 700; }
+.asdz h3 { margin: 10px 0 4px; font-size: 13px; color: var(--a-yazi-2); }
+.asdz label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--a-yazi-2); }
+.asdz-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.asdz-mesaj { color: var(--a-yazi-2); font-size: 13px; }
+.asdz-govde { display: grid; grid-template-columns: 200px minmax(0, 1fr) 290px; gap: 12px; align-items: start; }
+.asdz-araclar, .asdz-panel { display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 140px); overflow: auto; }
+.asdz-harfler { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.asdz-harfler button { padding: 2px 6px; font-size: 12px; }
+.asdz-harfler code { display: inline-block; width: 1.2em; font-family: var(--a-font-kod); font-weight: 700; }
+.asdz-tuval { display: block; width: 100%; touch-action: none; cursor: crosshair; border-radius: 8px; }
+.asdz-sorun { margin: 6px 0; padding-left: 18px; color: var(--a-hata); }
+.asdz-not { margin: 2px 0; font-size: 12px; color: var(--a-yazi-3); }
+.asdz-kod { width: 100%; box-sizing: border-box; font-family: var(--a-font-kod); font-size: 11px; white-space: pre; overflow: auto; max-height: 300px; }
+.asdz-sira { display: flex; flex-wrap: wrap; gap: 6px; }
+.asdz-boyut { display: flex; gap: 8px; }
+.asdz-boyut input { width: 70px; }
+.asdz-dosya { flex-direction: row; align-items: center; border: 1px solid var(--a-cizgi-2); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+.asdz-dosya input { display: none; }
+.asdz-oyun-tuval { display: block; width: 100%; aspect-ratio: 24 / 14; max-height: calc(100vh - 140px); border-radius: 8px; }
+@media (max-width: 1100px) { .asdz-govde { grid-template-columns: 190px minmax(0, 1fr); } .asdz-orta { grid-column: 1 / -1; order: -1; } .asdz-araclar, .asdz-panel { max-height: 70vh; } }
+@media (max-width: 600px) { .asdz-govde { grid-template-columns: 1fr; } }
