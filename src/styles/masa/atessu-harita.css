@@ -256,3 +256,34 @@
 .is-yatay .ash-bant::before { left: auto; right: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--bant-zemin) 50%, var(--sonraki-zemin)), transparent); }
 .is-yatay .ash-bant::after { left: 0; right: auto; background: linear-gradient(90deg, color-mix(in srgb, var(--bant-zemin) 50%, var(--onceki-zemin)), transparent); }
 .ash-bant > .ash-bant-ic { z-index: 2; }
+
+/* ---------- Canlı duraklar: zemindeki taş meydan, kıvılcımlar, sis, bayrak ---------- */
+.ash-n-tas { position: relative; z-index: 2; transition: transform .15s, filter .15s; }
+.ash-n-tas::after { content: ''; position: absolute; inset: 5px 9px auto; height: 38%; border-radius: 50% 50% 40% 40%; background: linear-gradient(rgba(255,255,255,.4), transparent); pointer-events: none; }
+/* taş meydan: durağın oturduğu, ağaçlar arasında açılmış küçük alan */
+.ash-n-zemin { position: absolute; z-index: 0; left: 50%; top: 58%; width: 96px; height: 50px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(233,217,176,.32), rgba(233,217,176,.16) 62%, transparent 64%, rgba(0,0,0,.28) 70%, transparent);
+  box-shadow: inset 0 0 0 2px rgba(233,217,176,.14); }
+.ash-n-zemin::before { content: ''; position: absolute; inset: 6px 14px; border-radius: 50%; border: 2px dashed rgba(233,217,176,.28); }
+.ash-n.is-yan .ash-n-zemin { width: 72px; height: 38px; }
+.ash-n.is-bitti .ash-n-zemin { background: radial-gradient(closest-side, rgba(243,201,105,.35), rgba(243,201,105,.14) 62%, transparent 64%, rgba(0,0,0,.25) 70%, transparent); }
+.ash-n.is-kilitli .ash-n-zemin { opacity: .5; }
+/* açık ama bitmemiş durak hafifçe süzülür, çevresinde kıvılcımlar uçuşur */
+.ash-n:not(.is-kilitli):not(.is-bitti) .ash-n-tas { animation: ash-n-suzul 2.6s ease-in-out infinite; }
+.ash-n-kivilcim { position: absolute; inset: -10px; z-index: 3; pointer-events: none; }
+.ash-n-kivilcim i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe9a0; box-shadow: 0 0 6px 2px rgba(255,211,106,.8); opacity: 0; animation: ash-n-kivilcim 2.4s ease-out infinite; }
+.ash-n-kivilcim i:nth-child(1) { left: 12%; bottom: 30%; }
+.ash-n-kivilcim i:nth-child(2) { right: 10%; bottom: 40%; animation-delay: .8s; background: #9be3ff; box-shadow: 0 0 6px 2px rgba(155,227,255,.8); }
+.ash-n-kivilcim i:nth-child(3) { left: 48%; bottom: 20%; animation-delay: 1.6s; }
+/* kilitli durak sis içinde */
+.ash-n-sis { position: absolute; z-index: 3; left: 50%; top: 50%; width: 92px; height: 54px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(200,200,215,.35), rgba(200,200,215,.12) 60%, transparent); filter: blur(4px); animation: ash-n-sis 7s ease-in-out infinite; }
+/* bitmiş durağa dikilen küçük bayrak */
+.ash-n-bayrak { position: absolute; z-index: 3; left: 4px; top: -14px; width: 2px; height: 26px; background: #3a2a1a; pointer-events: none; }
+.ash-n-bayrak::after { content: ''; position: absolute; left: 2px; top: 0; width: 14px; height: 10px; background: linear-gradient(135deg, var(--a-kor, #ff7a3a), #ffb347); clip-path: polygon(0 0, 100% 30%, 0 100%); transform-origin: left center; animation: ash-n-dalga 1.8s ease-in-out infinite; }
+.ash-n.is-burada .ash-n-tas { box-shadow: 0 5px 0 rgba(0,0,0,.5), 0 0 22px 6px rgba(243,201,105,.45); }
+@keyframes ash-n-suzul { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes ash-n-kivilcim { 0% { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(.2); } }
+@keyframes ash-n-sis { 0%,100% { transform: translate(-54%, -50%); opacity: .8; } 50% { transform: translate(-46%, -52%); opacity: 1; } }
+@keyframes ash-n-dalga { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.75) skewY(4deg); } }
+@media (prefers-reduced-motion: reduce) { .ash-n-tas, .ash-n-kivilcim i, .ash-n-sis, .ash-n-bayrak::after { animation: none !important; } .ash-n-kivilcim { display: none; } }

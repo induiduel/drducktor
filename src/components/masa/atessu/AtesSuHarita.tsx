@@ -336,7 +336,11 @@ export default function AtesSuHarita({ g, kurucu, onKapat: kapatHemen, onGit }: 
                               className={`ash-n is-${d.tur}${acik ? '' : ' is-kilitli'}${bitti ? ' is-bitti' : ''}${burada ? ' is-burada' : ''}${secili === d.id ? ' is-secili' : ''}${pusula === d.id ? ' is-pusula' : ''}`}
                               aria-label={`${acik || bitti ? d.ad : 'Kilitli durak'} (${TUR_AD[d.tur]}${acik ? '' : ', kilitli'}${bitti ? ', bitti' : ''}${burada ? ', buradasın' : ''})`}
                               aria-current={burada ? 'step' : undefined} onClick={() => durakSec(d.id)}>
+                              <span className="ash-n-zemin" aria-hidden="true" />
+                              {acik && !bitti && <span className="ash-n-kivilcim" aria-hidden="true"><i /><i /><i /></span>}
+                              {!acik && !bitti && <span className="ash-n-sis" aria-hidden="true" />}
                               <span className="ash-n-tas"><DurakSimge d={d} acik={acik || bitti} /></span>
+                              {bitti && <span className="ash-n-bayrak" aria-hidden="true" />}
                               {bitti && rekor && <span className="ash-n-elmas"><Gem size={11} aria-hidden="true" />{rekor.elmas}</span>}
                               {bitti && !rekor && <span className="ash-n-elmas"><Check size={12} aria-hidden="true" /></span>}
                               {y.i >= 0 && <span className="ash-n-ad">{acik || bitti ? d.ad : '?'}</span>}
