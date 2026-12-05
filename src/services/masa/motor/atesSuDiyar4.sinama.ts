@@ -161,4 +161,9 @@ dene('Diyar IV 33–40: her bölgede 4 hikâye bölümü, çözümler biter ve b
   assert.ok(BOLGELER.some((x) => x.duraklar.some((d) => d.onceki?.includes('tp'))));
 });
 
+dene('doruklar: gelgit ve eğik güverte son bölümün gerçek aşaması', () => {
+  duzeneksizBitmez('kiyi-kapisi', 'gelgit');
+  duzeneksizBitmez('hayalet-ahtapot', 'guverte');
+});
+
 console.log(`diyar4: ${say} sınama tamam`);

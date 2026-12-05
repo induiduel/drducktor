@@ -1,7 +1,7 @@
 {
   "id": "hayalet-ahtapot",
   "ad": "Hayalet Ahtapot",
-  "ipucu": "Damla ambarda. Kor güvertedeki düğmeyle kapağı açsın; sandığı kapağın altına itin. Güvertedeki taş kapıların tek basamağı: suyu Damla'nın tuttuğu köprüden geçsin.",
+  "ipucu": "Kor'un yolu çürük bir tahtadan geçer; tahta çabuk çöker. Güverte sağa yatık: koşarken kayma seni hızlandırır, durma. Damla ambarda: düğme güvertenin dibinde, Kor taşa yaslanıp tutsun. Taş kapıların tek basamağı, suyu Damla'nın tuttuğu köprüden geçsin.",
   "tema": "kuru",
   "harita": [
     "########################",
@@ -9,12 +9,12 @@
     "#                      #",
     "#                      #",
     "#                   AS #",
-    "#    r             #####",
-    "#            b     #####",
-    "#a       T         #####",
-    "###  ######WWWW#########",
-    "#         ##############",
-    "#     k  s #############",
+    "#              r   #####",
+    "#######     b      #####",
+    "#a      T          #####",
+    "##     ###  #WWWW#######",
+    "##ZZZZZ#     ###########",
+    "##########k s###########",
     "########################",
     "########################",
     "########################"
@@ -25,32 +25,36 @@
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"h","x":3,"y":8,"w":2,"h":1},
-    {"id":"b","x":11,"y":8,"w":4,"h":1,"ters":true}
+    {"id":"h","x":10,"y":8,"w":2,"h":1},
+    {"id":"b","x":13,"y":8,"w":4,"h":1,"ters":true}
   ],
-  "platformlar": [],
+  "platformlar": [
+    {"x":2,"y":8,"w":5,"h":0.3,"dx":0,"dy":0,"dus":true}
+  ],
+  "guverte": [
+    {"x":1,"y":7,"w":6,"h":1,"yon":1}
+  ],
   "suslar": [
-    {"x":1,"y":10,"tur":"zincir"},
-    {"x":8,"y":10,"tur":"fener"},
+    {"x":12,"y":9,"tur":"zincir"},
+    {"x":8,"y":9,"tur":"fener"},
     {"x":2,"y":1,"tur":"zincir"},
     {"x":16,"y":7,"tur":"ot"}
   ],
   "zorluk": 9,
   "cozum": [
-    ["ates","git",5.4],
-    ["ates","atla",0,20],
-    ["ates","git",7.5],
-    ["su","git",4.55],
-    ["su","atla",-1,6],
-    ["su","git",3.6],
+    ["ates","git",7.2],
+    ["bekle",20],
+    ["su","git",11.2],
+    ["su","atla",-1,8],
     ["girdi",0,4,14],
     ["girdi",0,6,14],
     ["bekle",20],
-    ["su","git",6],
-    ["su","atla",1,40],
     ["su","git",13.4],
     ["su","atla",0,20],
     ["su","git",17.5],
+    ["ates","git",17.65],
+    ["ates","git",15.3],
+    ["ates","atla",0,20],
     ["ates","git",17.65],
     ["ates","atla",1,10],
     ["ates","atla",1,30],
