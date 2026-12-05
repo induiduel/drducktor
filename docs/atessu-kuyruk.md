@@ -54,7 +54,8 @@ Tanımlar `.claude/agents/`: `atessu-hata-ayiklayici`, `atessu-gelistirici` (Diy
 |   | ↳ Not: Diyar I 4–10 ve Diyar II–III oyunda yok; Diyar IV haritada belgedeki sırayla, m4'ten sonra açılır. Yeni duraklar harita parçası değil para/sandık verir (sis bozulmasın). Son sahne `hikayeSonu` (m4) / `oyunSonu` (tp) işaretleriyle düzeltildi (10f597b). Diyar IV'te yan bölüm yok (üreteç yalnız orman/vadi/mağara temalı). Tarayıcıda denenmedi. |  | |
 | 13 | Diyar V–VI | 12 | ⬜ |
 | K1 | **Kalite turu (öncelikli, 13'ten sonra Diyar işlerinden önce):** `atessu-oyuncu` oyunu baştan oynar, oyun sınama raporu yazar | 13 | ✅ rapor: side-session-notes/…/atessu-K1-oyuncu-raporu.md — puan 4/10, 18 bulgu (2 engelleyici). Bölüm bitirilemedi (betikli girdi); K4 için DEV sınama kipi K2'de |
-| K2 | `atessu-hata-ayiklayici`: K1'deki hataları ve genel denetim listesini kök nedenden düzeltir (sınamayla) | K1 | 🔄 (kullanıcı isteğiyle K3 ile paralel; motor/fizik/sunucu sahibi) |
+| K2 | `atessu-hata-ayiklayici`: K1'deki hataları ve genel denetim listesini kök nedenden düzeltir (sınamayla) | K1 | ✅ 479cde0, bba5ace, 3403f63, 2539c08 |
+|   | ↳ Not: düzeltilenler: dünya kopyasında iksir paylaşımı, bozuk süre=rekor, ikinci sekmede açıklamasız lobiye düşme. K4 için DEV sınama kipi (`?masatest=`, `__atesSuAc()`, `__atesSuCoz()`, launch `atessu-sinama` :5187). Yeniden üretilemeyen: harita kendiliğinden açılma (#11), platformun duvara itmesi. |  | |
 | K3 | `atessu-profesyonellestirici`: tek doğru ekran akışı (yükleme → ana menü → harita → bölüm → bölüm sonu), panelleri tek Kamp ekranında toplama, oyun hissi, görsel dil; performansın ölçülüp kökten çözülmesi | K1 | 🔄 (arayüz/stil sahibi) |
 | K4 | `atessu-oyuncu` yeniden sınama; puan ve bulgular K1 ile karşılaştırılır | K2, K3 | ⬜ |
 | 14 | Diyar VII–VIII | 13 | ⬜ |
