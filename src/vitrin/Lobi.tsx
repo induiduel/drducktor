@@ -14,6 +14,13 @@ import { useYukle, yukle } from './yukle';
 import { hizliBot } from './Vitrin';
 import '../styles/arayuz/lobi.css';
 
+/** Ateş ve Su ilerlemesi masaya değil oyuncuya bağlıdır: yarım kalan masaların yalnız en yenisi "Devam" olarak görünür
+ * (eski oturumların masaları listeyi doldurmasın, K1 #14). Öbür oyunlar olduğu gibi. */
+function tekMacera(odalar: OdaOzet[]): OdaOzet[] {
+  const enYeni = odalar.filter((o) => o.tur === 'atessu').reduce<OdaOzet | null>((a, o) => (!a || o.guncel > a.guncel ? o : a), null);
+  return odalar.filter((o) => o.tur !== 'atessu' || o === enYeni);
+}
+
 const katAdi = (id: KategoriId) => KATEGORILER.find((k) => k.id === id)?.ad || '';
 
 export default function Lobi({ kur, katil, bekle, katalog = false }: { kur: KurFn; katil: (k: string) => void; bekle: boolean; katalog?: boolean }) {
@@ -23,7 +30,7 @@ export default function Lobi({ kur, katil, bekle, katalog = false }: { kur: KurF
 
   useEffect(() => {
     let canli = true;
-    void safeJsonFetch<{ ogeler: OdaOzet[] }>('/api/masa/odalarim').then((r) => { if (canli && r.ok && Array.isArray(r.data?.ogeler)) setOdalar(r.data!.ogeler); });
+    void safeJsonFetch<{ ogeler: OdaOzet[] }>('/api/masa/odalarim').then((r) => { if (canli && r.ok && Array.isArray(r.data?.ogeler)) setOdalar(tekMacera(r.data!.ogeler)); });
     return () => { canli = false; };
   }, []);
 
@@ -47,7 +54,7 @@ export default function Lobi({ kur, katil, bekle, katalog = false }: { kur: KurF
                 return (
                   <div key={o.kod} className="a-satir" data-kat={oy?.kategori}>
                     <span className="lb-mini-resim">{oy && <OyunGorsel oyun={oy} />}</span>
-                    <span className="a-esnek"><b>{OYUN_ADI[o.tur]}</b> <code className="lb-kod">{o.kod}</code><small className="lb-alt">{o.asama === 'lobi' ? 'Lobide' : `${o.elNo}. el`} · {o.oyuncular.map(sadeAd).join(', ') || 'Boş masa'}</small></span>
+                    <span className="a-esnek"><b>{OYUN_ADI[o.tur]}</b> <code className="lb-kod">{o.kod}</code><small className="lb-alt">{o.asama === 'lobi' ? 'Lobide' : o.tur === 'atessu' ? 'Macera sürüyor' : `${o.elNo}. el`} · {o.oyuncular.map(sadeAd).join(', ') || 'Boş masa'}</small></span>
                     <button type="button" className="a-dugme is-ana lb-kucuk" disabled={bekle} onClick={() => katil(o.kod)}>Devam</button>
                   </div>
                 );
