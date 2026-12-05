@@ -11,6 +11,7 @@ import { gecitCiz, teraziCiz } from './atesSuMekanizma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import AtesSuHarita from './AtesSuHarita';
+import AtesSuOdul from './AtesSuOdul';
 import { canavarCiz } from './atesSuCanavarCiz';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { efektCiz } from './atesSuEfektCiz';
@@ -371,6 +372,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           )}
         </div>
       )}
+      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik} />}
       {haritaAcik && g.harita && <AtesSuHarita g={g} kurucu={kurucu} onKapat={() => setHaritaAcik(false)} />}
     </div>
   );

@@ -13,7 +13,7 @@
  */
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
 import { BOLUMLER } from './atesSuBolumler';
-import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet } from './atesSuSimya';
+import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet, type SandikTuru } from './atesSuSimya';
 import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 
 /** Hikâye haritası ilerlemesi (eski kayıtlarda yok: `ilerlemeAl` varsayılanla tamamlar) */
@@ -36,7 +36,12 @@ export interface AtesSuIlerleme {
   hazir?: string[];
   /** Altın Yonca içildi: sıradaki sandık altın olur */
   altinSandik?: boolean;
+  /** son ilk-bitiriş ödülü (açılır bildirim ve ödül sahneleri için; `durak` tekildir, bir durağın ödülü bir kez gelir) */
+  sonOdul?: AtesSuSonOdul;
 }
+
+/** Bir durağın ilk bitirişinde kazanılanlar (sandık içeriği dâhil, toplanmış) */
+export interface AtesSuSonOdul { durak: string; para: number; can: number; parca: number; techizat?: string; sandik?: SandikTuru; malzeme: Envanter }
 
 export interface AtesSuDurum {
   tur: 'atessu';
@@ -114,15 +119,21 @@ export const atesSuMotor: Motor = {
           yeniIl.parca += o.parca || 0;
           if (o.can) yeniIl.can = Math.min(CAN_EN_COK, yeniIl.can + o.can);
           if (o.techizat && TECHIZAT[o.techizat] && !yeniIl.techizat.includes(o.techizat)) yeniIl.techizat.push(o.techizat);
-          let ganimet: Ganimet | undefined;
+          const techizatYeni = !!o.techizat && TECHIZAT[o.techizat] && !il.techizat.includes(o.techizat);
+          let ganimet: Ganimet | undefined, sandikTuru: SandikTuru | undefined;
           if (o.sandik) { // sandık sunucuda açılır: gidilen bölgelerin malzemeleri çıkar
             const bi = BOLGELER.findIndex((b) => b.id === durakBolgesi(durak.id)?.id);
-            ganimet = sandikAc(yeniIl.altinSandik ? 'altin' : yonca ? sandikIyilestir(o.sandik) : o.sandik, BOLGELER.slice(0, bi + 1).map((b) => b.id), rastgele);
+            sandikTuru = yeniIl.altinSandik ? 'altin' : yonca ? sandikIyilestir(o.sandik) : o.sandik;
+            ganimet = sandikAc(sandikTuru, BOLGELER.slice(0, bi + 1).map((b) => b.id), rastgele);
             yeniIl.altinSandik = false;
             yeniIl.para += ganimet.para;
             if (ganimet.can) yeniIl.can = Math.min(CAN_EN_COK, yeniIl.can + ganimet.can);
             yeniIl.envanter = envantereEkle(yeniIl.envanter || {}, ganimet.malzeme);
           }
+          yeniIl.sonOdul = {
+            durak: durak.id, para: (o.para || 0) + (ganimet?.para || 0), can: yeniIl.can - il.can, parca: o.parca || 0,
+            ...(techizatYeni ? { techizat: o.techizat } : {}), ...(sandikTuru ? { sandik: sandikTuru } : {}), malzeme: { ...(ganimet?.malzeme || {}) },
+          };
           olaylar.push({ t: 'odul', durak: durak.id, odul: o, ganimet } as unknown as Olay);
         }
         // sıradaki: açık ve bitmemiş ilk ana yol (eğitim/hikâye) durağı; yan durak bitince de ana yola dönülür
@@ -217,7 +228,7 @@ export const atesSuMotor: Motor = {
       kim: bakan === d.oyuncular[0] ? 'ates' : bakan === d.oyuncular[1] ? 'su' : null,
       sira: '', yerel: d.botlar.length > 0, ev, bolum: d.bolum, acik: d.acik, deneme: d.deneme, olum: d.olum, sonOlum: d.sonOlum,
       sonuclar: d.sonuclar, bitti: !!d.sonuc,
-      harita: (({ envanter, iksirler, yoncalar, hazir, altinSandik, ...il }) => ({ ...il, altinSandik: !!altinSandik, yoncalar: yoncalar || [], hazir: hazir || [], envanter: envanter || {}, iksirler: iksirler || {}, elmas: toplamElmas(d) }))(ilerlemeAl(d)),
+      harita: (({ envanter, iksirler, yoncalar, hazir, altinSandik, sonOdul, ...il }) => ({ ...il, ...(sonOdul ? { sonOdul } : {}), altinSandik: !!altinSandik, yoncalar: yoncalar || [], hazir: hazir || [], envanter: envanter || {}, iksirler: iksirler || {}, elmas: toplamElmas(d) }))(ilerlemeAl(d)),
     };
     return g;
   },

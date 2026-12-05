@@ -553,7 +553,9 @@ export interface AtesSuGorunum {
   sonuclar: ({ elmas: number; sure: number } | null)[];
   bitti: boolean;
   /** hikâye haritası: bulunulan durak, bitenler, toplam elmas, para, can (kip kapalıysa yok sayılır), teçhizat, harita parçası, simya envanteri */
-  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: number[]; hazir: string[]; altinSandik: boolean };
+  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: number[]; hazir: string[]; altinSandik: boolean;
+    /** son ilk-bitiriş ödülü (sandık içeriği dâhil); bildirim ve ödül sahneleri bundan türer */
+    sonOdul?: { durak: string; para: number; can: number; parca: number; techizat?: string; sandik?: 'tahta' | 'gumus' | 'altin'; malzeme: Record<string, number> } };
 }
 
 /* ------------------------------------------------------------------ yılbaşı: ağaç süsleme, hediye avı ------------------------------------------------------------------ */

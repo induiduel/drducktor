@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import AtesSuDefter from './AtesSuDefter';
 import AtesSuBarinak from './AtesSuBarinak';
 import AtesSuSahne from './AtesSuSahne';
+import { gorulenler, sahneGoruldu } from './atesSuGorulen';
 import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne, yenikSahnesi } from '../../../services/masa/motor/atesSuSahneler';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
@@ -211,11 +212,6 @@ export default function AtesSuHarita({ g, kurucu, onKapat }: { g: AtesSuGorunum;
   );
 }
 
-const SAHNE_ANAHTAR = 'atessu-sahneler';
-const gorulenler = (): string[] => { try { return JSON.parse(localStorage.getItem(SAHNE_ANAHTAR) || '[]'); } catch { return []; } };
-function sahneGoruldu(id: string) {
-  try { const g = gorulenler(); if (!g.includes(id)) localStorage.setItem(SAHNE_ANAHTAR, JSON.stringify([...g, id])); } catch { /* yok */ }
-}
 /** Henüz görülmemiş sıradaki sahne: önsöz → (biten bölgelerin çıkışı) → bulunulan bölgenin girişi → son */
 function siradakiSahne(g: AtesSuGorunum): Sahne | null {
   const gor = gorulenler(), h = g.harita;
@@ -232,6 +228,9 @@ function siradakiSahne(g: AtesSuGorunum): Sahne | null {
     if (bitti) aday.push(bolgeSahnesi(b.id, 'cikis'));
   }
   aday.push(durakSahnesi(h.durak));
+  // ödül anları (masada kaçırıldıysa haritada gösterilir)
+  if (DURAKLAR.some((d) => d.odul?.sandik && h.bitti.includes(d.id))) aday.push(SAHNELER['ilk-sandik']);
+  if (h.parca > 0) aday.push(SAHNELER['ilk-parca']);
   if (h.envanter.yonca || h.yoncalar?.length) aday.push(SAHNELER['ilk-yonca']);
   if (Object.keys(h.envanter).some((m) => m !== 'yonca') || Object.keys(h.iksirler).length) aday.push(SAHNELER['ilk-tezgah']);
   if (g.bitti) aday.push(SAHNELER.son);

@@ -493,6 +493,24 @@ export const SAHNELER: Record<string, Sahne> = {
       { kim: 'damla', metin: 'Lili\'nin tarifinde de yonca vardı: Bağ İksiri!', ifade: 'saskin', rehber: 'Bağ İksiri: Kor Tozu + Çiy Damlası + Yonca. Ayrı düştüğünüzde bağınız daha geç kopar.' },
     ],
   },
+  'ilk-sandik': {
+    id: 'ilk-sandik', baslik: 'İlk sandık', arka: 'orman',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'isilti', x: 0.72, yon: -1 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Kapağı gıcırdadı… içinde para ve tuhaf taşlar var!', ifade: 'saskin', hareket: 'zipla' },
+      { kim: 'isilti', metin: 'Sandıklar yan yollarda saklanır. Ne kadar uzağa giderseniz içleri o kadar zengin olur.', ifade: 'mutlu', rehber: 'Sandık durağı ilk bitirişte açılır: para, bazen can ve simya malzemesi çıkar.' },
+      { kim: 'kor', metin: 'O zaman hiçbir yan yolu atlamıyoruz!', ifade: 'kahkaha' },
+    ],
+  },
+  'ilk-parca': {
+    id: 'ilk-parca', baslik: 'Harita parçası', arka: 'gece',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }, { kim: 'vak', x: 0.75, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'kor', metin: 'Yırtık bir kâğıt… üstünde laboratuvarın bacası çizili!', ifade: 'saskin' },
+      { kim: 'vak', metin: 'Vak! O parça profesörün haritasından. Hepsini bulan, sisin ardını görür.', ifade: 'mutlu', hareket: 'gir' },
+      { kim: 'damla', metin: 'Her parça haritadaki sisi biraz daha kaldırıyor. Toplayalım!', ifade: 'mutlu', rehber: 'Harita parçaları haritanın köşesindeki sisi açar; sayaç üst göstergede.' },
+    ],
+  },
   'ilk-tezgah': {
     id: 'ilk-tezgah', baslik: 'Simya tezgâhı', arka: 'magara',
     oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'lili', x: 0.75, yon: -1 }],
