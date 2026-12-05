@@ -682,12 +682,13 @@ function ipYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
   const cek = (k: Karakter, pay: number, yx: number, yy: number) => {
     if (!pay) return;
     const r = karKutu(k);
-    tasi(h, d, r, yx * fazla * pay, 0, etkin, -1, true, true);
-    tasi(h, d, r, 0, yy * fazla * pay, etkin, -1, true, true);
+    const gx = tasi(h, d, r, yx * fazla * pay, 0, etkin, -1, true, true);
+    // duvar yatay çekişi kestiyse kalan pay yukarı aktarılır: asılı karakter duvar boyunca tırmanır, ip uzamaz
+    const kalan = Math.abs(yx * fazla * pay - gx);
+    tasi(h, d, r, 0, yy * fazla * pay - (kalan > E && yy < 0.7 && k.yerde <= 0 && !k.tirman ? kalan : 0), etkin, -1, true, true);
     k.x = r.x; k.y = r.y;
-    const dis = -(k.vx * yx + k.vy * yy); // ipten uzaklaşan hız
+    const dis = -(k.vx * yx + k.vy * yy); // ipten uzaklaşan hız sönür (yukarı zıplama ipe doğruysa korunur)
     if (dis > 0) { k.vx += dis * yx; k.vy += dis * yy; }
-    if (yy < 0) k.zipliyor = false;
   };
   cek(a, pa, nx, ny);
   cek(b, 1 - pa, -nx, -ny);
