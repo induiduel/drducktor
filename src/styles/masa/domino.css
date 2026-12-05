@@ -44,3 +44,6 @@
 html:not([data-arayuz="klasik"]) .om-kok--klasik .dm-durum { color: var(--a-yazi-2); }
 html:not([data-arayuz="klasik"]) .om-kok--klasik .dm-durum.is-ben { color: var(--a-vurgu); }
 html:not([data-arayuz="klasik"]) .om-kok--klasik .dm-durum.is-kilit { padding: 6px 10px; border-radius: var(--a-r-kucuk); background: var(--a-uyari-yumusak); color: var(--a-uyari); }
+/* Tek satırlık zincir sola yapışıp kenarda kesiliyordu: tek satırken ortala (yılan düzeni çok satırda aynı kalır) */
+.dm-zincir > .dm-satir:only-child { justify-content: center; }
+.dm-satir { padding-inline: 4px; }

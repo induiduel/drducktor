@@ -127,3 +127,5 @@
 .tm-cz-ozel rect { stroke-width: 2; }
 .tm-cz-ozel.is-ileri rect, .tm-cz-ozel.is-yan rect, .tm-cz-ozel.is-zar rect { fill: var(--a-ok-yumusak); stroke: var(--a-ok); }
 .tm-cz-ozel.is-tuzak rect { fill: var(--a-hata-yumusak); stroke: var(--a-hata); }
+/* Şeritteki X/O işareti koyu keçede okunmuyordu: tahtadaki kâğıt zeminiyle küçük rozet */
+.tm-serit .tm-xox-ikon { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; background: var(--xox-kagit, #fffaf0); line-height: 1; }

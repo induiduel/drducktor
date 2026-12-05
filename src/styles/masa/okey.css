@@ -268,7 +268,7 @@
 .om-okeybilgi b { display: inline-block; min-width: 16px; padding: 0 4px; border-radius: 5px; background: #f7f0dd; font-size: 12px; text-align: center; }
 
 .om-akis { position: absolute; left: 14px; bottom: 12px; z-index: 5; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; pointer-events: none; max-width: min(46%, 260px); animation: om-akis 5s linear forwards; }
-.om-akis li { width: fit-content; max-width: 100%; padding: 2px 8px; border-radius: 8px; background: var(--om-kart); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.5; }
+.om-akis li { width: fit-content; max-width: 100%; padding: 2px 8px; border-radius: 8px; background: var(--om-kart); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.72; }
 .om-akis li:last-child { opacity: 1; font-weight: 600; }
 
 /* ---------- alt: eylem çubuğu + ıstaka ---------- */
