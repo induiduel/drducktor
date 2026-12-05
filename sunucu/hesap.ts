@@ -14,7 +14,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { erisimJetonuDogrula, jetonUret, yeniUid } from '../src/services/kimlikDogrulama';
 import { engelliMi, istekKontrol } from './profilEk';
 
-const VERI = path.resolve(process.cwd(), 'data');
+// OYUN_VERI: sınamalar ayrı, geçici bir veritabanı kullanır (gerçek data/ bozulmaz)
+const VERI = path.resolve(process.env.OYUN_VERI || path.join(process.cwd(), 'data'));
 fs.mkdirSync(VERI, { recursive: true });
 export const db = new DatabaseSync(path.join(VERI, 'oyun.db'));
 db.exec(`

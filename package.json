@@ -16,7 +16,8 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "edge:paketle": "tsc -p tsconfig.edge.json && esbuild edge/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:npm:* --main-fields=module,main --outfile=supabase/functions/api/index.js --log-level=warning",
     "edge:yayinla": "npm run edge:paketle && node --env-file=gizli/.env scripts/edge-yayinla.mjs",
-    "sunucu:yayinla": "bash scripts/sunucu-yayinla.sh"
+    "sunucu:yayinla": "bash scripts/sunucu-yayinla.sh",
+    "uctan": "playwright test"
   },
   "dependencies": {
     "@supabase/realtime-js": "^2.120.0",
@@ -31,6 +32,7 @@
     "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/compression": "^1.8.1",
     "@types/express": "^4.17.25",
     "@types/node": "^26.6.11",

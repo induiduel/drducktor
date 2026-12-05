@@ -21,3 +21,5 @@ supabase/functions/api/index.js
 
 # sözlük ham kaynakları (indirilir, depoya girmez)
 sozluk/.ham/
+test-results/
+playwright-report/

@@ -1,4 +1,4 @@
-# Hetzner sunucusuna (drducktor.com) otomatik yayın: main'e her gönderimde sına → derle → yükle → yeniden başlat.
+# Hetzner sunucusuna (drducktor.com) otomatik yayın: main'e her gönderimde sına → derle → uçtan uca sına → yükle → yeniden başlat.
 # Gizli değer YOK: anahtar, sunucu adresi ve sunucunun parmak izi GitHub Secrets'ta.
 # Sunucuda `yayin` kullanıcısı yalnız /srv/yayin-gelen'e yükleyebilir ve root olarak yalnız
 # /usr/local/sbin/arzuturk-yayinla betiğini çalıştırabilir (docs/sunucu/BENIOKU.md).
@@ -21,6 +21,11 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Uçtan uca sınama (iki tarayıcı aynı masada)
+        run: npx playwright install --with-deps chromium && npm run uctan
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: uctan-iz, path: test-results/, retention-days: 7 }
       - name: SSH
         env:
           ANAHTAR: ${{ secrets.YAYIN_SSH_ANAHTARI }}
