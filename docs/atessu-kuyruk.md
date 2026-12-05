@@ -12,8 +12,8 @@ Kurallar
 ## Sıra
 | # | İş | Bağımlılık | Durum |
 |---|---|---|---|
-| 0 | Çalışma ağacındaki bitmemiş Ateş ve Su işini (Barınak, harita/sahne/fizik değişiklikleri) bitirip commit etmek; Ateş ve Su dışı değişikliklere dokunmamak | — | ⬜ |
-| 1 | Barınak: dost canavarlar + Vak'ın mektupları koleksiyonu | 0 | ⬜ |
+| 0 | Çalışma ağacındaki bitmemiş Ateş ve Su işini (Barınak, harita/sahne/fizik değişiklikleri) bitirip commit etmek; Ateş ve Su dışı değişikliklere dokunmamak | — | ✅ 3fa477a |
+| 1 | Barınak: dost canavarlar + Vak'ın mektupları koleksiyonu | 0 | ✅ 3fa477a (iş 0'daki Barınak bileşeni bunu karşılıyor) |
 | 2 | Ödül/sandık açılışında açılır bildirim (toast) ve ara hikâyeler | 0 | ⬜ |
 | 3 | Bölüm biçimi v2: `veri/atessu/<bolge>/<id>.json`, kimlikli kayıt, `bolumBul(id)`, eski kayıt uyumu | 0 | ⬜ |
 | 4 | Bölüm düzenleyici (`/atessu/duzenle`, yalnız geliştirici kipi): boyama, nesne, balon, oyna, JSON dışa aktar, çözüm kaydı | 3 | ⬜ |
