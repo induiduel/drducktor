@@ -1,7 +1,7 @@
 {
  "id": "mercan-kapisi",
  "ad": "Mercan Kapısı",
- "ipucu": "Kor kabarcıkla adaya geçip kafesi açar; sonra Damla kapıyı tutar, Kor adadaki kabarcıkla döner.",
+ "ipucu": "Tek nefes: Kor kabarcığı kapıp adaya yüzer, kafesi açar ve aynı nefesle döner; Damla adadaki düğmeyle Kor'un kapısını tutar.",
  "tema": "orman",
  "harita": [
   "########################",
@@ -12,9 +12,9 @@
   "#       #######        #",
   "#       #b s  #        #",
   "#       ### ###        #",
-  "#                      #",
-  "#              r    S A#",
-  "#a  WWWWWWW##WWWWWW#####",
+  "###                    #",
+  "#      r           S   #",
+  "#A aWWWWWWW##WWWWWW#####",
   "####WWWWWWW##WWWWWW#####",
   "########################",
   "########################"
@@ -31,13 +31,7 @@
    "hedef": "g"
   }
  ],
- "kollar": [
-  {
-   "x": 18,
-   "y": 10,
-   "hedef": "k"
-  }
- ],
+ "kollar": [],
  "gecitler": [
   {
    "id": "h",
@@ -48,21 +42,17 @@
   },
   {
    "id": "g",
-   "x": 21,
+   "x": 2,
    "y": 9,
    "w": 1,
-   "h": 1
+   "h": 2
   }
  ],
  "platformlar": [],
  "kabarciklar": [
   {
    "x": 3,
-   "y": 10
-  },
-  {
-   "x": 10,
-   "y": 9
+   "y": 8
   }
  ],
  "suslar": [
@@ -95,9 +85,15 @@
    9.4
   ],
   [
-   "ates",
+   "su",
    "git",
-   3.3
+   11.5
+  ],
+  [
+   "ates",
+   "atla",
+   0,
+   20
   ],
   [
    "ates",
@@ -105,13 +101,8 @@
    11.15
   ],
   [
-   "su",
-   "git",
-   11.6
-  ],
-  [
    "bekle",
-   40
+   30
   ],
   [
    "su",
@@ -119,18 +110,14 @@
    12.5
   ],
   [
-   "bekle",
-   150
-  ],
-  [
    "ates",
    "git",
-   22.4
+   1.4
   ],
   [
    "su",
    "git",
-   20.4
+   19.4
   ]
  ]
 }

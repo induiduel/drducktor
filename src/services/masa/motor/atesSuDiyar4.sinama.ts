@@ -166,4 +166,9 @@ dene('doruklar: gelgit ve eğik güverte son bölümün gerçek aşaması', () =
   duzeneksizBitmez('hayalet-ahtapot', 'guverte');
 });
 
+dene('özgün doruklar: her biri bölgesinin düzeneği olmadan bitmez', () => {
+  duzeneksizBitmez('mercan-kapisi', 'kabarciklar');
+  duzeneksizBitmez('inci-salonu', 'salonlar');
+});
+
 console.log(`diyar4: ${say} sınama tamam`);
