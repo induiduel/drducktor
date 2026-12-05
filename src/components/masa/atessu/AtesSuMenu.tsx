@@ -90,7 +90,6 @@ export default function AtesSuMenu(o: Ozellik) {
           </section>
         ) : tur === 'ana' ? (
           <section className="asm-govde">
-            <Kipler g={g} kurucu={o.kurucu} />
             <nav className="asm-liste" aria-label="Menü">
               <button ref={ilk} type="button" className="asm-dugme is-birincil" onClick={o.onDevam}>
                 <Play size={18} /> {yeni ? 'Maceraya başla' : 'Devam et'}
@@ -98,8 +97,12 @@ export default function AtesSuMenu(o: Ozellik) {
               </button>
               <button type="button" className="asm-dugme" onClick={o.onHarita}><HaritaSimge size={18} /> Haritadan bölüm seç</button>
               <button type="button" className="asm-dugme" onClick={() => setAyar(true)}><Settings size={18} /> Ayarlar</button>
+              <button type="button" className="asm-dugme" onClick={() => kipDegis(g.yerel)}><Users size={18} /> {g.yerel ? 'Arkadaşla çevrim içi oyna' : 'Oyun kipini değiştir'}
+                <small>{g.yerel ? 'Yeni arkadaşla sıfırdan ya da bir arkadaşla kaldığın yerden' : 'Aynı ekran ya da başka bir arkadaş'}</small></button>
             </nav>
             {!yeni && <p className="asm-not asm-hikaye">Hikâye: {h.bitti.filter((id) => ANA_DURAK.has(id)).length}/{ANA_DURAK.size} bölüm{bolge ? ` · ${bolge.ad}` : ''}</p>}
+            {/* birincil eylem önce: kip ayarları altta (yatay telefonda "Devam et" ekranın altında kalıyordu) */}
+            <Kipler g={g} kurucu={o.kurucu} />
             {!o.kurucu && <p className="asm-not">Bölümü ve kipi masayı kuran seçer; sen “Devam et” ile katıl.</p>}
           </section>
         ) : (
@@ -118,6 +121,14 @@ export default function AtesSuMenu(o: Ozellik) {
   );
 }
 
+/** Açılış menüsüne dön (ilerleme hesapta / cihazda durur); aynı ekrandan gelindiyse arkadaş bölümü açık gelir */
+function kipDegis(yerel: boolean) {
+  if (yerel) cevrimIste();
+  sonMasaSil();
+  git('/oyun/atessu', true);
+  masa.cik();
+}
+
 /** Can kipi anahtarı (kişi sayısı masa kurulurken belirlenir; menünün altında yazar) */
 function Kipler({ g, kurucu }: { g: AtesSuGorunum; kurucu: boolean }) {
   const h = g.harita;
@@ -127,22 +138,12 @@ function Kipler({ g, kurucu }: { g: AtesSuGorunum; kurucu: boolean }) {
         <span><Heart size={16} aria-hidden="true" /> Can kipi<small>{CAN_BAS} can; bitince bölge başına</small></span>
         <button type="button" className="asm-anahtar" aria-pressed={h.canKipi} disabled={!kurucu} onClick={() => masa.hamle({ t: 'canKipi', acik: !h.canKipi })}>{h.canKipi ? 'Açık' : 'Kapalı'}</button>
       </div>
-      <div className="asm-satir">
-        <span><Users size={16} aria-hidden="true" /> Oynanış<small>{g.yerel ? 'Aynı ekranda iki kişi' : 'Çevrim içi iki kişi'}; ilerleme kayıtlı kalır</small></span>
-        <button type="button" className="asm-anahtar" onClick={() => {
-          // Masadan kalkılır, oyun sayfası seçilen kiple yeniden açar (ilerleme hesapta ya da cihazda durur)
-          if (g.yerel) cevrimIste();
-          sonMasaSil();
-          git('/oyun/atessu', true);
-          masa.cik();
-        }}>{g.yerel ? 'Arkadaşla oyna' : 'Aynı ekrana geç'}</button>
-      </div>
     </div>
   );
 }
 
 /** Canlı Kor ve Damla: sol kor, sağ damla; hareket azaltılmışsa durağan */
-function Ikili() {
+export function Ikili() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current; if (!c) return;
