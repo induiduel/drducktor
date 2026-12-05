@@ -136,7 +136,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
   const uyeler = (t: Takim) => oda.oyuncular.filter((o) => (o.takim || 'A') === t);
   const A = uyeler('A'), B = oda.oyuncular.filter((o) => o.takim !== 'A' && !(takimlar.includes('C') && o.takim === 'C'));
   const sonrakiTakim = (t?: Takim) => takimlar[(takimlar.indexOf(t || 'A') + 1) % takimlar.length];
-  const neden = oda.oyuncular.length < enAz ? `En az ${enAz} oyuncu gerekir: arkadaşını çağır ya da bot ekle.`
+  const neden = oda.oyuncular.length < enAz ? `En az ${enAz} oyuncu gerekir: arkadaşını çağır${oda.tur === 'atessu' ? '' : ' ya da bot ekle'}.`
     : oda.oyuncular.length > enCok ? `En çok ${enCok} oyuncu oynayabilir.`
     : oda.tur === 'takim' && (!A.length || A.length !== B.length) ? `Takımlar eşit olmalı (şu an A ${A.length} – B ${B.length}).` : oda.tur === 'tabu' && takimlar.length === 3 && oda.oyuncular.length >= 4 && takimlar.some((t) => uyeler(t).length < 2) ? `Her takımda en az 2 kişi olmalı (şu an ${takimlar.map((t) => `${t} ${uyeler(t).length}`).join(' – ')}).` : '';
   const dolu = oda.oyuncular.length >= enCok;
@@ -194,7 +194,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
           <div className="mk-pano-bas">
             <h2>Oyuncular <small>{oda.oyuncular.length}/{enCok}</small></h2>
             <div className="mk-pano-dugmeler">
-              {kurucu && !botsuz(oda.tur) && <button type="button" className="mk-cip" onClick={() => masa.botEkle()} disabled={dolu}><Bot size={16} /> Bot ekle</button>}
+              {kurucu && !botsuz(oda.tur) && oda.tur !== 'atessu' && <button type="button" className="mk-cip" onClick={() => masa.botEkle()} disabled={dolu}><Bot size={16} /> Bot ekle</button>}
               <button type="button" className="mk-cip" onClick={() => setDavet(true)} disabled={dolu}><UserPlus size={16} /> Arkadaş davet et</button>
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
           {takimli(oda.tur) && <p className="mk-alan-not">Herkes kendi takımını değiştirebilir; kurucu herkesinkini.{oda.tur === 'takim' ? ' Ortaklar masada karşılıklı oturur.' : ' 2–3 kişide ya da bir takımda 2 kişiden az varsa ortak kip oynanır: herkes aynı takımda, sırayla anlatır, birlikte puan toplar.'}</p>}
         </section>
 
-        <section className="mk-pano">
+        {oda.tur !== 'atessu' && (<section className="mk-pano">
           <div className="mk-pano-bas">
             <h2>Ayarlar</h2>
             {!kurucu && <small className="mk-salt">Yalnız kurucu değiştirir</small>}
@@ -320,7 +320,7 @@ export default function MasaLobi({ oda, baglanti, kurallarAc }: { oda: OdaGorunu
               )}
             </div>
           )}
-        </section>
+        </section>)}
       </div>
 
       <section className="mk-pano mk-ozet">

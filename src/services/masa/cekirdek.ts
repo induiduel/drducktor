@@ -9,6 +9,7 @@
  */
 import type { Depo } from '../../../sunucu/depo';
 import { MOTORLAR } from './motorlar';
+import { kayitTemizle } from './motor/atesSuIlerleme';
 import { TABU_PAKETLER } from './motor/tabuKelime';
 import { KATEGORI_AD } from './motor/sorular';
 import { YABANCI_PAKETLER } from './motor/yabanciKelime';
@@ -392,11 +393,18 @@ export class MasaCekirdek {
       minikKip: kilit ? (kilit.minikKip ?? 'duello') : (() => { const k = minikKipGecerli(a.minikKip); return k === 'seviye' ? 'duello' : k; })(),
       agacBoy: Number(a.agacBoy) === 4 ? 4 : 5,
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
+      // Ateş ve Su: hesapsız (misafir) cihazın yerel kaydı; yalnız hesap kaydı yoksa el başında işlenir
+      ...(tur === 'atessu' ? (() => { const k = kilit ? kilit.atessuKayit : kayitTemizle(a.atessuKayit); return k ? { atessuKayit: k } : {}; })() : {}),
     };
   }
 
   protected kur(b: Bag, tur: OyunTur, ayar?: Partial<OdaAyar>) {
     if (!TURLER.includes(tur)) return this.hata(b, 'Bilinmeyen oyun.');
+    // Ateş ve Su kurulum ekranı olmadan açılır: aynı kişinin başkası oturmayan eski Ateş ve Su masaları kapanır
+    // (ilerleme hesapta / cihazda durur; masa birikip sınıra takılmasın)
+    if (tur === 'atessu') for (const o of [...this.odalar.values()]) {
+      if (o.tur === 'atessu' && o.kurucu === b.id && o.oyuncular.every((k) => k.id === b.id || k.bot)) this.odaSil(o.kod);
+    }
     const benim = [...this.odalar.values()].filter((o) => o.kurucu === b.id && o.asama !== 'bitti');
     if (benim.length >= 8) return this.hata(b, 'Çok fazla açık masan var. Önce yarım kalanlardan birini bitir.');
     let kod = kodUret();
@@ -504,6 +512,7 @@ export class MasaCekirdek {
         const uidler = this.kaliciUidler(oda);
         const kayitlar = Object.values(this.d.depo.ilerlemeOku(oda.tur, uidler));
         if (kayitlar.length) oda.durum = motor.kaliciYukle(oda.durum, kayitlar);
+        else if (oda.ayar.atessuKayit) oda.durum = motor.kaliciYukle(oda.durum, [oda.ayar.atessuKayit]);
         oda.kalici = { uidler, taban: motor.kaliciAl(oda.durum) };
       } catch (e: any) { console.warn('[Masa] kalıcı ilerleme okunamadı:', e?.message); }
     }

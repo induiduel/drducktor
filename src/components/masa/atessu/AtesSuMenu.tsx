@@ -4,13 +4,15 @@
  * Menü yalnız istemci katmanıdır: bölüm seçimi (`sec`) ve can kipi (`canKipi`) yine hamleyle sunucuya gider.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2 } from 'lucide-react';
+import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Users, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2 } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { bolumBilgi, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
 import { CAN_BAS, DURAKLAR, durakBolgesi, ILK_DURAK } from '../../../services/masa/motor/atesSuHarita';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { yerlestir } from './atesSuCizOrtak';
+import { cevrimIste, sonMasaSil } from './atesSuGorulen';
+import { git } from '../../../vitrin/yol';
 import { muzikVar, sesAyar, sesAyarla } from './atesSuSes';
 import '../../../styles/masa/atessu-menu.css';
 
@@ -124,6 +126,16 @@ function Kipler({ g, kurucu }: { g: AtesSuGorunum; kurucu: boolean }) {
       <div className={`asm-satir asm-can${kurucu ? '' : ' is-kapali'}`}>
         <span><Heart size={16} aria-hidden="true" /> Can kipi<small>{CAN_BAS} can; bitince bölge başına</small></span>
         <button type="button" className="asm-anahtar" aria-pressed={h.canKipi} disabled={!kurucu} onClick={() => masa.hamle({ t: 'canKipi', acik: !h.canKipi })}>{h.canKipi ? 'Açık' : 'Kapalı'}</button>
+      </div>
+      <div className="asm-satir">
+        <span><Users size={16} aria-hidden="true" /> Oynanış<small>{g.yerel ? 'Aynı ekranda iki kişi' : 'Çevrim içi iki kişi'}; ilerleme kayıtlı kalır</small></span>
+        <button type="button" className="asm-anahtar" onClick={() => {
+          // Masadan kalkılır, oyun sayfası seçilen kiple yeniden açar (ilerleme hesapta ya da cihazda durur)
+          if (g.yerel) cevrimIste();
+          sonMasaSil();
+          git('/oyun/atessu', true);
+          masa.cik();
+        }}>{g.yerel ? 'Arkadaşla oyna' : 'Aynı ekrana geç'}</button>
       </div>
     </div>
   );

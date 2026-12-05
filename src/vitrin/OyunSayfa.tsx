@@ -9,6 +9,7 @@ import { temalar } from '../temalar/tema';
 import { KATEGORILER, OYUNLAR, type OyunKarti } from './katalog';
 import OyunGorsel from './OyunGorsel';
 import Tanitim from './tanitim/Tanitim';
+import AtesSuAcici from './AtesSuAcici';
 import { adr, bagTikla, geri } from './yol';
 
 export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: OyunKarti; kur: KurFn; kurallarAc: (s?: KuralSekme) => void; bekle: boolean }) {
@@ -32,7 +33,9 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
         </div>
       </header>
 
-      {oyun.tur ? (
+      {oyun.tur === 'atessu' ? (
+        <div className="vt-panel"><AtesSuAcici kur={kur} bekle={bekle} /></div>
+      ) : oyun.tur ? (
         <div className="vt-sayfa-govde">
           <div className="vt-sekmeler is-sayfa" role="tablist" aria-label={`${oyun.ad} sayfası`}>
             <button type="button" role="tab" aria-selected={sekme === 'oyna'} className={sekme === 'oyna' ? 'is-on' : ''} onClick={() => setSekme('oyna')}><Play size={15} /> Oyna</button>

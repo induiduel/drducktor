@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Map as HaritaSimge, Pause, RotateCcw } from 'lucide-react';
 import AtesSuHarita, { siradakiSahne } from './AtesSuHarita';
 import AtesSuSahne from './AtesSuSahne';
-import { sahneGoruldu, sonMasaYaz } from './atesSuGorulen';
+import { sahneGoruldu, sonMasaYaz, yerelKayit, yerelKayitYaz } from './atesSuGorulen';
 import AtesSuMenu, { type MenuEkran } from './AtesSuMenu';
 import AtesSuOdul from './AtesSuOdul';
 import AtesSuYukleme, { useAcilis } from './AtesSuYukleme';
@@ -109,6 +109,15 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   }, [g.bolum]);
   // Son masa özeti (cihazda): başka/yeni masada "kaldığın masaya dön" önerisi için
   useEffect(() => { if (g.harita) sonMasaYaz({ kod: oda.kod, durak: g.harita.durak, bitti: g.harita.bitti.length, zaman: Date.now() }); }, [oda.kod, g.harita]);
+  // Cihaz kaydı: her ilerleme değişiminde yazılır (daha geri bir masa daha ileri kaydı ezmez)
+  useEffect(() => {
+    const h = g.harita;
+    if (!h) return;
+    const eski = yerelKayit() as { ilerleme?: { bitti?: string[] } } | null;
+    if ((eski?.ilerleme?.bitti?.length || 0) > h.bitti.length) return;
+    const { sonOdul: _s, elmas: _e, hazir: _h, ...ilerleme } = h;
+    yerelKayitYaz({ surum: 1, ilerleme: { ...ilerleme, hazir: [] }, sonuclar: g.sonuclar });
+  }, [g.harita, g.sonuclar]);
   // Müzik kancası: ekrana göre parça (dosya yoksa sessiz; atesSuSes.ts)
   useEffect(() => { muzikCal(haritaAcik ? 'harita' : ekran ? 'menu' : 'oyun'); }, [haritaAcik, ekran]);
   useEffect(() => () => muzikDur(), []);

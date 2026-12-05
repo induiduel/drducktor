@@ -1000,6 +1000,8 @@ export interface OdaAyar {
   /** Harita Savaşı: savaş turu (her oyuncu bu kadar saldırır) 2–4 */
   haritaTur?: number;
   /** Harita Savaşı oyun alanı: otomatik (oyuncu sayısına göre), 2 bölge, 4 bölge, bütün Türkiye */
+  /** Ateş ve Su misafir kaydı (cihazdan; sunucuda kayitTemizle'den geçer) */
+  atessuKayit?: unknown;
   haritaAlan?: 'otomatik' | 'bolge2' | 'yarim' | 'tum';
   /** Casus: kelime paketi ve ipucu turu sayısı 1–3 */
   yabanciPaket?: string;

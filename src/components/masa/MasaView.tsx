@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Pause, Play, RefreshCw } from 'lucide-react';
 import { kodDuzelt, masa, useMasa } from '../../services/masa/istemci';
+import { CIKIS_KEY, yedekAl } from './otoKatil';
 import { auth } from '../../services/auth';
 import { IzleyiciSerit, KopukKatman, RakipBaglanti } from './MasaBaglanti';
 import { OYUN_ADI, type OdaAyar, type OdaGorunum, type OyunTur } from '../../services/masa/tipler';
@@ -115,6 +116,8 @@ export default function MasaView() {
   // Sunucu hataları
   useEffect(() => {
     if (!hata) return;
+    const yedekKur = yedekAl();
+    if (yedekKur) { const f = yedekKur; masa.hataSil(); if (hata.kod !== 'kimlik' && hata.kod !== 'kapali') { f(); return; } }
     if (hata.kod === 'oda-yok' || hata.kod === 'basladi' || hata.kod === 'dolu') { try { sessionStorage.removeItem(DAVET_KEY); } catch { /* yok */ } if (soyYol().startsWith('/masa/')) git('/', true); }
     if (sessiz.current && (hata.kod === 'oda-yok' || hata.kod === 'basladi' || hata.kod === 'dolu')) {
       sessiz.current = false;
@@ -129,6 +132,7 @@ export default function MasaView() {
 
   useEffect(() => {
     if (!oda) return;
+    yedekAl();
     sessiz.current = false; ayrik = false;
     setKalici(null);
     try { sessionStorage.removeItem(DAVET_KEY); } catch { /* yok */ }
@@ -184,6 +188,7 @@ export default function MasaView() {
   };
   const merkezeDon = () => {
     ayrik = true;
+    try { sessionStorage.setItem(CIKIS_KEY, String(Date.now())); } catch { /* yok */ }
     try { localStorage.removeItem(SON_KEY); } catch { /* yok */ }
     masa.kapat();
   };
