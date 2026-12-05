@@ -1,7 +1,7 @@
 /**
  * Ateş ve Su betik oynatıcı (sınama ve bölüm doğrulama için). Betik adımları:
  *   [kim, 'git', x]           kim, merkezi x olana dek yürür (gerekirse engelde zıplar değil: düz yürür)
- *   [kim, 'atla', yon, kare]  kim zıplar ve `kare` adım boyunca yon (-1/0/1) tutar, sonra yere inmeyi bekler
+ *   [kim, 'atla', yon, kare]  kim zıplar (yükselirken yukarıyı basılı tutar: tam boy) ve `kare` adım boyunca yon (-1/0/1) tutar, sonra yere inmeyi bekler
  *   [kim, 'tirman', yon, kare] kim merdivende yukarı (-1) ya da aşağı (1) tutar · [kim, 'at'] bir top atar
  *   ['bekle', kare]           ikisi de durur
  * Adımlar sırayla oynar; öbür karakter o sırada durur (ya da `tut` ile bir girdi basılı kalır).
@@ -35,7 +35,7 @@ export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazi
       const yon = a[2], n = a[3];
       const bit = (yon > 0 ? SAG : yon < 0 ? SOL : 0);
       yap(g(bit | YUKARI));
-      for (let i = 1; i < n; i++) yap(g(bit));
+      for (let i = 1; i < n; i++) yap(g(bit | (d[kim].zipliyor ? YUKARI : 0))); // yükselirken yukarı basılı: tam zıplama
       for (let i = 0; i < 120 && !(d[kim].yerde > 0 && d[kim].vy === 0) && !d.olum; i++) yap(g(0));
       for (let i = 0; i < 6; i++) yap(g(0));
     }

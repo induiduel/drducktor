@@ -35,6 +35,8 @@ export const KUTU = 0.9;
 export const SIVI_DERIN = 0.55;
 const BASAMAK = 0.6;
 const KOYOTE = 6;
+/** Yukarı erken bırakılınca yükselme hızının kalan payı */
+export const ZIPLA_KES = 0.5;
 const KENAR = 0.3;
 const TAVAN_KAYMA = 0.25;
 const PLATFORM_HIZ = 2.5;
@@ -63,7 +65,7 @@ const YANMA_HIZ = 1 / 45;
 export type Kim = 'ates' | 'su';
 export type Neden = 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag';
 export interface Kutu { x: number; y: number; w: number; h: number }
-export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean; /** ışınlayıcı bekleme (kare) */ isin?: number; /** merdivende tırmanıyor mu */ tirman?: boolean; /** atış bekleme (kare) */ atis?: number }
+export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean; /** ışınlayıcı bekleme (kare) */ isin?: number; /** merdivende tırmanıyor mu */ tirman?: boolean; /** atış bekleme (kare) */ atis?: number; /** kendi zıplamasıyla yükseliyor (yay/rüzgâr değil) */ zipliyor?: boolean }
 export interface KutuDurum { x: number; y: number; vy: number; agir?: boolean; /** testi: içindeki su 0 … 1 (yoksa sandık/taş) */ su?: number }
 /** Uçan ateş ya da su topu (merkez) */
 export interface Top { x: number; y: number; vx: number; kim: Kim; om: number }
@@ -402,7 +404,10 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
     k.yerde = 0;
   } else {
     k.vx = yon * HIZ;
-    if (giris & YUKARI && k.yerde > 0 && k.vy >= 0) { k.vy = -ZIPLA; k.yerde = 0; }
+    if (giris & YUKARI && k.yerde > 0 && k.vy >= 0) { k.vy = -ZIPLA; k.yerde = 0; k.zipliyor = true; }
+    // Değişken zıplama: yukarı erken bırakılırsa yükseliş kısalır (tam basılı tutunca en yüksek zıplama aynı — bölümler bozulmaz)
+    if (k.zipliyor && k.vy < 0 && !(giris & YUKARI)) { k.vy *= ZIPLA_KES; k.zipliyor = false; }
+    if (k.vy >= 0) k.zipliyor = false;
     // Tüy Hafifliği: inişte yerçekimi ve en büyük düşüş hızı azalır (çıkış aynı: bölüm tasarımı bozulmaz)
     const tuy = d.tuyHafif && k.vy > 0;
     k.vy = Math.min(tuy ? TUY_SINIR : DUSME_SINIR, k.vy + YERCEKIMI * (tuy ? TUY_G : 1) * ADIM);

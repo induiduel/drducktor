@@ -197,6 +197,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
 
   // Döngü: sabit adım + çizim + yayın
   useEffect(() => {
+    let onceki: Konumlar | null = null;
     let raf = 0, son = performance.now(), birikim = 0, sonYayin = 0, sonElmas = -1, sonYonca = false, sonCiz = performance.now();
     const anim = { a: yeniAnim(), anahtar: '' };
     const renk = renkOku();
@@ -217,6 +218,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         const giris = { ates: bm.includes('ates') ? girdi('ates') : uzakG, su: bm.includes('su') ? girdi('su') : uzakG };
         if (!bm.length) { giris.ates = 0; giris.su = 0; }
         const onceOlum = s.d.olum;
+        onceki = konumAl(s.d);
         adim(s.h, s.d, giris, bm);
         for (const k of bm) { const c = s.d[k]; if (!c.olu && c.yerde > 0) s.guvenli[k] = { x: c.x, y: c.y }; }
         // Taş Deri: bölümde bir kez ölümü emer; karakter son güvenli yerinde dirilir
@@ -273,7 +275,10 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       s.d.tuyHafif = !!gg.harita.hazir?.includes('tuyHafifligi');
       s.d.eldiven = !!gg.harita.techizat?.includes('eldiven');
       s.d.fener = !!gg.harita.techizat?.includes('fener');
+      // Ara değer: fizik 60/sn sabit adımlı; ekran daha hızlıysa iki adım arasını karıştırarak çiz (titreme yok)
+      const geri = onceki && oy ? araDeger(s.d, onceki, birikim / ADIM) : null;
       ciz(tuval.current, s.h, s.d, renk, simdi / 1000, anim.a, dtG);
+      if (geri) konumKoy(s.d, geri);
     };
     raf = requestAnimationFrame(tur);
     return () => { cancelAnimationFrame(raf); gozlem.disconnect(); };
@@ -462,6 +467,42 @@ function animYurut(a: Anim, d: Dunya, dt: number, h?: Hazir) {
   a.cn = simdi;
   if (ef.length > EFEKT_EN_COK) ef.splice(0, ef.length - EFEKT_EN_COK);
   a.ef = efektAdim(ef, dt, h ? (ex, ey) => h.hucre[Math.floor(ey)]?.[Math.floor(ex)] === '#' : undefined);
+}
+
+/** Ara değer çizimi için hareketli nesnelerin konumları (düz diziler: her adımda ucuz kopya) */
+type Konumlar = { k: number[]; b: number[]; p: number[]; c: number[] };
+function konumAl(d: Dunya): Konumlar {
+  return {
+    k: [d.ates.x, d.ates.y, d.su.x, d.su.y],
+    b: d.kutular.flatMap((o) => [o.x, o.y]),
+    p: d.platformlar.flatMap((o) => [o.x, o.y]),
+    c: d.canavar.flatMap((o) => [o.n, o.x, o.y]),
+  };
+}
+function konumKoy(d: Dunya, q: Konumlar) {
+  d.ates.x = q.k[0]; d.ates.y = q.k[1]; d.su.x = q.k[2]; d.su.y = q.k[3];
+  d.kutular.forEach((o, i) => { if (q.b.length > i * 2) { o.x = q.b[i * 2]; o.y = q.b[i * 2 + 1]; } });
+  d.platformlar.forEach((o, i) => { if (q.p.length > i * 2) { o.x = q.p[i * 2]; o.y = q.p[i * 2 + 1]; } });
+  d.canavar.forEach((o, i) => { if (q.c[i * 3] === o.n) { o.x = q.c[i * 3 + 1]; o.y = q.c[i * 3 + 2]; } });
+}
+/** Dünyayı önceki adımla şimdiki arasında `t` (0…1) oranına çeker; geri almak için şimdiki konumları döndürür.
+ * Bir kareden uzun sıçramalar (ışınlanma, diriliş) karıştırılmaz. */
+function araDeger(d: Dunya, o: Konumlar, t: number): Konumlar {
+  const simdi = konumAl(d), a = Math.max(0, Math.min(1, t));
+  const k = (x0: number, x1: number, y0: number, y1: number): [number, number] =>
+    Math.abs(x1 - x0) + Math.abs(y1 - y0) > 1 ? [x1, y1] : [x0 + (x1 - x0) * a, y0 + (y1 - y0) * a];
+  const ara: Konumlar = { k: [], b: [], p: [], c: [] };
+  for (let i = 0; i < 4; i += 2) ara.k.push(...k(o.k[i], simdi.k[i], o.k[i + 1], simdi.k[i + 1]));
+  for (const [ad, adimBoy] of [['b', 2], ['p', 2]] as const) {
+    const s0 = o[ad], s1 = simdi[ad];
+    for (let i = 0; i < s1.length; i += adimBoy) ara[ad].push(...(s0.length === s1.length ? k(s0[i], s1[i], s0[i + 1], s1[i + 1]) : [s1[i], s1[i + 1]]));
+  }
+  for (let i = 0; i < simdi.c.length; i += 3) {
+    const j = o.c.length === simdi.c.length && o.c[i] === simdi.c[i] ? i : -1;
+    ara.c.push(simdi.c[i], ...(j < 0 ? [simdi.c[i + 1], simdi.c[i + 2]] : k(o.c[j + 1], simdi.c[i + 1], o.c[j + 2], simdi.c[i + 2])));
+  }
+  konumKoy(d, ara);
+  return simdi;
 }
 
 /** Kameranın en çok yaklaşma payı (0.15 = %15) */
