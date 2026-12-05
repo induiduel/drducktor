@@ -39,8 +39,14 @@ const ADI = (kim: Kim, neden: keyof typeof NEDEN) => `${AD[kim]} ${NEDEN[neden]}
 
 type Paket = { n: number; b: string; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][]; /** eklenti durumları (atesSuEklenti) */ ek?: Record<string, unknown> } };
 
+/** Sunucu (uç fonksiyon) istemciden eski sürümdeyse görünümde yeni alanlar eksik gelebilir: çökmesin diye boşlarla tamamlanır */
+const BOS_HARITA: AtesSuGorunum['harita'] = { durak: 'o1', bitti: [], elmas: 0, para: 0, can: 0, canKipi: false, techizat: [], parca: 0, envanter: {}, iksirler: {}, yoncalar: [], hazir: [], altinSandik: false };
+function gorunumTamamla(g: AtesSuGorunum): AtesSuGorunum {
+  return { ...g, sonuclar: g.sonuclar || {}, harita: { ...BOS_HARITA, ...(g.harita || {}) } };
+}
+
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
-  const g = oda.oyun?.tur === 'atessu' ? (oda.oyun as AtesSuGorunum) : null;
+  const g = useMemo(() => (oda.oyun?.tur === 'atessu' ? gorunumTamamla(oda.oyun as AtesSuGorunum) : null), [oda.oyun]);
   if (!g) return null;
   return <Sahne oda={oda} g={g} />;
 }
