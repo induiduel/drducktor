@@ -1,56 +1,55 @@
 {
   "id": "bag-cubugu",
   "ad": "Bağ Çubuğu",
-  "ipucu": "Dönen salon iki yolu sırayla açar. Kapınız kapalıyken öbürünüzü bekleyin; bağ çok uzun ayrılığa dayanmaz.",
+  "ipucu": "Taş suya batar: Kor düğmede köprüyü tutsun, Damla taşı öbür yana itsin. Salon döndükçe köprü bir görünür bir kaybolur: Kor köprü varken geçsin. Bağ az bekler.",
   "tema": "magara",
-  "ayri": {"sure":8},
+  "ayri": {"sure":12},
   "harita": [
     "########################",
+    "#######      ###########",
+    "###                #####",
     "#                      #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#              r       #",
-    "#a                   A #",
-    "########################",
-    "#                      #",
-    "#       b              #",
-    "#s                   S #",
+    "#                  S A #",
+    "#                 ######",
+    "#               b ######",
+    "#sa T     r       ######",
+    "########WWWWW###########",
     "########################",
     "########################"
   ],
-  "dugmeler": [],
+  "dugmeler": [
+    {"x":3,"y":10,"hedef":"k"}
+  ],
   "kollar": [],
   "gecitler": [
-    {"id":"s","x":11,"y":5,"w":1,"h":3},
-    {"id":"s","x":11,"y":9,"w":1,"h":3,"ters":true}
+    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
   ],
   "platformlar": [],
   "salonlar": [
-    {"hedef":"s","periyot":6}
+    {"hedef":"k","periyot":2}
   ],
-  "zorluk": 2,
+  "suslar": [
+    {"x":18,"y":7,"tur":"ot"},
+    {"x":5,"y":10,"tur":"kristal"},
+    {"x":13,"y":10,"tur":"fener"}
+  ],
+  "zorluk": 5,
   "cozum": [
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",6,0,22],
-    ["girdi",2,0,18],
-    ["bekle",5],
-    ["girdi",0,2,34]
+    ["ates","git",3.4],
+    ["su","git",16.4],
+    ["su","atla",1,30],
+    ["girdi",0,4,1],
+    ["girdi",0,6,40],
+    ["su","git",19.4],
+    ["bekle",1],
+    ["ates","git",14],
+    ["ates","git",16.4],
+    ["ates","atla",1,30],
+    ["girdi",4,0,1],
+    ["girdi",6,0,40],
+    ["ates","git",21.4]
   ]
 }

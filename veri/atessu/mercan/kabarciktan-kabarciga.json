@@ -1,66 +1,57 @@
 {
   "id": "kabarciktan-kabarciga",
   "ad": "Kabarcıktan Kabarcığa",
+  "ipucu": "Taş suya batar, yalnız köprüyle geçer; köprüyü Kor tutar. Sonra Kor hava kabarcığına değip suyun içinden yürüsün. Taş kayalığın dibinde ikinizin de basamağı.",
   "tema": "orman",
-  "ipucu": "Bahçe su altında. Kor bir kabarcıktan ötekine geçerek ilerlesin; kabarcık söner sönmez yenisine ulaşmalı.",
   "balonlar": [
-    {"x": 2, "y": 11, "metin": "Burası tamamen su! Bir kabarcık yetmez; yoldaki öbür kabarcığa yetiş."}
+    {"x":2,"y":10,"metin":"Kor düğmede dururken köprü taşı taşır."},
+    {"x":6,"y":10,"metin":"Kabarcığa değ: bir süre su seni söndürmez."}
   ],
   "harita": [
     "########################",
+    "#######      ###########",
+    "###                #####",
     "#                      #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#      r      r        #",
-    "#          b           #",
-    "#as                  AS#",
+    "#                  S A #",
+    "#                 ######",
+    "#               b ######",
+    "#sa T     r       ######",
+    "########WWWWW###########",
     "########################",
     "########################"
   ],
-  "dugmeler": [],
-  "kollar": [],
-  "gecitler": [],
-  "platformlar": [],
-  "gelgit": [{"x": 4, "w": 16, "ust": 10.3, "alt": 10.3, "periyot": 1}],
-  "kabarciklar": [{"x": 3, "y": 11}, {"x": 12, "y": 11}],
-  "zorluk": 2,
-  "suslar": [
-    {"x": 4, "y": 11, "tur": "ot"},
-    {"x": 7, "y": 11, "tur": "ot"},
-    {"x": 10, "y": 11, "tur": "ot"},
-    {"x": 13, "y": 11, "tur": "fener"},
-    {"x": 16, "y": 11, "tur": "ot"},
-    {"x": 20, "y": 11, "tur": "cicek"}
+  "dugmeler": [
+    {"x":3,"y":10,"hedef":"k"}
   ],
+  "kollar": [],
+  "gecitler": [
+    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
+  ],
+  "platformlar": [],
+  "kabarciklar": [
+    {"x":7,"y":10}
+  ],
+  "suslar": [
+    {"x":18,"y":7,"tur":"ot"},
+    {"x":5,"y":10,"tur":"kristal"},
+    {"x":13,"y":10,"tur":"fener"}
+  ],
+  "zorluk": 5,
   "cozum": [
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 8],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 18],
-    ["bekle", 5],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 31]
+    ["ates","git",3.4],
+    ["su","git",16.4],
+    ["su","atla",1,30],
+    ["girdi",0,4,1],
+    ["girdi",0,6,40],
+    ["su","git",19.4],
+    ["ates","git",7.4],
+    ["ates","git",16.4],
+    ["ates","atla",1,30],
+    ["girdi",4,0,1],
+    ["girdi",6,0,40],
+    ["ates","git",21.4]
   ]
 }

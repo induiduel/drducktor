@@ -1,58 +1,68 @@
 {
   "id": "inci-salonu",
   "ad": "İnci Salonu",
-  "ipucu": "Salon kapıları sırayla açılır. Kor lavı geçip köprü düğmesinde dursun; Damla sandığı köprüden kapıların dibine itsin: kapılar ancak sandıkla çıkılan yüksek taşta.",
+  "ipucu": "Kor ile Damla ayrı çukurlarda: kapakları birbirinize açın. Suyun köprüsünü dönen salon kurar ve kaldırır: Kor köprü varken geçsin, taşı kayalığın dibine itsin; taş kapıların tek basamağı.",
   "tema": "magara",
   "harita": [
     "########################",
-    "#      #        #      #",
-    "#      #        #      #",
-    "#      #        #      #",
-    "#      #        #      #",
-    "#      #        #      #",
-    "#      #        #      #",
-    "#      #        #      #",
-    "#      #        #   AS #",
-    "#                   ####",
-    "#          r    #   ####",
-    "#as k            b  ####",
-    "#########LLLLL##########",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                   SA #",
+    "#                  #####",
+    "#                  #####",
+    "#          r  T    #####",
+    "#####  ##WWWWW##  ######",
+    "#      #######         #",
+    "#a T   #######     bTs #",
+    "########################",
+    "########################",
     "########################"
   ],
   "dugmeler": [
-    {"x":15,"y":11,"hedef":"k"}
+    {"x":4,"y":10,"hedef":"hk"},
+    {"x":18,"y":7,"hedef":"hd"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"a","x":7,"y":9,"w":1,"h":3},
-    {"id":"b","x":16,"y":9,"w":1,"h":3},
-    {"id":"k","x":9,"y":12,"w":5,"h":1,"ters":true}
+    {"id":"hd","x":5,"y":8,"w":2,"h":1},
+    {"id":"hk","x":16,"y":8,"w":2,"h":1},
+    {"id":"w","x":9,"y":8,"w":5,"h":1,"ters":true}
   ],
   "platformlar": [],
   "salonlar": [
-    {"hedef":"a","periyot":5},
-    {"hedef":"b","periyot":8,"faz":0.25}
+    {"hedef":"w","periyot":2}
   ],
   "suslar": [
-    {"x":5,"y":11,"tur":"mantar"},
-    {"x":15,"y":11,"tur":"fener"},
-    {"x":22,"y":8,"tur":"kristal"},
-    {"x":3,"y":1,"tur":"zincir"}
+    {"x":19,"y":4,"tur":"ot"},
+    {"x":7,"y":7,"tur":"kristal"},
+    {"x":14,"y":10,"tur":"fener"}
   ],
-  "zorluk": 5,
+  "zorluk": 9,
   "cozum": [
-    ["ates","git",1.3],
-    ["ates","atla",1,40],
-    ["ates","git",11.4],
-    ["ates","atla",0,20],
-    ["ates","git",15.5],
-    ["su","git",18.65],
+    ["ates","git",4.85],
+    ["su","git",17.55],
+    ["su","atla",-1,6],
+    ["su","git",16.7],
+    ["girdi",0,4,14],
+    ["girdi",0,6,14],
+    ["bekle",20],
+    ["su","git",18.5],
+    ["ates","atla",1,6],
+    ["ates","git",5.4],
+    ["girdi",4,0,14],
+    ["girdi",5,0,10],
+    ["bekle",20],
+    ["su","git",17],
+    ["bekle",40],
+    ["bekle",21],
+    ["ates","git",14.3],
+    ["ates","git",17.65],
     ["su","atla",1,10],
     ["su","atla",1,30],
-    ["su","git",21.5],
-    ["ates","git",18.3],
+    ["su","git",20.4],
     ["ates","atla",1,10],
     ["ates","atla",1,30],
-    ["ates","git",20.5]
+    ["ates","git",21.4]
   ]
 }

@@ -81,7 +81,7 @@ dene('eğik güverte: yerde duran Kor yattığı yöne kayar; çözüm güvertey
   for (let i = 0; i < 30; i++) adim(h, d, { ates: 0, su: 0 });
   assert.ok(d.ates.x < x0 - GUVERTE_KAYMA * 30 * ADIM * 0.8, `durunca sola kaydı (${x0} → ${d.ates.x})`);
   assert.equal(GUVERTE_AD in d.ek!, true);
-  duzeneksizBitmez('ambar-kapagi', 'guverte');
+  duzeneksizBitmez('egik-guverte', 'guverte');
 });
 
 dene('yosun: içinde yatay hız yarıya iner, zıplama kısalır; Kor\'un ateş topu yakar ve yosun yeniden büyür', () => {
@@ -115,9 +115,9 @@ dene('dönen salon: hedef periyodun ilk yarısında etkin, geçit sırayla açı
   assert.equal(salonAcik(sl, 0), true);
   assert.equal(salonAcik(sl, sl.periyot * 30 + 1), false);
   for (let i = 0; i < 10; i++) adim(h, d, { ates: 0, su: 0 });
-  assert.ok(etkinler(h, d).has('s'));
+  assert.ok(etkinler(h, d).has(sl.hedef));
   for (let i = 0; i < sl.periyot * 30; i++) adim(h, d, { ates: 0, su: 0 });
-  assert.ok(!etkinler(h, d).has('s'));
+  assert.ok(!etkinler(h, d).has(sl.hedef));
   assert.ok(SALON_AD in d.ek!);
   duzeneksizBitmez('donen-salon', 'salonlar');
 });
