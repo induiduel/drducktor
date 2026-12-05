@@ -4,11 +4,7 @@
   "tema": "orman",
   "ipucu": "Bahçe su altında. Kor bir kabarcıktan ötekine geçerek ilerlesin; kabarcık söner sönmez yenisine ulaşmalı.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 11,
-      "metin": "Burası tamamen su! Bir kabarcık yetmez; yoldaki öbür kabarcığa yetiş."
-    }
+    {"x": 2, "y": 11, "metin": "Burası tamamen su! Bir kabarcık yetmez; yoldaki öbür kabarcığa yetiş."}
   ],
   "harita": [
     "########################",
@@ -30,46 +26,41 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "gelgit": [
-    {
-      "x": 4,
-      "w": 16,
-      "ust": 10.3,
-      "alt": 10.3,
-      "periyot": 1
-    }
-  ],
-  "kabarciklar": [
-    {
-      "x": 3,
-      "y": 11
-    },
-    {
-      "x": 12,
-      "y": 11
-    }
+  "gelgit": [{"x": 4, "w": 16, "ust": 10.3, "alt": 10.3, "periyot": 1}],
+  "kabarciklar": [{"x": 3, "y": 11}, {"x": 12, "y": 11}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 4, "y": 11, "tur": "ot"},
+    {"x": 7, "y": 11, "tur": "ot"},
+    {"x": 10, "y": 11, "tur": "ot"},
+    {"x": 13, "y": 11, "tur": "fener"},
+    {"x": 16, "y": 11, "tur": "ot"},
+    {"x": 20, "y": 11, "tur": "cicek"}
   ],
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
     ["bekle", 8],
     ["girdi", 0, 6, 22],
     ["girdi", 0, 2, 18],
     ["bekle", 5],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 0, 2, 39]
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 31]
   ]
 }

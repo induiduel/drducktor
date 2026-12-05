@@ -4,16 +4,8 @@
   "tema": "magara",
   "ipucu": "Derinlik karanlık. Fener balıkları yolu aydınlatır; birine değen bir süre fosforla parlar.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Hiçbir şey göremiyorum… Kor, alevin bile burada sönük."
-    },
-    {
-      "x": 8,
-      "y": 11,
-      "metin": "Şu ışık! Bir fener balığı. Ona yaklaşırsak parlarız."
-    }
+    {"x": 3, "y": 11, "metin": "Hiçbir şey göremiyorum… Kor, alevin bile burada sönük."},
+    {"x": 8, "y": 11, "metin": "Şu ışık! Bir fener balığı. Ona yaklaşırsak parlarız."}
   ],
   "harita": [
     "########################",
@@ -35,129 +27,38 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "fenerBaliklari": [
-    {
-      "x": 5,
-      "y": 10,
-      "min": 5,
-      "max": 18,
-      "periyot": 6
-    }
+  "fenerBaliklari": [{"x": 5, "y": 10, "min": 5, "max": 18, "periyot": 6}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 5, "y": 11, "tur": "kristal"},
+    {"x": 8, "y": 11, "tur": "mantar"},
+    {"x": 11, "y": 11, "tur": "fener"},
+    {"x": 14, "y": 11, "tur": "kristal"},
+    {"x": 17, "y": 11, "tur": "fener"},
+    {"x": 20, "y": 11, "tur": "kristal"}
   ],
   "cozum": [
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      6,
-      0,
-      22
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      18
-    ],
-    [
-      "bekle",
-      5
-    ],
-    [
-      "girdi",
-      6,
-      0,
-      22
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      18
-    ],
-    [
-      "bekle",
-      5
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      6,
-      22
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      18
-    ],
-    [
-      "bekle",
-      5
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      39
-    ]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 39]
   ]
 }

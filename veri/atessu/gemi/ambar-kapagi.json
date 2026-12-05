@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Bu güverte sağa yatık: kayma sizi zehre iter. Zehirden önce zıplayın, kaymayı kullanarak uzağa konun.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Bu kez güverte ileri yatık. Kaymak bizi hızlandırır ama zehre de iter!"
-    },
-    {
-      "x": 9,
-      "y": 11,
-      "metin": "Zehirden ikimiz de geçemeyiz. Kenardan zıpla!"
-    }
+    {"x": 3, "y": 11, "metin": "Bu kez güverte ileri yatık. Kaymak bizi hızlandırır ama zehre de iter!"},
+    {"x": 9, "y": 11, "metin": "Zehirden ikimiz de geçemeyiz. Kenardan zıpla!"}
   ],
   "harita": [
     "########################",
@@ -35,38 +27,40 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "guverte": [
-    {
-      "x": 4,
-      "y": 10,
-      "w": 7,
-      "h": 2,
-      "yon": 1
-    }
+  "guverte": [{"x": 4, "y": 10, "w": 7, "h": 2, "yon": 1}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 19, "y": 9, "tur": "ot"},
+    {"x": 5, "y": 11, "tur": "fener"},
+    {"x": 10, "y": 11, "tur": "kristal"},
+    {"x": 16, "y": 11, "tur": "fener"},
+    {"x": 20, "y": 11, "tur": "kristal"}
   ],
   "cozum": [
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,6,22],
-    ["girdi",0,2,18],
-    ["bekle",5],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",6,0,22],
-    ["girdi",2,0,18],
-    ["bekle",5],
-    ["girdi",2,0,22],
-    ["bekle",8],
-    ["girdi",6,0,22],
-    ["girdi",2,0,18],
-    ["bekle",4],
-    ["girdi",2,0,22],
-    ["bekle",8],
-    ["girdi",0,6,22],
-    ["girdi",0,2,18],
-    ["bekle",4],
-    ["girdi",0,2,31]
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 20],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 22],
+    ["bekle", 6]
   ]
 }

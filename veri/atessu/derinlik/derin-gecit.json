@@ -20,68 +20,26 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 3,
-      "y": 11,
-      "hedef": "g"
-    },
-    {
-      "x": 19,
-      "y": 11,
-      "hedef": "g"
-    }
+    {"x": 3, "y": 11, "hedef": "g"},
+    {"x": 19, "y": 11, "hedef": "g"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "g",
-      "x": 16,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    }
+    {"id": "g", "x": 16, "y": 9, "w": 1, "h": 3}
   ],
   "platformlar": [],
-  "kabarciklar": [
-    {
-      "x": 5,
-      "y": 11
-    }
-  ],
-  "fenerBaliklari": [
-    {
-      "x": 6,
-      "y": 9,
-      "min": 6,
-      "max": 15,
-      "periyot": 5
-    }
+  "kabarciklar": [{"x": 5, "y": 11}],
+  "fenerBaliklari": [{"x": 6, "y": 9, "min": 6, "max": 15, "periyot": 5}],
+  "zorluk": 6,
+  "suslar": [
+    {"x": 5, "y": 11, "tur": "fener"},
+    {"x": 20, "y": 11, "tur": "kristal"}
   ],
   "cozum": [
-    [
-      "su",
-      "git",
-      3.5
-    ],
-    [
-      "ates",
-      "git",
-      5.5
-    ],
-    [
-      "ates",
-      "git",
-      19.5
-    ],
-    [
-      "su",
-      "git",
-      22.5
-    ],
-    [
-      "ates",
-      "git",
-      21.5
-    ]
+    ["su", "git", 3.5],
+    ["ates", "git", 5.5],
+    ["ates", "git", 19.5],
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
   ]
 }

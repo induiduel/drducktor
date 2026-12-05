@@ -20,67 +20,50 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 6,
-      "y": 11,
-      "hedef": "g"
-    },
-    {
-      "x": 17,
-      "y": 6,
-      "hedef": "g"
-    }
+    {"x": 6, "y": 11, "hedef": "g"},
+    {"x": 17, "y": 6, "hedef": "g"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "g",
-      "x": 19,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    }
+    {"id": "g", "x": 19, "y": 9, "w": 1, "h": 3}
   ],
   "platformlar": [],
-  "yosunlar": [
-    {
-      "x": 4,
-      "y": 9,
-      "w": 4,
-      "h": 3
-    },
-    {
-      "x": 11,
-      "y": 8,
-      "w": 4,
-      "h": 2
-    }
+  "yosunlar": [{"x": 4, "y": 9, "w": 4, "h": 3}, {"x": 11, "y": 8, "w": 4, "h": 2}],
+  "zorluk": 4,
+  "suslar": [
+    {"x": 16, "y": 6, "tur": "cicek"},
+    {"x": 14, "y": 8, "tur": "fener"},
+    {"x": 17, "y": 8, "tur": "zincir"},
+    {"x": 3, "y": 11, "tur": "mantar"},
+    {"x": 8, "y": 11, "tur": "mantar"},
+    {"x": 11, "y": 11, "tur": "cicek"},
+    {"x": 16, "y": 11, "tur": "ot"}
   ],
   "cozum": [
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,22],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,10]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 10]
   ]
 }

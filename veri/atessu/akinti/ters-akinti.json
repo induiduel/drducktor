@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Akıntı geri itiyor: karşı yürümek yavaş. Çukurların hemen kenarından zıplayın; akıntı zıplayışı kısaltır.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Akıntı bize karşı! Yürümeyi bırakırsak geri sürükleniriz."
-    },
-    {
-      "x": 10,
-      "y": 11,
-      "metin": "Çukura iyice yaklaşıp öyle zıpla."
-    }
+    {"x": 3, "y": 11, "metin": "Akıntı bize karşı! Yürümeyi bırakırsak geri sürükleniriz."},
+    {"x": 10, "y": 11, "metin": "Çukura iyice yaklaşıp öyle zıpla."}
   ],
   "harita": [
     "########################",
@@ -35,197 +27,53 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "akintilar": [
-    {
-      "x": 6,
-      "y": 9,
-      "w": 14,
-      "h": 3,
-      "dx": -2.5
-    }
+  "akintilar": [{"x": 6, "y": 9, "w": 14, "h": 3, "dx": -2.5}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 11, "tur": "kemik"},
+    {"x": 6, "y": 11, "tur": "ot"},
+    {"x": 9, "y": 11, "tur": "kristal"},
+    {"x": 14, "y": 11, "tur": "kemik"},
+    {"x": 19, "y": 11, "tur": "kemik"}
   ],
   "cozum": [
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      6,
-      0,
-      22
-    ],
-    [
-      "girdi",
-      2,
-      0,
-      3
-    ],
-    [
-      "bekle",
-      20
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      45
-    ],
-    [
-      "bekle",
-      8
-    ],
-    [
-      "girdi",
-      0,
-      2,
-      31
-    ]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 3],
+    ["bekle", 20],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 34]
   ]
 }

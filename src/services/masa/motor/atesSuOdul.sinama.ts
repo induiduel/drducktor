@@ -20,9 +20,7 @@ export const ODUL_BEKLEYEN: readonly string[] = [
   // Diyar I
   'iki-asansor', 'zehir-golu', 'ruzgar-magarasi',
   // Diyar IV
-  'gelgit-magarasi', 'nobetci-kaya', 'kiyi-kapisi', 'hava-kabarcigi', 'kabarciktan-kabarciga', 'ates-mercani', 'mercan-kapisi',
-  'ambar-kapagi', 'pasli-pusula', 'hayalet-ahtapot', 'yosun-tarlasi', 'yanan-yosun', 'yosun-yilani', 'yosun-ipi', 'derin-gecit',
-  'ters-akinti', 'girdap-vatozu', 'akinti-kabugu', 'donen-salon', 'inci-kapilar', 'saray-muhafizi', 'inci-salonu',
+  'yanan-yosun', 'yosun-yilani', 'derin-gecit', 'akinti-kabugu',
   // Diyar II–III, V–VI
   'donan-su', 'buz-kopru', 'murekkep-baligi', 'kutup-suyu', 'ayri-yollar', 'gumus-yol', 'kopekbaligi-gecidi', 'gelgit-cicegi',
   'tahtin-esigi', 'bag-cubugu', 'ayrilik', 'dalganin-tahti', 'sicak-baca', 'duman-kurdu', 'duman-sisesi', 'obsidyen-ocagi', 'iki-tas',

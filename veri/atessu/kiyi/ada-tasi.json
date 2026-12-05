@@ -4,17 +4,8 @@
   "tema": "kuru",
   "ipucu": "İki havza farklı ritimde dolar. Kor ortadaki taşta bekleyip ikinci havzanın çekilmesini kollasın.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "İki havza aynı anda dolmuyor. Ortadaki ada taşı güvenli."
-    },
-    {
-      "x": 11,
-      "y": 9,
-      "metin": "Burada bekle, öbür havzanın suyu çekilince atla!",
-      "yaricap": 2
-    }
+    {"x": 2, "y": 10, "metin": "İki havza aynı anda dolmuyor. Ortadaki ada taşı güvenli."},
+    {"x": 11, "y": 9, "metin": "Burada bekle, öbür havzanın suyu çekilince atla!", "yaricap": 2}
   ],
   "harita": [
     "########################",
@@ -36,23 +27,15 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "gelgit": [
-    {
-      "x": 3,
-      "w": 8,
-      "ust": 11.2,
-      "alt": 12.5,
-      "periyot": 5,
-      "faz": 0.5
-    },
-    {
-      "x": 13,
-      "w": 8,
-      "ust": 11.2,
-      "alt": 12.5,
-      "periyot": 5,
-      "faz": 0
-    }
+  "gelgit": [{"x": 3, "w": 8, "ust": 11.2, "alt": 12.5, "periyot": 5, "faz": 0.5}, {"x": 13, "w": 8, "ust": 11.2, "alt": 12.5, "periyot": 5, "faz": 0}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 11, "tur": "kristal"},
+    {"x": 6, "y": 11, "tur": "fener"},
+    {"x": 9, "y": 11, "tur": "ot"},
+    {"x": 13, "y": 11, "tur": "kristal"},
+    {"x": 16, "y": 11, "tur": "kemik"},
+    {"x": 19, "y": 11, "tur": "kristal"}
   ],
   "cozum": [
     ["girdi", 0, 2, 45],

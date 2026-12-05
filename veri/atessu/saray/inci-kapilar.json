@@ -4,16 +4,8 @@
   "tema": "magara",
   "ipucu": "İki kapı sırayla döner: biri açılınca öbürü kapanır. Aradaki salonda bekleyip sırayı yakalayın.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Birinci kapı açıkken ikincisi kapalı… Arada beklemeliyiz."
-    },
-    {
-      "x": 11,
-      "y": 11,
-      "metin": "Burada bekle, öbür kapı dönünce koş!"
-    }
+    {"x": 3, "y": 11, "metin": "Birinci kapı açıkken ikincisi kapalı… Arada beklemeliyiz."},
+    {"x": 11, "y": 11, "metin": "Burada bekle, öbür kapı dönünce koş!"}
   ],
   "harita": [
     "########################",
@@ -34,53 +26,51 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "s",
-      "x": 8,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    },
-    {
-      "id": "s",
-      "x": 15,
-      "y": 9,
-      "w": 1,
-      "h": 3,
-      "ters": true
-    }
+    {"id": "s", "x": 8, "y": 9, "w": 1, "h": 3},
+    {"id": "s", "x": 15, "y": 9, "w": 1, "h": 3, "ters": true}
   ],
   "platformlar": [],
-  "salonlar": [
-    {
-      "hedef": "s",
-      "periyot": 6
-    }
+  "salonlar": [{"hedef": "s", "periyot": 6}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 11, "tur": "kristal"},
+    {"x": 6, "y": 11, "tur": "kristal"},
+    {"x": 12, "y": 11, "tur": "mantar"},
+    {"x": 20, "y": 11, "tur": "fener"}
   ],
   "cozum": [
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",6,0,22],
-    ["girdi",2,0,18],
-    ["bekle",5],
-    ["girdi",0,2,22],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,6,12],
-    ["bekle",87],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,43]
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 12],
+    ["bekle", 27],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 4, 0, 20],
+    ["bekle", 25],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 3]
   ]
 }

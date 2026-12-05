@@ -4,16 +4,8 @@
   "tema": "orman",
   "ipucu": "Kor kabarcığa değince içine girer; kabarcık sönene dek su onu söndürmez.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 11,
-      "metin": "Mercanların kabarcıkları hava dolu. Kor, birine dokun!"
-    },
-    {
-      "x": 6,
-      "y": 11,
-      "metin": "Kabarcığın içindeyken suda yürüyebilirsin. Yanıp sönmeye başlarsa acele et!"
-    }
+    {"x": 2, "y": 11, "metin": "Mercanların kabarcıkları hava dolu. Kor, birine dokun!"},
+    {"x": 6, "y": 11, "metin": "Kabarcığın içindeyken suda yürüyebilirsin. Yanıp sönmeye başlarsa acele et!"}
   ],
   "harita": [
     "########################",
@@ -35,31 +27,38 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "kabarciklar": [
-    {
-      "x": 5,
-      "y": 11
-    }
+  "kabarciklar": [{"x": 5, "y": 11}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 4, "y": 11, "tur": "ot"},
+    {"x": 7, "y": 11, "tur": "cicek"},
+    {"x": 17, "y": 11, "tur": "mantar"},
+    {"x": 20, "y": 11, "tur": "ot"}
   ],
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 34]
+    ["girdi", 0, 2, 17]
   ]
 }

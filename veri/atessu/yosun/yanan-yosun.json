@@ -4,16 +4,8 @@
   "tema": "orman",
   "ipucu": "Yosunlu basamağa yosunun içinden çıkılmaz. Kor önce yaksın, sonra ikisi birlikte tırmansın.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Basamak çok yüksek, yosunun içinden zıplayamayız."
-    },
-    {
-      "x": 8,
-      "y": 11,
-      "metin": "Ben yakarım, sen hemen arkamdan gel Damla!"
-    }
+    {"x": 3, "y": 11, "metin": "Basamak çok yüksek, yosunun içinden zıplayamayız."},
+    {"x": 8, "y": 11, "metin": "Ben yakarım, sen hemen arkamdan gel Damla!"}
   ],
   "harita": [
     "########################",
@@ -35,60 +27,25 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "yosunlar": [
-    {
-      "x": 10,
-      "y": 9,
-      "w": 4,
-      "h": 3
-    }
+  "yosunlar": [{"x": 10, "y": 9, "w": 4, "h": 3}],
+  "zorluk": 5,
+  "suslar": [
+    {"x": 16, "y": 9, "tur": "fener"},
+    {"x": 19, "y": 9, "tur": "cicek"},
+    {"x": 22, "y": 9, "tur": "cicek"},
+    {"x": 3, "y": 11, "tur": "mantar"},
+    {"x": 8, "y": 11, "tur": "mantar"},
+    {"x": 12, "y": 11, "tur": "ot"}
   ],
   "cozum": [
-    [
-      "su",
-      "git",
-      7.5
-    ],
-    [
-      "ates",
-      "git",
-      8.5
-    ],
-    [
-      "ates",
-      "at"
-    ],
-    [
-      "ates",
-      "git",
-      13.3
-    ],
-    [
-      "ates",
-      "atla",
-      1,
-      25
-    ],
-    [
-      "su",
-      "git",
-      13.3
-    ],
-    [
-      "su",
-      "atla",
-      1,
-      25
-    ],
-    [
-      "su",
-      "git",
-      21.5
-    ],
-    [
-      "ates",
-      "git",
-      20.5
-    ]
+    ["su", "git", 7.5],
+    ["ates", "git", 8.5],
+    ["ates", "at"],
+    ["ates", "git", 13.3],
+    ["ates", "atla", 1, 25],
+    ["su", "git", 13.3],
+    ["su", "atla", 1, 25],
+    ["su", "git", 21.5],
+    ["ates", "git", 20.5]
   ]
 }

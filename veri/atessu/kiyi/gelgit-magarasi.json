@@ -4,22 +4,9 @@
   "tema": "kuru",
   "ipucu": "Su yükselip iniyor. Damla her an geçer; Kor su çekilince havzayı koşarak geçsin.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Mağaranın suyu gelgitle yükselip iniyor. Su tepedeyken Kor girerse söner!"
-    },
-    {
-      "x": 3,
-      "y": 10,
-      "metin": "Su çekilince koş! Damla ise suyun içinden rahatça yürür."
-    },
-    {
-      "x": 19,
-      "y": 10,
-      "metin": "Geçtik! Gelgit hep aynı ritimle döner: bekle, sonra koş.",
-      "yaricap": 2
-    }
+    {"x": 2, "y": 10, "metin": "Mağaranın suyu gelgitle yükselip iniyor. Su tepedeyken Kor girerse söner!"},
+    {"x": 3, "y": 10, "metin": "Su çekilince koş! Damla ise suyun içinden rahatça yürür."},
+    {"x": 19, "y": 10, "metin": "Geçtik! Gelgit hep aynı ritimle döner: bekle, sonra koş.", "yaricap": 2}
   ],
   "harita": [
     "########################",
@@ -41,37 +28,45 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "gelgit": [
-    {
-      "x": 4,
-      "w": 13,
-      "ust": 11.2,
-      "alt": 12.5,
-      "periyot": 8,
-      "faz": 0.5
-    }
+  "gelgit": [{"x": 4, "w": 13, "ust": 11.2, "alt": 12.5, "periyot": 8, "faz": 0.5}],
+  "zorluk": 3,
+  "suslar": [
+    {"x": 20, "y": 10, "tur": "kemik"},
+    {"x": 4, "y": 11, "tur": "kristal"},
+    {"x": 8, "y": 11, "tur": "fener"},
+    {"x": 11, "y": 11, "tur": "kristal"},
+    {"x": 16, "y": 11, "tur": "kemik"}
   ],
   "cozum": [
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 18],
-    ["bekle", 4],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
-    ["girdi", 2, 0, 45],
+    ["girdi", 2, 0, 8],
     ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
     ["girdi", 6, 0, 22],
     ["girdi", 2, 0, 18],
     ["bekle", 4],
-    ["girdi", 0, 2, 45],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 0, 1, 8],
     ["bekle", 8],
-    ["girdi", 2, 0, 39]
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 44]
   ]
 }

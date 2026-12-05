@@ -4,16 +4,8 @@
   "tema": "magara",
   "ipucu": "Sarayın salonları kendi kendine döner: kapı bir açılır bir kapanır. Tepedeki inci çark yeşilken kapı açıktır.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Kapı kendi kendine açılıp kapanıyor! Çark yeşilken geçmeliyiz."
-    },
-    {
-      "x": 9,
-      "y": 11,
-      "metin": "Şimdi! Birlikte koşalım."
-    }
+    {"x": 3, "y": 11, "metin": "Kapı kendi kendine açılıp kapanıyor! Çark yeşilken geçmeliyiz."},
+    {"x": 9, "y": 11, "metin": "Şimdi! Birlikte koşalım."}
   ],
   "harita": [
     "########################",
@@ -34,40 +26,42 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "s",
-      "x": 12,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    }
+    {"id": "s", "x": 12, "y": 9, "w": 1, "h": 3}
   ],
   "platformlar": [],
-  "salonlar": [
-    {
-      "hedef": "s",
-      "periyot": 5
-    }
+  "salonlar": [{"hedef": "s", "periyot": 5}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 11, "tur": "kristal"},
+    {"x": 6, "y": 11, "tur": "mantar"},
+    {"x": 9, "y": 11, "tur": "kristal"},
+    {"x": 17, "y": 11, "tur": "kristal"},
+    {"x": 20, "y": 11, "tur": "fener"}
   ],
   "cozum": [
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",2,0,34]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 12],
+    ["bekle", 27],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 17]
   ]
 }
