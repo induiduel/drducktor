@@ -6,13 +6,13 @@
  * Saf veri; oynatıcı: components/masa/atessu/AtesSuSahne.tsx.
  */
 
-export type SahneKarakter = 'kor' | 'damla' | 'ducktor' | 'vak' | 'lili' | 'isilti' | 'kuzgun' | 'dalga' | PatronKarakter;
+export type SahneKarakter = 'kor' | 'damla' | 'ducktor' | 'vak' | 'lili' | 'isilti' | 'kuzgun' | 'dalga' | 'kozbaba' | PatronKarakter;
 /** Patronlar (çizim: atesSuCanavarCiz; ifade 'kizgin'/'kahkaha' saldırı pozu, 'mutlu' arınmış hâl) */
 export type PatronKarakter = 'donukKugu' | 'magmaOrdegi' | 'kondukturGolem';
 export const PATRON_KARAKTER: PatronKarakter[] = ['donukKugu', 'magmaOrdegi', 'kondukturGolem'];
 export type Ifade = 'normal' | 'mutlu' | 'korku' | 'kizgin' | 'saskin' | 'kahkaha' | 'uzgun';
 export type Hareket = 'gir' | 'cik' | 'zipla' | 'titre' | 'yaklas' | 'uzaklas' | 'don';
-export type Arka = 'gece' | 'lab' | 'orman' | 'vadi' | 'magara' | 'kapi' | 'deniz';
+export type Arka = 'gece' | 'lab' | 'orman' | 'vadi' | 'magara' | 'kapi' | 'deniz' | 'dag';
 
 export interface SahneAdim {
   kim: SahneKarakter;
@@ -35,7 +35,7 @@ export interface Sahne {
 }
 
 export const KARAKTER_AD: Record<SahneKarakter, string> = {
-  kor: 'Kor', damla: 'Damla', ducktor: 'Dr. Ducktor', vak: 'Vak', lili: 'Kâhin Lili', isilti: 'Işıltı', kuzgun: '???', dalga: 'Su Kraliçesi Dalga',
+  kor: 'Kor', damla: 'Damla', ducktor: 'Dr. Ducktor', vak: 'Vak', lili: 'Kâhin Lili', isilti: 'Işıltı', kuzgun: '???', dalga: 'Su Kraliçesi Dalga', kozbaba: 'Lav Ejderi Közbaba',
   donukKugu: 'Donuk Kuğu', magmaOrdegi: 'Magma Ördeği', kondukturGolem: 'Kondüktör Golem',
 };
 
@@ -748,7 +748,191 @@ export const SAHNELER: Record<string, Sahne> = {
       { kim: 'dalga', metin: 'Al bunu: Gelgit Taşı. Nerede olursan ol, denizin sesini duyarsın.', ifade: 'mutlu' },
       { kim: 'damla', metin: 'Teşekkür ederim… anne.', ifade: 'mutlu' },
       { kim: 'kuzgun', metin: 'Gak. Bir taş daha. Toplayın, küçükler, toplayın.', ifade: 'normal', hareket: 'gir' },
-      { kim: 'kor', metin: 'Yine o kuş! Damla, Diyar V\'te ne bekliyor bizi?', ifade: 'korku', rehber: 'Diyar IV bitti. Diyar V (Kor Dağları) yakında.' },
+      { kim: 'kor', metin: 'Yine o kuş! Damla, şu dağlar tütüyor… Orası benim kokum gibi.', ifade: 'korku', rehber: 'Diyar IV bitti. Sırada Diyar V: Kor Dağları (haritada yeni sayfa).' },
+    ],
+  },
+  // ---------------------------------------------------------------- Diyar V — Kor Dağları (bölge 41–50) ----------------------------------------------------------------
+  'duman-giris': {
+    id: 'duman-giris', baslik: 'Diyar V: Kor Dağları', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'kozbaba', x: 0.85, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'kor', metin: 'Bu duman… bu sıcaklık… Damla, burası bana tanıdık geliyor.', ifade: 'saskin' },
+      { kim: 'damla', metin: 'Bana hiç tanıdık gelmiyor. Daha şimdiden buhar oluyorum.', ifade: 'korku', hareket: 'titre' },
+      { kim: 'kozbaba', metin: 'Kıvılcım… Sonunda geldin. Dağlar seni bekliyordu, evlat.', ifade: 'normal', hareket: 'gir', sars: true },
+      { kim: 'kor', metin: 'Evlat mı? Sen kimsin?', ifade: 'saskin' },
+      { kim: 'kozbaba', metin: 'Yuvama gel de anlatayım. Ama su damlasını getirme; burası onun yeri değil.', ifade: 'kizgin', hareket: 'cik' },
+      { kim: 'damla', metin: 'Duydun mu? Herkes bizi ayırmak istiyor.', ifade: 'uzgun', rehber: 'Duman Patikası: sıcak hava sütunları yalnız Kor\'u havalandırır. Damla yerden gider.' },
+      { kim: 'kor', metin: 'Kimse ayıramaz. Hadi, sıcak havaya binme sırası bende!', ifade: 'mutlu', hareket: 'zipla' },
+    ],
+  },
+  'duman-cikis': {
+    id: 'duman-cikis', baslik: 'Duman şişesi', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Bir şişe dolusu duman. İçinde bir şey kükrüyor.', ifade: 'saskin' },
+      { kim: 'kor', metin: 'Bir ejder. Ve sesi… yorgun.', ifade: 'uzgun' },
+    ],
+  },
+  'obsidyen-giris': {
+    id: 'obsidyen-giris', baslik: 'Obsidyen Ocakları', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Her yer lav. Benim için yol yok.', ifade: 'korku' },
+      { kim: 'kor', metin: 'Belki var. Bak: lavın kenarı soğuyunca kapkara taş oluyor.', ifade: 'normal' },
+      { kim: 'damla', metin: 'O zaman lavı ben soğuturum!', ifade: 'mutlu', hareket: 'zipla', rehber: 'Obsidyen Ocakları: Damla\'nın su topu lavı birkaç saniyeliğine taşa çevirir. Taş erimeden geç.' },
+    ],
+  },
+  'obsidyen-cikis': {
+    id: 'obsidyen-cikis', baslik: 'Kara ayna', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Kaplumbağa bize kabuğundan bir parça bıraktı. Ayna gibi.', ifade: 'mutlu' },
+      { kim: 'damla', metin: 'Aynada ikimiz yan yana. Böyle kalsın.', ifade: 'mutlu' },
+    ],
+  },
+  'kukurt-giris': {
+    id: 'kukurt-giris', baslik: 'Kükürt Gölleri', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Iyy, çürük yumurta kokusu!', ifade: 'kizgin' },
+      { kim: 'damla', metin: 'Kabarcıklar patlıyor… Patlarken üstünde durursan uçarsın galiba.', ifade: 'saskin', rehber: 'Kükürt Gölleri: sarı kabarcık şişer, sonra patlar. Patlarken üstündeysen havaya fırlarsın.' },
+    ],
+  },
+  'kukurt-cikis': {
+    id: 'kukurt-cikis', baslik: 'Sarı kristal', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [{ kim: 'damla', metin: 'Kurbağa kaçtı, ama kükürt bıraktı. Lili bununla iksir yapar.', ifade: 'mutlu' }],
+  },
+  'demirci-giris': {
+    id: 'demirci-giris', baslik: 'Demirci Köyü', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'vak', x: 0.8, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'vak', metin: 'Vak! Dikkat edin, örsler kendi kendine iniyor. Körükler de hiç durmuyor.', ifade: 'korku', hareket: 'gir' },
+      { kim: 'kor', metin: 'Bu köyü kim yaptı?', ifade: 'saskin' },
+      { kim: 'vak', metin: 'Közbaba\'nın ateşiyle dövülmüş golemler. Ve… Ducktor\'un kazanı da buradan çıkmış.', ifade: 'uzgun', rehber: 'Demirci Köyü: körük üflerken rüzgâr iter; örs kalkıkken altından geç.' },
+    ],
+  },
+  'demirci-cikis': {
+    id: 'demirci-cikis', baslik: 'Golemin sırrı', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'kuzgun', x: 0.88, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'damla', metin: 'Golem söyledi: Közbaba ateşi bir kuşa da vermiş.', ifade: 'saskin' },
+      { kim: 'kuzgun', metin: 'Gak. Ödünç aldım, küçükler. Yalnızca ödünç.', ifade: 'normal', hareket: 'gir' },
+      { kim: 'kor', metin: 'Yine o! Ducktor\'a kazan ateşini veren o muydu?', ifade: 'kizgin', hareket: 'zipla' },
+    ],
+  },
+  'korbahce-giris': {
+    id: 'korbahce-giris', baslik: 'Kor Bahçeleri', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'isilti', x: 0.75, yon: -1 }],
+    adimlar: [
+      { kim: 'isilti', metin: 'Lavın içinde açan çiçekler… Damla, burada çok dikkatli ol.', ifade: 'normal' },
+      { kim: 'damla', metin: 'Biraz gölge olsa…', ifade: 'uzgun' },
+      { kim: 'isilti', metin: 'Bak: serin bulutlar süzülüyor. Birine değ, seni bir süre korur.', ifade: 'mutlu', rehber: 'Kor Bahçeleri: gölge bulutu Damla\'yı bir süre lavdan korur. Bulut titremeye başlarsa acele et.' },
+    ],
+  },
+  'korbahce-cikis': {
+    id: 'korbahce-cikis', baslik: 'Evde gibi', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Kelebekler bana "kardeş" dedi. İlk kez bir yere ait gibiyim.', ifade: 'mutlu' },
+      { kim: 'damla', metin: 'Sevindim. Ama ben buraya ait değilim, Kor.', ifade: 'uzgun' },
+      { kim: 'kor', metin: 'Sen bana aitsin. Yani… benimlesin. Yani… hadi gidelim!', ifade: 'saskin', hareket: 'zipla' },
+    ],
+  },
+  'kanyon-giris': {
+    id: 'kanyon-giris', baslik: 'Kızıl Kanyon', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Taşlar düşüyor! Yukarıda bir kartal var.', ifade: 'korku', sars: true },
+      { kim: 'kor', metin: 'Gölgelere bak: koyulaşınca bekle, dağılınca koş.', ifade: 'normal', rehber: 'Kızıl Kanyon: kaya sallanırken yerdeki gölgesi koyulaşır, sonra düşer. Düştükten sonra geç.' },
+    ],
+  },
+  'kanyon-cikis': {
+    id: 'kanyon-cikis', baslik: 'Kızıl kum', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [{ kim: 'kor', metin: 'Kartal bize yol gösterdi: aşağıda lav ırmakları var.', ifade: 'normal' }],
+  },
+  'lavakinti-giris': {
+    id: 'lavakinti-giris', baslik: 'Lav Akıntıları', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Bir ırmak… ama lavdan.', ifade: 'korku' },
+      { kim: 'kor', metin: 'Üstünde kara tahtalar yüzüyor. Sörf yapalım mı?', ifade: 'kahkaha', rehber: 'Lav Akıntıları: şeritteyken Damla obsidyen tahtadadır, buharlaşmaz; akıntı ikinizi de taşır. Şeritten çıkma.' },
+      { kim: 'damla', metin: 'Sen deli misin? …Tamam. Ama elimi bırakma.', ifade: 'mutlu' },
+    ],
+  },
+  'lavakinti-cikis': {
+    id: 'lavakinti-cikis', baslik: 'Magma incisi', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [{ kim: 'kor', metin: 'Bu inci senin. Artık lav da senin yolun.', ifade: 'mutlu', hareket: 'yaklas' }],
+  },
+  'buhar-giris': {
+    id: 'buhar-giris', baslik: 'Buhar Vadisi', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'lili', x: 0.8, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'lili', metin: 'Ateş suyu söndürmez, su ateşi boğmaz; ikisi birlikte buhar olur, buhar da göğe çıkar.', ifade: 'normal', hareket: 'gir' },
+      { kim: 'damla', metin: 'Lili! Ne demek bu?', ifade: 'saskin' },
+      { kim: 'lili', metin: 'Bu vadinin ağızları yalnız ikiniz birlikte basınca açılır.', ifade: 'mutlu', rehber: 'Buhar Vadisi: Kor kızıl ağza, Damla mavi ağza aynı anda basınca buhar fışkırır; buhar ikinizi de taşır.' },
+    ],
+  },
+  'buhar-cikis': {
+    id: 'buhar-cikis', baslik: 'Buhar kristali', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [{ kim: 'damla', metin: 'Birlikte göğe çıktık. Ne ateş ne su: ikisi.', ifade: 'mutlu' }],
+  },
+  'mezarlik-giris': {
+    id: 'mezarlik-giris', baslik: 'Ejder Mezarlığı', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Bunlar… ejder kemikleri. Bir zamanlar ne çok ejder varmış.', ifade: 'uzgun' },
+      { kim: 'damla', metin: 'Köprüler çatırdıyor. Biri geçerken öbürü beklesin.', ifade: 'normal', rehber: 'Ejder Mezarlığı: kemik köprü yalnız birinizi taşır. İkiniz birden basarsanız kırılır.' },
+    ],
+  },
+  'mezarlik-cikis': {
+    id: 'mezarlik-cikis', baslik: 'Pençe izi', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Bu pulun üstünde bir kuş pençesi izi var.', ifade: 'saskin' },
+      { kim: 'kor', metin: 'Kuzgun. Ejderleri de mi o…? Közbaba\'ya sormalıyız.', ifade: 'kizgin' },
+    ],
+  },
+  'kozbaba-giris': {
+    id: 'kozbaba-giris', baslik: 'Közbaba\'nın Yuvası', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.38 }, { kim: 'kozbaba', x: 0.78, yon: -1 }],
+    adimlar: [
+      { kim: 'kozbaba', metin: 'Geldin, kıvılcım. Ben senin gerçek ailenim. Senin közün benim közümden.', ifade: 'normal' },
+      { kim: 'kor', metin: 'Ama beni Ducktor yaptı…', ifade: 'saskin' },
+      { kim: 'kozbaba', metin: 'Ducktor\'a ilk kazan ateşini ben verdim. Bir kuzgun gelip "dünyayı ısıtacak" dedi; inandım.', ifade: 'uzgun' },
+      { kim: 'kozbaba', metin: 'Kuzgun ateşimi aldı, kalbim o günden beri sönüyor. Artık ne kızıl ne sıcak…', ifade: 'uzgun', sars: true },
+      { kim: 'damla', metin: 'Kalbin aşırı ısınmış, sönmüyor. Belki serinlemesi gerek!', ifade: 'saskin', rehber: 'Közbaba\'nın Yuvası: kalbi Damla\'nın su topları iyileştirir; Kor\'un ateş topu yeniden kızdırır.' },
+    ],
+  },
+  'durak-kzp': {
+    id: 'durak-kzp', baslik: 'Ejderin kalbi', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.38 }, { kim: 'kozbaba', x: 0.78, yon: -1 }],
+    adimlar: [
+      { kim: 'kozbaba', metin: 'Su mu? Su ateşi öldürür! Uzak dur, damla!', ifade: 'kizgin', sars: true },
+      { kim: 'kor', metin: 'Öldürmez. Ben her gün onunla yürüyorum.', ifade: 'normal', hareket: 'yaklas' },
+      { kim: 'damla', metin: 'Kor geçidi açık tutsun, ben dört damla atayım. Birlikte iyileştireceğiz.', ifade: 'mutlu', rehber: 'Patron bulmacası: Kor düğmede kalbin önündeki geçidi açık tutar; Damla bulutla lavı geçip kalbe dört su topu atar.' },
+    ],
+  },
+  'yenik-kzp': {
+    id: 'yenik-kzp', baslik: 'Birlikte iyileştirmek', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.38 }, { kim: 'kozbaba', x: 0.78, yon: -1 }],
+    adimlar: [
+      { kim: 'kozbaba', metin: 'Kalbim… yeniden atıyor. Sıcak, ama yakmıyor.', ifade: 'mutlu' },
+      { kim: 'kozbaba', metin: 'Bin yıldır ateşle ateşi besledim. Meğer bir damla su gerekiyormuş.', ifade: 'mutlu' },
+      { kim: 'damla', metin: 'Ateş ile su ilk kez birlikte iyileştirdi.', ifade: 'mutlu', hareket: 'zipla' },
+    ],
+  },
+  'kozbaba-cikis': {
+    id: 'kozbaba-cikis', baslik: 'Ejder Kalbi Közü', arka: 'dag',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'kozbaba', x: 0.75, yon: -1 }, { kim: 'kuzgun', x: 0.93, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'kozbaba', metin: 'Al bu közü, kıvılcım. Ailen benim, ama yolun onunla.', ifade: 'mutlu' },
+      { kim: 'kor', metin: 'Teşekkürler… dede.', ifade: 'mutlu' },
+      { kim: 'kuzgun', metin: 'Gak! Ejderin közü de toplandı. Yukarıda, bulutların üstünde görüşürüz.', ifade: 'normal', hareket: 'gir', sars: true },
+      { kim: 'damla', metin: 'Bulutların üstü mü? Lili bir zamanlar orada bir loncanın başıymış…', ifade: 'saskin', rehber: 'Diyar V bitti. Sırada Diyar VI: Gök Lonca.' },
     ],
   },
   son: {

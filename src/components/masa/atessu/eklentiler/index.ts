@@ -9,3 +9,14 @@ import './fenerBalikCiz';
 import './akintiCiz';
 import './donenSalonCiz';
 import './donanAkintiCiz';
+// Diyar V — Kor Dağları
+import './sicakHavaCiz';
+import './obsidyenCiz';
+import './kukurtCiz';
+import './korukCiz';
+import './golgeBulutuCiz';
+import './dusenKayaCiz';
+import './lavSorfuCiz';
+import './buharCiz';
+import './kemikKopruCiz';
+import './sogutmaCiz';

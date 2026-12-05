@@ -8,3 +8,14 @@ import './fenerBalik';
 import './akinti';
 import './donenSalon';
 import './donanAkinti';
+// Diyar V — Kor Dağları
+import './sicakHava';
+import './obsidyen';
+import './kukurt';
+import './koruk';
+import './golgeBulutu';
+import './dusenKaya';
+import './lavSorfu';
+import './buhar';
+import './kemikKopru';
+import './sogutma';

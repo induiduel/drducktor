@@ -1,0 +1,68 @@
+{
+  "id": "tek-tek",
+  "ad": "Tek Tek",
+  "tema": "kuru",
+  "ipucu": "İki köprü, aralarında dar bir taş. Taşta buluşun, köprülere ayrı ayrı basın.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Ortadaki taşa kadar biri, sonra öbürü. Köprüde asla ikimiz!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#     b      r     b   #",
+    "#as                  AS#",
+    "####ZZZZZZ##ZZZZZZ######",
+    "####ZZZZZZ##ZZZZZZ######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 4,
+      "y": 11,
+      "w": 6,
+      "h": 1
+    },
+    {
+      "id": "m",
+      "x": 12,
+      "y": 11,
+      "w": 6,
+      "h": 1
+    }
+  ],
+  "platformlar": [],
+  "kemikler": [
+    {
+      "x": 4,
+      "y": 11,
+      "w": 6,
+      "hedef": "k"
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "w": 6,
+      "hedef": "m"
+    }
+  ],
+  "cozum": [
+    ["su", "git", 11.0],
+    ["ates", "git", 10.4],
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

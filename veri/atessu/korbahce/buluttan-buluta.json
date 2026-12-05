@@ -1,0 +1,54 @@
+{
+  "id": "buluttan-buluta",
+  "ad": "Buluttan Buluta",
+  "tema": "kuru",
+  "ipucu": "Bir bulut yetmez: lavın ortasında ikinci bulut seni bekliyor.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Bu lav çok uzun. Yolda bir bulut daha var."
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "metin": "Bulutu tazeledin! Devam!",
+      "yaricap": 2
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          b           #",
+    "#as                 rAS#",
+    "####LLLLLLLLLLLLLLL#####",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "bulutlar": [
+    {
+      "x": 3,
+      "y": 10
+    },
+    {
+      "x": 11,
+      "y": 10
+    }
+  ],
+  "cozum": [
+    ["su", "git", 3.5],
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

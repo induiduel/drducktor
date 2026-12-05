@@ -1,0 +1,78 @@
+{
+  "id": "kozbabanin-yuvasi",
+  "ad": "Közbaba'nın Yuvası",
+  "tema": "kuru",
+  "ipucu": "Lav Ejderi'nin kalbini birlikte soğutun: Kor düğmede kalbin önündeki alçak geçidi açık tutsun, Damla bulutla lavı geçip dört su topu atsın.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#     r       b        #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#as                  AS#",
+    "#####LLLLLLL############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 3,
+      "y": 10,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 15,
+      "y": 10,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "h",
+      "x": 20,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "bulutlar": [
+    {
+      "x": 4,
+      "y": 10
+    }
+  ],
+  "kalpler": [
+    {
+      "x": 17,
+      "y": 10,
+      "gerek": 4,
+      "hedef": "h"
+    }
+  ],
+  "cozum": [
+    ["su", "git", 4.5],
+    ["su", "git", 13.5],
+    ["ates", "git", 3.5],
+    ["girdi", 0, 16, 1],
+    ["bekle", 40],
+    ["girdi", 0, 16, 1],
+    ["bekle", 40],
+    ["girdi", 0, 16, 1],
+    ["bekle", 40],
+    ["girdi", 0, 16, 1],
+    ["bekle", 60],
+    ["su", "git", 22.5],
+    ["ates", "git", 14.0],
+    ["ates", "atla", 1, 25],
+    ["ates", "git", 21.5]
+  ]
+}

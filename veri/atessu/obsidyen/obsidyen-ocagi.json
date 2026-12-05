@@ -1,0 +1,62 @@
+{
+  "id": "obsidyen-ocagi",
+  "ad": "Obsidyen Ocağı",
+  "tema": "kuru",
+  "ipucu": "Damla lavın üstüne su atınca lav bir süre taş olur. Taş erimeden geç!",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Bu lav beni buharlaştırır… ama su atarsam soğur, değil mi?"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "metin": "Taş birkaç saniyede erir. Çabuk ol!",
+      "yaricap": 2
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          b   r       #",
+    "#as                  AS#",
+    "####LLLLL###############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "o",
+      "x": 4,
+      "y": 11,
+      "w": 5,
+      "h": 1,
+      "ters": true
+    }
+  ],
+  "platformlar": [],
+  "obsidyen": [
+    {
+      "x": 4,
+      "y": 11,
+      "w": 5,
+      "hedef": "o"
+    }
+  ],
+  "cozum": [
+    ["su", "git", 3.3],
+    ["su", "at"],
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

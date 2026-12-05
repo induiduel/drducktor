@@ -142,7 +142,7 @@ dene('fener balığı: belirlenimci yüzer, değen karakter fosforlanır', () =>
   assert.ok(balikX(fb, 0) >= fb.min && balikX(fb, 180) <= fb.max + 1);
 });
 
-dene('Diyar IV 33–40: her bölgede 4 hikâye bölümü, çözümler biter ve belirlenimci; oyun sonu Dalga\'nın Tahtı', () => {
+dene('Diyar IV 33–40: her bölgede 4 hikâye bölümü, çözümler biter ve belirlenimci; Dalga\'nın Tahtı diyarın sonu', () => {
   const yeni = ['gemi', 'yosun', 'derinlik', 'akinti', 'saray', 'buzkuyu', 'bahce', 'taht'];
   for (const id of yeni) {
     const bolge = BOLGELER.find((x) => x.id === id)!;
@@ -155,8 +155,10 @@ dene('Diyar IV 33–40: her bölgede 4 hikâye bölümü, çözümler biter ve b
       assert.equal(JSON.stringify(r1.d), JSON.stringify(r2.d), dk.bolum);
     }
   }
-  assert.equal(SON_DURAK, 'tp');
-  assert.equal(BOLGELER.at(-1)!.id, 'taht');
+  // Diyar IV'ün son durağı oyunun sonu değil (Diyar V sürer); sonraki diyarın ilk durağı ona bağlı
+  assert.notEqual(SON_DURAK, 'tp');
+  assert.equal(BOLGELER.filter((x) => !x.sayfa).at(-1)!.id, 'taht');
+  assert.ok(BOLGELER.some((x) => x.duraklar.some((d) => d.onceki?.includes('tp'))));
 });
 
 console.log(`diyar4: ${say} sınama tamam`);

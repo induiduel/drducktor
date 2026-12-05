@@ -1,0 +1,62 @@
+{
+  "id": "kor-cicegi",
+  "ad": "Kor Çiçeği",
+  "tema": "kuru",
+  "ipucu": "Bahçenin kalbi: lav gölünün üstünde bulutlar süzülüyor. Kor kolu çekince köprü kalkar.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#             r        #",
+    "#     b                #",
+    "#                      #",
+    "#as                  AS#",
+    "###LLLLLLLLLLLLLLLLL####",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "bulutlar": [
+    {
+      "x": 2,
+      "y": 10
+    },
+    {
+      "x": 11,
+      "y": 10
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 4, 0, 20],
+    ["bekle", 25],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 26]
+  ]
+}

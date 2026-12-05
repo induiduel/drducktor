@@ -1,0 +1,59 @@
+{
+  "id": "kukurt-kurbagasi",
+  "ad": "Kükürt Kurbağası",
+  "tema": "kuru",
+  "ipucu": "Lav Damla'yı yakar; kabarcık patlarken koşarak üstünden aşar.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#           b          #",
+    "#                      #",
+    "#         r            #",
+    "#as    k          r  AS#",
+    "#######LLLL#############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kukurt": [
+    {
+      "x": 5,
+      "y": 10,
+      "periyot": 3,
+      "guc": 15
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 12],
+    ["bekle", 26],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 7],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 28]
+  ]
+}

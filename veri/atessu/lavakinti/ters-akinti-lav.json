@@ -1,0 +1,46 @@
+{
+  "id": "ters-akinti-lav",
+  "ad": "Ters Akıntı",
+  "tema": "kuru",
+  "ipucu": "Bu lav sola akıyor: Damla akıntıya karşı kürek çeksin, yoksa başa döner.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Bu akıntı geri akıyor. Durursan başa sürüklenirsin, hep sağa bas!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#    r       b         #",
+    "#as                  AS#",
+    "####LLLLLLLLLLLLLLL#####",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "sorf": [
+    {
+      "x": 4,
+      "y": 10,
+      "w": 15,
+      "h": 2,
+      "dx": -3
+    }
+  ],
+  "cozum": [
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

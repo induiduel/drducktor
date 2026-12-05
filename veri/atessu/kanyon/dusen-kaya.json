@@ -1,0 +1,74 @@
+{
+  "id": "dusen-kaya",
+  "ad": "Düşen Kaya",
+  "tema": "kuru",
+  "ipucu": "Kaya sallanınca yerde gölgesi koyulaşır: sonra düşer. Düştükten sonra geç!",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Kanyonun duvarından kaya düşüyor! Gölgesine dikkat."
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "metin": "Kaya düşüp dağılınca koş. Gölge koyulaşıyorsa bekle!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#      b   r           #",
+    "#as                  AS#",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kayalar": [
+    {
+      "x": 8,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.5
+    },
+    {
+      "x": 14,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.5,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 34]
+  ]
+}

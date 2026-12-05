@@ -1,0 +1,51 @@
+{
+  "id": "lav-sorfu",
+  "ad": "Lav Sörfü",
+  "tema": "kuru",
+  "ipucu": "Akan lavın üstünde obsidyen tahta: Damla şeritteyken buharlaşmaz, akıntı onu taşır.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Lav akıyor! Ama bak: akıntının üstünde obsidyen tahtalar."
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "metin": "Akıntıya bin Damla, seni karşıya taşır. Sakın şeritten çıkma!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#       b      r       #",
+    "#as                  AS#",
+    "####LLLLLLLLLLLLLLL#####",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "sorf": [
+    {
+      "x": 4,
+      "y": 10,
+      "w": 15,
+      "h": 2,
+      "dx": 3
+    }
+  ],
+  "cozum": [
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

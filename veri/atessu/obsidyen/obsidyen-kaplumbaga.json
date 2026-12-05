@@ -1,0 +1,64 @@
+{
+  "id": "obsidyen-kaplumbaga",
+  "ad": "Obsidyen Kaplumbağa",
+  "tema": "kuru",
+  "ipucu": "Kor'un kapısı geçidin ardında; düğme lavın öbür yakasında. Damla lavı soğutup karşıya geçsin ve düğmeye bassın.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#        r       b     #",
+    "#                      #",
+    "#as                  AS#",
+    "####LLLLLLLLL###########",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 15,
+      "y": 10,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "o",
+      "x": 4,
+      "y": 11,
+      "w": 9,
+      "h": 1,
+      "ters": true
+    },
+    {
+      "id": "g",
+      "x": 19,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "obsidyen": [
+    {
+      "x": 4,
+      "y": 11,
+      "w": 9,
+      "hedef": "o",
+      "sure": 4
+    }
+  ],
+  "cozum": [
+    ["su", "git", 3.3],
+    ["su", "at"],
+    ["su", "git", 15.5],
+    ["ates", "git", 21.5],
+    ["su", "git", 22.5]
+  ]
+}

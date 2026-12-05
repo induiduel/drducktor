@@ -1,0 +1,79 @@
+{
+  "id": "buhar-ruhu",
+  "ad": "Buhar Ruhu",
+  "tema": "kuru",
+  "ipucu": "Ağızlar sütundan uzakta; buhar dört saniye sürer. Ağızlardan sütuna koşun, sonra kayalığa süzülün.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#   r                  #",
+    "#  #####          b  AS#",
+    "#  #####  ##############",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#as                    #",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "buhar": [
+    {
+      "x": 8,
+      "y": 1,
+      "w": 2,
+      "h": 10,
+      "ates": {
+        "x": 12,
+        "y": 10
+      },
+      "su": {
+        "x": 16,
+        "y": 10
+      },
+      "sure": 4
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 18],
+    ["girdi", 2, 0, 22],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 12]
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "kaya-yagmuru",
+  "ad": "Kaya Yağmuru",
+  "tema": "kuru",
+  "ipucu": "Üç kaya, üç ritim. Her birinin gölgesini oku.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Bu sefer üç kaya var. Birinin altından geçerken ötekine bak."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#    b      r      b   #",
+    "#as                  AS#",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kayalar": [
+    {
+      "x": 6,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2
+    },
+    {
+      "x": 11,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2,
+      "faz": 0.33
+    },
+    {
+      "x": 16,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2,
+      "faz": 0.66
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 34]
+  ]
+}

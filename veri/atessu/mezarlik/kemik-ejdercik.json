@@ -1,0 +1,88 @@
+{
+  "id": "kemik-ejdercik",
+  "ad": "Kemik Ejdercik",
+  "tema": "kuru",
+  "ipucu": "Köprünün ötesindeki düğme Kor'un geçidini açar. Kim önce geçmeli?",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#            b         #",
+    "#      r               #",
+    "#as                  SA#",
+    "#####ZZZZZZZZ###########",
+    "#####ZZZZZZZZ###########",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 16,
+      "y": 10,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 5,
+      "y": 11,
+      "w": 8,
+      "h": 1
+    },
+    {
+      "id": "g",
+      "x": 21,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "kemikler": [
+    {
+      "x": 5,
+      "y": 11,
+      "w": 8,
+      "hedef": "k"
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 22],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 2, 0, 2]
+  ]
+}

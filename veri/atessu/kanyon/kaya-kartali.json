@@ -1,0 +1,80 @@
+{
+  "id": "kaya-kartali",
+  "ad": "Kaya Kartalı",
+  "tema": "kuru",
+  "ipucu": "Kartal kayaları kayalığa düşürüyor. Sandığı duvara it, üstünden kayalığa çık.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#             b        #",
+    "#         ##########   #",
+    "#    r    #            #",
+    "#as   k   #          AS#",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kayalar": [
+    {
+      "x": 13,
+      "ust": 1,
+      "alt": 7,
+      "periyot": 2.2
+    },
+    {
+      "x": 17,
+      "ust": 1,
+      "alt": 7,
+      "periyot": 2.2,
+      "faz": 0.5
+    },
+    {
+      "x": 6,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 3
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 3],
+    ["bekle", 16],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 16],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 18]
+  ]
+}

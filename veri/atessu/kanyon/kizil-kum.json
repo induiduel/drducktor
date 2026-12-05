@@ -1,0 +1,92 @@
+{
+  "id": "kizil-kum",
+  "ad": "Kızıl Kum",
+  "tema": "kuru",
+  "ipucu": "Kanyonun dibinde lav, kenarında kaya. Damla düğmede beklerken Kor geçitten geçsin.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          r           #",
+    "#                 b    #",
+    "#as                  SA#",
+    "#######LLL##############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 14,
+      "y": 10,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 20,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "kayalar": [
+    {
+      "x": 5,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.4
+    },
+    {
+      "x": 12,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.4,
+      "faz": 0.4
+    },
+    {
+      "x": 16,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.4,
+      "faz": 0.75
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 6]
+  ]
+}

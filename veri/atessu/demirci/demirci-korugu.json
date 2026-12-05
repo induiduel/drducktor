@@ -1,0 +1,70 @@
+{
+  "id": "demirci-korugu",
+  "ad": "Demirci Körüğü",
+  "tema": "kuru",
+  "ipucu": "Körük üflerken rüzgâr seni sağa iter: lav çukurunun üstünden ancak rüzgârla atlarsın.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Demircinin körüğü! Üflerken rüzgâr sağa doğru esiyor."
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "metin": "Lav çok geniş. Rüzgâr eserken atla, seni karşıya taşır."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#      b          r    #",
+    "#as                  AS#",
+    "#####LLLLLL#############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "koruk": [
+    {
+      "x": 1,
+      "y": 6,
+      "w": 12,
+      "h": 5,
+      "dx": 5,
+      "periyot": 3
+    }
+  ],
+  "cozum": [
+    ["girdi", 6, 0, 1],
+    ["girdi", 2, 0, 24],
+    ["bekle", 11],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 10]
+  ]
+}

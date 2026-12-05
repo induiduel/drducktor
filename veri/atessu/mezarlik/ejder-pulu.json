@@ -1,0 +1,73 @@
+{
+  "id": "ejder-pulu",
+  "ad": "Ejder Pulu",
+  "tema": "kuru",
+  "ipucu": "Köprüden tek tek geçin; sonra sandığı kayalığın dibine itip üstünden çıkın.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#            b         #",
+    "#                r  A S#",
+    "#               ########",
+    "#     r         ########",
+    "#as        k    ########",
+    "####ZZZZZZ##############",
+    "####ZZZZZZ##############",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 4,
+      "y": 11,
+      "w": 6,
+      "h": 1
+    }
+  ],
+  "platformlar": [],
+  "kemikler": [
+    {
+      "x": 4,
+      "y": 11,
+      "w": 6,
+      "hedef": "k"
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 6],
+    ["girdi", 0, 5, 12],
+    ["bekle", 22],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 43]
+  ]
+}

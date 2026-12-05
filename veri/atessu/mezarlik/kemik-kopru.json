@@ -1,0 +1,58 @@
+{
+  "id": "kemik-kopru",
+  "ad": "Kemik Köprü",
+  "tema": "kuru",
+  "ipucu": "Eski ejder kemiği yalnız birinizi taşır. İkiniz birden basarsanız kırılır!",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Ejder kemiğinden köprü… çatırdıyor. İkimizi birden taşımaz."
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "metin": "Önce biri geçsin, öteki köprü boşalınca."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#        r    b        #",
+    "#as                  AS#",
+    "######ZZZZZZZZ##########",
+    "######ZZZZZZZZ##########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 6,
+      "y": 11,
+      "w": 8,
+      "h": 1
+    }
+  ],
+  "platformlar": [],
+  "kemikler": [
+    {
+      "x": 6,
+      "y": 11,
+      "w": 8,
+      "hedef": "k"
+    }
+  ],
+  "cozum": [
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

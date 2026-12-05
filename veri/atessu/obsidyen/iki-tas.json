@@ -1,0 +1,82 @@
+{
+  "id": "iki-tas",
+  "ad": "İki Taş",
+  "tema": "kuru",
+  "ipucu": "Bir top yalnız önündeki lavı soğutur. Basamağa çıkınca ikinci lavı da soğut.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "İlk lav burada. Su at, taş olsun!"
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "metin": "Bu lav yukarıda: yeni bir top gerek.",
+      "yaricap": 2
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                 r    #",
+    "#                      #",
+    "#      b        b   A S#",
+    "#           ####LLLL####",
+    "#as         ############",
+    "####LLLLL###############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "o",
+      "x": 4,
+      "y": 11,
+      "w": 5,
+      "h": 1,
+      "ters": true
+    },
+    {
+      "id": "p",
+      "x": 16,
+      "y": 9,
+      "w": 4,
+      "h": 1,
+      "ters": true
+    }
+  ],
+  "platformlar": [],
+  "obsidyen": [
+    {
+      "x": 4,
+      "y": 11,
+      "w": 5,
+      "hedef": "o"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "w": 4,
+      "hedef": "p"
+    }
+  ],
+  "cozum": [
+    ["su", "git", 3.3],
+    ["su", "at"],
+    ["su", "git", 10.5],
+    ["su", "atla", 1, 25],
+    ["su", "git", 15.3],
+    ["su", "at"],
+    ["su", "git", 22.5],
+    ["ates", "git", 10.5],
+    ["ates", "atla", 1, 25],
+    ["ates", "git", 20.5]
+  ]
+}

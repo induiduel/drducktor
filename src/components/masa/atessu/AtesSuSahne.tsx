@@ -210,10 +210,26 @@ const dalgaCiz: KarCiz = (x, o) => {
   agiz(x, 0, -38, 14, o.ifade, o.konus);
 };
 
+/** Lav Ejderi Közbaba: iri, yaşlı lav ejderi; çatlaklarında sönük kor, göğsünde atan kalp (mutlu: serinlemiş, parlak) */
+const kozbabaCiz: KarCiz = (x, o) => {
+  const t = o.t, nefes = Math.sin(t * 1.4) * 3, kalp = o.ifade === 'mutlu' ? 0.9 : 0.35 + Math.abs(Math.sin(t * 2.6)) * 0.3;
+  golge(x, 54);
+  hale(x, 0, -60, 100, '#ff7a2b', 0.25);
+  yol(x, `M -40 -50 Q -96 ${-110 - nefes} -70 -130 Q -56 -96 -30 -84 Z`, '#5a2418', '#2a0e08', 3); // kanat
+  yol(x, `M -48 0 C -60 -50 -40 ${-96 - nefes} 0 -100 C 40 ${-96 - nefes} 58 -50 48 0 Z`, '#7a2e1c', '#2a0e08', 3); // gövde
+  yol(x, 'M -30 -30 l 10 8 l 8 -12 M 14 -58 l 10 6 l 6 -10', undefined, '#ffb04a', 3); // lav çatlakları
+  hale(x, 0, -48, 22, '#ffcf6b', kalp);
+  yol(x, `M 0 -100 C 10 -128 40 ${-140 - nefes} 62 -126 C 74 -118 72 -104 58 -100 C 40 -96 24 -98 12 -88 Z`, '#8a3420', '#2a0e08', 3); // boyun ve baş
+  yol(x, 'M 40 -134 l -6 -18 l 14 12 M 54 -132 l 2 -18 l 8 16', '#e8d9b0', '#6d5a3a', 2); // boynuzlar
+  elips(x, 50, -118, 5, o.ifade === 'uzgun' ? 2 : 4, '#ffe27a');
+  yol(x, `M 62 -106 Q 70 ${-102 + o.konus * 6} 58 -100`, undefined, '#2a0e08', 3); // ağız
+  if (o.konus > 0.3) for (let i = 0; i < 3; i++) elips(x, 74 + i * 8, -104 - i * 6 - ((t * 30) % 10), 3, 3, 'rgba(120,110,110,.6)'); // duman
+};
+
 /** Patron: canavar çizimi; kızgın/kahkaha → saldırı pozu, mutlu → arınmış (dost) hâl, konuşurken hafif sarsılır */
 const patronCiz = (id: PatronKarakter): KarCiz => (x, o) => canavarCiz(x, id, { ...o, saldiri: o.ifade === 'kizgin' || o.ifade === 'kahkaha', dost: o.ifade === 'mutlu', vurus: o.konus * 0.15 });
 const CIZ: Record<SahneKarakter, KarCiz> = {
-  kor: korCiz, damla: damlaCiz, ducktor: ducktorCiz, vak: vakCiz, lili: liliCiz, isilti: isiltiCiz, kuzgun: kuzgunCiz, dalga: dalgaCiz,
+  kor: korCiz, damla: damlaCiz, ducktor: ducktorCiz, vak: vakCiz, lili: liliCiz, isilti: isiltiCiz, kuzgun: kuzgunCiz, dalga: dalgaCiz, kozbaba: kozbabaCiz,
   donukKugu: patronCiz('donukKugu'), magmaOrdegi: patronCiz('magmaOrdegi'), kondukturGolem: patronCiz('kondukturGolem'),
 };
 
@@ -227,6 +243,7 @@ const ARKA: Record<Arka, [string, string, string]> = {
   magara: ['#141821', '#2e3b4e', '#22262e'],
   kapi: ['#200e2e', '#5a2a6e', '#2e1838'],
   deniz: ['#06263f', '#13608c', '#1d4a52'],
+  dag: ['#2a0f12', '#8a3a1e', '#3a2220'],
 };
 
 function arkaCiz(x: CanvasRenderingContext2D, arka: Arka, t: number) {
@@ -264,6 +281,11 @@ function arkaCiz(x: CanvasRenderingContext2D, arka: Arka, t: number) {
     x.globalAlpha = 1;
     for (let i = 0; i < 7; i++) { const mx = 40 + i * 145; yol(x, `M ${mx} ${ZEMIN} v -40 m 0 14 l -16 -22 m 16 10 l 14 -26`, undefined, i % 2 ? '#ff7f6e' : '#ffb15c', 7); }
     for (let i = 0; i < 12; i++) { const ky = ZEMIN - ((t * 40 + i * 47) % ZEMIN); x.globalAlpha = 0.5; elips(x, (i * 83) % EN + Math.sin(t * 2 + i) * 8, ky, 4, 4, undefined, '#e6f7ff', 1.5); }
+    x.globalAlpha = 1;
+  }
+  if (arka === 'dag') { // Kor Dağları: tüten volkanlar, akan lav, yükselen kıvılcımlar
+    for (let i = 0; i < 4; i++) { const dx = i * 280 - 40; yol(x, `M ${dx} ${ZEMIN} L ${dx + 140} ${150 + (i % 2) * 50} L ${dx + 280} ${ZEMIN} Z`, 'rgba(40,14,12,.75)'); yol(x, `M ${dx + 132} ${160 + (i % 2) * 50} q 8 ${60 + i * 10} -18 ${ZEMIN - 170}`, undefined, '#ff7a2b', 4); }
+    for (let i = 0; i < 10; i++) { const ky = ZEMIN - ((t * 60 + i * 41) % ZEMIN); x.globalAlpha = 0.7; elips(x, (i * 97) % EN + Math.sin(t * 2 + i) * 10, ky, 2.5, 2.5, '#ffb04a'); }
     x.globalAlpha = 1;
   }
   if (arka === 'orman') for (let i = 0; i < 6; i++) yol(x, `M ${i * 180 + 20} ${ZEMIN} L ${i * 180 + 60} ${120 + (i % 2) * 40} L ${i * 180 + 100} ${ZEMIN} Z`, 'rgba(10,40,20,.6)');

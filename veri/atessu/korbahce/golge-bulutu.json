@@ -1,0 +1,49 @@
+{
+  "id": "golge-bulutu",
+  "ad": "Gölge Bulutu",
+  "tema": "kuru",
+  "ipucu": "Damla buluta değince serin bir gölge onu sarar: bir süre lavda buharlaşmaz.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Kor Dağları beni buharlaştırır… Bak, şurada serin bir bulut!"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "metin": "Buluta değ, sonra lava gir. Bulut titremeye başlarsa acele et!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#   r       b          #",
+    "#as                  AS#",
+    "#####LLLLLLLLLLL########",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "bulutlar": [
+    {
+      "x": 4,
+      "y": 10
+    }
+  ],
+  "cozum": [
+    ["su", "git", 4.5],
+    ["su", "git", 22.5],
+    ["ates", "git", 21.5]
+  ]
+}

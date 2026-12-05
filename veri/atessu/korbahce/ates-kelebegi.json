@@ -1,0 +1,70 @@
+{
+  "id": "ates-kelebegi",
+  "ad": "Ateş Kelebeği",
+  "tema": "kuru",
+  "ipucu": "Bulut geçidin ardında. Kor düğmede beklesin; Damla buluta değip lavı geçsin.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#           b    r     #",
+    "#                      #",
+    "#as                  SA#",
+    "######LLLLLLLLLL########",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 3,
+      "y": 10,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 4,
+      "y": 8,
+      "w": 1,
+      "h": 3
+    }
+  ],
+  "platformlar": [],
+  "bulutlar": [
+    {
+      "x": 5,
+      "y": 10
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 20],
+    ["girdi", 2, 0, 2]
+  ]
+}

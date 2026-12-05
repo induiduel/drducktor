@@ -1,0 +1,73 @@
+{
+  "id": "kozbaba-uyaniyor",
+  "ad": "Közbaba Uyanıyor",
+  "tema": "kuru",
+  "ipucu": "Kalp kayalıkta. Damla kabarcıkla kayalığa fırlasın, oradan su atsın; kalp tüneldeki geçidi açar.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 11,
+      "metin": "Kalp yukarıda. Kabarcık patlayınca beni oraya fırlatır!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#             b        #",
+    "#                      #",
+    "#      #################",
+    "#      #################",
+    "#as                  ###",
+    "#     #       r   AS####",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "h",
+      "x": 11,
+      "y": 10,
+      "w": 1,
+      "h": 2
+    }
+  ],
+  "platformlar": [],
+  "kukurt": [
+    {
+      "x": 5,
+      "y": 11,
+      "periyot": 3,
+      "guc": 19
+    }
+  ],
+  "kalpler": [
+    {
+      "x": 20,
+      "y": 7,
+      "gerek": 3,
+      "hedef": "h"
+    }
+  ],
+  "cozum": [
+    ["ates", "git", 5.3],
+    ["ates", "atla", 1, 25],
+    ["ates", "git", 9.5],
+    ["su", "git", 5.5],
+    ["girdi", 0, 2, 200],
+    ["su", "git", 9],
+    ["su", "git", 16],
+    ["su", "at"],
+    ["su", "at"],
+    ["su", "at"],
+    ["su", "git", 4.5],
+    ["su", "atla", 1, 25],
+    ["su", "git", 19.5],
+    ["ates", "git", 18.5]
+  ]
+}

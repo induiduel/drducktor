@@ -1,0 +1,90 @@
+{
+  "id": "magma-incisi",
+  "ad": "Magma İncisi",
+  "tema": "kuru",
+  "ipucu": "İki şerit ters akar; aradaki taşta soluklan. Kor kolu çevirince son kapı açılır.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#     b    r    b      #",
+    "#as                  SA#",
+    "###LLLLLL###LLLLLLL#####",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [
+    {
+      "x": 10,
+      "y": 10,
+      "hedef": "k"
+    }
+  ],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 20,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "sorf": [
+    {
+      "x": 3,
+      "y": 10,
+      "w": 6,
+      "h": 2,
+      "dx": 3
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "w": 7,
+      "h": 2,
+      "dx": -2
+    }
+  ],
+  "cozum": [
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 5, 12],
+    ["bekle", 27],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8]
+  ]
+}

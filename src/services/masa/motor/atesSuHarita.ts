@@ -54,8 +54,10 @@ export interface Bolge {
   /** bölge bitince gösterilen metin */
   cikis: string;
   tema: 'orman' | 'kuru' | 'magara' | 'lab' | 'deniz';
-  /** haritadaki bölge alanı (SVG birimi) */
+  /** haritadaki bölge alanı (SVG birimi; kendi sayfasının 1000×600 alanında) */
   alan: { x: number; y: number; w: number; h: number };
+  /** harita sayfası (yoksa 0): her sayfa ayrı bir 1000×600 harita. 0 = Diyar I–IV, 1 = Diyar V, 2 = Diyar VI (bkz. SAYFALAR) */
+  sayfa?: number;
   duraklar: Durak[];
 }
 
@@ -265,7 +267,119 @@ export const BOLGELER: Bolge[] = [
       { id: 't1', tur: 'egitim', bolum: 'tahtin-esigi', ad: 'Tahtın Eşiği', x: 250, y: 185, onceki: ['h4'], odul: { para: 25 } },
       { id: 't2', tur: 'hikaye', bolum: 'bag-cubugu', ad: 'Bağ Çubuğu', x: 300, y: 200, onceki: ['t1'], odul: { para: 30, sandik: 'tahta' } },
       { id: 't3', tur: 'hikaye', bolum: 'ayrilik', ad: 'Ayrılık', x: 250, y: 240, onceki: ['t2'], odul: { para: 35 } },
-      { id: 'tp', tur: 'hikaye', bolum: 'dalganin-tahti', ad: 'Dalga\'nın Tahtı', x: 300, y: 260, onceki: ['t3'], odul: { para: 60, sandik: 'altin' }, oyunSonu: true },
+      { id: 'tp', tur: 'hikaye', bolum: 'dalganin-tahti', ad: 'Dalga\'nın Tahtı', x: 300, y: 260, onceki: ['t3'], odul: { para: 60, sandik: 'altin' } },
+    ],
+  },
+  // Diyar V — Kor Dağları (docs/atessu-hikaye.md, bölge 41–50): kendi harita sayfasında (sayfa 1), üst sıra soldan sağa, alt sıra sağdan sola.
+  // Diyar IV'ün son durağına (tp) kilitle bağlıdır.
+  {
+    id: 'duman', ad: 'Duman Patikası', tema: 'magara', sayfa: 1, alan: { x: 20, y: 30, w: 180, h: 265 },
+    giris: 'Gelgit Taşı\'nın ardında dağlar tütüyor. Kor\'un kökeni burada: Kor Dağları. Sıcak hava akımları Kor\'u havalandırır, Damla\'yı yerde bırakır.',
+    cikis: 'Patikanın sonunda bir şişe dolusu duman: içinde bir ejderin uzak kükremesi.',
+    duraklar: [
+      { id: 'dm1', tur: 'egitim', bolum: 'duman-patikasi', ad: 'Duman Patikası', x: 65, y: 78, onceki: ['tp'], odul: { para: 25 } },
+      { id: 'dm2', tur: 'egitim', bolum: 'sicak-baca', ad: 'Sıcak Baca', x: 150, y: 110, onceki: ['dm1'], odul: { para: 25, sandik: 'tahta' } },
+      { id: 'dm3', tur: 'hikaye', bolum: 'duman-kurdu', ad: 'Duman Kurdu', x: 74, y: 168, onceki: ['dm2'], odul: { para: 30 } },
+      { id: 'dm4', tur: 'hikaye', bolum: 'duman-sisesi', ad: 'Duman Şişesi', x: 146, y: 205, onceki: ['dm3'], odul: { para: 40, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'obsidyen', ad: 'Obsidyen Ocakları', tema: 'magara', sayfa: 1, alan: { x: 216, y: 30, w: 180, h: 265 },
+    giris: 'Lav ocakları. Damla buraya hiç ait değil, ama suyu lavı bir süreliğine taşa çevirebiliyor.',
+    cikis: 'Obsidyen kaplumbağa kabuğundan bir parça bıraktı: kapkara, ayna gibi bir taş.',
+    duraklar: [
+      { id: 'ob1', tur: 'egitim', bolum: 'obsidyen-ocagi', ad: 'Obsidyen Ocağı', x: 261, y: 78, onceki: ['dm4'], odul: { para: 28 } },
+      { id: 'ob2', tur: 'egitim', bolum: 'iki-tas', ad: 'İki Taş', x: 346, y: 110, onceki: ['ob1'], odul: { para: 28, sandik: 'tahta' } },
+      { id: 'ob3', tur: 'hikaye', bolum: 'obsidyen-kaplumbaga', ad: 'Obsidyen Kaplumbağa', x: 270, y: 168, onceki: ['ob2'], odul: { para: 33 } },
+      { id: 'ob4', tur: 'hikaye', bolum: 'obsidyen', ad: 'Obsidyen', x: 342, y: 205, onceki: ['ob3'], odul: { para: 43, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'kukurt', ad: 'Kükürt Gölleri', tema: 'magara', sayfa: 1, alan: { x: 412, y: 30, w: 180, h: 265 },
+    giris: 'Sarı göller fokurduyor. Kabarcıklar patlarken üstündekini göğe fırlatıyor.',
+    cikis: 'Kükürt kurbağası vıraklayıp kaçtı; geride sarı bir kristal: kükürt.',
+    duraklar: [
+      { id: 'kk1', tur: 'egitim', bolum: 'kukurt-golu', ad: 'Kükürt Gölü', x: 457, y: 78, onceki: ['ob4'], odul: { para: 31 } },
+      { id: 'kk2', tur: 'egitim', bolum: 'kabarcik-merdiveni', ad: 'Kabarcık Merdiveni', x: 542, y: 110, onceki: ['kk1'], odul: { para: 31, sandik: 'tahta' } },
+      { id: 'kk3', tur: 'hikaye', bolum: 'kukurt-kurbagasi', ad: 'Kükürt Kurbağası', x: 466, y: 168, onceki: ['kk2'], odul: { para: 36 } },
+      { id: 'kk4', tur: 'hikaye', bolum: 'kukurt', ad: 'Kükürt', x: 538, y: 205, onceki: ['kk3'], odul: { para: 46, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'demirci', ad: 'Demirci Köyü', tema: 'magara', sayfa: 1, alan: { x: 608, y: 30, w: 180, h: 265 },
+    giris: 'Dağın yamacında bir demirci köyü. Örsler kendi kendine iniyor, körükler aralıklı esiyor.',
+    cikis: 'Golem çekiçleri bıraktı. "Közbaba bize ateşi verdi," dedi, "ama bir gün ateşi bir kuşa da verdi."',
+    duraklar: [
+      { id: 'dc1', tur: 'egitim', bolum: 'demirci-korugu', ad: 'Demirci Körüğü', x: 653, y: 78, onceki: ['kk4'], odul: { para: 34 } },
+      { id: 'dc2', tur: 'egitim', bolum: 'ors-ezici', ad: 'Örs Ezici', x: 738, y: 110, onceki: ['dc1'], odul: { para: 34, sandik: 'tahta' } },
+      { id: 'dc3', tur: 'hikaye', bolum: 'demirci-golem', ad: 'Demirci Golem', x: 662, y: 168, onceki: ['dc2'], odul: { para: 39 } },
+      { id: 'dc4', tur: 'hikaye', bolum: 'dokum-demir', ad: 'Döküm Demir', x: 734, y: 205, onceki: ['dc3'], odul: { para: 49, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'korbahce', ad: 'Kor Bahçeleri', tema: 'magara', sayfa: 1, alan: { x: 804, y: 30, w: 180, h: 265 },
+    giris: 'Kor çiçekleri lavın içinde açıyor. Damla burada buharlaşır; yalnız gölge bulutları onu korur.',
+    cikis: 'Ateş kelebekleri Kor\'un başına kondu: "Hoş geldin, kardeş." Kor ilk kez evinde gibi hissetti.',
+    duraklar: [
+      { id: 'kb1', tur: 'egitim', bolum: 'golge-bulutu', ad: 'Gölge Bulutu', x: 849, y: 78, onceki: ['dc4'], odul: { para: 37 } },
+      { id: 'kb2', tur: 'egitim', bolum: 'buluttan-buluta', ad: 'Buluttan Buluta', x: 934, y: 110, onceki: ['kb1'], odul: { para: 37, sandik: 'tahta' } },
+      { id: 'kb3', tur: 'hikaye', bolum: 'ates-kelebegi', ad: 'Ateş Kelebeği', x: 858, y: 168, onceki: ['kb2'], odul: { para: 42 } },
+      { id: 'kb4', tur: 'hikaye', bolum: 'kor-cicegi', ad: 'Kor Çiçeği', x: 930, y: 205, onceki: ['kb3'], odul: { para: 52, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'kanyon', ad: 'Kızıl Kanyon', tema: 'magara', sayfa: 1, alan: { x: 804, y: 320, w: 180, h: 265 },
+    giris: 'Kızıl kanyonun duvarlarından kaya yağıyor. Gölgeye bak, sonra koş.',
+    cikis: 'Kaya kartalı tepeden süzüldü ve kanyonun dibine kızıl bir kum serpti: yol lav akıntılarına iniyor.',
+    duraklar: [
+      { id: 'ky1', tur: 'egitim', bolum: 'dusen-kaya', ad: 'Düşen Kaya', x: 849, y: 368, onceki: ['kb4'], odul: { para: 40 } },
+      { id: 'ky2', tur: 'egitim', bolum: 'kaya-yagmuru', ad: 'Kaya Yağmuru', x: 934, y: 400, onceki: ['ky1'], odul: { para: 40, sandik: 'tahta' } },
+      { id: 'ky3', tur: 'hikaye', bolum: 'kaya-kartali', ad: 'Kaya Kartalı', x: 858, y: 458, onceki: ['ky2'], odul: { para: 45 } },
+      { id: 'ky4', tur: 'hikaye', bolum: 'kizil-kum', ad: 'Kızıl Kum', x: 930, y: 495, onceki: ['ky3'], odul: { para: 55, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'lavakinti', ad: 'Lav Akıntıları', tema: 'magara', sayfa: 1, alan: { x: 608, y: 320, w: 180, h: 265 },
+    giris: 'Lav ırmak gibi akıyor. Üstünde obsidyen tahtalar: Damla bunlarla sörf yapabilir.',
+    cikis: 'Akıntının sonunda bir magma incisi parladı. Kor onu Damla\'ya verdi: "Artık lav da senin yolun."',
+    duraklar: [
+      { id: 'la1', tur: 'egitim', bolum: 'lav-sorfu', ad: 'Lav Sörfü', x: 653, y: 368, onceki: ['ky4'], odul: { para: 43 } },
+      { id: 'la2', tur: 'egitim', bolum: 'ters-akinti-lav', ad: 'Ters Akıntı', x: 738, y: 400, onceki: ['la1'], odul: { para: 43, sandik: 'tahta' } },
+      { id: 'la3', tur: 'hikaye', bolum: 'magma-baligi', ad: 'Magma Balığı', x: 662, y: 458, onceki: ['la2'], odul: { para: 48 } },
+      { id: 'la4', tur: 'hikaye', bolum: 'magma-incisi', ad: 'Magma İncisi', x: 734, y: 495, onceki: ['la3'], odul: { para: 58, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'buhar', ad: 'Buhar Vadisi', tema: 'magara', sayfa: 1, alan: { x: 412, y: 320, w: 180, h: 265 },
+    giris: 'Vadinin ağızları ancak ateş ile su birlikte basınca buhar püskürtüyor.',
+    cikis: 'Buhar ruhu ikisinin çevresinde döndü: "Ateş suyu söndürmez, su ateşi boğmaz." Lili\'nin sözü burada da yazılıydı.',
+    duraklar: [
+      { id: 'bh1', tur: 'egitim', bolum: 'buhar-sutunu', ad: 'Buhar Sütunu', x: 457, y: 368, onceki: ['la4'], odul: { para: 46 } },
+      { id: 'bh2', tur: 'egitim', bolum: 'iki-agiz', ad: 'İki Ağız', x: 542, y: 400, onceki: ['bh1'], odul: { para: 46, sandik: 'tahta' } },
+      { id: 'bh3', tur: 'hikaye', bolum: 'buhar-ruhu', ad: 'Buhar Ruhu', x: 466, y: 458, onceki: ['bh2'], odul: { para: 51 } },
+      { id: 'bh4', tur: 'hikaye', bolum: 'buhar-kristali', ad: 'Buhar Kristali', x: 538, y: 495, onceki: ['bh3'], odul: { para: 61, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'mezarlik', ad: 'Ejder Mezarlığı', tema: 'magara', sayfa: 1, alan: { x: 216, y: 320, w: 180, h: 265 },
+    giris: 'Eski ejderlerin kemikleri köprü olmuş. Çatırdıyorlar: biriniz geçerken öbürü beklemeli.',
+    cikis: 'Kemik ejdercik bir pul bıraktı. Pulun üstünde bir kuzgun pençesinin izi vardı.',
+    duraklar: [
+      { id: 'mz1', tur: 'egitim', bolum: 'kemik-kopru', ad: 'Kemik Köprü', x: 261, y: 368, onceki: ['bh4'], odul: { para: 49 } },
+      { id: 'mz2', tur: 'egitim', bolum: 'tek-tek', ad: 'Tek Tek', x: 346, y: 400, onceki: ['mz1'], odul: { para: 49, sandik: 'tahta' } },
+      { id: 'mz3', tur: 'hikaye', bolum: 'kemik-ejdercik', ad: 'Kemik Ejdercik', x: 270, y: 458, onceki: ['mz2'], odul: { para: 54 } },
+      { id: 'mz4', tur: 'hikaye', bolum: 'ejder-pulu', ad: 'Ejder Pulu', x: 342, y: 495, onceki: ['mz3'], odul: { para: 64, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'kozbaba', ad: 'Közbaba\'nın Yuvası', tema: 'magara', sayfa: 1, alan: { x: 20, y: 320, w: 180, h: 265 },
+    giris: 'Lav Ejderi Közbaba\'nın yuvası. Ejderin kalbi sönmek üzere; ateşle değil, suyla kurtulacak.',
+    cikis: 'Közbaba\'nın kalbi serinledi ve yeniden düzgün atmaya başladı. Ejder, Kor\'a kendi közünden bir parça verdi: Ejder Kalbi Közü.',
+    duraklar: [
+      { id: 'kz1', tur: 'egitim', bolum: 'ejder-kalbi', ad: 'Ejder Kalbi', x: 65, y: 368, onceki: ['mz4'], odul: { para: 52 } },
+      { id: 'kz2', tur: 'hikaye', bolum: 'kozbaba-uyaniyor', ad: 'Közbaba Uyanıyor', x: 150, y: 400, onceki: ['kz1'], odul: { para: 52, sandik: 'tahta' } },
+      { id: 'kz3', tur: 'hikaye', bolum: 'kul-yagmuru', ad: 'Kül Yağmuru', x: 74, y: 458, onceki: ['kz2'], odul: { para: 57 } },
+      { id: 'kzp', tur: 'hikaye', bolum: 'kozbabanin-yuvasi', ad: "Közbaba'nın Yuvası", x: 146, y: 495, onceki: ['kz3'], odul: { para: 80, sandik: 'altin' }, oyunSonu: true },
     ],
   },
 ];
@@ -287,6 +401,22 @@ export const ILK_DURAK = DURAKLAR[0].id;
 export const durakBul = (id: string): Durak | undefined => DIZIN.get(id);
 export const bolumDuragi = (bolum: string): Durak | undefined => DURAKLAR.find((d) => d.bolum === bolum);
 export const durakBolgesi = (id: string): Bolge | undefined => BOLGELER.find((b) => b.duraklar.some((d) => d.id === id));
+
+/**
+ * Harita sayfaları: dünya haritası kalabalıklaşınca her diyar (ya da diyar grubu) kendi 1000×600 sayfasında çizilir.
+ * Bölgenin `sayfa` alanı hangi sayfada durduğunu söyler; arayüz yalnız seçili durağın sayfasını çizer, sayfalar arası geçiş sekmeyle.
+ */
+export const SAYFALAR: readonly { ad: string; alt: string }[] = [
+  { ad: 'Diyar I–IV', alt: 'Ducktor\'un Gölgesi · Derinlerin Krallığı' },
+  { ad: 'Diyar V', alt: 'Kor Dağları' },
+];
+/** bölgenin harita sayfası */
+export const bolgeSayfasi = (b: Bolge): number => b.sayfa ?? 0;
+/** durağın harita sayfası (bilinmeyen durak 0) */
+export const durakSayfasi = (id: string): number => { const b = durakBolgesi(id); return b ? bolgeSayfasi(b) : 0; };
+/** bir sayfanın bölgeleri ve durakları (harita sırasıyla) */
+export const sayfaBolgeleri = (sayfa: number): Bolge[] => BOLGELER.filter((b) => bolgeSayfasi(b) === sayfa);
+export const sayfaDuraklari = (sayfa: number): Durak[] => sayfaBolgeleri(sayfa).flatMap((b) => b.duraklar);
 
 export interface HaritaIlerleme {
   bitti: string[];

@@ -1,0 +1,69 @@
+{
+  "id": "kul-yagmuru",
+  "ad": "Kül Yağmuru",
+  "tema": "kuru",
+  "ipucu": "Kaya düşerken taş erir: önce su at, kayanın gölgesini bekle, sonra koş.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#    b          r      #",
+    "#as                  AS#",
+    "####LLLLLL##############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "o",
+      "x": 4,
+      "y": 11,
+      "w": 6,
+      "h": 1,
+      "ters": true
+    }
+  ],
+  "platformlar": [],
+  "obsidyen": [
+    {
+      "x": 4,
+      "y": 11,
+      "w": 6,
+      "hedef": "o",
+      "sure": 5
+    }
+  ],
+  "kayalar": [
+    {
+      "x": 14,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.5
+    },
+    {
+      "x": 17,
+      "ust": 2,
+      "alt": 10,
+      "periyot": 2.5,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["su", "git", 3.3],
+    ["su", "at"],
+    ["su", "git", 11.5],
+    ["bekle", 0],
+    ["su", "git", 22.5],
+    ["ates", "git", 11.5],
+    ["bekle", 0],
+    ["ates", "git", 21.5]
+  ]
+}

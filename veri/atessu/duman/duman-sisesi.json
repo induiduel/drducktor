@@ -1,0 +1,80 @@
+{
+  "id": "duman-sisesi",
+  "ad": "Duman Şişesi",
+  "tema": "kuru",
+  "ipucu": "Lav gölü Damla'yı yakar. Kor sütunla tavana çıkıp düğmeye bassın: lavın üstüne köprü iner.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#             r        #",
+    "#     ############     #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#      b               #",
+    "#as                 A S#",
+    "#####LLLLLLL############",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 13,
+      "y": 2,
+      "hedef": "p"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [
+    {
+      "x": 5,
+      "y": 8,
+      "w": 7,
+      "h": 1,
+      "dx": 0,
+      "dy": 3,
+      "hedef": "p"
+    }
+  ],
+  "sicakHava": [
+    {
+      "x": 3,
+      "y": 1,
+      "w": 2,
+      "h": 10
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 8],
+    ["girdi", 2, 0, 17],
+    ["bekle", 4],
+    ["girdi", 0, 4, 5],
+    ["bekle", 19],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 8],
+    ["girdi", 2, 0, 17],
+    ["bekle", 31],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 35]
+  ]
+}

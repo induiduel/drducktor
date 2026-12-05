@@ -1,0 +1,58 @@
+{
+  "id": "kabarcik-merdiveni",
+  "ad": "Kabarcık Merdiveni",
+  "tema": "kuru",
+  "ipucu": "İki kabarcık iki basamak: birinden ötekine sırayla fırla.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 10,
+      "metin": "İki kabarcık var: biri aşağıda, biri kayalıkta. Basamak basamak!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#              b  A S  #",
+    "#           ############",
+    "#           ############",
+    "#     r     ############",
+    "#     ##################",
+    "#     ##################",
+    "#as   ##################",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kukurt": [
+    {
+      "x": 5,
+      "y": 10,
+      "periyot": 3
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "periyot": 3,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["ates", "git", 5.4],
+    ["girdi", 2, 0, 200],
+    ["ates", "git", 11.4],
+    ["girdi", 2, 0, 200],
+    ["ates", "git", 18.5],
+    ["su", "git", 5.4],
+    ["girdi", 0, 2, 200],
+    ["su", "git", 11.4],
+    ["girdi", 0, 2, 200],
+    ["su", "git", 20.5]
+  ]
+}

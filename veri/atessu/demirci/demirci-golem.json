@@ -1,0 +1,73 @@
+{
+  "id": "demirci-golem",
+  "ad": "Demirci Golem",
+  "tema": "kuru",
+  "ipucu": "İki örs ayrı ritimde iner; körük arkadan eserken hızlanırsın. Ezilmeden geç.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#              b       #",
+    "#     r                #",
+    "#as                  SA#",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [
+    {
+      "x": 9,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "dx": 0,
+      "dy": 4.6,
+      "oto": 1,
+      "diken": true
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "dx": 0,
+      "dy": 4.6,
+      "oto": 1.4,
+      "diken": true
+    }
+  ],
+  "koruk": [
+    {
+      "x": 4,
+      "y": 8,
+      "w": 16,
+      "h": 3,
+      "dx": 4,
+      "periyot": 5,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 23]
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "buhar-sutunu",
+  "ad": "Buhar Sütunu",
+  "tema": "kuru",
+  "ipucu": "Kor kızıl ağza, Damla mavi ağza basınca buhar fışkırır. Buhar ikinizi de kayalığa taşır.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Ateş suyu söndürmez, su ateşi boğmaz; ikisi birlikte buhar olur!"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "metin": "Ben kızıl ağza, sen mavi ağza. Buhar çıkınca sütuna koşun!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#            r  b  A S #",
+    "#           ############",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#as                    #",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "buhar": [
+    {
+      "x": 9,
+      "y": 1,
+      "w": 2,
+      "h": 10,
+      "ates": {
+        "x": 4,
+        "y": 10
+      },
+      "su": {
+        "x": 6,
+        "y": 10
+      },
+      "sure": 3
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 6, 1],
+    ["girdi", 0, 2, 39],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 18],
+    ["girdi", 0, 2, 7],
+    ["bekle", 16],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 3]
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "iki-agiz",
+  "ad": "İki Ağız",
+  "tema": "kuru",
+  "ipucu": "Ağızlar birbirinden uzak. Buhar üç saniye sürer: ikiniz de koşmalısınız.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Ağızlar iki yanda. Basınca hemen sütuna koşun!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#      r      b        #",
+    "#     ##########  A S  #",
+    "#     ################ #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#as                    #",
+    "########################",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "buhar": [
+    {
+      "x": 3,
+      "y": 1,
+      "w": 2,
+      "h": 10,
+      "ates": {
+        "x": 1,
+        "y": 10
+      },
+      "su": {
+        "x": 8,
+        "y": 10
+      },
+      "sure": 3
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 18],
+    ["bekle", 5],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 18],
+    ["girdi", 0, 2, 22],
+    ["bekle", 4],
+    ["girdi", 2, 0, 20]
+  ]
+}
