@@ -1,65 +1,49 @@
 {
   "id": "kemik-ejdercik",
   "ad": "Kemik Ejdercik",
-  "ipucu": "Kor çukurda: Damla düğmede kapağı açsın. Kemik köprü yalnız birinizi taşır: Kor sandığı geçirsin, Damla sonra geçsin. Kayalıkta Kor düğmeye basınca Damla'nın kapısı açılır.",
+  "ipucu": "Kapılar kemik köprünün altında, inen yol yok. Köprü yalnız birinizi taşır; ikiniz birden basarsanız kırılır. Önce elmasları toplayın, sonra köprünün ortasında buluşun.",
   "tema": "kuru",
   "harita": [
     "########################",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                   A S#",
-    "#      r           #####",
-    "#  b               #####",
-    "#s         k       #####",
-    "####  #######ZZZZZ######",
-    "#     ##################",
-    "#ak   ##################",
-    "######LLLLLLLLLL########",
+    "#                      #",
+    "#                      #",
+    "#  b                r  #",
+    "#as                    #",
+    "########       #########",
+    "########       #########",
+    "########  A S  #########",
+    "########################",
     "########################",
     "########################"
   ],
-  "dugmeler": [
-    {"x":2,"y":7,"hedef":"h"},
-    {"x":19,"y":4,"hedef":"d"}
-  ],
+  "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {"id":"h","x":4,"y":8,"w":2,"h":1},
-    {"id":"g","x":13,"y":8,"w":5,"h":1},
-    {"id":"d","x":21,"y":4,"w":1,"h":1}
+    {"id":"g","x":8,"y":8,"w":7,"h":1}
   ],
   "platformlar": [],
   "kemikler": [
-    {"x":13,"y":8,"w":5,"hedef":"g"}
+    {"x":8,"y":8,"w":7,"hedef":"g"}
   ],
   "suslar": [
-    {"x":8,"y":7,"tur":"kemik"},
-    {"x":1,"y":9,"tur":"kemik"}
+    {"x":2,"y":7,"tur":"kemik"},
+    {"x":17,"y":7,"tur":"kemik"},
+    {"x":11,"y":10,"tur":"fener"},
+    {"x":20,"y":3,"tur":"kristal"}
   ],
-  "zorluk": 7,
+  "zorluk": 6,
   "cozum": [
-    ["su","git",2.4],
-    ["ates","git",3.4],
-    ["ates","atla",1,8],
-    ["ates","git",4.3],
-    ["girdi",4,0,14],
-    ["girdi",6,0,14],
-    ["bekle",20],
-    ["ates","git",7.2],
-    ["ates","atla",0,20],
-    ["su","git",3.4],
+    ["su","git",3.5],
     ["su","atla",0,20],
-    ["ates","git",17.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",19.4],
-    ["su","git",17.3],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",22.4],
-    ["ates","git",20.4]
+    ["ates","git",20.5],
+    ["ates","atla",0,20],
+    ["ates","git",11.5],
+    ["su","git",11.5],
+    ["bekle",60],
+    ["ates","git",10.5],
+    ["su","git",12.5]
   ]
 }

@@ -166,6 +166,14 @@ dene('doruklar: bölgenin düzeneği son bölümün gerçek aşaması', () => {
   duzeneksizBitmez('ejder-pulu', 'kemikler');
 });
 
+dene('çeşitlenen orta bölümler: her biri bölgesinin düzeneği olmadan bitmez', () => {
+  for (const [id, alan] of [
+    ['kukurt-kurbagasi', 'kukurt'], ['ors-ezici', 'koruk'], ['kaya-yagmuru', 'kayalar'], ['ters-akinti-lav', 'sorf'], ['tek-tek', 'kemikler'],
+    ['kul-yagmuru', 'obsidyen'], ['demirci-golem', 'koruk'], ['ates-kelebegi', 'bulutlar'], ['kaya-kartali', 'kayalar'],
+    ['magma-baligi', 'sorf'], ['kemik-ejdercik', 'kemikler'],
+  ]) duzeneksizBitmez(id, alan);
+});
+
 dene('düşen kaya: hedef yalnız çarpma sarsıntısında etkin', () => {
   const b = B('kizil-kum');
   const h = hazirla(b), d = yeniDunya(h);

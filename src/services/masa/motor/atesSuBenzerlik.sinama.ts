@@ -6,10 +6,7 @@ import assert from 'node:assert/strict';
 import { BOLUMLER } from './atesSuBolumler';
 import { BENZERLIK_ESIK, benzerlik } from './atesSuBenzerlik';
 
-export const KOPYA_BEKLEYEN: readonly string[] = [
-  'ates-kelebegi', 'demirci-golem', 'kaya-kartali', 'kaya-yagmuru', 'kemik-ejdercik', 'kukurt-kurbagasi', 'kul-yagmuru',
-  'magma-baligi', 'obsidyen-ocagi', 'ors-ezici', 'tek-tek', 'ters-akinti-lav',
-];
+export const KOPYA_BEKLEYEN: readonly string[] = [];
 
 const yuksek = new Set<string>();
 for (let i = 0; i < BOLUMLER.length; i++) for (let j = i + 1; j < BOLUMLER.length; j++) {

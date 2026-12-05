@@ -1,58 +1,56 @@
 {
   "id": "ors-ezici",
   "ad": "Örs Ezici",
-  "ipucu": "Sandık lavı yalnız köprüyle geçer; köprüyü Damla tutar. Sonra Damla körük eserken atlasın: rüzgâr onu lavın ötesine taşır. Sandık kayalığın basamağı.",
+  "ipucu": "Zehir tek zıplayışla aşılmaz: körük sola eserken atlayın. Öbür yandaki kapak düğmeyle açılır; biriniz düğmede beklesin, karşıya geçen öbür düğmeyle kapağı geri tutsun.",
   "tema": "kuru",
   "balonlar": [
-    {"x":2,"y":10,"metin":"Damla düğmede dururken köprü sandığı taşır."},
-    {"x":6,"y":10,"metin":"Körük lavın üstünde esiyor. Esince atla!"}
+    {"x":18,"y":10,"metin":"Ben düğmede beklerim, sen körük eserken atla!"},
+    {"x":5,"y":10,"metin":"Şimdi ben tutuyorum, sıra sende."}
   ],
   "harita": [
     "########################",
-    "#######      ###########",
-    "###                #####",
+    "#                      #",
+    "#                      #",
+    "#####          #########",
+    "#####                ###",
     "#                      #",
     "#                      #",
     "#                      #",
+    "#         b r          #",
     "#                      #",
-    "#                  A S #",
-    "#          b      ######",
-    "#               r ######",
-    "#as k             ######",
-    "########LLLLL###########",
+    "# AS                as #",
+    "########ZZZZZZZ#########",
     "########################",
     "########################"
   ],
   "dugmeler": [
-    {"x":3,"y":10,"hedef":"k"}
+    {"x":18,"y":10,"hedef":"g"},
+    {"x":5,"y":10,"hedef":"g"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
+    {"id":"g","x":7,"y":8,"w":1,"h":3}
   ],
   "platformlar": [],
   "koruk": [
-    {"x":8,"y":6,"w":5,"h":4,"dx":6,"periyot":3}
+    {"x":8,"y":5,"w":7,"h":6,"dx":-6,"periyot":3}
   ],
   "suslar": [
-    {"x":2,"y":9,"tur":"kemik"},
-    {"x":14,"y":10,"tur":"ot"}
+    {"x":2,"y":2,"tur":"kristal"},
+    {"x":16,"y":10,"tur":"kemik"},
+    {"x":20,"y":5,"tur":"fener"}
   ],
-  "zorluk": 5,
+  "zorluk": 6,
   "cozum": [
-    ["su","git",3.4],
-    ["ates","git",16.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",19.4],
-    ["su","git",7.15],
-    ["bekle",121],
-    ["su","atla",1,40],
-    ["su","git",16.4],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",21.4]
+    ["ates","git",18.5],
+    ["su","git",15.4],
+    ["bekle",55],
+    ["su","atla",-1,45],
+    ["su","git",5.5],
+    ["ates","git",15.4],
+    ["bekle",32],
+    ["ates","atla",-1,45],
+    ["ates","git",2.5],
+    ["su","git",3.5]
   ]
 }

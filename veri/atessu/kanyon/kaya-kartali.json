@@ -1,67 +1,56 @@
 {
   "id": "kaya-kartali",
   "ad": "Kaya Kartalı",
-  "ipucu": "Kor çukurda ve kapağı hiçbir düğme açmaz: kaya çarpınca kapak bir an sarsılıp açılır. Sonra Damla köprüyü tutsun, Kor sandığı lavın ötesine itsin; kayalıktaki düğmeyle Kor köprüyü Damla için geri kursun.",
+  "ipucu": "Kanyon kapısının düğmesi yok: kaya yere çarpınca kapı bir an sarsılıp açılır. Gölgeyi izleyin, kaya düşünce hemen koşun. İçeride biriniz düğmeyle öbürüne iç kapıyı tutsun.",
   "tema": "kuru",
   "harita": [
     "########################",
+    "#             #   #    #",
+    "#             #   #    #",
+    "#             #   #    #",
+    "#             #   #    #",
+    "#             #   #    #",
+    "#             #   #    #",
+    "#             #   #    #",
+    "#       r b            #",
     "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                   AS #",
-    "#      r           #####",
-    "#  b               #####",
-    "#s         k       #####",
-    "####  #######LLLLL######",
-    "#     ##################",
-    "#ak   ##################",
-    "######LLLLLLLLLL########",
+    "#as                S A #",
+    "########################",
     "########################",
     "########################"
   ],
   "dugmeler": [
-    {"x":10,"y":7,"hedef":"k"},
-    {"x":22,"y":4,"hedef":"k"}
+    {"x":16,"y":10,"hedef":"d"},
+    {"x":20,"y":10,"hedef":"d"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"h","x":4,"y":8,"w":2,"h":1},
-    {"id":"k","x":13,"y":8,"w":5,"h":1,"ters":true}
+    {"id":"q","x":14,"y":8,"w":1,"h":3},
+    {"id":"d","x":18,"y":8,"w":1,"h":3}
   ],
   "platformlar": [],
   "kayalar": [
-    {"x":3,"ust":1,"alt":7,"periyot":3,"hedef":"h"}
+    {"x":13,"ust":1,"alt":10,"periyot":3,"hedef":"q"}
   ],
   "suslar": [
-    {"x":8,"y":7,"tur":"kemik"},
-    {"x":1,"y":9,"tur":"kristal"},
-    {"x":19,"y":4,"tur":"ot"}
+    {"x":3,"y":10,"tur":"kemik"},
+    {"x":11,"y":3,"tur":"kristal"},
+    {"x":16,"y":5,"tur":"ot"},
+    {"x":22,"y":10,"tur":"fener"}
   ],
   "zorluk": 7,
   "cozum": [
-    ["ates","git",3.4],
-    ["ates","atla",1,8],
-    ["ates","git",4.3],
-    ["bekle",71],
-    ["girdi",4,0,14],
-    ["girdi",6,0,14],
-    ["bekle",20],
-    ["ates","git",7.2],
+    ["ates","git",8.5],
     ["ates","atla",0,20],
-    ["bekle",1],
-    ["su","git",3.4],
+    ["su","git",10.5],
     ["su","atla",0,20],
-    ["su","git",10.3],
-    ["ates","git",17.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",22.4],
-    ["su","git",17.3],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",21.4],
-    ["ates","git",20.4]
+    ["ates","git",12.3],
+    ["su","git",11.4],
+    ["bekle",277],
+    ["girdi",2,2,40],
+    ["ates","git",16.5],
+    ["su","git",20.5],
+    ["ates","git",21.5],
+    ["su","git",19.5]
   ]
 }

@@ -1,46 +1,55 @@
 {
   "id": "kul-yagmuru",
   "ad": "Kül Yağmuru",
+  "ipucu": "Kor küllü lavdan yürüyüp düğmede kapağı tutsun. Damla lavı suyla taşa çevirsin, kayaların gölgesini bekleyip koşsun; öbür düğmeden Kor'a kapağı tutsun.",
   "tema": "kuru",
-  "ipucu": "Kaya düşerken taş erir: önce su at, kayanın gölgesini bekle, sonra koş.",
   "harita": [
     "########################",
     "#                      #",
     "#                      #",
     "#                      #",
+    "#   ######             #",
     "#                      #",
+    "#                  #####",
     "#                      #",
+    "#          r           #",
     "#                      #",
-    "#                      #",
-    "#                      #",
-    "#    b          r      #",
-    "#as                  AS#",
-    "####LLLLLL##############",
+    "#sa      b          AS #",
+    "#####LLLLLLLLL##########",
     "########################",
     "########################"
   ],
-  "dugmeler": [],
+  "dugmeler": [
+    {"x":15,"y":10,"hedef":"g"},
+    {"x":18,"y":10,"hedef":"g"}
+  ],
   "kollar": [],
   "gecitler": [
-    {"id": "o", "x": 4, "y": 11, "w": 6, "h": 1, "ters": true}
+    {"id":"o","x":5,"y":11,"w":9,"h":1,"ters":true},
+    {"id":"g","x":16,"y":7,"w":1,"h":4}
   ],
   "platformlar": [],
-  "obsidyen": [{"x": 4, "y": 11, "w": 6, "hedef": "o", "sure": 5}],
-  "kayalar": [{"x": 14, "ust": 2, "alt": 10, "periyot": 2.5}, {"x": 17, "ust": 2, "alt": 10, "periyot": 2.5, "faz": 0.5}],
-  "zorluk": 5,
-  "suslar": [
-    {"x": 12, "y": 10, "tur": "fener"},
-    {"x": 15, "y": 10, "tur": "ot"},
-    {"x": 18, "y": 10, "tur": "fener"}
+  "kayalar": [
+    {"x":9,"ust":2,"alt":10,"periyot":2.5},
+    {"x":12,"ust":2,"alt":10,"periyot":2.5,"faz":0.5}
   ],
+  "obsidyen": [
+    {"x":5,"y":11,"w":9,"hedef":"o","sure":5}
+  ],
+  "suslar": [
+    {"x":4,"y":3,"tur":"kristal"},
+    {"x":21,"y":5,"tur":"kemik"},
+    {"x":2,"y":9,"tur":"fener"}
+  ],
+  "zorluk": 6,
   "cozum": [
-    ["su", "git", 3.3],
-    ["su", "at"],
-    ["su", "git", 11.5],
-    ["bekle", 0],
-    ["su", "git", 22.5],
-    ["ates", "git", 11.5],
-    ["bekle", 0],
-    ["ates", "git", 21.5]
+    ["ates","git",10.2],
+    ["ates","atla",1,15],
+    ["ates","git",15.5],
+    ["su","git",4.3],
+    ["su","at"],
+    ["su","git",18.5],
+    ["ates","git",20.5],
+    ["su","git",21.5]
   ]
 }

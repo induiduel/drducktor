@@ -24,7 +24,7 @@ export const ODUL_BEKLEYEN: readonly string[] = [
   'ayri-yollar',
   'obsidyen-ocagi', 'iki-tas',
   'obsidyen-kaplumbaga', 'ejder-kalbi', 'kozbaba-uyaniyor',
-  'kul-yagmuru', 'kozbabanin-yuvasi',
+  'kozbabanin-yuvasi',
 ];
 
 /** kayıtlı çözüm oynanınca alınmadan kalan ödül sayısı (elmas + yonca) */
