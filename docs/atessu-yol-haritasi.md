@@ -97,5 +97,4 @@ Etkiler motor yerine fizik ayarına (`hazirla` seçenekleri) bağlanır; sunucu 
 
 ### Sıradakiler (kalan)
 - Diyar IV ve sonrası: belgedeki 110 bölgenin oyuna aktarılması (her bölge 10–50 bölüm).
-- Barınak: dost olan canavarların toplandığı yer; Vak'ın mektupları koleksiyonu.
-- Ödül/sandık açılışında açılır bildirim (toast) ve ara hikâyeler.
+- Güncel iş listesi: `docs/atessu-kuyruk.md` (tek kaynak). Barınak, mektuplar, toast ve ara hikâyeler bitti.
