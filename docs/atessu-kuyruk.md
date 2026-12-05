@@ -16,9 +16,9 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 | # | İş | Kaynak | Durum |
 |---|---|---|---|
 | A1 | Sıçrama Özü'nü bir bölüme koy (`ozler`), çözüm betiğini güncelle | donma ve zoom | ✅ Kutu Basamak (çözüm betiği değişmeden geçiyor) |
-| A2 | Donma düzeltmelerini (renk önbelleği, 300 parçacık, uyarlanır çözünürlük) tarayıcıda ölç | donma ve zoom | ⬜ |
-| A3 | Tarayıcıda denenmemişler: merdiven/atış çizimi ve dokunmatik tuşlar, 14. bölüm, patron sahneleri, ana menü, mağara karanlığı/Ateşböceği Feneri | birkaç oturum | ⬜ |
-| A4 | Ateş topu yalnız böceğe işliyor mu — bütün canavarlara bağlılığı denetle | merdiven ve yetenekler | ⬜ |
+| A2 | Donma düzeltmelerini (renk önbelleği, 300 parçacık, uyarlanır çözünürlük) tarayıcıda ölç | donma ve zoom | ✅ kare başı JS ort. 0,3 ms, en çok 1,3 ms (1. bölüm, 2026-12-05) |
+| A3 | Tarayıcıda denenmemişler: merdiven/atış çizimi ve dokunmatik tuşlar, 14. bölüm, patron sahneleri, ana menü, mağara karanlığı/Ateşböceği Feneri | birkaç oturum | 🔄 ana menü ve 1. bölüm görsel olarak denendi; geri kalanı bekliyor |
+| A4 | Ateş topu yalnız böceğe işliyor mu — bütün canavarlara bağlılığı denetle | merdiven ve yetenekler | ✅ toplar canavarın `zayif` alanına göre can götürüyor (atesSuFizik `toplariYurut`) |
 | A5 | Fizik/mantık hatalarının genel denetimi; "oyun içi" hissettiren arayüz | tamamlama | ⬜ |
 | A6 | Hikâye ögeleri için asset/efekt/animasyon (PixelLab, kredi sınırlı) | tasarımlar, hikâye | ⬜ |
 | A7 | `atessu-yol-haritasi.md` "Sıradakiler" bölümünü güncelle | — | ✅ |
