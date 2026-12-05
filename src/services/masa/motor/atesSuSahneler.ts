@@ -573,10 +573,184 @@ export const SAHNELER: Record<string, Sahne> = {
       { kim: 'damla', metin: 'Peki Kor? O burada bir saat bile dayanamaz.', ifade: 'uzgun' },
       { kim: 'dalga', metin: 'Ateş ile su birlikte olmaz. Ondan uzaklaştıkça hafifleyeceksin.', ifade: 'normal' },
       { kim: 'kor', metin: 'Biz aynı şişeden doğduk. Ayrılınca ikimiz de sönüyoruz!', ifade: 'kizgin', hareket: 'yaklas' },
-      { kim: 'damla', metin: 'Saraya geleceğim, Kraliçe. Ama Kor\'la birlikte.', ifade: 'kizgin', rehber: 'Diyar IV\'ün devamı (Batık Gemi, İnci Sarayı, Dalga\'nın Tahtı) yakında.' },
+      { kim: 'damla', metin: 'Saraya geleceğim, Kraliçe. Ama Kor\'la birlikte.', ifade: 'kizgin', rehber: 'Sıradaki bölge Batık Gemi: güverte yan yatmış, üstünde duran kayar.' },
     ],
   },
 
+  'gemi-giris': {
+    id: 'gemi-giris', baslik: 'Batık Gemi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.28 }, { kim: 'damla', x: 0.45 }, { kim: 'vak', x: 0.78, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'kor', metin: 'Bir gemi! Kocaman, yan yatmış bir gemi. İçi kuru olabilir mi?', ifade: 'saskin' },
+      { kim: 'vak', metin: 'Vak! Bu, profesörün eski gemisi. Kazanı ilk buraya getirmişti… biri ona yol göstermişti.', ifade: 'korku', hareket: 'gir' },
+      { kim: 'damla', metin: 'Biri mi? Kim?', ifade: 'saskin' },
+      { kim: 'vak', metin: 'Hiç görmedim. Yalnız gece direğe konan kara bir kuş hatırlıyorum.', ifade: 'uzgun', rehber: 'Batık Gemi: eğik güvertede duran karakter yattığı yöne kayar. Karşı yöne yürümek yavaştır; havadayken kaymazsınız.' },
+    ],
+  },
+  'durak-g4': {
+    id: 'durak-g4', baslik: 'Hayalet Ahtapot', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Direğin tepesinde bir şey kıpırdadı… sekiz kollu bir gölge!', ifade: 'korku', hareket: 'titre' },
+      { kim: 'damla', metin: 'Hayalet ahtapot geminin bekçisiymiş. Bizi korkutup kaydırmak istiyor.', ifade: 'normal', rehber: 'İki güverte iki ayrı yana yatık: alttakinde kayarak hız alın, basamaklardan üste çıkın.' },
+      { kim: 'kor', metin: 'Kaymak mı? Ben kaymayı severim. Hadi!', ifade: 'mutlu', hareket: 'zipla' },
+    ],
+  },
+  'gemi-cikis': {
+    id: 'gemi-cikis', baslik: 'Paslı pusula', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'vak', x: 0.72, yon: -1 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Pusulanın iğnesi kuzeyi değil, aşağıyı gösteriyor. Derinleri.', ifade: 'saskin' },
+      { kim: 'vak', metin: 'Kraliçenin sarayı aşağıda. Ben burada kalıp gemiyi kollarım. Vak, dikkatli olun!', ifade: 'normal' },
+      { kim: 'kor', metin: 'Önce şu yosunlar. Ateşim varken korkmuyorum.', ifade: 'mutlu' },
+    ],
+  },
+  'yosun-giris': {
+    id: 'yosun-giris', baslik: 'Deniz Yosunu Ormanı', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'isilti', x: 0.75, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'damla', metin: 'Yosunlar dans ediyor. Ama ayağıma dolanıyorlar!', ifade: 'saskin', hareket: 'titre' },
+      { kim: 'isilti', metin: 'Bzzt! Yosunun içinde yavaşlarsınız, zıplamanız da kısalır.', ifade: 'normal', hareket: 'gir' },
+      { kim: 'isilti', metin: 'Kor\'un ateş topu yosunu yakar. Ama acele edin: yosun çabucak geri büyür.', ifade: 'mutlu', rehber: 'Dolaşan yosun: içinde yatay hız yarıya iner, zıplama kısalır. Kor ateş topuyla bir kümeyi birkaç saniyeliğine yakar.' },
+      { kim: 'kor', metin: 'Sonunda ateşimin işe yaradığı bir yer!', ifade: 'mutlu', hareket: 'zipla' },
+    ],
+  },
+  'yosun-cikis': {
+    id: 'yosun-cikis', baslik: 'Yosun ipi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }, { kim: 'dalga', x: 0.8, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Bahçemi yaktın, kıvılcım. Görüyor musun Damla? O dokunduğu her şeyi yakar.', ifade: 'kizgin', hareket: 'gir' },
+      { kim: 'damla', metin: 'Yanan yosun yeniden büyüdü, Kraliçe. Kor yalnız yol açtı.', ifade: 'kizgin' },
+      { kim: 'dalga', metin: 'Işıklı derinlikte göreceğiz. Orada alevin bile karanlıkta kaybolur.', ifade: 'normal', hareket: 'cik' },
+    ],
+  },
+  'derinlik-giris': {
+    id: 'derinlik-giris', baslik: 'Işıklı Derinlik', arka: 'magara',
+    oyuncular: [{ kim: 'kor', x: 0.32 }, { kim: 'damla', x: 0.5 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Damla? Neredesin? Kendi alevimi bile zor görüyorum.', ifade: 'korku' },
+      { kim: 'damla', metin: 'Buradayım. Şu yeşil ışıklara bak: fener balıkları!', ifade: 'saskin', rehber: 'Işıklı Derinlik karanlıktır. Fener balıkları çevresini aydınlatır; birine değen karakter bir süre fosforla parlar.' },
+      { kim: 'kor', metin: 'Onları izleyelim. Karanlıkta elimi bırakma.', ifade: 'normal' },
+    ],
+  },
+  'derinlik-cikis': {
+    id: 'derinlik-cikis', baslik: 'Fosfor damlası', arka: 'magara',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Fener balığı bana bir damla fosfor bıraktı. Hâlâ parlıyorum!', ifade: 'mutlu' },
+      { kim: 'kor', metin: 'Artık karanlıkta bile seni bulurum.', ifade: 'mutlu' },
+      { kim: 'damla', metin: 'Ben de seni. Alevini hep görürüm, Kor.', ifade: 'mutlu', hareket: 'yaklas' },
+    ],
+  },
+  'akinti-giris': {
+    id: 'akinti-giris', baslik: 'Akıntı Labirenti', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'dalga', x: 0.82, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Sarayıma akıntılardan geçilir. Akıntı suyun çocuğunu taşır, ateşinkini ise sürükler.', ifade: 'normal', hareket: 'gir' },
+      { kim: 'kor', metin: 'Sürüklesin! Ben de akıntıya kapılıp uçarım.', ifade: 'kizgin' },
+      { kim: 'damla', metin: 'Okları izleyelim, Kor. Akıntı yardım da eder.', ifade: 'normal', rehber: 'Akıntı okları: şeridin içindeki karakter, yerde ya da havada, okların yönünde sürüklenir. Geniş çukurlar akıntıya atlayarak aşılır.' },
+    ],
+  },
+  'akinti-cikis': {
+    id: 'akinti-cikis', baslik: 'Akıntı kabuğu', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Bu kabuğun içinde bir şarkı var… Bunu bebekken duymuştum sanki.', ifade: 'uzgun' },
+      { kim: 'kor', metin: 'Belki gerçekten buralısın, Damla.', ifade: 'uzgun' },
+      { kim: 'damla', metin: 'Belki. Ama yolum seninle.', ifade: 'mutlu' },
+    ],
+  },
+  'saray-giris': {
+    id: 'saray-giris', baslik: 'İnci Sarayı', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'dalga', x: 0.78, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Hoş geldin kızım. Salonlarım senin için döner; kapılarım senin için açılır.', ifade: 'mutlu' },
+      { kim: 'dalga', metin: 'Ama o kıvılcım için açılmaz.', ifade: 'kizgin' },
+      { kim: 'kor', metin: 'Kapılar dönüyorsa, ben de doğru anı beklerim.', ifade: 'normal', rehber: 'Dönen salon: kapılar kendi kendine sırayla açılıp kapanır. Tepedeki inci çark yeşilken salonun kapısı açıktır.' },
+    ],
+  },
+  'saray-cikis': {
+    id: 'saray-cikis', baslik: 'Muhafızlar çekildi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'dalga', x: 0.8, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Saraydan geçtiniz. Ama Buz Kuyusu\'nda su donar ve çözülür; kıvılcım donmadan geçemez.', ifade: 'normal' },
+      { kim: 'damla', metin: 'Neden bizi bu kadar sınıyorsun?', ifade: 'kizgin' },
+      { kim: 'dalga', metin: 'Çünkü seni bir kez kaybettim. Yağmur seni göğe çaldığında.', ifade: 'uzgun', hareket: 'cik' },
+    ],
+  },
+  'buzkuyu-giris': {
+    id: 'buzkuyu-giris', baslik: 'Buz Kuyusu', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'kor', metin: 'Brrr. Su donuyor… sonra yine çözülüyor!', ifade: 'saskin', hareket: 'titre' },
+      { kim: 'damla', metin: 'Buz tutunca üstünden geçebilirsin. Çatırdamaya başlarsa dur!', ifade: 'normal', rehber: 'Donan akıntı: su belli aralıklarla donar. Buzken Kor üstünden geçebilir; buz yanıp sönerse çözülmek üzeredir.' },
+    ],
+  },
+  'buzkuyu-cikis': {
+    id: 'buzkuyu-cikis', baslik: 'Kutup suyu', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'kuzgun', x: 0.9, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'damla', metin: 'Kuyunun dibindeki su o kadar soğuk ki… içimde bir şey kıpırdadı.', ifade: 'saskin' },
+      { kim: 'kuzgun', metin: 'Gak. Parçalardan biri sende, küçük damla. Saklı ama sende.', ifade: 'normal', hareket: 'gir' },
+      { kim: 'kor', metin: 'Kim var orada?!', ifade: 'kizgin', hareket: 'zipla' },
+      { kim: 'kuzgun', metin: 'Gak… Gelgit Taşı\'nda görüşürüz.', ifade: 'normal', hareket: 'cik' },
+    ],
+  },
+  'bahce-giris': {
+    id: 'bahce-giris', baslik: 'Kraliçenin Bahçesi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'dalga', x: 0.8, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Bahçemin iki yolu var: biri ateşe, biri suya. Bakalım ayrı ayrı ne kadar dayanacaksınız.', ifade: 'normal' },
+      { kim: 'kor', metin: 'Ayrı düşünce bağımız zayıflıyor, biliyorsun!', ifade: 'korku' },
+      { kim: 'damla', metin: 'O zaman yan yana yürürüz. Bir duvar bizi ayıramaz.', ifade: 'kizgin', rehber: 'Ayrı yollar: Kor üstten, Damla alttan gider. Bağ çubuğu ikiniz uzaklaştıkça boşalır; boşalırsa ikiniz de düşersiniz. Yan yana ilerleyin.' },
+    ],
+  },
+  'bahce-cikis': {
+    id: 'bahce-cikis', baslik: 'Gelgit çiçeği', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }],
+    adimlar: [
+      { kim: 'kor', metin: 'İki yol burada birleşiyor. Bir çiçek açmış: yarısı alev, yarısı su.', ifade: 'saskin' },
+      { kim: 'damla', metin: 'Gelgit çiçeği. Annem… Kraliçe, ikimizi birlikte görünce açtığını bilmiyor.', ifade: 'mutlu' },
+    ],
+  },
+  'taht-giris': {
+    id: 'taht-giris', baslik: 'Dalga\'nın Tahtı', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.4 }, { kim: 'dalga', x: 0.8, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Son kez soruyorum Damla. Kal. Burada asla buharlaşmazsın, asla yalnız kalmazsın.', ifade: 'uzgun' },
+      { kim: 'damla', metin: 'Yalnız kalmamanın tek yolu Kor\'la gitmek.', ifade: 'normal' },
+      { kim: 'dalga', metin: 'Öyleyse tahtıma kadar gelin. Ama ayrı ayrı.', ifade: 'kizgin', rehber: 'Dalga\'nın Tahtı: bütün derinlerin düzenekleri bir arada. Bağı dolu tutmak için birbirinizi bekleyin.' },
+    ],
+  },
+  'durak-tp': {
+    id: 'durak-tp', baslik: 'Kraliçenin bulmacası', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.4 }, { kim: 'dalga', x: 0.8, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Gelgitim, akıntım, salonlarım, kabarcıklarım. Hepsi senin için Damla, hepsi ona karşı.', ifade: 'kizgin', hareket: 'gir' },
+      { kim: 'kor', metin: 'Biz kavga etmeye gelmedik. Yalnız birlikte geçmeye geldik.', ifade: 'normal' },
+      { kim: 'damla', metin: 'Bağımız dolu kaldıkça hiçbir düzenek bizi ayıramaz.', ifade: 'mutlu', rehber: 'Patron bulmacası: üstte gelgit ve hava kabarcığı, altta akıntı ve dönen salon. İkiniz de kapıya varın.' },
+    ],
+  },
+  'yenik-tp': {
+    id: 'yenik-tp', baslik: 'Damla\'nın seçimi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.4 }, { kim: 'dalga', x: 0.78, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Bütün sınavlarımı birlikte geçtiniz. Bağınız benim gelgitimden güçlü.', ifade: 'uzgun' },
+      { kim: 'damla', metin: 'Seni seviyorum, Kraliçe. Ama Kor\'u seçiyorum.', ifade: 'normal', hareket: 'yaklas' },
+      { kim: 'dalga', metin: 'Biliyorum, kızım. Su nereye giderse gitsin, denize döner. Sen de dönersin.', ifade: 'mutlu' },
+      { kim: 'kor', metin: 'Onu koruyacağım. Söz.', ifade: 'mutlu' },
+    ],
+  },
+  'taht-cikis': {
+    id: 'taht-cikis', baslik: 'Gelgit Taşı', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'dalga', x: 0.75, yon: -1 }, { kim: 'kuzgun', x: 0.93, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Al bunu: Gelgit Taşı. Nerede olursan ol, denizin sesini duyarsın.', ifade: 'mutlu' },
+      { kim: 'damla', metin: 'Teşekkür ederim… anne.', ifade: 'mutlu' },
+      { kim: 'kuzgun', metin: 'Gak. Bir taş daha. Toplayın, küçükler, toplayın.', ifade: 'normal', hareket: 'gir' },
+      { kim: 'kor', metin: 'Yine o kuş! Damla, Diyar V\'te ne bekliyor bizi?', ifade: 'korku', rehber: 'Diyar IV bitti. Diyar V (Kor Dağları) yakında.' },
+    ],
+  },
   son: {
     id: 'son', baslik: 'Laboratuvar susuyor', arka: 'lab',
     oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.45 }, { kim: 'ducktor', x: 0.75, yon: -1 }, { kim: 'kuzgun', x: 0.92, yon: -1, gizli: true }],
