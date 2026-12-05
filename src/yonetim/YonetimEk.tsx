@@ -36,6 +36,7 @@ function SistemKart({ s }: { s: Sistem }) {
     ['Olay döngüsü p99', ms(s.dongu.p99), durum(s.dongu.p99, 50, 200)],
     ['WebSocket', `${sayi(s.ws)} bağlantı · ${sayi(s.oda)} oda`, ''],
     ['Veritabanı', MB(s.vt), ''],
+    ['Atılan işaretçi', sayi(s.atilan), s.atilan ? 'is-orta' : ''],
     ['Çalışma süresi', `${sure(s.calisma)} · ${s.node}`, ''],
   ];
   return (

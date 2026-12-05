@@ -36,7 +36,7 @@ export const yonetim = {
 };
 
 /* ---------- genişletilmiş yönetim: izleme ve düzenleme (sunucu/izleme.ts, sunucu/yonetim.ts) ---------- */
-export interface Sistem { calisma: number; node: string; cpu: number; yuk: number[]; cekirdek: number; bellek: { rss: number; yigin: number; yiginTop: number; sistemBos: number; sistemTop: number }; dongu: { ort: number; p99: number; max: number }; vt: number; ws: number; oda: number }
+export interface Sistem { calisma: number; node: string; cpu: number; yuk: number[]; cekirdek: number; bellek: { rss: number; yigin: number; yiginTop: number; sistemBos: number; sistemTop: number }; dongu: { ort: number; p99: number; max: number }; vt: number; ws: number; oda: number; atilan: number }
 export interface Dakika { dk: number; n: number; hata: number; istemciHata: number; ort: number; p95: number; sayfa: number; lcp: number; ttfb: number }
 export interface Olay { id: number; zaman: number; ad: string; tur: string; yol: string; ayrinti: string }
 export interface Canli { olaylar: Olay[]; aktif: { oturum: string; ad: string; kimlik: string; yol: string; cihaz: string; sure: number; sayfa: number; son: number }[]; aktifSay: number; uyeSay: number; sayfalar: { yol: string; n: number }[]; sistem: Sistem; dakika: Dakika[] }

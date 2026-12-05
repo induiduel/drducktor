@@ -89,6 +89,8 @@ const AKTIF_MS = 2 * DK;
 setInterval(() => { const z = Date.now(); for (const [k, v] of ziyaretler) if (z - v.son > 30 * DK) ziyaretler.delete(k); }, DK).unref();
 
 /* ---------------- sistem ---------------- */
+/** Hız sınırına takılıp atılan işaretçi sayısı (sunucu açıldığından beri); panelde görünür */
+const atilan = { n: 0 };
 let wsSay: () => { baglanti: number; oda: number } = () => ({ baglanti: 0, oda: 0 });
 export const izlemeKur = (o: { wsSay: typeof wsSay }) => { wsSay = o.wsSay; };
 const vtBoyut = () => { try { const d = path.join(process.cwd(), 'data'); return fs.readdirSync(d).filter((f) => f.startsWith('oyun.db')).reduce((t, f) => t + fs.statSync(path.join(d, f)).size, 0); } catch { return 0; } };
@@ -98,7 +100,7 @@ function sistem() {
     calisma: Math.round(process.uptime()), node: process.version, cpu: cpuYuzde, yuk: os.loadavg().map((x) => Math.round(x * 100) / 100), cekirdek: os.cpus().length,
     bellek: { rss: m.rss, yigin: m.heapUsed, yiginTop: m.heapTotal, sistemBos: os.freemem(), sistemTop: os.totalmem() },
     dongu: { ort: Math.round(gecikme.mean / 1e4) / 100, p99: Math.round(gecikme.percentile(99) / 1e4) / 100, max: Math.round(gecikme.max / 1e4) / 100 },
-    vt: vtBoyut(), ws: ws.baglanti, oda: ws.oda,
+    vt: vtBoyut(), ws: ws.baglanti, oda: ws.oda, atilan: atilan.n,
   };
 }
 setInterval(() => gecikme.reset(), 60_000).unref();
@@ -114,18 +116,20 @@ const dakikaSeri = () => {
 export function izlemeYollari(app: express.Express) {
   const sinir = new Map<string, { n: number; z: number }>();
   const genel = { dk: 0, n: 0 };
+  /** IPv6 adresleri /64 öbeğine göre gruplanır: tek kişi öbeğindeki sayısız adresle sınırı aşamaz */
+  const ipOnek = (ip: string) => (ip.includes(':') && !ip.startsWith('::ffff:') ? ip.split(':').slice(0, 4).join(':') : ip.replace(/^::ffff:/, ''));
   /* ---------- herkese açık işaretçi ---------- */
   app.post('/api/izle', (req, res) => {
     const b = req.body || {};
     const oturum = String(b.oturum || '').replace(/[^\w-]/g, '').slice(0, 40);
     if (!oturum) return res.status(204).end();
     // Sınır sunucunun bildiği IP'ye bağlı (yalnız bellekte, kaydedilmez); istemcinin seçtiği oturum sınırı aşamaz
-    const z = Date.now(), ip = String(req.ip || ''), s = sinir.get(ip);
-    if (!s || z - s.z > DK) { sinir.delete(ip); sinir.set(ip, { n: 1, z }); } else if (++s.n > 120) return res.status(429).end();
+    const z = Date.now(), ip = ipOnek(String(req.ip || '')), s = sinir.get(ip);
+    if (!s || z - s.z > DK) { sinir.delete(ip); sinir.set(ip, { n: 1, z }); } else if (++s.n > 120) { atilan.n++; return res.status(429).end(); }
     if (sinir.size > 50000) for (const [k, v] of sinir) { if (z - v.z <= DK && sinir.size <= 40000) break; sinir.delete(k); }
     // Genel tavan: dakikada en çok 1200 işaretçi kalıcı yazıma ulaşır
     if (genel.dk !== Math.floor(z / DK)) { genel.dk = Math.floor(z / DK); genel.n = 0; }
-    if (++genel.n > 1200) return res.status(429).end();
+    if (++genel.n > 1200) { atilan.n++; return res.status(429).end(); }
     const uid = istekUid(req), yol = yolTemiz(b.yol), tur = String(b.tur || '');
     let v = ziyaretler.get(oturum);
     if (!v) { if (ziyaretler.size > 20000) return res.status(204).end(); v = { oturum, uid, yol, cihaz: cihaz(String(req.headers['user-agent'] || '')), ilk: z, son: z, sayfa: 0 }; ziyaretler.set(oturum, v); if (tur !== 'sayfa') etkinlikYaz('giris', { uid, oturum, yol }); }
