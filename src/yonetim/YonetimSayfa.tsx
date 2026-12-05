@@ -1,24 +1,31 @@
 /**
  * Yönetim paneli (tuval: tablet/TAdmin.dc.html). Yol: /yonetim — yalnız YONETICI_KIMLIKLERI'ndeki hesaplar.
- * Bölümler: Genel bakış · Kullanıcılar · Masalar · Site bayrakları · Duyuru · Kayıt.
+ * Bölümler: Genel bakış · Canlı · Performans · Etkinlik · Kullanıcılar · Masalar · Mesajlar · Site bayrakları · Site ayarları · Duyuru · Kayıt.
+ * İzleme bölümleri (canlı/performans/etkinlik) yalnız SQLite sunucusunda vardır (sunucu/izleme.ts).
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Ban, Flag, LayoutDashboard, Megaphone, ScrollText, Search, Table2, Users } from 'lucide-react';
-import { yonetim, type Bayrak, type Kayit, type Ozet, type YKullanici, type YMasa } from '../services/ebeveyn';
+import { Activity, Ban, Flag, Gauge, LayoutDashboard, Megaphone, MessageSquare, Radio, ScrollText, Search, Settings, Table2, Users } from 'lucide-react';
+import { yonetim, yonetimEk, type Bayrak, type Kayit, type Ozet, type YKullanici, type YMasa } from '../services/ebeveyn';
 import { zamanYaz } from '../hesap/UstCubuk';
+import { AyarB, CanliB, EtkinlikB, KullaniciAyrintiB, MesajB, PerformansB } from './YonetimEk';
 import '../styles/arayuz/yonetim.css';
 
-type Bolum = 'ozet' | 'kullanici' | 'masa' | 'bayrak' | 'duyuru' | 'kayit';
+type Bolum = 'ozet' | 'canli' | 'perf' | 'etkinlik' | 'kullanici' | 'masa' | 'mesaj' | 'bayrak' | 'ayar' | 'duyuru' | 'kayit';
 const BOLUMLER: { id: Bolum; ad: string; Ikon: typeof Users }[] = [
-  { id: 'ozet', ad: 'Genel bakış', Ikon: LayoutDashboard }, { id: 'kullanici', ad: 'Kullanıcılar', Ikon: Users },
-  { id: 'masa', ad: 'Masalar', Ikon: Table2 }, { id: 'bayrak', ad: 'Site bayrakları', Ikon: Flag },
-  { id: 'duyuru', ad: 'Duyuru', Ikon: Megaphone }, { id: 'kayit', ad: 'İşlem kaydı', Ikon: ScrollText },
+  { id: 'ozet', ad: 'Genel bakış', Ikon: LayoutDashboard }, { id: 'canli', ad: 'Canlı', Ikon: Radio },
+  { id: 'perf', ad: 'Performans', Ikon: Gauge }, { id: 'etkinlik', ad: 'Etkinlik', Ikon: Activity },
+  { id: 'kullanici', ad: 'Kullanıcılar', Ikon: Users }, { id: 'masa', ad: 'Masalar', Ikon: Table2 },
+  { id: 'mesaj', ad: 'Mesajlar', Ikon: MessageSquare }, { id: 'bayrak', ad: 'Site bayrakları', Ikon: Flag },
+  { id: 'ayar', ad: 'Site ayarları', Ikon: Settings }, { id: 'duyuru', ad: 'Duyuru', Ikon: Megaphone },
+  { id: 'kayit', ad: 'İşlem kaydı', Ikon: ScrollText },
 ];
-const sayi = (n: number) => n.toLocaleString('tr-TR');
+export const sayi = (n: number) => n.toLocaleString('tr-TR');
 
 export default function YonetimSayfa() {
   const [yetki, setYetki] = useState<boolean | null>(null);
-  const [b, setB] = useState<Bolum>('ozet');
+  const [b, setBolum] = useState<Bolum>('ozet');
+  const [secili, setSecili] = useState('');
+  const setB = (x: Bolum) => { setBolum(x); setSecili(''); };
   useEffect(() => { void yonetim.ben().then((r) => setYetki(!!(r.ok && r.data?.yonetici))); }, []);
   if (yetki === null) return <p className="yn-not">Yetki denetleniyor…</p>;
   if (!yetki) return <div className="a-kart yn-yasak" role="alert"><Ban size={28} aria-hidden="true" /><b>Bu sayfa yalnız yöneticiler için.</b><span>Hesabın yönetici listesinde değil.</span></div>;
@@ -29,20 +36,23 @@ export default function YonetimSayfa() {
         {BOLUMLER.map(({ id, ad, Ikon }) => <button key={id} type="button" role="tab" aria-selected={b === id} onClick={() => setB(id)}><Ikon size={18} aria-hidden="true" />{ad}</button>)}
       </nav>
       <div className="yn-icerik" role="tabpanel">
-        {b === 'ozet' ? <OzetB /> : b === 'kullanici' ? <KullaniciB /> : b === 'masa' ? <MasaB /> : b === 'bayrak' ? <BayrakB /> : b === 'duyuru' ? <DuyuruB /> : <KayitB />}
+        {secili ? <KullaniciAyrintiB kimlik={secili} kapat={() => setSecili('')} />
+          : b === 'ozet' ? <OzetB /> : b === 'canli' ? <CanliB sec={setSecili} /> : b === 'perf' ? <PerformansB /> : b === 'etkinlik' ? <EtkinlikB sec={setSecili} />
+          : b === 'kullanici' ? <KullaniciB sec={setSecili} /> : b === 'masa' ? <MasaB /> : b === 'mesaj' ? <MesajB sec={setSecili} />
+          : b === 'bayrak' ? <BayrakB /> : b === 'ayar' ? <AyarB /> : b === 'duyuru' ? <DuyuruB /> : <KayitB />}
       </div>
     </div>
   );
 }
 
-function useVeri<T>(al: () => Promise<{ ok: boolean; data?: T; error?: string }>, ms = 0) {
+export function useVeri<T>(al: () => Promise<{ ok: boolean; data?: T; error?: string }>, ms = 0) {
   const [v, setV] = useState<T | null>(null);
   const [hata, setHata] = useState('');
   const yukle = useCallback(async () => { const r = await al(); if (r.ok && r.data) { setV(r.data); setHata(''); } else setHata(r.error || 'Veri alınamadı.'); }, [al]);
   useEffect(() => { void yukle(); if (!ms) return; const t = setInterval(() => void yukle(), ms); return () => clearInterval(t); }, [yukle, ms]);
   return { v, hata, yukle, setV };
 }
-const Hata = ({ m }: { m: string }) => (m ? <p className="yn-hata" role="alert">{m}</p> : null);
+export const Hata = ({ m }: { m: string }) => (m ? <p className="yn-hata" role="alert">{m}</p> : null);
 
 function OzetB() {
   const { v, hata } = useVeri<Ozet>(yonetim.ozet, 30_000);
@@ -69,7 +79,7 @@ function OzetB() {
   );
 }
 
-function KullaniciB() {
+function KullaniciB({ sec }: { sec: (k: string) => void }) {
   const [ara, setAra] = useState('');
   const [sayfa, setSayfa] = useState(0);
   const [onay, setOnay] = useState<YKullanici | null>(null);
@@ -92,7 +102,7 @@ function KullaniciB() {
           {v.ogeler.map((k) => (
             <li key={k.kimlik}>
               <span className="a-avatar" style={{ background: k.renk, color: '#fff' }}>{k.ad.slice(0, 1).toLocaleUpperCase('tr-TR')}</span>
-              <span className="yn-ad"><b>{k.ad}</b><small><code>{k.kimlik}</code> · {zamanYaz(k.sonGorulme)}</small></span>
+              <button type="button" className="yn-ad yn-bagla" onClick={() => sec(k.kimlik)}><b>{k.ad}</b><small><code>{k.kimlik}</code> · {zamanYaz(k.sonGorulme)}</small></button>
               {k.engelli && <span className="a-rozet yn-kirmizi">Kısıtlı</span>}
               {onay?.kimlik === k.kimlik
                 ? <span className="yn-onay"><button type="button" className="a-dugme yn-kucuk" onClick={() => setOnay(null)}>Vazgeç</button><button type="button" className="a-dugme yn-kucuk yn-tehlike" onClick={() => void engelle(k)}>{k.engelli ? 'Kaldır' : 'Kısıtla'}</button></span>
@@ -113,15 +123,24 @@ function KullaniciB() {
 }
 
 function MasaB() {
-  const { v, hata } = useVeri<{ ogeler: YMasa[] }>(yonetim.masalar, 15_000);
+  const { v, hata, setV } = useVeri<{ ogeler: YMasa[] }>(yonetim.masalar, 15_000);
+  const [onay, setOnay] = useState('');
+  const [islemHata, setIslemHata] = useState('');
+  const kapat = async (kod: string) => {
+    setOnay('');
+    const r = await yonetimEk.masaKapat(kod);
+    if (r.ok) setV((x) => x && { ogeler: x.ogeler.filter((m) => m.kod !== kod) }); else setIslemHata(r.error || 'Kapatılamadı.');
+  };
   return (
     <section className="a-kart yn-tablo-kart">
-      <Hata m={hata} />
+      <Hata m={hata || islemHata} />
       {!v ? <p className="yn-not">Yükleniyor…</p> : !v.ogeler.length ? <p className="yn-not">Şu an açık masa yok.</p> : (
         <div className="yn-tablo-kap">
           <table className="yn-tablo">
-            <thead><tr><th>Kod</th><th>Oyun</th><th>Durum</th><th>Oyuncular</th><th>Son hareket</th></tr></thead>
-            <tbody>{v.ogeler.map((m) => <tr key={m.kod}><td><code>{m.kod}</code></td><td>{m.tur}</td><td><span className="a-rozet">{m.asama}</span></td><td>{m.oyuncular.join(', ') || '—'}</td><td>{zamanYaz(m.guncel)}</td></tr>)}</tbody>
+            <thead><tr><th>Kod</th><th>Oyun</th><th>Durum</th><th>Oyuncular</th><th>Son hareket</th><th /></tr></thead>
+            <tbody>{v.ogeler.map((m) => <tr key={m.kod}><td><code>{m.kod}</code></td><td>{m.tur}</td><td><span className="a-rozet">{m.asama}</span></td><td>{m.oyuncular.join(', ') || '—'}</td><td>{zamanYaz(m.guncel)}</td><td>{onay === m.kod
+              ? <span className="yn-onay"><button type="button" className="a-dugme yn-kucuk" onClick={() => setOnay('')}>Vazgeç</button><button type="button" className="a-dugme yn-kucuk yn-tehlike" onClick={() => void kapat(m.kod)}>Kapat</button></span>
+              : <button type="button" className="a-dugme yn-kucuk" onClick={() => setOnay(m.kod)}>Masayı kapat</button>}</td></tr>)}</tbody>
           </table>
         </div>
       )}

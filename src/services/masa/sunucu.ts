@@ -88,6 +88,11 @@ class MasaSunucu extends MasaCekirdek {
   }
 
 
+  /** Yönetim paneli: bir odayı zorla kapatır (oyuncular masadan çıkarılır). */
+  yonetimKapat(kod: string): boolean { if (!this.odalar.has(kod)) return false; this.odaSil(kod); return true; }
+  /** Yönetim paneli: anlık WebSocket bağlantısı ve açık oda sayısı. */
+  yonetimSay() { return { baglanti: this.tum.size, oda: this.odalar.size }; }
+
   protected supur() {
     const simdi = Date.now();
     for (const b of this.tum) if (simdi - b.son > 90_000) { try { b.ws.terminate(); } catch { /* yok */ } }

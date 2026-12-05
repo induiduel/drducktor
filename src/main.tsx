@@ -10,8 +10,10 @@ import './styles/arayuz/masa-kart.css';
 import './styles/arayuz/masa-tahta.css';
 import './styles/arayuz/masa-parti.css';
 import { arayuzUygula, kayitliArayuz } from './temalar/arayuz';
+import { izlemeBaslat } from './services/izle';
 
 arayuzUygula(kayitliArayuz());
+izlemeBaslat();
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
 

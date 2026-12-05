@@ -34,3 +34,30 @@ export const yonetim = {
   duyuru: (baslik: string, mesaj: string) => post<{ gonderilen: number }>('/api/yonetim/duyuru', { baslik, mesaj }),
   kayit: () => safeJsonFetch<{ ogeler: Kayit[] }>('/api/yonetim/kayit'),
 };
+
+/* ---------- genişletilmiş yönetim: izleme ve düzenleme (sunucu/izleme.ts, sunucu/yonetim.ts) ---------- */
+export interface Sistem { calisma: number; node: string; cpu: number; yuk: number[]; cekirdek: number; bellek: { rss: number; yigin: number; yiginTop: number; sistemBos: number; sistemTop: number }; dongu: { ort: number; p99: number; max: number }; vt: number; ws: number; oda: number }
+export interface Dakika { dk: number; n: number; hata: number; istemciHata: number; ort: number; p95: number; sayfa: number; lcp: number; ttfb: number }
+export interface Olay { id: number; zaman: number; ad: string; tur: string; yol: string; ayrinti: string }
+export interface Canli { olaylar: Olay[]; aktif: { oturum: string; ad: string; kimlik: string; yol: string; cihaz: string; sure: number; sayfa: number; son: number }[]; aktifSay: number; uyeSay: number; sayfalar: { yol: string; n: number }[]; sistem: Sistem; dakika: Dakika[] }
+export interface Performans { sistem: Sistem; dakika: Dakika[]; yollar: { ad: string; n: number; hata: number; ort: number; p95: number; max: number; son: number }[]; hatalar: { zaman: number; yol: string; durum: number; ms: number }[]; web: { ornek: number; lcp: number; fcp: number; ttfb: number; yukleme: number; cls: number; sayfalar: { yol: string; n: number; lcp: number; ttfb: number }[] } }
+export interface Etkinlik { ogeler: { id: number; zaman: number; tur: string; yol: string; ayrinti: string; ad: string | null; kimlik: string | null }[]; seri: { saat: number; sayfa: number; kisi: number }[]; encok: { yol: string; n: number }[]; turler: { tur: string; n: number }[]; tekil: { gun: number; hafta: number } }
+export interface KullaniciAyrinti { kimlik: string; ad: string; renk: string; olusturma: number; sonGorulme: number; eposta: string; arkadasKodu: string; engelli: boolean; yonetici: boolean; arkadas: number; mesaj: number; bildirim: number; etkinlik: { tur: string; yol: string; ayrinti: string; zaman: number }[]; mesajlar: { id: number; metin: string; zaman: number }[] }
+export interface YMesaj { id: number; metin: string; zaman: number; tur: string | null; grup: string | null; ad: string; kimlik: string }
+export interface Ayar { ad: string; aciklama: string; uzun: number; secenek?: string[]; deger: string }
+
+export const yonetimEk = {
+  canli: (son: number) => safeJsonFetch<Canli>(`/api/yonetim/canli?son=${son}`),
+  performans: () => safeJsonFetch<Performans>('/api/yonetim/performans'),
+  etkinlik: (f: { tur?: string; kimlik?: string; once?: number }) => safeJsonFetch<Etkinlik>(`/api/yonetim/etkinlik?tur=${encodeURIComponent(f.tur || '')}&kimlik=${encodeURIComponent(f.kimlik || '')}&once=${f.once || 0}`),
+  kullanici: (kimlik: string) => safeJsonFetch<KullaniciAyrinti>(`/api/yonetim/kullanici/${encodeURIComponent(kimlik)}`),
+  adDegistir: (kimlik: string, ad: string) => post<{ ok: true; ad: string }>('/api/yonetim/kullanici/ad', { kimlik, ad }),
+  kisiBildirim: (kimlik: string, baslik: string, mesaj: string) => post<{ ok: true }>('/api/yonetim/kullanici/bildirim', { kimlik, baslik, mesaj }),
+  mesajlariSil: (kimlik: string) => post<{ silinen: number }>('/api/yonetim/kullanici/mesajlari-sil', { kimlik }),
+  mesajlar: (ara: string) => safeJsonFetch<{ ogeler: YMesaj[] }>(`/api/yonetim/mesajlar?ara=${encodeURIComponent(ara)}`),
+  mesajSil: (id: number) => post<{ ok: true }>('/api/yonetim/mesaj/sil', { id }),
+  masaKapat: (kod: string) => post<{ ok: true }>('/api/yonetim/masa/kapat', { kod }),
+  ayarlar: () => safeJsonFetch<{ ayarlar: Ayar[] }>('/api/yonetim/ayarlar'),
+  ayar: (ad: string, deger: string) => post<{ ok: true; deger: string }>('/api/yonetim/ayar', { ad, deger }),
+  siteAyar: () => safeJsonFetch<Record<string, string>>('/api/site-ayar'),
+};

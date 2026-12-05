@@ -56,3 +56,55 @@
 @container kabuk (min-width: 760px) {
   .yn-kpi { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* ---------- izleme ve düzenleme bölümleri ---------- */
+.yn-baslik { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+.yn-alt { margin: 6px 0 4px; font-size: 13px; font-weight: 800; color: var(--a-yazi-3); text-transform: uppercase; letter-spacing: .06em; }
+.yn-iki { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.yn-canli-ust { display: flex; align-items: center; gap: 10px; color: var(--a-yazi-2); font-size: 14px; }
+.yn-canli-ust b { flex: 1; }
+.yn-nabiz, .yn-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--a-ok); flex: none; }
+.yn-nabiz { animation: yn-nabiz 1.6s ease-out infinite; }
+.yn-nabiz.is-durdu { background: var(--a-yazi-3); animation: none; }
+@keyframes yn-nabiz { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--a-ok) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) { .yn-nabiz { animation: none; } }
+.is-iyi b, td.is-iyi { color: var(--a-ok); }
+.is-orta b, td.is-orta { color: var(--a-vurgu); }
+.is-kotu b, td.is-kotu { color: var(--a-hata); }
+.yn-olcum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.yn-olcum div { display: flex; flex-direction: column; gap: 2px; }
+.yn-olcum small { color: var(--a-yazi-3); font-size: 12px; font-weight: 700; }
+.yn-olcum b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.yn-cubuklar { display: flex; align-items: flex-end; gap: 2px; }
+.yn-cubuklar span { display: block; min-width: 2px; border-radius: 3px 3px 0 0; background: var(--a-vurgu); }
+.yn-cetvel { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.yn-cetvel li { display: grid; grid-template-columns: minmax(0, 1fr) 30% auto; align-items: center; gap: 8px; font-size: 13px; }
+.yn-cetvel code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--a-font-kod); }
+.yn-cetvel span { height: 8px; border-radius: 4px; background: var(--a-vurgu); }
+.yn-cetvel b { font-variant-numeric: tabular-nums; }
+.yn-sik li { min-height: 48px; }
+.yn-yol { font-family: var(--a-font-kod); font-size: 12px; color: var(--a-yazi-2); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yn-akis { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; font-size: 13px; }
+.yn-akis li { display: flex; gap: 10px; padding: 6px 0; box-shadow: inset 0 -1px 0 var(--a-cizgi-yumusak); animation: yn-gir .3s ease-out; }
+.yn-akis time { flex: none; color: var(--a-yazi-3); font-variant-numeric: tabular-nums; font-weight: 700; }
+.yn-akis code { font-family: var(--a-font-kod); font-size: 12px; }
+.yn-akis small { color: var(--a-yazi-3); }
+.yn-akis .is-js_hata { color: var(--a-hata); }
+@keyframes yn-gir { from { background: color-mix(in srgb, var(--a-vurgu) 18%, transparent); } }
+.yn-bagla { border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.yn-bagla:hover b, .yn-bagla:focus-visible b { text-decoration: underline; }
+.yn-metin { font-size: 14px; color: var(--a-yazi-2); overflow-wrap: anywhere; }
+.yn-suzgec { display: flex; flex-wrap: wrap; gap: 6px; }
+.yn-suzgec button { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--a-r-hap); background: var(--a-alan); color: var(--a-yazi-2); font: 700 13px var(--a-font); cursor: pointer; }
+.yn-suzgec button[aria-pressed="true"] { background: var(--a-koyu); color: var(--a-koyu-yazi); }
+.yn-profil { display: flex; align-items: center; gap: 14px; }
+.yn-ayar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; box-shadow: inset 0 -1px 0 var(--a-cizgi-yumusak); }
+.yn-ayar:last-child { box-shadow: none; }
+.yn-ayar > span { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+.yn-ayar small { color: var(--a-yazi-3); font-size: 13px; }
+.yn-ayar input, .yn-ayar select { flex: 2 1 240px; min-height: 44px; border: 0; border-radius: var(--a-r); background: var(--a-alan); color: var(--a-yazi); font: 500 15px var(--a-font); padding: 0 12px; }
+.yn-ayar input:focus, .yn-ayar select:focus { outline: 2px solid var(--a-vurgu); }
+@container kabuk (min-width: 760px) {
+  .yn-iki { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yn-olcum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

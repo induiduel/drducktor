@@ -83,3 +83,10 @@ html:not([data-arayuz="klasik"]) body { background: var(--a-zemin); color-scheme
 .a-mola-simge { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--a-vurgu-yumusak); color: var(--a-vurgu); }
 .a-mola-bant { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: var(--a-r-hap); background: var(--a-uyari-yumusak); color: var(--a-uyari); font: 700 14px var(--a-font); box-shadow: 0 6px 20px -10px rgba(0,0,0,.4); }
 .a-yan-ayrac { height: 1px; margin: 8px 6px; background: var(--a-cizgi-yumusak); }
+
+/* Site bandı (yönetim panelinden) */
+.a-site-bant { display: flex; align-items: center; gap: 10px; margin: 8px 16px 0; padding: 10px 14px; border-radius: var(--a-r); background: var(--a-yuzey); color: var(--a-yazi); font: 700 14px/1.4 var(--a-font); box-shadow: inset 4px 0 0 var(--a-vurgu); }
+.a-site-bant.is-uyari { background: var(--a-hata-yumusak); box-shadow: inset 4px 0 0 var(--a-hata); }
+.a-site-bant.is-kutlama { background: var(--a-ok-yumusak); box-shadow: inset 4px 0 0 var(--a-ok); }
+.a-site-bant span { flex: 1; }
+.a-site-bant button { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 20px; cursor: pointer; }

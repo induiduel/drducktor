@@ -19,6 +19,7 @@ try { sozlukKur(fs.readFileSync(new URL('../public/sozluk-oyun.txt', import.meta
 try { konuKur(JSON.parse(fs.readFileSync(new URL('../public/sozluk-konu.json', import.meta.url), 'utf8'))); } catch (e: any) { console.warn('[Sözlük] public/sozluk-konu.json okunamadı:', e?.message); }
 import { ebeveynYollari } from './ebeveyn';
 import { yonetimYollari } from './yonetim';
+import { izlemeAra, izlemeKur, izlemeYollari } from './izleme';
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
 import { epostaYollari } from './eposta';
 import { profilEkYollari } from './profilEk';
@@ -31,11 +32,21 @@ const app = express();
 app.disable('x-powered-by');
 app.use(compression());
 app.set('trust proxy', 1);
+app.use(izlemeAra);
 app.use(express.json({ limit: '32kb' }));
 
 /* ---------- hesap, arkadaş, bildirim (sunucu/hesap.ts) ---------- */
 // Koruma katmanı (engel, sohbet bayrağı, ebeveyn ayarı) hesap yollarından ÖNCE kurulmalı
-yonetimYollari(app);
+yonetimYollari(app, (a, kaydet) => {
+  izlemeYollari(a);
+  a.post('/api/yonetim/masa/kapat', (req, res) => {
+    const kod = String(req.body?.kod || '');
+    if (!masaSunucu.yonetimKapat(kod)) return res.status(404).json({ error: 'Masa bulunamadı.' });
+    kaydet(res, 'masa_kapat', kod);
+    res.json({ ok: true });
+  });
+});
+izlemeKur({ wsSay: () => masaSunucu.yonetimSay() });
 ebeveynYollari(app);
 hesapYollari(app);
 epostaYollari(app);

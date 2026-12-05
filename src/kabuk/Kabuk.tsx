@@ -7,7 +7,7 @@ import { useNabiz } from '../hesap/depo';
 import { useEffect, useState } from 'react';
 import { Shield, ShieldCheck } from 'lucide-react';
 import SureBekcisi from '../ebeveyn/SureBekcisi';
-import { yonetim } from '../services/ebeveyn';
+import { yonetim, yonetimEk } from '../services/ebeveyn';
 
 /** Telefon: Lobi · Oyunlar · [Oyna] · Sohbet · Profil (tuval: AltCubuk.dc.html) */
 const ALT_SOL = [{ href: '/', ad: 'Lobi', Ikon: Home }, { href: '/oyunlar', ad: 'Oyunlar', Ikon: LayoutGrid }] as const;
@@ -67,6 +67,21 @@ function YanMenu({ yol }: { yol: string }) {
   );
 }
 
+/** Yönetim panelinden yazılan site bandı (site_ayar.bant). Kapatılınca o metin bu oturumda yeniden çıkmaz. */
+let bantOnbellek: { bant: string; tur: string } | null = null;
+function SiteBandi() {
+  const [b, setB] = useState(bantOnbellek);
+  const [kapali, setKapali] = useState(() => { try { return sessionStorage.getItem('bant-kapali') || ''; } catch { return ''; } });
+  useEffect(() => { if (!bantOnbellek) void yonetimEk.siteAyar().then((r) => { if (r.ok && r.data) { bantOnbellek = { bant: r.data.bant || '', tur: r.data.bant_tur || 'bilgi' }; setB(bantOnbellek); } }); }, []);
+  if (!b?.bant || kapali === b.bant) return null;
+  return (
+    <div className={`a-site-bant is-${b.tur}`} role="status">
+      <span>{b.bant}</span>
+      <button type="button" aria-label="Bandı kapat" onClick={() => { setKapali(b.bant); try { sessionStorage.setItem('bant-kapali', b.bant); } catch { /* yok */ } }}>×</button>
+    </div>
+  );
+}
+
 export default function Kabuk({ ust, children }: { ust: ReactNode; children: ReactNode }) {
   const yol = useYol();
   const masada = yol.startsWith('/masa/') || yol.startsWith('/giris');
@@ -78,6 +93,7 @@ export default function Kabuk({ ust, children }: { ust: ReactNode; children: Rea
         {!masada && <YanMenu yol={yol} />}
         <div className="a-kabuk-ana">
           {ust}
+          {!masada && <SiteBandi />}
           <main className="a-icerik">{children}</main>
         </div>
       </div>

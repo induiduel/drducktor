@@ -11,6 +11,7 @@ import { cocukAyar, gunAdi } from './ebeveyn';
 db.exec(`
   create table if not exists hesap_engel (uid text primary key references hesap(uid) on delete cascade, zaman integer not null);
   create table if not exists site_bayrak (ad text primary key, acik integer not null, guncel integer not null);
+  create table if not exists site_ayar (ad text primary key, deger text not null, guncel integer not null);
   create table if not exists yonetim_kayit (id integer primary key autoincrement, kimlik text not null, eylem text not null, ayrinti text not null, zaman integer not null);
 `);
 
@@ -22,6 +23,15 @@ export const BAYRAKLAR: { ad: string; aciklama: string }[] = [
   { ad: 'kayit', aciklama: 'Yeni hesap açılması.' },
   { ad: 'bakim', aciklama: 'Site normal çalışıyor; kapatılırsa site bakım moduna geçer.' },
 ];
+/** Panelden düzenlenen serbest site ayarları (herkese açık /api/site-ayar ile okunur). */
+export const AYARLAR: { ad: string; aciklama: string; uzun: number; secenek?: string[] }[] = [
+  { ad: 'bant', aciklama: 'Sitenin üstünde görünen duyuru bandı (boş = gizli).', uzun: 160 },
+  { ad: 'bant_tur', aciklama: 'Bant rengi.', uzun: 10, secenek: ['bilgi', 'uyari', 'kutlama'] },
+];
+export function ayarDurum() {
+  const vt = new Map((db.prepare('select ad, deger from site_ayar').all() as { ad: string; deger: string }[]).map((r) => [r.ad, r.deger]));
+  return AYARLAR.map((a) => ({ ...a, deger: vt.get(a.ad) ?? (a.secenek ? a.secenek[0] : '') }));
+}
 const GUN_MS = 86_400_000;
 const liste = (s: string | undefined) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 /** Yönetici: kimliği YONETICI_KIMLIKLERI'nde ya da DOĞRULANMIŞ giriş e-postası (giris_eposta) YONETICI_EPOSTALARI'nda olan hesap.
@@ -45,7 +55,7 @@ export const bayrakAcik = (ad: string) => bayrakDurum().find((b) => b.ad === ad)
 const gunBasi = (gun: string) => Date.parse(`${gun}T00:00:00+03:00`);
 const say = (sorgu: string, ...p: (string | number)[]) => (db.prepare(sorgu).get(...p) as { n: number }).n;
 
-export function yonetimYollari(app: express.Express) {
+export function yonetimYollari(app: express.Express, ekYonetim?: (app: express.Express, kaydet: (res: express.Response, eylem: string, ayrinti: string) => void) => void) {
   const sinir = new Map<string, { n: number; z: number }>();
   const hizSinir = (anahtar: string, n: number, ms: number) => {
     const z = Date.now(), s = sinir.get(anahtar);
@@ -68,6 +78,8 @@ export function yonetimYollari(app: express.Express) {
 
   app.get('/api/bayraklar', (_req, res) => { res.json({ kapali: bayrakDurum().filter((b) => !b.acik).map((b) => b.ad) }); });
 
+  app.get('/api/site-ayar', (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.json(Object.fromEntries(ayarDurum().map((a) => [a.ad, a.deger]))); });
+
   app.get('/api/yonetim/ben', (req, res) => {
     const uid = istekUid(req);
     if (!uid) return res.status(401).json({ error: 'Oturum yok.' });
@@ -86,6 +98,8 @@ export function yonetimYollari(app: express.Express) {
   });
   const kaydet = (res: express.Response, eylem: string, ayrinti: string) =>
     db.prepare('insert into yonetim_kayit (kimlik, eylem, ayrinti, zaman) values (?, ?, ?, ?)').run(res.locals.yonetici.kimlik, eylem, ayrinti.slice(0, 500), Date.now());
+
+  ekYonetim?.(app, kaydet);
 
   app.get('/api/yonetim/ozet', (_req, res) => {
     const z = Date.now(), bugun = gunAdi(z), bas = gunBasi(bugun);
@@ -163,7 +177,80 @@ export function yonetimYollari(app: express.Express) {
     res.json({ gonderilen: uidler.length });
   });
 
+  /* ----------- kullanıcı ayrıntısı ve düzenleme ----------- */
+  const temiz = (x: unknown, n: number) => String(x ?? '').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, n);
+  app.get('/api/yonetim/kullanici/:kimlik', (req, res) => {
+    const uid = uidBul(String(req.params.kimlik));
+    if (!uid) return res.status(404).json({ error: 'Oyuncu bulunamadı.' });
+    const h = hesapAl(uid)!;
+    res.json({
+      kimlik: h.kimlik, ad: h.ad, renk: h.renk, olusturma: h.olusturma, sonGorulme: h.son_gorulme, eposta: h.giris_eposta || '', arkadasKodu: h.arkadas_kodu,
+      engelli: engelliMi(uid), yonetici: yoneticiMi(h.kimlik),
+      arkadas: say(`select count(*) n from arkadas where (a = ? or b = ?) and durum = 'kabul'`, uid, uid),
+      mesaj: say('select count(*) n from sohbet_mesaj where uid = ?', uid),
+      bildirim: say('select count(*) n from bildirim where uid = ? and okundu = 0', uid),
+      etkinlik: db.prepare('select tur, yol, ayrinti, zaman from etkinlik where uid = ? order by id desc limit 30').all(uid),
+      mesajlar: db.prepare('select id, metin, zaman from sohbet_mesaj where uid = ? order by id desc limit 20').all(uid),
+    });
+  });
+  app.post('/api/yonetim/kullanici/ad', (req, res) => {
+    const uid = uidBul(String(req.body?.kimlik || ''));
+    if (!uid) return res.status(404).json({ error: 'Oyuncu bulunamadı.' });
+    const ad = temiz(req.body?.ad, 20).replace(/\s+/g, ' ');
+    if (ad.length < 2) return res.status(400).json({ error: 'Ad en az 2 harf olmalı.' });
+    const eski = hesapAl(uid)!.ad;
+    db.prepare('update hesap set ad = ? where uid = ?').run(ad, uid);
+    kaydet(res, 'ad_degistir', `${req.body.kimlik}: ${eski} → ${ad}`);
+    res.json({ ok: true, ad });
+  });
+  app.post('/api/yonetim/kullanici/bildirim', (req, res) => {
+    const kimlik = String(req.body?.kimlik || ''), uid = uidBul(kimlik);
+    if (!uid) return res.status(404).json({ error: 'Oyuncu bulunamadı.' });
+    const baslik = temiz(req.body?.baslik, 60), mesaj = temiz(req.body?.mesaj, 300);
+    if (!baslik || !mesaj) return res.status(400).json({ error: 'Başlık ve mesaj gerekli.' });
+    if (!hizSinir('kisi:' + res.locals.yonetici.uid, 30, 3_600_000)) return res.status(429).json({ error: 'Saatte en çok 30 kişisel bildirim.' });
+    bildirimYaz(uid, { type: 'duyuru', title: baslik, message: mesaj });
+    kaydet(res, 'kisisel_bildirim', `${kimlik}: ${baslik}`);
+    res.json({ ok: true });
+  });
+  app.post('/api/yonetim/kullanici/mesajlari-sil', (req, res) => {
+    const kimlik = String(req.body?.kimlik || ''), uid = uidBul(kimlik);
+    if (!uid) return res.status(404).json({ error: 'Oyuncu bulunamadı.' });
+    const r = db.prepare('delete from sohbet_mesaj where uid = ?').run(uid);
+    kaydet(res, 'mesajlari_sil', `${kimlik} (${Number(r.changes)} mesaj)`);
+    res.json({ silinen: Number(r.changes) });
+  });
+
+  /* ----------- sohbet denetimi ----------- */
+  app.get('/api/yonetim/mesajlar', (req, res) => {
+    const ara = String(req.query.ara ?? '').trim().slice(0, 40);
+    const kos = ara ? `where m.metin like ? escape '\\'` : '';
+    const p = ara ? [`%${ara.replace(/[\\%_]/g, (c) => '\\' + c)}%`] : [];
+    res.json({ ogeler: db.prepare(`select m.id, m.metin, m.zaman, m.sohbet_id sohbet, s.tur, s.ad grup, h.ad, h.kimlik from sohbet_mesaj m
+      join hesap h on h.uid = m.uid left join sohbet s on s.id = m.sohbet_id ${kos} order by m.id desc limit 60`).all(...p) });
+  });
+  app.post('/api/yonetim/mesaj/sil', (req, res) => {
+    const id = Math.floor(Number(req.body?.id));
+    const m = db.prepare('select m.metin, h.kimlik from sohbet_mesaj m join hesap h on h.uid = m.uid where m.id = ?').get(id) as { metin: string; kimlik: string } | undefined;
+    if (!m) return res.status(404).json({ error: 'Mesaj bulunamadı.' });
+    db.prepare('delete from sohbet_mesaj where id = ?').run(id);
+    kaydet(res, 'mesaj_sil', `${m.kimlik}: ${m.metin.slice(0, 80)}`);
+    res.json({ ok: true });
+  });
+
+  /* ----------- site ayarları ----------- */
+  app.get('/api/yonetim/ayarlar', (_req, res) => { res.json({ ayarlar: ayarDurum() }); });
+  app.post('/api/yonetim/ayar', (req, res) => {
+    const a = AYARLAR.find((x) => x.ad === req.body?.ad);
+    if (!a) return res.status(400).json({ error: 'Bilinmeyen ayar.' });
+    const deger = temiz(req.body?.deger, a.uzun);
+    if (a.secenek && !a.secenek.includes(deger)) return res.status(400).json({ error: 'Geçersiz seçenek.' });
+    db.prepare('insert into site_ayar (ad, deger, guncel) values (?, ?, ?) on conflict (ad) do update set deger = excluded.deger, guncel = excluded.guncel').run(a.ad, deger, Date.now());
+    kaydet(res, 'ayar', `${a.ad}=${deger || '(boş)'}`);
+    res.json({ ok: true, deger });
+  });
+
   app.get('/api/yonetim/kayit', (_req, res) => {
-    res.json({ ogeler: db.prepare('select id, kimlik, eylem, ayrinti, zaman from yonetim_kayit order by id desc limit 50').all() });
+    res.json({ ogeler: db.prepare('select id, kimlik, eylem, ayrinti, zaman from yonetim_kayit order by id desc limit 200').all() });
   });
 }
