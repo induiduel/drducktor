@@ -76,3 +76,9 @@
   .as-hud-ikili, .as-hud-dugmeler { gap: 4px; }
   .as-hud-dugme { width: 32px; height: 32px; }
 }
+/* Yatay telefon (alçak ekran): levha tek satır, yalnız bölüm adı (K1 #17) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .as-levha { padding: 2px 12px 4px; margin-top: 4px; }
+  .as-levha-no, .as-levha-alt { display: none; }
+  .as-levha-ad { font-size: .8rem; max-width: 28vw; }
+}

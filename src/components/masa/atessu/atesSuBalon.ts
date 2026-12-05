@@ -6,8 +6,11 @@
 import type { Dunya, Hazir, Kim } from '../../../services/masa/motor/atesSuFizik';
 import { KAR_G, KAR_Y } from '../../../services/masa/motor/atesSuFizik';
 
-/** bölüm başına balon saydamlıkları (kare kare yumuşatılır) */
-const saydam = new WeakMap<Hazir, number[]>();
+/** bölüm başına balon durumu: saydamlık (kare kare yumuşar), okunma süresi, okunup bitti mi; satır önbelleği */
+interface BalonDurum { a: number[]; sure: number[]; bitti: boolean[]; satir: (string[] | null)[]; gen: number[]; son: number }
+const durumlar = new WeakMap<Hazir, BalonDurum>();
+/** bir balonun ekranda kalma süresi (sn): okuma hızına göre; sonra söner, karakter çıkıp yeniden girerse yine açılır */
+const okumaSuresi = (metin: string) => 4 + metin.length * 0.06;
 
 const YAZI = 0.3; // yazı boyu (kare)
 const PAY = 0.22;
@@ -34,26 +37,41 @@ function yuvarlak(x: CanvasRenderingContext2D, l: number, t: number, w: number, 
 export function balonCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, r: Record<string, string>, zaman: number) {
   const balonlar = h.bolum.balonlar;
   if (!balonlar?.length) return;
-  let a = saydam.get(h);
-  if (!a || a.length !== balonlar.length) { a = balonlar.map(() => 0); saydam.set(h, a); }
+  let du = durumlar.get(h);
+  if (!du || du.a.length !== balonlar.length) {
+    du = { a: balonlar.map(() => 0), sure: balonlar.map(() => 0), bitti: balonlar.map(() => false), satir: balonlar.map(() => null), gen: balonlar.map(() => 0), son: zaman };
+    durumlar.set(h, du);
+  }
+  const dt = Math.max(0, Math.min(0.1, zaman - du.son)); du.son = zaman;
   const merkez = (k: Kim) => ({ x: d[k].x + KAR_G / 2, y: d[k].y + KAR_Y / 2 });
-  x.save();
-  x.font = `600 ${YAZI}px ${r['--a-font'] || 'system-ui, sans-serif'}`;
-  x.textBaseline = 'top';
+  // Aynı anda yalnız bir balon: menzilinde karakter olan, okunmamış balonlardan karaktere en yakını (üst üste binme yok)
+  const yakinlar: (Kim | null)[] = balonlar.map(() => null);
+  let secili = -1, secUzak = Infinity;
   balonlar.forEach((b, i) => {
     const bx = b.x + 0.5, by = b.y + 0.5, yr = b.yaricap ?? 2.5;
-    let yakin: Kim | null = null, enYakin = Infinity;
+    let enYakin = Infinity;
     for (const k of ['ates', 'su'] as Kim[]) {
       if (d[k].olu) continue;
       const m = merkez(k), u = Math.hypot(m.x - bx, m.y - by);
-      if (u < yr && u < enYakin) { enYakin = u; yakin = k; }
+      if (u < yr && u < enYakin) { enYakin = u; yakinlar[i] = k; }
     }
-    a[i] += ((yakin ? 1 : 0) - a[i]) * 0.12;
+    if (!yakinlar[i]) { du!.bitti[i] = false; du!.sure[i] = 0; } // menzilden çıkınca yeniden okunabilir
+    else if (!du!.bitti[i] && enYakin < secUzak) { secUzak = enYakin; secili = i; }
+  });
+  x.save();
+  x.font = `600 ${YAZI}px ${r['--a-font'] || 'system-ui, sans-serif'}`;
+  x.textBaseline = 'top';
+  const a = du.a;
+  balonlar.forEach((b, i) => {
+    const bx = b.x + 0.5, by = b.y + 0.5, yakin = yakinlar[i];
+    if (i === secili) { du!.sure[i] += dt; if (du!.sure[i] > okumaSuresi(b.metin)) du!.bitti[i] = true; }
+    a[i] += ((i === secili ? 1 : 0) - a[i]) * 0.12;
     if (a[i] < 0.02) return;
     const al = Math.min(1, a[i]);
-    const satirlar = satirla(x, b.metin, EN_GENIS);
+    if (!du!.satir[i]) { const st = satirla(x, b.metin, EN_GENIS); du!.satir[i] = st; du!.gen[i] = Math.min(EN_GENIS, Math.max(...st.map((s) => x.measureText(s).width))); }
+    const satirlar = du!.satir[i]!;
     const sh = YAZI * 1.3;
-    const w = Math.min(EN_GENIS, Math.max(...satirlar.map((s) => x.measureText(s).width))) + PAY * 2;
+    const w = du!.gen[i] + PAY * 2;
     const hgt = satirlar.length * sh + PAY * 2 - (sh - YAZI);
     const suz = Math.sin(zaman * 2 + i) * 0.06 - (1 - al) * 0.3; // belirirken hafifçe yukarı kayar
     const l = Math.max(h.g > w ? 0.1 : 0, Math.min(h.g - w - 0.1, bx - w / 2));

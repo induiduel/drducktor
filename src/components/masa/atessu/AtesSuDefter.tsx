@@ -81,9 +81,17 @@ export default function AtesSuDefter({ onKapat, gomulu }: { onKapat?: () => void
   const liste = kartlar(sekme, ifade, canDurum);
   const secili = liste[Math.min(sec, liste.length - 1)];
 
+  // Ekran dışındaki kart tuvalleri çizilmez (kaydırılan ızgarada onlarca tuval var)
+  const gorunen = useRef(new WeakSet<Element>());
+  const gozcu = useRef<IntersectionObserver | null>(null);
+  if (!gozcu.current && typeof IntersectionObserver !== 'undefined') {
+    gozcu.current = new IntersectionObserver((girdiler) => { for (const g of girdiler) { if (g.isIntersecting) gorunen.current.add(g.target); else gorunen.current.delete(g.target); } });
+  }
+  useEffect(() => () => gozcu.current?.disconnect(), []);
   const kayit = (c: HTMLCanvasElement | null, k: Kart) => {
     const m = tuvaller.current, eski = m.get(k.id);
-    if (c) m.set(k.id, { c, k, e: eski?.e || [] }); else m.delete(k.id);
+    if (eski && eski.c !== c) gozcu.current?.unobserve(eski.c);
+    if (c) { m.set(k.id, { c, k, e: eski?.e || [] }); if (eski?.c !== c) gozcu.current?.observe(c); } else m.delete(k.id);
   };
 
   useEffect(() => { if (!onKapat) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [onKapat]);
@@ -97,7 +105,7 @@ export default function AtesSuDefter({ onKapat, gomulu }: { onKapat?: () => void
       const t = az ? 0 : simdi / 1000;
       for (const v of tuvaller.current.values()) {
         const { c, k } = v, w = c.clientWidth, h = c.clientHeight;
-        if (!w || !h) continue;
+        if (!w || !h || (gozcu.current && !gorunen.current.has(c))) continue;
         const dpr = Math.min(2, devicePixelRatio || 1);
         if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
         const x = c.getContext('2d'); if (!x) continue;
