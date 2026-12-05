@@ -4,14 +4,13 @@
  * Menü yalnız istemci katmanıdır: bölüm seçimi (`sec`) ve can kipi (`canKipi`) yine hamleyle sunucuya gider.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2, History } from 'lucide-react';
+import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2 } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { bolumBilgi, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
 import { CAN_BAS, DURAKLAR, durakBolgesi, ILK_DURAK } from '../../../services/masa/motor/atesSuHarita';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { yerlestir } from './atesSuCizOrtak';
-import { sonMasa } from './atesSuGorulen';
 import { muzikVar, sesAyar, sesAyarla } from './atesSuSes';
 import '../../../styles/masa/atessu-menu.css';
 
@@ -57,8 +56,6 @@ export default function AtesSuMenu(o: Ozellik) {
   const bolge = durakBolgesi(h.durak);
   const yeni = h.durak === ILK_DURAK && h.bitti.length === 0 && !g.olum; // bir kez bile denendiyse "Devam et"
   const kip = g.yerel ? 'ayni' : 'cevrim';
-  // Bu cihazda daha ileri bir masa varsa (ör. misafirken başka masada oynandı) oraya dönmeyi öner; ilerleme o masadadır
-  const oneri = useMemo(() => { const m = sonMasa(); return m && m.kod !== o.kod && m.bitti > h.bitti.length ? m : null; }, [o.kod, h.bitti.length]);
 
   return (
     <div className={`asm is-${tur}`} role="dialog" aria-modal="true" aria-label={tur === 'ana' ? 'Ateş ve Su ana menü' : 'Oyun duraklatıldı'}>
@@ -101,11 +98,6 @@ export default function AtesSuMenu(o: Ozellik) {
               <button type="button" className="asm-dugme" onClick={() => setAyar(true)}><Settings size={18} /> Ayarlar</button>
             </nav>
             {!yeni && <p className="asm-not asm-hikaye">Hikâye: {h.bitti.filter((id) => ANA_DURAK.has(id)).length}/{ANA_DURAK.size} durak{bolge ? ` · ${bolge.ad}` : ''}</p>}
-            {oneri && (
-              <button type="button" className="asm-dugme" onClick={() => location.assign(`/masa/${oneri.kod}`)}>
-                <History size={18} aria-hidden="true" /> Kaldığın masaya dön<small>{DURAKLAR.find((d) => d.id === oneri.durak)?.ad || ''} · {oneri.bitti} durak bitmiş</small>
-              </button>
-            )}
             {!o.kurucu && <p className="asm-not">Bölümü ve kipi masayı kuran seçer; sen “Devam et” ile katıl.</p>}
           </section>
         ) : (
