@@ -43,7 +43,8 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 |   | ↳ Not: çözücü 9 bölümü çözemiyor (`ELLE_COZUM`: kutu-basamak, iki-asansor, zehir-golu, tahterevalli-ve-anahtar, makara-ve-tas, merdiven-sarmasik-ve-testi, atesbocegi-patikasi, sal-ve-asansor, vadi-kapisi); bunlar kayıtlı çözümle doğrulanıyor. Yeni bölüm çözümünü JSON `cozum` alanıyla getirmeli. | | |
 | 8 | Yan bölüm üreteci (tohum + parça kütüphanesi + zorluk puanı) | 7 | ⬜ |
 | 9 | Bölge 1–4 için 140 yan bölüm | 8 | ⬜ |
-| 10 | Dükkân + teçhizat etkileri (fizik ayarına bağlı) | 3 | ⬜ |
+| 10 | Dükkân + teçhizat etkileri (fizik ayarına bağlı) | 3 | ✅ 8b8c642 (+981e7d6 güvenlik düzeltmesi iş 5 için) |
+|   | ↳ Not: hamle `{t:'satinAl'}`; teçhizat bölgeye varınca satılır, iki oyuncu da alabilir; etkiler `hazirla(…,{techizat})` ile, seçenek yoksa çözümler değişmez. `atesSuHarita.ts` kısmı e3f7b0e içine karıştı. Dükkân ekranı tarayıcıda denenmedi. | | |
 | 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ⬜ |
 | 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | ⬜ |
 | 13 | Diyar V–VI | 12 | ⬜ |
