@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, BookOpen, Check, GraduationCap, Swords } from 'lucide-react';
 import { UNO_MODLAR, UNO_MOD_GRUPLAR, unoModTanim, unoOyuncuUygun, type OyunTur, type UnoMod } from '../../services/masa/tipler';
-import { KartOrnek } from './kabukOrtak';
+import { KartOrnek } from './kartOrnek';
 import { MOD_REHBER } from './uno/kartRehber';
 import { tahtaMi } from './tahta/ortak';
 import '../../styles/masa/lobi.css';

@@ -4,7 +4,8 @@ import { AlertTriangle, ArrowLeftRight, BookOpen, Bot, Check, Copy, Crown, LogOu
 import { safeJsonFetch } from '../../services/api';
 import { masa } from '../../services/masa/istemci';
 import { EL_SECENEK, OKEY_TEMALAR, OYUNCU_SINIR, OYUN_ADI, UNO_TEMALAR, VARSAYILAN_RENKLER, unoModTanim, takimli, takimListesi, botsuz, type OdaGorunum, type OyunTur, type OyuncuBilgi, type Takim } from '../../services/masa/tipler';
-import { Avatar, KartOrnek, Onay, OyunResmi, TEMA_BILGI, TasOrnek, Yaprak, bildir, sadeAd, tasMi } from './kabukOrtak';
+import { KartOrnek } from './kartOrnek';
+import { Avatar, Onay, OyunResmi, TEMA_BILGI, TasOrnek, Yaprak, bildir, sadeAd, tasMi } from './kabukOrtak';
 import { TahtaAyar, tahtaMi } from './tahta/ortak';
 import { OyunModu, UnoModu } from './ModSecici';
 import TabuAyar from './tabu/TabuAyar';

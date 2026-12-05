@@ -17,11 +17,13 @@ import { azHareket, sesCal } from './ortak';
 import { Bildirimler, HataSiniri, Yaprak, bildir, sadeAd } from './kabukOrtak';
 import Vitrin from '../../vitrin/Vitrin';
 import { git, soyYol } from '../../vitrin/yol';
-import MasaLobi from './MasaLobi';
-import MasaUstCubuk from './MasaUstCubuk';
-import { SohbetPanel } from './MasaSohbet';
-import { ElSonu, MacSonu } from './MasaSonuc';
-import MasaIstatistik from './MasaIstatistik';
+/* Masa katmanları yalnız bir masaya oturunca yüklenir (vitrin/ilk açılış paketine girmez) */
+const MasaLobi = guvenliLazy(() => import('./MasaLobi'));
+const MasaUstCubuk = guvenliLazy(() => import('./MasaUstCubuk'));
+const SohbetPanel = guvenliLazy(() => import('./MasaSohbet').then((m) => ({ default: m.SohbetPanel })));
+const ElSonu = guvenliLazy(() => import('./MasaSonuc').then((m) => ({ default: m.ElSonu })));
+const MacSonu = guvenliLazy(() => import('./MasaSonuc').then((m) => ({ default: m.MacSonu })));
+const MasaIstatistik = guvenliLazy(() => import('./MasaIstatistik'));
 import type { KuralSekme } from './MasaKurallar';
 import '../../styles/masa/kabuk.css';
 import '../../styles/masa/kabuk-oyun.css';
@@ -202,17 +204,19 @@ export default function MasaView() {
           kurallarAc={(s) => setKurallar(s || 'yedili')} istatAc={() => setIstat(true)}
         />
       )}
+      <Suspense fallback={null}>
       {oda?.asama === 'lobi' && <MasaLobi oda={oda} baglanti={baglanti} kurallarAc={(s) => setKurallar(s || oda.tur)} />}
       {oda && oda.asama !== 'lobi' && (
         <MasaOyun oda={oda} baglanti={baglanti} gecikme={gecikme} ucanlar={ucanlar} kurallarAc={() => setKurallar(oda.tur)} istatAc={() => setIstat(true)} merkezeDon={merkezeDon} />
       )}
+      </Suspense>
       <Yaprak ac={!!kurallar} kapat={() => setKurallar(null)} baslik="Nasıl oynanır" tam tema={oda?.ayar.tema}>
         <Suspense fallback={<p className="mk-bos">Kurallar yükleniyor…</p>}>
           {kurallar && <MasaKurallar ilk={kurallar} renkler={oda?.ayar.renkler} />}
         </Suspense>
       </Yaprak>
       <Yaprak ac={istat} kapat={() => setIstat(false)} baslik="İstatistiklerim" tam>
-        {istat && <MasaIstatistik />}
+        <Suspense fallback={<p className="mk-bos">Yükleniyor…</p>}>{istat && <MasaIstatistik />}</Suspense>
       </Yaprak>
       <Bildirimler />
       <MasaBekleme />

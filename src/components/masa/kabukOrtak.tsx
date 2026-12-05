@@ -10,7 +10,6 @@ import { lockScroll, unlockScroll } from '../../utils/scrollLock';
 import { VARSAYILAN_RENKLER, type Ceza, type OdaGorunum, type OyunTur, type Tas, type UnoKart, type UnoYuz } from '../../services/masa/tipler';
 import { azHareket } from './ortak';
 import { TasGorsel } from './okey/Tas';
-import { KartGorsel } from './uno/Kart';
 
 /* ---------------- metin yardımcıları ---------------- */
 
@@ -61,16 +60,6 @@ export function TasOrnek({ s, r, renkler, tema = 'klasik', boy = 34, okey, kapal
   return (
     <HataSiniri yedek={<span className="mk-tas-yedek" style={{ color: rk[r], width: boy, height: boy * 1.36 }}>{s || '★'}</span>}>
       <TasGorsel tas={tas} renkler={rk} tema={tema} boy={boy} okey={okey} kapali={kapali} />
-    </HataSiniri>
-  );
-}
-
-/** `yuz`: bayraklı kart (Flip koyu yüz, Flex, yalancı…) çizmek için; verilirse renk/deger yok sayılır */
-export function KartOrnek({ renk, deger, tema = 'klasik', boy = 46, kapali, yuz }: { renk?: UnoKart['renk']; deger?: UnoKart['deger']; tema?: string; boy?: number; kapali?: boolean; yuz?: UnoYuz }) {
-  const kart: UnoKart | undefined = yuz ? { id: -1, ...yuz } : deger ? { id: -1, renk: renk ?? null, deger } : undefined;
-  return (
-    <HataSiniri yedek={<span className="mk-kart-yedek" style={{ width: boy, height: boy * 1.5 }}>{deger || ''}</span>}>
-      <KartGorsel kart={kart} tema={tema} boy={boy} kapali={kapali} />
     </HataSiniri>
   );
 }

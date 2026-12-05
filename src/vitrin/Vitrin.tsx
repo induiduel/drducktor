@@ -8,19 +8,21 @@ import type { OyunTur } from '../services/masa/tipler';
 import type { KuralSekme } from '../components/masa/MasaKurallar';
 import type { KurFn } from '../components/masa/OyunKurulum';
 import { oyunBul } from './katalog';
-import OyunSayfa from './OyunSayfa';
 import Lobi from './Lobi';
-import Arkadaslar from '../hesap/Arkadaslar';
-import AyarlarSayfa from '../hesap/AyarlarSayfa';
-import Gecmis from '../hesap/Gecmis';
-import Sohbet from '../hesap/Sohbet';
+import { guvenliLazy } from '../utils/guvenliLazy';
+/* Ana sayfa (Lobi) dışındaki sayfalar açılınca yüklenir: ilk açılış paketi küçük kalır */
+const OyunSayfa = guvenliLazy(() => import('./OyunSayfa'));
+const Arkadaslar = guvenliLazy(() => import('../hesap/Arkadaslar'));
+const AyarlarSayfa = guvenliLazy(() => import('../hesap/AyarlarSayfa'));
+const Gecmis = guvenliLazy(() => import('../hesap/Gecmis'));
+const Sohbet = guvenliLazy(() => import('../hesap/Sohbet'));
+const Bildirimler = guvenliLazy(() => import('../hesap/Bildirimler'));
 const ProfilSayfa = lazy(() => import('../hesap/ProfilSayfa'));
 const ArkadasEkle = lazy(() => import('../hesap/ArkadasEkle'));
 const SiralamaSayfa = lazy(() => import('../hesap/Siralama'));
 const EbeveynSayfa = lazy(() => import('../ebeveyn/EbeveynSayfa'));
 const YonetimSayfa = lazy(() => import('../yonetim/YonetimSayfa'));
 const Giris = lazy(() => import('../hesap/Giris'));
-import Bildirimler from '../hesap/Bildirimler';
 import { girisGerekli } from '../hesap/girisDurum';
 import { git, useYol } from './yol';
 import '../styles/vitrin.css';
@@ -61,6 +63,7 @@ export default function Vitrin(p: VitrinOzellik) {
         </div>
       )}
       {!p.kalici && p.baglanti === 'koptu' && <div className="vt-uyari" role="status"><WifiOff size={16} /> Oyun sunucusuna yeniden bağlanılıyor…</div>}
+      <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}>
       {AtesSuDuzenle && yol.startsWith('/atessu/duzenle') ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><AtesSuDuzenle /></Suspense>
         : /^\/(zeka|minik)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><MinikSayfa yol={yol} /></Suspense>
         : /^\/(bulmaca|kelime)(\/|$)/.test(yol) ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><BulmacaSayfa yol={yol} /></Suspense>
@@ -73,6 +76,7 @@ export default function Vitrin(p: VitrinOzellik) {
         : yol.startsWith('/ebeveyn') ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><EbeveynSayfa /></Suspense>
         : yol.startsWith('/yonetim') ? <Suspense fallback={<p className="vt-bos">Yükleniyor…</p>}><YonetimSayfa /></Suspense>
         : oyun ? <OyunSayfa oyun={oyun} kur={kur} kurallarAc={p.kurallarAc} bekle={bekle} /> : <Lobi kur={kur} katil={katil} bekle={bekle} katalog={yol.startsWith('/oyunlar')} />}
+      </Suspense>
     </div>
   );
 }

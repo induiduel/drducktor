@@ -5,7 +5,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Check, Info, Layers, Lightbulb, Megaphone, Target, Upload, Users, X } from 'lucide-react';
 import { UNO_MODLAR, UNO_MOD_GRUPLAR, unoModTanim, type UnoDeger, type UnoMod, type UnoModTanim, type UnoRenk } from '../../../services/masa/tipler';
-import { KartOrnek } from '../kabukOrtak';
+import { KartOrnek } from '../kartOrnek';
 import { Figur, type FigurAd } from '../uno/figurler';
 import { MOD_REHBER, modKartlari, type ModKart } from '../uno/kartRehber';
 import { Akis, Kunye } from './gorsel';
