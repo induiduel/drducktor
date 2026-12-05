@@ -59,6 +59,7 @@ Tanımlar `.claude/agents/`: `atessu-hata-ayiklayici`, `atessu-gelistirici` (Diy
 | K3 | `atessu-profesyonellestirici`: tek doğru ekran akışı (yükleme → ana menü → harita → bölüm → bölüm sonu), panelleri tek Kamp ekranında toplama, oyun hissi, görsel dil; performansın ölçülüp kökten çözülmesi | K1 | 🔄 (arayüz/stil sahibi) |
 | B1 | **Mevcut bölümleri iyileştir (kullanıcı isteği, öncelikli):** yeni bölüm yok; var olan hikâye bölümlerinin bulmaca derinliği ve zorluğu artırılır (iki karakterin gerçekten birbirine ihtiyaç duyduğu, tek fikirli, "aha" anı olan tasarımlar; düzgün zorluk eğrisi), görselleri güzelleştirilir; her bölüm yeniden çözümle doğrulanır | K2 | 🔄 |
 |   | ↳ Not (kullanıcı): "daha zor, daha güzel, daha eğlenceli, yapboz gibi" — refleks değil düşünme zorluğu; çözücünün kolay bulduğu bölüm yetersiz sayılır. Hedef dağılım: %30 kolay, %40 orta, %20 zor, %10 çok zor (bölüm JSON'unda `zorluk`). Diyar V–VI (iş 13) yarıda kesildi, yalnız bitmiş bölgeler commit edilir. |  | |
+| B2 | **Yan bölümleri zorlaştır (kullanıcı isteği):** 140 yan bölüm aynı dağılıma (%30 kolay, %40 orta, %20 zor, %10 çok zor) ve yapboz ilkesine göre üreteç geliştirilerek yeniden üretilir; kimlikler korunur | 8 | 🔄 |
 | K4 | `atessu-oyuncu` yeniden sınama; puan ve bulgular K1 ile karşılaştırılır | K2, K3 | ⬜ |
 | 14 | Diyar VII–VIII | 13 | ⏸ kullanıcı kararıyla ertelendi (yeni bölüm yerine mevcutları iyileştir) |
 | 15 | Diyar IX–X ve ana son | 14 | ⏸ kullanıcı kararıyla ertelendi (yeni bölüm yerine mevcutları iyileştir) |
