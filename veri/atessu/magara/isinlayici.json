@@ -3,7 +3,9 @@
   "ad": "Işınlayıcı",
   "tema": "kuru",
   "ipucu": "Dikenlerin üstünden atlayın; sağdaki ışınlayıcı sizi duvarın öbür yanına, kapıların yanına taşır.",
-  "balonlar": [{"x":12,"y":10,"metin":"İki ışınlayıcı birbirine bağlıdır: birine gir, öbüründen çık."}],
+  "balonlar": [
+    {"x": 12, "y": 10, "metin": "İki ışınlayıcı birbirine bağlıdır: birine gir, öbüründen çık."}
+  ],
   "harita": [
     "########################",
     "#           #          #",
@@ -23,5 +25,6 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [],
-  "platformlar": []
+  "platformlar": [],
+  "zorluk": 3
 }

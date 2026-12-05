@@ -3,7 +3,9 @@
   "ad": "Kondüktör Golem",
   "tema": "magara",
   "ipucu": "Golem her şeye dayanır, zehre dayanamaz! Biriniz düğmede durup çukurun kapağını açsın; golem üstünden geçerken düşsün. Sonra kapağı kapatıp geçin.",
-  "balonlar": [{"x":4,"y":10,"metin":"Düğmeye bas, kapak açılsın! Golem peşimizden çukura düşer."}],
+  "balonlar": [
+    {"x": 4, "y": 10, "metin": "Düğmeye bas, kapak açılsın! Golem peşimizden çukura düşer."}
+  ],
   "harita": [
     "########################",
     "#                      #",
@@ -20,12 +22,46 @@
     "#########ZZZ############",
     "########################"
   ],
-  "dugmeler": [{"x":4,"y":11,"hedef":"kapak"}],
+  "dugmeler": [
+    {"x": 4, "y": 11, "hedef": "kapak"}
+  ],
   "kollar": [],
   "platformlar": [],
   "gecitler": [
-    {"id":"kapak","x":9,"y":12,"w":3,"h":1},
-    {"id":"patron","x":18,"y":8,"w":1,"h":4}
+    {"id": "kapak", "x": 9, "y": 12, "w": 3, "h": 1},
+    {"id": "patron", "x": 18, "y": 8, "w": 1, "h": 4}
   ],
-  "canavarlar": [{"id":"kondukturGolem","x":15,"y":11,"yon":-1}]
+  "canavarlar": [{"id": "kondukturGolem", "x": 15, "y": 11, "yon": -1}],
+  "zorluk": 3,
+  "cozum": [
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 20],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 3],
+    ["bekle", 20],
+    ["girdi", 0, 1, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 16]
+  ]
 }

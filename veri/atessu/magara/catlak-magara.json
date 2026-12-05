@@ -2,12 +2,12 @@
   "id": "catlak-magara",
   "ad": "Çatlak Mağara",
   "ipucu": "Duvar sizi ayırdı. Kor sol kolu sağa iterek Damla'nın kapağını, Damla sağ kolu sola iterek Kor'un kapağını açar. Bağ çubuğu bitmeden yukarıda buluşun!",
-  "ayri": {"sure":40},
+  "ayri": {"sure": 40},
   "tema": "magara",
   "balonlar": [
-    {"x":2,"y":10,"metin":"Damla! Duvarın öbür yanında kaldın! Bağımız zayıflıyor, üstteki çubuğa bak!"},
-    {"x":21,"y":10,"metin":"Kor, yanımdaki kolu sola itersem senin kapağın açılır. Sen de seninkini sağa it!"},
-    {"x":2,"y":4,"metin":"Yukarıda, kapıların yanında buluşalım. Yakınlaşınca bağımız yeniden dolar.","yaricap":3}
+    {"x": 2, "y": 10, "metin": "Damla! Duvarın öbür yanında kaldın! Bağımız zayıflıyor, üstteki çubuğa bak!"},
+    {"x": 21, "y": 10, "metin": "Kor, yanımdaki kolu sola itersem senin kapağın açılır. Sen de seninkini sağa it!"},
+    {"x": 2, "y": 4, "metin": "Yukarıda, kapıların yanında buluşalım. Yakınlaşınca bağımız yeniden dolar.", "yaricap": 3}
   ],
   "harita": [
     "########################",
@@ -27,12 +27,60 @@
   ],
   "dugmeler": [],
   "kollar": [
-    {"x":4,"y":11,"hedef":"kd"},
-    {"x":19,"y":11,"hedef":"ka","acik":true}
+    {"x": 4, "y": 11, "hedef": "kd"},
+    {"x": 19, "y": 11, "hedef": "ka", "acik": true}
   ],
   "gecitler": [
-    {"id":"kd","x":20,"y":4,"w":3,"h":1},
-    {"id":"ka","x":1,"y":4,"w":3,"h":1,"ters":true}
+    {"id": "kd", "x": 20, "y": 4, "w": 3, "h": 1},
+    {"id": "ka", "x": 1, "y": 4, "w": 3, "h": 1, "ters": true}
   ],
-  "platformlar": []
+  "platformlar": [],
+  "zorluk": 4,
+  "cozum": [
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 5, 12],
+    ["bekle", 9],
+    ["girdi", 6, 0, 12],
+    ["bekle", 9],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 3],
+    ["bekle", 9],
+    ["girdi", 4, 0, 18],
+    ["bekle", 23],
+    ["girdi", 6, 0, 12],
+    ["bekle", 27],
+    ["girdi", 0, 1, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 9],
+    ["girdi", 0, 6, 18],
+    ["girdi", 0, 2, 7],
+    ["bekle", 16],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 6],
+    ["girdi", 0, 5, 22],
+    ["girdi", 0, 1, 18],
+    ["bekle", 4],
+    ["girdi", 0, 5, 18],
+    ["girdi", 0, 1, 22],
+    ["bekle", 4],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 1, 0, 22],
+    ["bekle", 8],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 3],
+    ["bekle", 6],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 31]
+  ]
 }

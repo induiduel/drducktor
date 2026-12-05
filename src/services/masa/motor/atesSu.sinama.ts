@@ -290,7 +290,9 @@ dene('boru lavı söndürür, sandık suda yüzer, böcek değeni bitirir; direk
   const r3 = oynat(b, [['ates', 'git', 14.5], ['ates', 'git', 18.0], ['ates', 'atla', 1, 10], ['ates', 'git', 18.8], ['ates', 'atla', 1, 30], ['ates', 'git', 26]]);
   assert.equal(r3.d.olum?.neden, 'bocek');
   const c = BOLUMLER.find((x) => x.ad === 'Direk ve Halat')!;
-  const r4 = oynat(c, [['ates', 'git', 9.0], ['bekle', 60], ['ates', 'git', 19.5]]);
+  // Kor vidaya dokunur, halattan geçip merdivenden iner; Damla düğmede beklerken direği sola devirir
+  const r4 = oynat(c, [['bekle', 10], ['ates', 'git', 2.6], ['ates', 'atla', 1, 12], ['ates', 'git', 5.3], ['ates', 'atla', -1, 30], ['ates', 'git', 19.5],
+    ['ates', 'git', 20.5], ['ates', 'tirman', 1, 80], ['su', 'git', 5.5], ['bekle', 40], ['ates', 'git', 13.5], ['bekle', 60]]);
   assert.deepEqual([r4.d.cubuk[0], r4.d.halat[0]], [1, true]);
 });
 
