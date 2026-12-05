@@ -28,6 +28,8 @@ export interface Oda {
   skor: Record<string, number>; eller: ElOzet[]; surum: number; olusturma: number; guncel: number;
   /** Geri al: sırası olan oyuncunun bu turdaki per açma / işleme hamlelerinden önceki durumlar (son eleman en yeni) */
   geri?: { kim: string; durumlar: unknown[] };
+  /** Kalıcı ilerleme: bu elde kaydı yüklenmiş hesaplar + son yazımdaki (el başındaki) masa kaydı. Yoksa bu elde yazılmaz. */
+  kalici?: { uidler: string[]; taban: unknown };
   /** Durdurulduğu an (süreli oyunda saat durakta işlemesin) */
   durduZ?: number;
   /** Koltuk devri: izleyicinin bağlantı kimliği → oturduğu (eski bot) koltuk kimliği */
@@ -493,10 +495,14 @@ export class MasaCekirdek {
     oda.elNo += 1;
     oda.baslayan = (oda.baslayan + 1) % oda.oyuncular.length;
     oda.durum = motor.elBaslat({ oyuncular: oda.oyuncular.map((k) => ({ id: k.id, takim: k.takim, ...(k.bot ? { bot: true } : {}) })), elNo: oda.elNo, baslayan: oda.baslayan, rng, ayar: oda.ayar });
-    if (motor.kaliciYukle && this.d.depo.ilerlemeOku) {
+    oda.kalici = undefined;
+    if (motor.kaliciYukle && motor.kaliciAl && this.d.depo.ilerlemeOku) {
       try {
-        const kayitlar = Object.values(this.d.depo.ilerlemeOku(oda.tur, this.kaliciUidler(oda)));
+        // ilerlemeOku yüklenemeyen hesap için hata atar: o zaman bu elde kalıcı yazım yapılmaz (boş durum kaydı ezmesin)
+        const uidler = this.kaliciUidler(oda);
+        const kayitlar = Object.values(this.d.depo.ilerlemeOku(oda.tur, uidler));
         if (kayitlar.length) oda.durum = motor.kaliciYukle(oda.durum, kayitlar);
+        oda.kalici = { uidler, taban: motor.kaliciAl(oda.durum) };
       } catch (e: any) { console.warn('[Masa] kalıcı ilerleme okunamadı:', e?.message); }
     }
     oda.geri = undefined;
@@ -506,14 +512,19 @@ export class MasaCekirdek {
 
   /** Kalıcı ilerleme: bot olmayan, hesabı olan koltuklar (misafir/hesapsız koltuk atlanır) */
   private kaliciUidler(oda: Oda) { return [...new Set(oda.oyuncular.filter((k) => !k.bot && k.uid).map((k) => k.uid!))]; }
-  /** Hamle ilerlemeyi değiştirdiyse her hesabın kaydı sunucuda birleştirilip yazılır (istemci ilerleme bildirmez) */
-  private kaliciYaz(oda: Oda, onceki: unknown) {
-    const motor = MOTORLAR[oda.tur];
-    if (!motor.kaliciImza || !motor.kaliciBirlestir || !this.d.depo.ilerlemeGuncelle || oda.durum == null) return;
+  /**
+   * Hamle ilerlemeyi değiştirdiyse, bu elde kaydı yüklenmiş her hesabın kendi kaydına yalnız masadaki fark yazılır
+   * (istemci ilerleme bildirmez; harcanabilirler hesaplar arasında kopyalanmaz). Taban yazımdan sonra ilerler.
+   */
+  private kaliciYaz(oda: Oda) {
+    const motor = MOTORLAR[oda.tur], k = oda.kalici;
+    if (!k || !motor.kaliciAl || !motor.kaliciBirlestir || !this.d.depo.ilerlemeGuncelle || oda.durum == null) return;
     try {
-      if (onceki != null && motor.kaliciImza(onceki) === motor.kaliciImza(oda.durum)) return;
-      const durum = oda.durum, birlestir = motor.kaliciBirlestir;
-      for (const uid of this.kaliciUidler(oda)) this.d.depo.ilerlemeGuncelle(oda.tur, uid, (eski) => birlestir(eski, durum));
+      const simdi = motor.kaliciAl(oda.durum), taban = k.taban;
+      if (JSON.stringify(simdi) === JSON.stringify(taban)) return;
+      const birlestir = motor.kaliciBirlestir, oturan = new Set(this.kaliciUidler(oda));
+      for (const uid of k.uidler) if (oturan.has(uid)) this.d.depo.ilerlemeGuncelle(oda.tur, uid, (eski) => birlestir(eski, simdi, taban));
+      k.taban = simdi;
     } catch (e: any) { console.warn('[Masa] kalıcı ilerleme yazılamadı:', e?.message); }
   }
 
@@ -527,7 +538,7 @@ export class MasaCekirdek {
     if ('hata' in r) { if (b) this.hata(b, r.hata, 'hamle'); return false; }
     const onceki = oda.durum;
     oda.durum = r.durum;
-    this.kaliciYaz(oda, onceki);
+    this.kaliciYaz(oda);
     const olaylar = [...r.olaylar];
     if (oda.macId) { try { this.d.depo.hamleYaz(oda.macId, oda.elNo, oyuncu, h, olaylar); } catch (e: any) { console.warn('[Masa] hamle kaydı:', e?.message); } }
     // Öğrenen sözlük: sözlükte olmayan kelimenin oylama sonucu kaydedilir (yeterince kabul gören kelime sözlüğe girer)

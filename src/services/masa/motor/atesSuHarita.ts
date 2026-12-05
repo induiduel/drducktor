@@ -55,14 +55,38 @@ export interface Bolge {
   duraklar: Durak[];
 }
 
-export interface Techizat { id: string; ad: string; aciklama: string }
+export interface Techizat {
+  id: string; ad: string; aciklama: string;
+  /** dükkân fiyatı (para) */
+  fiyat: number;
+  /** dükkânda satılmaya başladığı bölge (BOLGELER kimliği); o bölgeye varınca açılır */
+  bolge: string;
+}
 
-/** Teçhizat kataloğu (etkiler yol haritasında; şimdilik koleksiyon ve rozet) */
+/**
+ * Teçhizat kataloğu. Etkiler küçük ve fizik ayarına bağlı (`hazirla(bolum, { techizat })`), pusula yalnız haritada.
+ * Ödül olarak da gelir; dükkânda `satinAl` hamlesiyle para karşılığı alınır (fiyat ve kontrol motorda).
+ */
 export const TECHIZAT: Record<string, Techizat> = {
-  pusula: { id: 'pusula', ad: 'Paslı Pusula', aciklama: 'Laboratuvarın yönünü titreyerek gösterir.' },
-  eldiven: { id: 'eldiven', ad: 'Kaya Eldiveni', aciklama: 'Ağır taşları biraz daha kolay itersin.' },
-  fener: { id: 'fener', ad: 'Ateşböceği Feneri', aciklama: 'Karanlık mağaralarda ikinizin de ışığını büyütür.' },
+  pusula: { id: 'pusula', ad: 'Paslı Pusula', aciklama: 'Haritada sıradaki durağı parlatır.', fiyat: 25, bolge: 'orman' },
+  ayakkabi: { id: 'ayakkabi', ad: 'Yaylı Ayakkabı', aciklama: 'Her bölümde bir kez havada ikinci zıplama.', fiyat: 60, bolge: 'orman' },
+  eldiven: { id: 'eldiven', ad: 'Kaya Eldiveni', aciklama: 'Ağır taşları biraz daha kolay itersin.', fiyat: 50, bolge: 'orman' },
+  kumSaati: { id: 'kumSaati', ad: 'Kum Saati', aciklama: 'Düşen tahtalar bir saniye geç düşer.', fiyat: 70, bolge: 'vadi' },
+  buzKalkani: { id: 'buzKalkani', ad: 'Buz Kalkanı', aciklama: 'Kor her bölümde bir kez suya değince sönmez (kısa süre korunur).', fiyat: 80, bolge: 'vadi' },
+  yagmurluk: { id: 'yagmurluk', ad: 'Yağmurluk', aciklama: 'Damla her bölümde bir kez lava değince buharlaşmaz (kısa süre korunur).', fiyat: 80, bolge: 'vadi' },
+  fener: { id: 'fener', ad: 'Ateşböceği Feneri', aciklama: 'Karanlık mağaralarda ikinizin de ışığını büyütür.', fiyat: 60, bolge: 'magara' },
+  miknatis: { id: 'miknatis', ad: 'Mıknatıslı Kemer', aciklama: 'İki kare yakındaki elmasları çeker.', fiyat: 90, bolge: 'magara' },
 };
+/** dükkân sırası */
+export const TECHIZAT_SIRASI = Object.keys(TECHIZAT);
+
+/** Oyuncunun vardığı en ileri bölgenin sırası (bulunulan ya da bitmiş duraklara göre) */
+export function varilanBolge(il: { durak: string; bitti: string[] }): number {
+  return [il.durak, ...il.bitti].reduce((m, id) => Math.max(m, BOLGELER.findIndex((b) => b.duraklar.some((d) => d.id === id))), 0);
+}
+/** Teçhizat dükkânda satılıyor mu (bölgesine varıldı mı) */
+export const dukkandaMi = (id: string, il: { durak: string; bitti: string[] }) =>
+  Object.hasOwn(TECHIZAT, id) && BOLGELER.findIndex((b) => b.id === TECHIZAT[id].bolge) <= varilanBolge(il);
 
 export const CAN_BAS = 3;
 export const CAN_EN_COK = 9;
@@ -90,7 +114,8 @@ export const BOLGELER: Bolge[] = [
       { id: 'o8', tur: 'hikaye', bolum: 'atesbocegi-patikasi', ad: 'Ateşböceği Patikası', x: 310, y: 375, onceki: ['o5'], odul: { para: 15 } },
       { id: 'o9', tur: 'hikaye', bolum: 'sandik-nobetci', ad: 'Sandık Nöbetçi', x: 250, y: 315, onceki: ['o8'], odul: { para: 15, sandik: 'tahta' } },
       { id: 'o10', tur: 'hikaye', bolum: 'sal-ve-asansor', ad: 'Sal ve Asansör', x: 330, y: 315, onceki: ['o9'], odul: { parca: 1, para: 20, sandik: 'tahta' } },
-      { id: 'op', tur: 'hikaye', bolum: 'donuk-kugu', ad: 'Donuk Kuğu', x: 110, y: 450, onceki: ['o10'], odul: { para: 40, sandik: 'altin' } },
+      { id: 'o11', tur: 'hikaye', bolum: 'capraz-kollar', ad: 'Çapraz Kollar', x: 230, y: 470, onceki: ['o10'], odul: { para: 20 } },
+      { id: 'op', tur: 'hikaye', bolum: 'donuk-kugu', ad: 'Donuk Kuğu', x: 110, y: 450, onceki: ['o11'], odul: { para: 40, sandik: 'altin' } },
     ],
   },
   {

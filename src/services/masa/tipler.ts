@@ -957,12 +957,13 @@ export interface Motor {
   akisTam?(durum: unknown, bakan?: string): unknown;
   /**
    * Hesaba kalıcı ilerleme (ör. Ateş ve Su haritası). Sunucu el başında oturan hesapların kayıtlarını okuyup `kaliciYukle` ile
-   * duruma işler; her hamleden sonra `kaliciImza` değiştiyse her hesabın kaydını `kaliciBirlestir(eski, durum)` ile yazar.
-   * İstemci ilerleme bildirmez; bot ve hesapsız koltuk atlanır.
+   * duruma işler ve masa kaydını (`kaliciAl`) taban olarak saklar; her hamleden sonra kayıt tabandan farklıysa yalnız o elde
+   * kaydı yüklenmiş hesapların kaydını `kaliciBirlestir(eski, simdi, taban)` ile yazar (harcanabilirlerde yalnız fark) ve tabanı
+   * günceller. Yükleme başarısızsa o elde hiç yazılmaz. İstemci ilerleme bildirmez; bot ve hesapsız koltuk atlanır.
    */
   kaliciYukle?(durum: unknown, kayitlar: unknown[]): unknown;
-  kaliciImza?(durum: unknown): string;
-  kaliciBirlestir?(eski: unknown, durum: unknown): unknown;
+  kaliciAl?(durum: unknown): unknown;
+  kaliciBirlestir?(eski: unknown, simdi: unknown, taban: unknown): unknown;
 }
 
 /* ------------------------------------------------------------------ oda ------------------------------------------------------------------ */

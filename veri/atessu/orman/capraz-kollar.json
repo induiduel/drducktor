@@ -1,0 +1,123 @@
+{
+  "id": "capraz-kollar",
+  "ad": "Çapraz Kollar",
+  "ipucu": "Kor lavı, Damla suyu geçip ortaya gelsin; her biri öbürünün kapı kolunu itsin. Sonra kendi kıyınızdaki basamaklardan kapınıza tırmanın.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "Ortadaki kollar çapraz çalışır: kendi kapını arkadaşın açar."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#A                    S#",
+    "#####              #####",
+    "#                      #",
+    "#    ##          ##    #",
+    "#    r            b    #",
+    "# ##                ## #",
+    "#                      #",
+    "#    ##          ##    #",
+    "#a         rb         s#",
+    "#####LLLL####WWWW#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [
+    {
+      "x": 10,
+      "y": 11,
+      "hedef": "d"
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "hedef": "k"
+    }
+  ],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 3
+    },
+    {
+      "id": "d",
+      "x": 20,
+      "y": 1,
+      "w": 1,
+      "h": 3
+    }
+  ],
+  "platformlar": [],
+  "cozum": [
+    ["girdi",0,5,1],
+    ["girdi",0,1,11],
+    ["bekle",4],
+    ["girdi",0,5,22],
+    ["girdi",0,1,3],
+    ["bekle",6],
+    ["girdi",0,6,22],
+    ["girdi",0,2,3],
+    ["bekle",9],
+    ["girdi",0,5,18],
+    ["girdi",0,1,7],
+    ["bekle",4],
+    ["girdi",0,6,22],
+    ["girdi",0,2,3],
+    ["bekle",9],
+    ["girdi",2,0,22],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,3],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",5,0,22],
+    ["girdi",1,0,18],
+    ["bekle",4],
+    ["girdi",5,0,22],
+    ["girdi",1,0,18],
+    ["bekle",4],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,8],
+    ["bekle",8],
+    ["girdi",6,0,18],
+    ["girdi",2,0,7],
+    ["bekle",4],
+    ["girdi",5,0,22],
+    ["girdi",1,0,3],
+    ["bekle",9],
+    ["girdi",0,5,12],
+    ["bekle",27],
+    ["girdi",0,1,45],
+    ["bekle",8],
+    ["girdi",0,1,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",1,0,45],
+    ["bekle",8],
+    ["girdi",0,5,18],
+    ["girdi",0,1,7],
+    ["bekle",4],
+    ["girdi",0,6,22],
+    ["girdi",0,2,3],
+    ["bekle",9],
+    ["girdi",0,5,18],
+    ["girdi",0,1,7],
+    ["bekle",4],
+    ["girdi",0,6,22],
+    ["girdi",0,2,18],
+    ["bekle",4],
+    ["girdi",0,2,9]
+  ]
+}

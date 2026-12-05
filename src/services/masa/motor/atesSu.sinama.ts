@@ -135,7 +135,7 @@ dene('atış: ateş topu böceği yakar, su topu yavaşlatır ve testiyi dolduru
 });
 
 BOLUMLER.forEach((b, i) => dene(`bölüm ${i + 1} (${b.ad}) betikle bitiyor`, () => {
-  const r = oynat(b, COZUMLER[i]);
+  const r = oynat(b, COZUMLER[i] ?? b.cozum!);
   assert.equal(r.d.olum, null, JSON.stringify(r.d.olum));
   assert.ok(r.bitti, `${b.ad}: iki kapıya ulaşılamadı (ateş ${r.d.ates.x.toFixed(2)},${r.d.ates.y.toFixed(2)} su ${r.d.su.x.toFixed(2)},${r.d.su.y.toFixed(2)})`);
 }));
@@ -310,7 +310,9 @@ dene('motor/harita: yan durak elmasla açılır, ödül bir kez verilir, ana yol
   d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(4), elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().durak, 'o8', 'orman o5\'ten sonra o8 ile sürer');
   for (let i = 0; i < 3; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 1, sure: 20 }, Math.random));
-  assert.equal(g().parca, 1, 'orman parçası son durakta (o10)');
+  assert.equal(g().parca, 1, 'orman parçası o10\'da');
+  assert.equal(g().durak, 'o11', 'o10\'dan sonra Çapraz Kollar');
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().durak, 'op', 'orman sonunda patron arenası');
   d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().durak, 'v1', 'patrondan sonra vadi başlar');

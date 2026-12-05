@@ -71,11 +71,38 @@ dene('masa: kayıt yükleme ve güncel durumdan kayıt', () => {
   // motor yüklü durumla çalışır; kayıt geri alınınca aynı
   assert.ok(atesSuMotor.gorunum(d, 'a'));
   assert.deepEqual(kayitAl(d).ilerleme.bitti, d.ilerleme!.bitti);
-  // yazım: hesabın eski kaydı + masa → kazanımlar korunur
-  const yaz = kayitGuncelle(kayit({ bitti: ['x', d3] }, { [b2]: { elmas: 4, sure: 10 } }), d);
+  // yazım: hesabın eski kaydı + masa → kazanımlar korunur; masada para değişmediyse hesabın parası aynen kalır
+  const taban = kayitAl(d);
+  const yaz = kayitGuncelle(kayit({ bitti: ['x', d3], para: 7 }, { [b2]: { elmas: 4, sure: 10 } }), d, taban);
   assert.deepEqual([...yaz.ilerleme.bitti].sort(), [d1, d2, d3].sort());
   assert.equal(yaz.sonuclar[b2].elmas, 4);
-  assert.equal(kayitGuncelle(null, d).ilerleme.para, 30);
+  assert.equal(yaz.ilerleme.para, 7, 'masadaki (öbür hesabın) parası kopyalanmaz');
+  assert.equal(kayitGuncelle(null, d, taban).ilerleme.para, 0);
+});
+
+dene('yazım farkı: iki hesap, farklı paralar, biri harcıyor → her hesap yalnız kendi farkını alır', () => {
+  const zengin = kayit({ para: 100, envanter: { kum: 5 }, parca: 3 }), fakir = kayit({ para: 10, envanter: { kum: 1 } });
+  const d0 = atesSuMotor.elBaslat({ oyuncular: [{ id: 'a' }, { id: 'b' }], elNo: 1, baslayan: 0, rng: Math.random }) as AtesSuDurum;
+  const d = kayitUygula(d0, [zengin, fakir]) as AtesSuDurum;
+  assert.equal(d.ilerleme!.para, 100, 'masa açılışında en çok');
+  const taban = kayitAl(d);
+  // masada 60 para + 2 kum harcandı, 1 parça kazanıldı, bir teçhizat alındı
+  const simdi = kayitAl({ ...d, ilerleme: { ...d.ilerleme!, para: 40, envanter: { kum: 3 }, parca: 4, techizat: [tek] } });
+  const z = kayitGuncelle(zengin, simdi, taban), f = kayitGuncelle(fakir, simdi, taban);
+  assert.equal(z.ilerleme.para, 40);
+  assert.equal(f.ilerleme.para, 0, 'alt sınır 0; zenginin parası fakire geçmez');
+  assert.deepEqual(z.ilerleme.envanter, { kum: 3 });
+  assert.deepEqual(f.ilerleme.envanter, {});
+  assert.equal(z.ilerleme.parca, 4);
+  assert.equal(f.ilerleme.parca, 1);
+  assert.deepEqual(f.ilerleme.techizat, [tek], 'kazanım birleşir');
+  // kazanç: fakir hesap da yalnız farkı alır (100'e çıkmaz)
+  const kazanc = kayitAl({ ...d, ilerleme: { ...d.ilerleme!, para: 125 } });
+  assert.equal(kayitGuncelle(fakir, kazanc, taban).ilerleme.para, 35);
+  assert.equal(kayitGuncelle(zengin, kazanc, taban).ilerleme.para, 125);
+  // ardışık yazım: taban ilerleyince fark iki kez uygulanmaz
+  const z2 = kayitGuncelle(z, simdi, simdi);
+  assert.equal(z2.ilerleme.para, 40);
 });
 
 console.log(`${say} sınama geçti`);

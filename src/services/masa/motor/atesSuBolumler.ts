@@ -85,6 +85,7 @@ import vadiKapisi from '../../../../veri/atessu/vadi/vadi-kapisi.json';
 import donukKugu from '../../../../veri/atessu/orman/donuk-kugu.json';
 import magmaOrdegi from '../../../../veri/atessu/vadi/magma-ordegi.json';
 import konduktorGolem from '../../../../veri/atessu/magara/konduktor-golem.json';
+import caprazKollar from '../../../../veri/atessu/orman/capraz-kollar.json';
 
 /**
  * Bütün bölümler. SIRA KALICIDIR: eski (v1) kayıtlarda bölüm bu dizideki indisle tutuluyordu; `eskiBolumId` bu sırayla çevirir.
@@ -121,6 +122,7 @@ export const BOLUMLER: readonly AtesSuBolum[] = ([
   donukKugu,
   magmaOrdegi,
   konduktorGolem,
+  caprazKollar,
 ] as unknown[]) as AtesSuBolum[];
 
 const DIZIN = new Map(BOLUMLER.map((b) => [b.id, b]));

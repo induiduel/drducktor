@@ -34,8 +34,12 @@ export function kayitKuyrugu() {
   const kuyruk: Islem[] = [];
   /** Kalıcı ilerleme önbelleği (tur → uid → kayıt): çekirdek eşzamanlı okuduğu için istekten önce `ilerlemeOnYukle` doldurur */
   const ilerlemeler = new Map<string, Map<string, unknown>>();
+  /** Ön yüklemesi BAŞARIYLA biten (tur:uid) çiftleri; kaydı olmayan hesap da burada olur */
+  const yuklendi = new Set<string>();
   const depo = {
+    /** Yüklenmemiş hesap varsa hata atar: çekirdek o elde kalıcı yazım yapmaz */
     ilerlemeOku(tur: OyunTur, uidler: string[]): Record<string, unknown> {
+      if (ILERLEME_TABLO[tur]) for (const u of uidler) if (!yuklendi.has(`${tur}:${u}`)) throw new Error('kalıcı ilerleme yüklenmedi');
       const m = ilerlemeler.get(tur);
       return Object.fromEntries(uidler.filter((u) => m?.has(u)).map((u) => [u, m!.get(u)]));
     },
@@ -96,6 +100,7 @@ export function kayitKuyrugu() {
     let m = ilerlemeler.get(tur);
     if (!m) ilerlemeler.set(tur, (m = new Map()));
     for (const x of r) m.set(x.uid, x.ilerleme);
+    for (const u of uidler) yuklendi.add(`${tur}:${u}`);
   }
   return { depo, ilerlemeOnYukle, async uygula() { if (kuyruk.length) await sql.begin(async (t) => { for (const f of kuyruk) await f(t); }); } };
 }
