@@ -35,12 +35,16 @@ const KOD_DENEME = 5;
 const PENCERE = 3_600_000;
 const SAATLIK_KOD = 5;
 const SAATLIK_HATA = 10;
+/** Adres genelinde günlük yanlış deneme tavanı (çok IP'li tahmine karşı; aşılınca o adresle e-posta girişi 24 saat durur) */
+const GUN = 24 * 3_600_000;
+const GUNLUK_HATA = 30;
 
-const sayacOku = (k: string): number => {
+const sayacOku = (k: string, pencere = PENCERE): number => {
   const s = db.prepare('select pencere, istek from eposta_sinir where eposta = ?').get(k) as unknown as { pencere: number; istek: number } | undefined;
-  return s && Date.now() - s.pencere < PENCERE ? s.istek : 0;
+  return s && Date.now() - s.pencere < pencere ? s.istek : 0;
 };
-const sayacArtir = (k: string) => {
+const sayacArtir = (k: string, PENCERE_ = PENCERE) => {
+  const PENCERE = PENCERE_;
   const z = Date.now();
   db.prepare(`insert into eposta_sinir (eposta, pencere, istek, hata) values (?, ?, 1, 0)
     on conflict(eposta) do update set istek = case when ? - pencere < ? then istek + 1 else 1 end,
@@ -49,7 +53,8 @@ const sayacArtir = (k: string) => {
 const sayacSil = (k: string) => { db.prepare('delete from eposta_sinir where eposta = ?').run(k); };
 setInterval(() => {
   const z = Date.now();
-  db.prepare('delete from eposta_sinir where pencere < ?').run(z - PENCERE);
+  db.prepare("delete from eposta_sinir where pencere < ? and eposta not like 'hg:%'").run(z - PENCERE);
+  db.prepare("delete from eposta_sinir where pencere < ? and eposta like 'hg:%'").run(z - GUN);
   db.prepare('delete from eposta_kod where son < ?').run(z);
 }, 10 * 60_000).unref();
 
@@ -107,7 +112,7 @@ export function epostaYollari(app: express.Express) {
   app.post('/api/hesap/eposta/kod', async (req, res) => {
     const eposta = epostaTemiz(req.body?.eposta);
     if (!EPOSTA_RE.test(eposta)) return res.status(400).json({ error: 'E-posta adresi geçersiz.' });
-    if (!hizSinir('ek-ip:' + ipAnahtar(req.ip), 10, 3_600_000) || sayacOku('k:' + eposta) >= SAATLIK_KOD) {
+    if (!hizSinir('ek-ip:' + ipAnahtar(req.ip), 10, 3_600_000) || sayacOku('k:' + eposta) >= SAATLIK_KOD || sayacOku('hg:' + eposta, GUN) >= GUNLUK_HATA) {
       return res.status(429).json({ error: 'Çok fazla kod istendi; bir saat sonra yeniden dene.' });
     }
     sayacArtir('k:' + eposta);
@@ -123,17 +128,17 @@ export function epostaYollari(app: express.Express) {
     if (!hizSinir('dg-ip:' + ipAnahtar(req.ip), 30, 3_600_000)) return res.status(429).json({ error: 'Çok fazla deneme; biraz sonra yeniden dene.' });
     if (!EPOSTA_RE.test(eposta) || kod.length !== 6) return res.status(400).json({ error: 'Kod yanlış.' });
     const hataAnahtari = 'h:' + eposta + '|' + ipAnahtar(req.ip);
-    if (sayacOku(hataAnahtari) >= SAATLIK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış kod; bir saat sonra yeniden dene.' });
+    if (sayacOku(hataAnahtari) >= SAATLIK_HATA || sayacOku('hg:' + eposta, GUN) >= GUNLUK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış kod; bir saat sonra yeniden dene.' });
     const s = db.prepare('select * from eposta_kod where eposta = ?').get(eposta) as unknown as { kod_ozet: string; son: number; deneme: number } | undefined;
     if (!s || s.son < Date.now() || s.deneme >= KOD_DENEME) return res.status(400).json({ error: 'Kodun süresi doldu; yeni kod iste.' });
     const dogru = crypto.timingSafeEqual(Buffer.from(s.kod_ozet), Buffer.from(kodOzet(eposta, kod)));
     if (!dogru) {
       db.prepare('update eposta_kod set deneme = deneme + 1 where eposta = ?').run(eposta);
-      sayacArtir(hataAnahtari);
+      sayacArtir(hataAnahtari); sayacArtir('hg:' + eposta, GUN);
       return res.status(400).json({ error: KOD_DENEME - s.deneme - 1 > 0 ? 'Kod yanlış.' : 'Kod yanlış; yeni kod iste.' });
     }
     db.prepare('delete from eposta_kod where eposta = ?').run(eposta);
-    sayacSil(hataAnahtari); sayacSil('k:' + eposta);
+    sayacSil(hataAnahtari); sayacSil('k:' + eposta); sayacSil('hg:' + eposta);
 
     let h = db.prepare('select * from hesap where giris_eposta = ?').get(eposta) as unknown as Hesap | undefined;
     let yeni = false;
