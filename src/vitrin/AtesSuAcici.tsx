@@ -11,9 +11,10 @@ import { ArrowLeft, BookOpen, ChevronRight, Monitor, Play, Sparkles, Trash2, Use
 import type { KurFn } from '../components/masa/OyunKurulum';
 import { katilYoksaKur } from '../components/masa/otoKatil';
 import { Ikili } from '../components/masa/atessu/AtesSuMenu';
-import { arkadaslar, arkadasSil, cevrimAl, dogrudanIste, sonMasa, yerelKayit, type ArkadasKayit } from '../components/masa/atessu/atesSuGorulen';
+import { arkadaslar, arkadasSil, cevrimAl, dogrudanIste, sonMasaAl, yerelKayit, type ArkadasKayit } from '../components/masa/atessu/atesSuGorulen';
 import { DURAKLAR, durakBolgesi } from '../services/masa/motor/atesSuHarita';
 import { geri } from './yol';
+import { masa } from '../services/masa/istemci';
 
 const MASA_OMRU = 3 * 24 * 3600_000;
 const ANA_SAYI = DURAKLAR.filter((d) => d.tur !== 'yan').length;
@@ -52,7 +53,8 @@ export default function AtesSuAcici({ kur, bekle, kurallarAc }: { kur: KurFn; be
   const basla = (id: string, f: () => void) => { if (bekle) return; setSec(id); dogrudanIste(); f(); };
   const kendiOyna = () => basla('kendi', () => {
     const ayni = () => kur('atessu', 1, { atessuKayit: yerelKayit() });
-    const m = sonMasa();
+    // yalnız bu kimliğin son masası (başka kişinin masasına izleyici olarak düşülmez; kimlik henüz yoksa yeni masa)
+    const m = sonMasaAl(masa.oku().ben);
     if (m && Date.now() - m.zaman < MASA_OMRU) katilYoksaKur(m.kod, ayni); else ayni();
   });
   const yeniArkadas = () => basla('yeni', () => kur('atessu', 0, { atessuOrtak: true }));

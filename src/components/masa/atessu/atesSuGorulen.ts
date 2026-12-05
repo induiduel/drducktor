@@ -15,13 +15,17 @@ export function kalinanYaz(id: string, adim: number) {
 }
 
 /** Son oynanan masa ve ilerleme özeti (misafirde yeni masada "kaldığın yere dön" önerisi için; ilerleme sunucudadır) */
-export interface SonMasa { kod: string; durak: string; bitti: number; zaman: number }
+/** `ben`: masayı yazan kimlik (sunucunun verdiği oyuncu kimliği). Başka kimlikle açılan oyun sayfası bu masaya dönmez. */
+export interface SonMasa { kod: string; durak: string; bitti: number; zaman: number; ben?: string }
 const MASA_ANAHTAR = 'atessu-son-masa';
+/** Kayıtlı son masa; `ben` verilirse yalnız o kimliğin kaydı döner (kimliksiz eski kayıt ve başka kimliğin kaydı yok sayılır) */
+export const sonMasaAl = (ben: string): SonMasa | null => { const m = sonMasa(); return m && ben && m.ben === ben ? m : null; };
 export const sonMasa = (): SonMasa | null => { try { return JSON.parse(localStorage.getItem(MASA_ANAHTAR) || 'null'); } catch { return null; } };
 /** Yalnız aynı masa ya da daha ileri bir ilerleme yazılır: yeni açılan boş masa önceki ilerlemenin izini silmez */
 export function sonMasaYaz(m: SonMasa) {
   const e = sonMasa();
-  if (e && e.kod !== m.kod && e.bitti > m.bitti) return;
+  // daha ileri bir masa yalnız aynı kimliğinse korunur (başka kişinin kaydı yeni kimliğin kaydını engellemez)
+  if (e && e.ben === m.ben && e.kod !== m.kod && e.bitti > m.bitti) return;
   try { localStorage.setItem(MASA_ANAHTAR, JSON.stringify(m)); } catch { /* yok */ }
 }
 
