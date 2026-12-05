@@ -1,8 +1,9 @@
 {
   "id": "bag-cubugu",
   "ad": "Bağ Çubuğu",
-  "tema": "magara",
   "ipucu": "Dönen salon iki yolu sırayla açar. Kapınız kapalıyken öbürünüzü bekleyin; bağ çok uzun ayrılığa dayanmaz.",
+  "tema": "magara",
+  "ayri": {"sure":8},
   "harita": [
     "########################",
     "#                      #",
@@ -22,32 +23,14 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "s",
-      "x": 11,
-      "y": 5,
-      "w": 1,
-      "h": 3
-    },
-    {
-      "id": "s",
-      "x": 11,
-      "y": 9,
-      "w": 1,
-      "h": 3,
-      "ters": true
-    }
+    {"id":"s","x":11,"y":5,"w":1,"h":3},
+    {"id":"s","x":11,"y":9,"w":1,"h":3,"ters":true}
   ],
   "platformlar": [],
   "salonlar": [
-    {
-      "hedef": "s",
-      "periyot": 6
-    }
+    {"hedef":"s","periyot":6}
   ],
-  "ayri": {
-    "sure": 8
-  },
+  "zorluk": 2,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

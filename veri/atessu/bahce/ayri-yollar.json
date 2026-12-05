@@ -1,19 +1,12 @@
 {
   "id": "ayri-yollar",
   "ad": "Ayrı Yollar",
-  "tema": "orman",
   "ipucu": "Bahçe ikiye ayrılır: Kor üst yoldan, Damla alt yoldan. Bağınız uzaklaşınca zayıflar; yan yana ilerleyin.",
+  "tema": "orman",
+  "ayri": {"sure":12},
   "balonlar": [
-    {
-      "x": 3,
-      "y": 7,
-      "metin": "Ben yukarıdan, sen aşağıdan. Birbirimizden kopmayalım!"
-    },
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Bağ çubuğu boşalırsa ikimiz de düşeriz. Yan yana yürü."
-    }
+    {"x":3,"y":7,"metin":"Ben yukarıdan, sen aşağıdan. Birbirimizden kopmayalım!"},
+    {"x":3,"y":11,"metin":"Bağ çubuğu boşalırsa ikimiz de düşeriz. Yan yana yürü."}
   ],
   "harita": [
     "########################",
@@ -35,9 +28,7 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "ayri": {
-    "sure": 12
-  },
+  "zorluk": 2,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

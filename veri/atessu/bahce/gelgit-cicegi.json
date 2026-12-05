@@ -1,8 +1,9 @@
 {
   "id": "gelgit-cicegi",
   "ad": "Gelgit Çiçeği",
-  "tema": "orman",
   "ipucu": "Alt yolda gelgit, üst yolda kayan güverte. Damla suda rahat; Kor kaymaya karşı yürürken Damla'yı beklesin.",
+  "tema": "orman",
+  "ayri": {"sure":10},
   "harita": [
     "########################",
     "#                      #",
@@ -23,27 +24,13 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "guverte": [
-    {
-      "x": 4,
-      "y": 6,
-      "w": 7,
-      "h": 2,
-      "yon": -1
-    }
-  ],
   "gelgit": [
-    {
-      "x": 4,
-      "w": 10,
-      "ust": 10.5,
-      "alt": 12.5,
-      "periyot": 6
-    }
+    {"x":4,"w":10,"ust":10.5,"alt":12.5,"periyot":6}
   ],
-  "ayri": {
-    "sure": 10
-  },
+  "guverte": [
+    {"x":4,"y":6,"w":7,"h":2,"yon":-1}
+  ],
+  "zorluk": 2,
   "cozum": [
     ["girdi",0,2,45],
     ["bekle",8],

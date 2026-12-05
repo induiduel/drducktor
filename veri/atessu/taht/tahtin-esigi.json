@@ -1,19 +1,12 @@
 {
   "id": "tahtin-esigi",
   "ad": "Tahtın Eşiği",
-  "tema": "magara",
   "ipucu": "Dalga sizi ayırmak istiyor: Kor üstte buzlu havuzdan, Damla altta akıntıya karşı. Bağ çubuğunu dolu tutun.",
+  "tema": "magara",
+  "ayri": {"sure":10},
   "balonlar": [
-    {
-      "x": 3,
-      "y": 7,
-      "metin": "Kraliçe aramıza duvar ördü. Ama bağımız hâlâ burada."
-    },
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Akıntı beni geri itiyor, beni bekle Kor!"
-    }
+    {"x":3,"y":7,"metin":"Kraliçe aramıza duvar ördü. Ama bağımız hâlâ burada."},
+    {"x":3,"y":11,"metin":"Akıntı beni geri itiyor, beni bekle Kor!"}
   ],
   "harita": [
     "########################",
@@ -35,25 +28,13 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "buzlar": [
-    {
-      "x": 9,
-      "w": 5,
-      "periyot": 5
-    }
-  ],
   "akintilar": [
-    {
-      "x": 6,
-      "y": 9,
-      "w": 12,
-      "h": 3,
-      "dx": -2
-    }
+    {"x":6,"y":9,"w":12,"h":3,"dx":-2}
   ],
-  "ayri": {
-    "sure": 10
-  },
+  "buzlar": [
+    {"x":9,"w":5,"periyot":5}
+  ],
+  "zorluk": 2,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

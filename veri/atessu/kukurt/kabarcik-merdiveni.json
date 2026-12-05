@@ -1,18 +1,18 @@
 {
   "id": "kabarcik-merdiveni",
   "ad": "Kabarcık Merdiveni",
+  "ipucu": "İki kabarcık iki basamak. Yukarıda lav gölü var: Kor lavda yürüyüp öbür yandaki düğmeye basınca Damla'ya köprü kurulur.",
   "tema": "kuru",
-  "ipucu": "İki kabarcık iki basamak: birinden ötekine sırayla fırla.",
   "balonlar": [
-    {"x": 3, "y": 10, "metin": "İki kabarcık var: biri aşağıda, biri kayalıkta. Basamak basamak!"}
+    {"x":3,"y":10,"metin":"İki kabarcık var: biri aşağıda, biri kayalıkta. Basamak basamak!"}
   ],
   "harita": [
     "########################",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#              b  A S  #",
-    "#           ############",
+    "#                b     #",
+    "#                    AS#",
+    "#           ###LLLLL####",
     "#           ############",
     "#     r     ############",
     "#     ##################",
@@ -22,48 +22,47 @@
     "########################",
     "########################"
   ],
-  "dugmeler": [],
-  "kollar": [],
-  "gecitler": [],
-  "platformlar": [],
-  "kukurt": [{"x": 5, "y": 10, "periyot": 3}, {"x": 11, "y": 7, "periyot": 3, "faz": 0.5}],
-  "zorluk": 2,
-  "suslar": [
-    {"x": 12, "y": 4, "tur": "ot"},
-    {"x": 19, "y": 4, "tur": "ot"},
-    {"x": 22, "y": 4, "tur": "kemik"},
-    {"x": 8, "y": 7, "tur": "ot"},
-    {"x": 11, "y": 7, "tur": "kemik"},
-    {"x": 3, "y": 10, "tur": "ot"}
+  "dugmeler": [
+    {"x":20,"y":4,"hedef":"k"}
   ],
+  "kollar": [],
+  "gecitler": [
+    {"id":"k","x":15,"y":5,"w":5,"h":1,"ters":true}
+  ],
+  "platformlar": [],
+  "kukurt": [
+    {"x":5,"y":10,"periyot":3},
+    {"x":11,"y":7,"periyot":3,"faz":0.5}
+  ],
+  "suslar": [
+    {"x":12,"y":4,"tur":"ot"},
+    {"x":8,"y":7,"tur":"ot"},
+    {"x":3,"y":10,"tur":"ot"},
+    {"x":13,"y":4,"tur":"kemik"}
+  ],
+  "zorluk": 3,
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 8],
-    ["bekle", 68],
-    ["girdi", 0, 2, 22],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 3],
-    ["bekle", 80],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 4, 20],
-    ["bekle", 25],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 7]
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,8],
+    ["bekle",68],
+    ["girdi",0,2,22],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["bekle",1],
+    ["girdi",2,0,40],
+    ["ates","git",11.15],
+    ["bekle",1],
+    ["girdi",2,0,40],
+    ["ates","git",20.3],
+    ["su","git",17.3],
+    ["su","atla",0,20],
+    ["su","git",22.3],
+    ["ates","git",21.3]
   ]
 }

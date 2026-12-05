@@ -1,19 +1,12 @@
 {
   "id": "gumus-yol",
   "ad": "Gümüş Yol",
-  "tema": "orman",
   "ipucu": "Kor'un düğmesi Damla'nın geçidini, Damla'nınki Kor'unkini açar. Sırayla basıp birlikte ilerleyin.",
+  "tema": "orman",
+  "ayri": {"sure":12},
   "balonlar": [
-    {
-      "x": 5,
-      "y": 7,
-      "metin": "Bu düğme senin geçidini açıyor, Damla!"
-    },
-    {
-      "x": 9,
-      "y": 11,
-      "metin": "Benimki de seninkini. Sırayla!"
-    }
+    {"x":5,"y":7,"metin":"Bu düğme senin geçidini açıyor, Damla!"},
+    {"x":9,"y":11,"metin":"Benimki de seninkini. Sırayla!"}
   ],
   "harita": [
     "########################",
@@ -32,38 +25,16 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 6,
-      "y": 7,
-      "hedef": "gs"
-    },
-    {
-      "x": 10,
-      "y": 11,
-      "hedef": "ga"
-    }
+    {"x":6,"y":7,"hedef":"gs"},
+    {"x":10,"y":11,"hedef":"ga"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "ga",
-      "x": 11,
-      "y": 5,
-      "w": 1,
-      "h": 3
-    },
-    {
-      "id": "gs",
-      "x": 8,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    }
+    {"id":"ga","x":11,"y":5,"w":1,"h":3},
+    {"id":"gs","x":8,"y":9,"w":1,"h":3}
   ],
   "platformlar": [],
-  "ayri": {
-    "sure": 12
-  },
+  "zorluk": 3,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

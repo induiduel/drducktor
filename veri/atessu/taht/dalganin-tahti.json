@@ -1,8 +1,9 @@
 {
   "id": "dalganin-tahti",
   "ad": "Dalga'nın Tahtı",
-  "tema": "magara",
   "ipucu": "Kraliçenin bulmacası bütün derinlerin düzeneklerini birleştirir: üstte gelgit ve kabarcık, altta akıntı ve dönen salon. İkiniz de kapıya varmadan bağı koparmayın.",
+  "tema": "magara",
+  "ayri": {"sure":10},
   "harita": [
     "########################",
     "#                      #",
@@ -22,48 +23,22 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "s",
-      "x": 13,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    }
+    {"id":"s","x":13,"y":9,"w":1,"h":3}
   ],
   "platformlar": [],
-  "salonlar": [
-    {
-      "hedef": "s",
-      "periyot": 5
-    }
-  ],
-  "kabarciklar": [
-    {
-      "x": 3,
-      "y": 7
-    }
-  ],
   "akintilar": [
-    {
-      "x": 4,
-      "y": 9,
-      "w": 8,
-      "h": 3,
-      "dx": -2
-    }
+    {"x":4,"y":9,"w":8,"h":3,"dx":-2}
   ],
   "guverte": [
-    {
-      "x": 16,
-      "y": 6,
-      "w": 5,
-      "h": 2,
-      "yon": -1
-    }
+    {"x":16,"y":6,"w":5,"h":2,"yon":-1}
   ],
-  "ayri": {
-    "sure": 10
-  },
+  "kabarciklar": [
+    {"x":3,"y":7}
+  ],
+  "salonlar": [
+    {"hedef":"s","periyot":5}
+  ],
+  "zorluk": 4,
   "cozum": [
     ["girdi",6,0,1],
     ["girdi",2,0,39],

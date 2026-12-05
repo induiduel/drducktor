@@ -1,19 +1,11 @@
 {
   "id": "donan-su",
   "ad": "Donan Su",
-  "tema": "kuru",
   "ipucu": "Kuyunun suyu donar ve çözülür. Su buzken Kor üstünden geçebilir; buz çatırdayıp yanıp sönmeye başlarsa çözülmek üzeredir.",
+  "tema": "kuru",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 11,
-      "metin": "Bu su çok geniş… ama bak, donuyor!"
-    },
-    {
-      "x": 5,
-      "y": 11,
-      "metin": "Buz tutunca koş Kor; çatırdarsa geri dur."
-    }
+    {"x":3,"y":11,"metin":"Bu su çok geniş… ama bak, donuyor!"},
+    {"x":5,"y":11,"metin":"Buz tutunca koş Kor; çatırdarsa geri dur."}
   ],
   "harita": [
     "########################",
@@ -36,12 +28,9 @@
   "gecitler": [],
   "platformlar": [],
   "buzlar": [
-    {
-      "x": 6,
-      "w": 10,
-      "periyot": 6
-    }
+    {"x":6,"w":10,"periyot":6}
   ],
+  "zorluk": 2,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

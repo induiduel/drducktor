@@ -1,8 +1,9 @@
 {
   "id": "kopekbaligi-gecidi",
   "ad": "Köpek Balığı Geçidi",
-  "tema": "orman",
   "ipucu": "Üst yolda su var: Kor kabarcığı alıp geçsin. Alt yolda lav: Damla zıplasın. Bağı koparmamak için birbirinizi bekleyin.",
+  "tema": "orman",
+  "ayri": {"sure":10},
   "harita": [
     "########################",
     "#                      #",
@@ -24,14 +25,9 @@
   "gecitler": [],
   "platformlar": [],
   "kabarciklar": [
-    {
-      "x": 7,
-      "y": 7
-    }
+    {"x":7,"y":7}
   ],
-  "ayri": {
-    "sure": 10
-  },
+  "zorluk": 2,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

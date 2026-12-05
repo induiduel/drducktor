@@ -1,8 +1,9 @@
 {
   "id": "ayrilik",
   "ad": "Ayrılık",
-  "tema": "magara",
   "ipucu": "Dalga'nın son sınavı: Damla aşağıda düğmeyi tutarken Kor yukarıda geçer, sonra Kor'un düğmesi Damla'yı geçirir. Bağ az bekler.",
+  "tema": "magara",
+  "ayri": {"sure":9},
   "harita": [
     "########################",
     "#                      #",
@@ -20,44 +21,19 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 10,
-      "y": 11,
-      "hedef": "ga"
-    },
-    {
-      "x": 15,
-      "y": 7,
-      "hedef": "gs"
-    }
+    {"x":10,"y":11,"hedef":"ga"},
+    {"x":15,"y":7,"hedef":"gs"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "ga",
-      "x": 12,
-      "y": 5,
-      "w": 1,
-      "h": 3
-    },
-    {
-      "id": "gs",
-      "x": 13,
-      "y": 9,
-      "w": 1,
-      "h": 3
-    }
+    {"id":"ga","x":12,"y":5,"w":1,"h":3},
+    {"id":"gs","x":13,"y":9,"w":1,"h":3}
   ],
   "platformlar": [],
   "kabarciklar": [
-    {
-      "x": 4,
-      "y": 7
-    }
+    {"x":4,"y":7}
   ],
-  "ayri": {
-    "sure": 9
-  },
+  "zorluk": 3,
   "cozum": [
     ["girdi",2,0,45],
     ["bekle",8],

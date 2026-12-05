@@ -1,8 +1,8 @@
 {
   "id": "kutup-suyu",
   "ad": "Kutup Suyu",
-  "tema": "kuru",
   "ipucu": "Üst kattaki buz kısa sürer: önce basamaklardan çıkın, buz tutar tutmaz geçin. Lav Damla'ya yasak.",
+  "tema": "kuru",
   "harita": [
     "########################",
     "#                      #",
@@ -24,12 +24,9 @@
   "gecitler": [],
   "platformlar": [],
   "buzlar": [
-    {
-      "x": 11,
-      "w": 6,
-      "periyot": 4
-    }
+    {"x":11,"w":6,"periyot":4}
   ],
+  "zorluk": 5,
   "cozum": [
     ["girdi",6,0,1],
     ["girdi",2,0,39],

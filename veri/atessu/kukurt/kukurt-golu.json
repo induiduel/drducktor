@@ -1,70 +1,64 @@
 {
   "id": "kukurt-golu",
   "ad": "Kükürt Gölü",
+  "ipucu": "Sarı kabarcık şişer şişer, sonra patlar: üstündeysen kayalığa fırlarsın. Yukarıda Damla düğmede durunca suyun üstüne köprü kurulur.",
   "tema": "kuru",
-  "ipucu": "Sarı kabarcık şişer şişer, sonra patlar. Patlarken üstündeysen havaya fırlarsın!",
   "balonlar": [
-    {"x": 3, "y": 10, "metin": "Bu kabarcık şişiyor… patlayınca üstündeki uçar!"},
-    {"x": 5, "y": 10, "metin": "Kabarcığın üstünde bekle ve sağa bas. Patlayınca kayalığa konarsın."}
+    {"x":3,"y":10,"metin":"Bu kabarcık şişiyor… patlayınca üstündeki uçar!"},
+    {"x":5,"y":10,"metin":"Kabarcığın üstünde bekle ve sağa bas. Patlayınca kayalığa konarsın."},
+    {"x":11,"y":7,"metin":"Damla düğmede dururken köprü Kor'u taşır; Damla suda yüzebilir."}
   ],
   "harita": [
     "########################",
+    "#####   ######    ######",
+    "##       ####       ####",
+    "#         ##           #",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#          r     b     #",
+    "#          b     r     #",
     "#                   A S#",
-    "#        ###############",
+    "#        ####WWWWW######",
     "#        ###############",
     "#as      ###############",
     "########################",
     "########################",
     "########################"
   ],
-  "dugmeler": [],
-  "kollar": [],
-  "gecitler": [],
-  "platformlar": [],
-  "kukurt": [{"x": 8, "y": 10, "periyot": 3}],
-  "zorluk": 2,
-  "suslar": [
-    {"x": 10, "y": 7, "tur": "ot"},
-    {"x": 13, "y": 7, "tur": "fener"},
-    {"x": 16, "y": 7, "tur": "kemik"},
-    {"x": 19, "y": 7, "tur": "kristal"},
-    {"x": 4, "y": 10, "tur": "fener"},
-    {"x": 8, "y": 10, "tur": "kristal"}
+  "dugmeler": [
+    {"x":11,"y":7,"hedef":"k"}
   ],
+  "kollar": [],
+  "gecitler": [
+    {"id":"k","x":13,"y":8,"w":5,"h":1,"ters":true}
+  ],
+  "platformlar": [],
+  "kukurt": [
+    {"x":8,"y":10,"periyot":3}
+  ],
+  "suslar": [
+    {"x":10,"y":7,"tur":"ot"},
+    {"x":4,"y":10,"tur":"fener"},
+    {"x":19,"y":7,"tur":"kristal"},
+    {"x":2,"y":10,"tur":"kemik"}
+  ],
+  "zorluk": 3,
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 6, 0, 1],
-    ["girdi", 2, 0, 39],
-    ["bekle", 4],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 18],
-    ["bekle", 5],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 8],
-    ["bekle", 8],
-    ["girdi", 1, 0, 8],
-    ["bekle", 8],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 8]
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,1],
+    ["girdi",2,0,39],
+    ["su","git",11.5],
+    ["su","atla",0,20],
+    ["ates","git",17.2],
+    ["ates","atla",0,20],
+    ["ates","git",20.3],
+    ["su","git",12.9],
+    ["su","git",22.3]
   ]
 }

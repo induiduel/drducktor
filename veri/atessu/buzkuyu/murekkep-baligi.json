@@ -1,8 +1,8 @@
 {
   "id": "murekkep-baligi",
   "ad": "Mürekkep Balığı",
-  "tema": "kuru",
   "ipucu": "Damla buzlu havuzun dibindeki düğmede dursun; Kor buz tutunca geçidi geçip öbür düğmeye bassın.",
+  "tema": "kuru",
   "harita": [
     "########################",
     "#               #      #",
@@ -20,36 +20,18 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 7,
-      "y": 11,
-      "hedef": "g"
-    },
-    {
-      "x": 19,
-      "y": 11,
-      "hedef": "g"
-    }
+    {"x":7,"y":11,"hedef":"g"},
+    {"x":19,"y":11,"hedef":"g"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "g",
-      "x": 16,
-      "y": 8,
-      "w": 1,
-      "h": 4
-    }
+    {"id":"g","x":16,"y":8,"w":1,"h":4}
   ],
   "platformlar": [],
   "buzlar": [
-    {
-      "x": 4,
-      "w": 10,
-      "periyot": 6,
-      "faz": 0.5
-    }
+    {"x":4,"w":10,"periyot":6,"faz":0.5}
   ],
+  "zorluk": 4,
   "cozum": [
     ["girdi",0,2,45],
     ["bekle",8],
