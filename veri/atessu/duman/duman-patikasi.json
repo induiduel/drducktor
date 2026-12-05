@@ -4,22 +4,9 @@
   "tema": "kuru",
   "ipucu": "Kor sıcak hava sütununa girince yükselir; Damla yerde kalır. Kor'un kapısı yüksek kayalıkta.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Yerden sıcak hava yükseliyor! Kor ateş, hafiftir: sütuna girince havalanır."
-    },
-    {
-      "x": 3,
-      "y": 10,
-      "metin": "Ben suyum, ağırım; sıcak hava beni kaldırmaz. Yerden giderim."
-    },
-    {
-      "x": 12,
-      "y": 3,
-      "metin": "Tepeden kayalığa süzül: sütundan yana çık, yeter.",
-      "yaricap": 2
-    }
+    {"x": 2, "y": 10, "metin": "Yerden sıcak hava yükseliyor! Kor ateş, hafiftir: sütuna girince havalanır."},
+    {"x": 3, "y": 10, "metin": "Ben suyum, ağırım; sıcak hava beni kaldırmaz. Yerden giderim."},
+    {"x": 12, "y": 3, "metin": "Tepeden kayalığa süzül: sütundan yana çık, yeter.", "yaricap": 2}
   ],
   "harita": [
     "########################",
@@ -41,13 +28,17 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "sicakHava": [
-    {
-      "x": 7,
-      "y": 1,
-      "w": 2,
-      "h": 10
-    }
+  "sicakHava": [{"x": 7, "y": 1, "w": 2, "h": 10}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 15, "y": 3, "tur": "fener"},
+    {"x": 20, "y": 3, "tur": "ot"},
+    {"x": 11, "y": 5, "tur": "zincir"},
+    {"x": 20, "y": 5, "tur": "zincir"},
+    {"x": 5, "y": 10, "tur": "kristal"},
+    {"x": 9, "y": 10, "tur": "fener"},
+    {"x": 15, "y": 10, "tur": "fener"},
+    {"x": 20, "y": 10, "tur": "fener"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],
@@ -60,15 +51,15 @@
     ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
     ["girdi", 6, 0, 18],
     ["girdi", 2, 0, 22],
     ["bekle", 4],
-    ["girdi", 0, 2, 2]
+    ["girdi", 0, 6, 12],
+    ["bekle", 27],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 35]
   ]
 }

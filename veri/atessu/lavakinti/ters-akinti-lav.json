@@ -4,11 +4,7 @@
   "tema": "kuru",
   "ipucu": "Bu lav sola akıyor: Damla akıntıya karşı kürek çeksin, yoksa başa döner.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Bu akıntı geri akıyor. Durursan başa sürüklenirsin, hep sağa bas!"
-    }
+    {"x": 2, "y": 10, "metin": "Bu akıntı geri akıyor. Durursan başa sürüklenirsin, hep sağa bas!"}
   ],
   "harita": [
     "########################",
@@ -30,17 +26,53 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "sorf": [
-    {
-      "x": 4,
-      "y": 10,
-      "w": 15,
-      "h": 2,
-      "dx": -3
-    }
+  "sorf": [{"x": 4, "y": 10, "w": 15, "h": 2, "dx": -3}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 10, "tur": "kemik"},
+    {"x": 20, "y": 10, "tur": "ot"}
   ],
   "cozum": [
-    ["su", "git", 22.5],
-    ["ates", "git", 21.5]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 29]
   ]
 }

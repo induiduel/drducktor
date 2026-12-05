@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Kızgın kalp ateşle değil, suyla iyileşir. Damla üç su topu atsın; Kor'un ateşi kalbi yeniden kızdırır!",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Bu kalp… Közbaba'nın sönmekte olan kalbi mi? Ateşim onu daha çok yakıyor."
-    },
-    {
-      "x": 6,
-      "y": 10,
-      "metin": "Ben su atarım, sen bekle. Üç damla yeter!"
-    }
+    {"x": 2, "y": 10, "metin": "Bu kalp… Közbaba'nın sönmekte olan kalbi mi? Ateşim onu daha çok yakıyor."},
+    {"x": 6, "y": 10, "metin": "Ben su atarım, sen bekle. Üç damla yeter!"}
   ],
   "harita": [
     "########################",
@@ -34,22 +26,16 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "h",
-      "x": 18,
-      "y": 7,
-      "w": 1,
-      "h": 4
-    }
+    {"id": "h", "x": 18, "y": 7, "w": 1, "h": 4}
   ],
   "platformlar": [],
-  "kalpler": [
-    {
-      "x": 12,
-      "y": 10,
-      "gerek": 3,
-      "hedef": "h"
-    }
+  "kalpler": [{"x": 12, "y": 10, "gerek": 3, "hedef": "h"}],
+  "zorluk": 3,
+  "suslar": [
+    {"x": 4, "y": 10, "tur": "kristal"},
+    {"x": 7, "y": 10, "tur": "kristal"},
+    {"x": 10, "y": 10, "tur": "fener"},
+    {"x": 13, "y": 10, "tur": "kristal"}
   ],
   "cozum": [
     ["su", "git", 8.5],

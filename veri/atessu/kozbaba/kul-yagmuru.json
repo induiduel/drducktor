@@ -22,39 +22,16 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "o",
-      "x": 4,
-      "y": 11,
-      "w": 6,
-      "h": 1,
-      "ters": true
-    }
+    {"id": "o", "x": 4, "y": 11, "w": 6, "h": 1, "ters": true}
   ],
   "platformlar": [],
-  "obsidyen": [
-    {
-      "x": 4,
-      "y": 11,
-      "w": 6,
-      "hedef": "o",
-      "sure": 5
-    }
-  ],
-  "kayalar": [
-    {
-      "x": 14,
-      "ust": 2,
-      "alt": 10,
-      "periyot": 2.5
-    },
-    {
-      "x": 17,
-      "ust": 2,
-      "alt": 10,
-      "periyot": 2.5,
-      "faz": 0.5
-    }
+  "obsidyen": [{"x": 4, "y": 11, "w": 6, "hedef": "o", "sure": 5}],
+  "kayalar": [{"x": 14, "ust": 2, "alt": 10, "periyot": 2.5}, {"x": 17, "ust": 2, "alt": 10, "periyot": 2.5, "faz": 0.5}],
+  "zorluk": 5,
+  "suslar": [
+    {"x": 12, "y": 10, "tur": "fener"},
+    {"x": 15, "y": 10, "tur": "ot"},
+    {"x": 18, "y": 10, "tur": "fener"}
   ],
   "cozum": [
     ["su", "git", 3.3],

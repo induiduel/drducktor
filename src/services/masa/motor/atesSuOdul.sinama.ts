@@ -22,12 +22,10 @@ export const ODUL_BEKLEYEN: readonly string[] = [
   // Diyar IV
   'yanan-yosun', 'yosun-yilani', 'derin-gecit', 'akinti-kabugu',
   // Diyar II–III, V–VI
-  'donan-su', 'buz-kopru', 'murekkep-baligi', 'kutup-suyu', 'ayri-yollar', 'gumus-yol', 'kopekbaligi-gecidi', 'gelgit-cicegi',
-  'tahtin-esigi', 'bag-cubugu', 'ayrilik', 'dalganin-tahti', 'sicak-baca', 'duman-kurdu', 'duman-sisesi', 'obsidyen-ocagi', 'iki-tas',
-  'obsidyen-kaplumbaga', 'obsidyen', 'kukurt-golu', 'kukurt-kurbagasi', 'kukurt', 'ors-ezici', 'demirci-golem', 'dokum-demir',
-  'golge-bulutu', 'buluttan-buluta', 'ates-kelebegi', 'kor-cicegi', 'dusen-kaya', 'kaya-yagmuru', 'kaya-kartali', 'kizil-kum',
-  'lav-sorfu', 'ters-akinti-lav', 'magma-baligi', 'magma-incisi', 'buhar-ruhu', 'kemik-kopru', 'tek-tek', 'kemik-ejdercik',
-  'ejder-pulu', 'ejder-kalbi', 'kozbaba-uyaniyor', 'kul-yagmuru', 'kozbabanin-yuvasi',
+  'donan-su', 'buz-kopru', 'murekkep-baligi', 'kutup-suyu', 'ayri-yollar', 'gumus-yol', 'kopekbaligi-gecidi',
+  'gelgit-cicegi', 'tahtin-esigi', 'bag-cubugu', 'ayrilik', 'dalganin-tahti', 'obsidyen-ocagi', 'iki-tas',
+  'obsidyen-kaplumbaga', 'obsidyen', 'kor-cicegi', 'kaya-kartali', 'ejder-pulu', 'ejder-kalbi', 'kozbaba-uyaniyor',
+  'kul-yagmuru', 'kozbabanin-yuvasi',
 ];
 
 /** kayıtlı çözüm oynanınca alınmadan kalan ödül sayısı (elmas + yonca) */

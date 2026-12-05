@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Sarı kabarcık şişer şişer, sonra patlar. Patlarken üstündeysen havaya fırlarsın!",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 10,
-      "metin": "Bu kabarcık şişiyor… patlayınca üstündeki uçar!"
-    },
-    {
-      "x": 5,
-      "y": 10,
-      "metin": "Kabarcığın üstünde bekle ve sağa bas. Patlayınca kayalığa konarsın."
-    }
+    {"x": 3, "y": 10, "metin": "Bu kabarcık şişiyor… patlayınca üstündeki uçar!"},
+    {"x": 5, "y": 10, "metin": "Kabarcığın üstünde bekle ve sağa bas. Patlayınca kayalığa konarsın."}
   ],
   "harita": [
     "########################",
@@ -35,19 +27,44 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "kukurt": [
-    {
-      "x": 8,
-      "y": 10,
-      "periyot": 3
-    }
+  "kukurt": [{"x": 8, "y": 10, "periyot": 3}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 10, "y": 7, "tur": "ot"},
+    {"x": 13, "y": 7, "tur": "fener"},
+    {"x": 16, "y": 7, "tur": "kemik"},
+    {"x": 19, "y": 7, "tur": "kristal"},
+    {"x": 4, "y": 10, "tur": "fener"},
+    {"x": 8, "y": 10, "tur": "kristal"}
   ],
   "cozum": [
-    ["ates", "git", 8.4],
-    ["girdi", 2, 0, 200],
-    ["ates", "git", 20.5],
-    ["su", "git", 8.4],
-    ["girdi", 0, 2, 200],
-    ["su", "git", 22.5]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 1],
+    ["girdi", 2, 0, 39],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 8]
   ]
 }

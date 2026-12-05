@@ -23,26 +23,15 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "kayalar": [
-    {
-      "x": 13,
-      "ust": 1,
-      "alt": 7,
-      "periyot": 2.2
-    },
-    {
-      "x": 17,
-      "ust": 1,
-      "alt": 7,
-      "periyot": 2.2,
-      "faz": 0.5
-    },
-    {
-      "x": 6,
-      "ust": 2,
-      "alt": 10,
-      "periyot": 3
-    }
+  "kayalar": [{"x": 13, "ust": 1, "alt": 7, "periyot": 2.2}, {"x": 17, "ust": 1, "alt": 7, "periyot": 2.2, "faz": 0.5}, {"x": 6, "ust": 2, "alt": 10, "periyot": 3}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 13, "y": 7, "tur": "kristal"},
+    {"x": 18, "y": 7, "tur": "ot"},
+    {"x": 4, "y": 10, "tur": "kemik"},
+    {"x": 9, "y": 10, "tur": "ot"},
+    {"x": 14, "y": 10, "tur": "kemik"},
+    {"x": 18, "y": 10, "tur": "ot"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],

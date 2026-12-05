@@ -23,66 +23,43 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "buhar": [
-    {
-      "x": 3,
-      "y": 2,
-      "w": 2,
-      "h": 9,
-      "ates": {
-        "x": 1,
-        "y": 10
-      },
-      "su": {
-        "x": 2,
-        "y": 10
-      },
-      "sure": 3
-    },
-    {
-      "x": 14,
-      "y": 1,
-      "w": 1,
-      "h": 5,
-      "ates": {
-        "x": 7,
-        "y": 5
-      },
-      "su": {
-        "x": 10,
-        "y": 5
-      },
-      "sure": 3
-    }
+  "buhar": [{"x": 3, "y": 2, "w": 2, "h": 9, "ates": {"x": 1, "y": 10}, "su": {"x": 2, "y": 10}, "sure": 3}, {"x": 14, "y": 1, "w": 1, "h": 5, "ates": {"x": 7, "y": 5}, "su": {"x": 10, "y": 5}, "sure": 3}],
+  "zorluk": 5,
+  "suslar": [
+    {"x": 15, "y": 2, "tur": "kristal"},
+    {"x": 21, "y": 2, "tur": "kristal"},
+    {"x": 6, "y": 5, "tur": "kemik"},
+    {"x": 12, "y": 5, "tur": "kemik"},
+    {"x": 5, "y": 10, "tur": "kemik"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],
     ["bekle", 8],
     ["girdi", 0, 2, 22],
     ["bekle", 8],
-    ["girdi", 6, 0, 12],
-    ["bekle", 27],
     ["girdi", 1, 0, 22],
     ["bekle", 8],
-    ["girdi", 0, 2, 22],
-    ["bekle", 8],
+    ["girdi", 0, 6, 1],
+    ["girdi", 0, 2, 39],
+    ["bekle", 4],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 6, 0, 1],
-    ["girdi", 2, 0, 24],
-    ["bekle", 6],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 0, 2, 22],
     ["bekle", 8],
-    ["girdi", 2, 0, 13]
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 1],
+    ["girdi", 0, 2, 24],
+    ["bekle", 7],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 39],
+    ["girdi", 2, 0, 1],
+    ["bekle", 16],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 21]
   ]
 }

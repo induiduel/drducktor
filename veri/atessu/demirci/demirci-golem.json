@@ -23,51 +23,50 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [
-    {
-      "x": 9,
-      "y": 5,
-      "w": 3,
-      "h": 1,
-      "dx": 0,
-      "dy": 4.6,
-      "oto": 1,
-      "diken": true
-    },
-    {
-      "x": 15,
-      "y": 5,
-      "w": 3,
-      "h": 1,
-      "dx": 0,
-      "dy": 4.6,
-      "oto": 1.4,
-      "diken": true
-    }
+    {"x": 9, "y": 5, "w": 3, "h": 1, "dx": 0, "dy": 4.6, "oto": 1, "diken": true},
+    {"x": 15, "y": 5, "w": 3, "h": 1, "dx": 0, "dy": 4.6, "oto": 1.4, "diken": true}
   ],
-  "koruk": [
-    {
-      "x": 4,
-      "y": 8,
-      "w": 16,
-      "h": 3,
-      "dx": 4,
-      "periyot": 5,
-      "faz": 0.5
-    }
+  "koruk": [{"x": 4, "y": 8, "w": 16, "h": 3, "dx": 4, "periyot": 5, "faz": 0.5}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 5, "y": 10, "tur": "ot"},
+    {"x": 20, "y": 10, "tur": "fener"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],
     ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
-    ["girdi", 2, 0, 45],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 22],
     ["bekle", 8],
-    ["girdi", 0, 2, 45],
+    ["girdi", 0, 6, 12],
+    ["bekle", 27],
+    ["girdi", 1, 0, 8],
     ["bekle", 8],
-    ["girdi", 0, 2, 23]
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 18],
+    ["bekle", 4],
+    ["girdi", 5, 0, 40],
+    ["bekle", 39],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 4, 20],
+    ["bekle", 25],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 18],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 20],
+    ["girdi", 2, 0, 37]
   ]
 }

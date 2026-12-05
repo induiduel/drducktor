@@ -4,17 +4,8 @@
   "tema": "kuru",
   "ipucu": "Bir top yalnız önündeki lavı soğutur. Basamağa çıkınca ikinci lavı da soğut.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "İlk lav burada. Su at, taş olsun!"
-    },
-    {
-      "x": 13,
-      "y": 8,
-      "metin": "Bu lav yukarıda: yeni bir top gerek.",
-      "yaricap": 2
-    }
+    {"x": 2, "y": 10, "metin": "İlk lav burada. Su at, taş olsun!"},
+    {"x": 13, "y": 8, "metin": "Bu lav yukarıda: yeni bir top gerek.", "yaricap": 2}
   ],
   "harita": [
     "########################",
@@ -35,37 +26,15 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "o",
-      "x": 4,
-      "y": 11,
-      "w": 5,
-      "h": 1,
-      "ters": true
-    },
-    {
-      "id": "p",
-      "x": 16,
-      "y": 9,
-      "w": 4,
-      "h": 1,
-      "ters": true
-    }
+    {"id": "o", "x": 4, "y": 11, "w": 5, "h": 1, "ters": true},
+    {"id": "p", "x": 16, "y": 9, "w": 4, "h": 1, "ters": true}
   ],
   "platformlar": [],
-  "obsidyen": [
-    {
-      "x": 4,
-      "y": 11,
-      "w": 5,
-      "hedef": "o"
-    },
-    {
-      "x": 16,
-      "y": 9,
-      "w": 4,
-      "hedef": "p"
-    }
+  "obsidyen": [{"x": 4, "y": 11, "w": 5, "hedef": "o"}, {"x": 16, "y": 9, "w": 4, "hedef": "p"}],
+  "zorluk": 3,
+  "suslar": [
+    {"x": 14, "y": 8, "tur": "kemik"},
+    {"x": 11, "y": 10, "tur": "kemik"}
   ],
   "cozum": [
     ["su", "git", 3.3],

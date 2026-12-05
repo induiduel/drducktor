@@ -23,15 +23,10 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "bulutlar": [
-    {
-      "x": 2,
-      "y": 10
-    },
-    {
-      "x": 11,
-      "y": 10
-    }
+  "bulutlar": [{"x": 2, "y": 10}, {"x": 11, "y": 10}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 20, "y": 10, "tur": "kemik"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],

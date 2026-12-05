@@ -4,11 +4,7 @@
   "tema": "kuru",
   "ipucu": "Kalp kayalıkta. Damla kabarcıkla kayalığa fırlasın, oradan su atsın; kalp tüneldeki geçidi açar.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 11,
-      "metin": "Kalp yukarıda. Kabarcık patlayınca beni oraya fırlatır!"
-    }
+    {"x": 2, "y": 11, "metin": "Kalp yukarıda. Kabarcık patlayınca beni oraya fırlatır!"}
   ],
   "harita": [
     "########################",
@@ -29,30 +25,20 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "h",
-      "x": 11,
-      "y": 10,
-      "w": 1,
-      "h": 2
-    }
+    {"id": "h", "x": 11, "y": 10, "w": 1, "h": 2}
   ],
   "platformlar": [],
-  "kukurt": [
-    {
-      "x": 5,
-      "y": 11,
-      "periyot": 3,
-      "guc": 19
-    }
-  ],
-  "kalpler": [
-    {
-      "x": 20,
-      "y": 7,
-      "gerek": 3,
-      "hedef": "h"
-    }
+  "kukurt": [{"x": 5, "y": 11, "periyot": 3, "guc": 19}],
+  "kalpler": [{"x": 20, "y": 7, "gerek": 3, "hedef": "h"}],
+  "zorluk": 3,
+  "suslar": [
+    {"x": 9, "y": 7, "tur": "kristal"},
+    {"x": 13, "y": 7, "tur": "fener"},
+    {"x": 17, "y": 7, "tur": "fener"},
+    {"x": 21, "y": 7, "tur": "kemik"},
+    {"x": 8, "y": 10, "tur": "zincir"},
+    {"x": 5, "y": 11, "tur": "ot"},
+    {"x": 16, "y": 11, "tur": "kristal"}
   ],
   "cozum": [
     ["ates", "git", 5.3],

@@ -4,17 +4,8 @@
   "tema": "kuru",
   "ipucu": "Bir bulut yetmez: lavın ortasında ikinci bulut seni bekliyor.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Bu lav çok uzun. Yolda bir bulut daha var."
-    },
-    {
-      "x": 11,
-      "y": 9,
-      "metin": "Bulutu tazeledin! Devam!",
-      "yaricap": 2
-    }
+    {"x": 2, "y": 10, "metin": "Bu lav çok uzun. Yolda bir bulut daha var."},
+    {"x": 11, "y": 9, "metin": "Bulutu tazeledin! Devam!", "yaricap": 2}
   ],
   "harita": [
     "########################",
@@ -36,19 +27,43 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "bulutlar": [
-    {
-      "x": 3,
-      "y": 10
-    },
-    {
-      "x": 11,
-      "y": 10
-    }
+  "bulutlar": [{"x": 3, "y": 10}, {"x": 11, "y": 10}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 10, "tur": "kristal"},
+    {"x": 19, "y": 10, "tur": "kemik"}
   ],
   "cozum": [
-    ["su", "git", 3.5],
-    ["su", "git", 22.5],
-    ["ates", "git", 21.5]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 1]
   ]
 }

@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Eski ejder kemiği yalnız birinizi taşır. İkiniz birden basarsanız kırılır!",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Ejder kemiğinden köprü… çatırdıyor. İkimizi birden taşımaz."
-    },
-    {
-      "x": 4,
-      "y": 10,
-      "metin": "Önce biri geçsin, öteki köprü boşalınca."
-    }
+    {"x": 2, "y": 10, "metin": "Ejder kemiğinden köprü… çatırdıyor. İkimizi birden taşımaz."},
+    {"x": 4, "y": 10, "metin": "Önce biri geçsin, öteki köprü boşalınca."}
   ],
   "harita": [
     "########################",
@@ -34,25 +26,37 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "k",
-      "x": 6,
-      "y": 11,
-      "w": 8,
-      "h": 1
-    }
+    {"id": "k", "x": 6, "y": 11, "w": 8, "h": 1}
   ],
   "platformlar": [],
-  "kemikler": [
-    {
-      "x": 6,
-      "y": 11,
-      "w": 8,
-      "hedef": "k"
-    }
+  "kemikler": [{"x": 6, "y": 11, "w": 8, "hedef": "k"}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 4, "y": 10, "tur": "ot"},
+    {"x": 17, "y": 10, "tur": "fener"},
+    {"x": 20, "y": 10, "tur": "kristal"}
   ],
   "cozum": [
-    ["su", "git", 22.5],
-    ["ates", "git", 21.5]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 39]
   ]
 }

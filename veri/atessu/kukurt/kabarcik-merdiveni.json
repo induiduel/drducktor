@@ -4,11 +4,7 @@
   "tema": "kuru",
   "ipucu": "İki kabarcık iki basamak: birinden ötekine sırayla fırla.",
   "balonlar": [
-    {
-      "x": 3,
-      "y": 10,
-      "metin": "İki kabarcık var: biri aşağıda, biri kayalıkta. Basamak basamak!"
-    }
+    {"x": 3, "y": 10, "metin": "İki kabarcık var: biri aşağıda, biri kayalıkta. Basamak basamak!"}
   ],
   "harita": [
     "########################",
@@ -30,29 +26,44 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "kukurt": [
-    {
-      "x": 5,
-      "y": 10,
-      "periyot": 3
-    },
-    {
-      "x": 11,
-      "y": 7,
-      "periyot": 3,
-      "faz": 0.5
-    }
+  "kukurt": [{"x": 5, "y": 10, "periyot": 3}, {"x": 11, "y": 7, "periyot": 3, "faz": 0.5}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 12, "y": 4, "tur": "ot"},
+    {"x": 19, "y": 4, "tur": "ot"},
+    {"x": 22, "y": 4, "tur": "kemik"},
+    {"x": 8, "y": 7, "tur": "ot"},
+    {"x": 11, "y": 7, "tur": "kemik"},
+    {"x": 3, "y": 10, "tur": "ot"}
   ],
   "cozum": [
-    ["ates", "git", 5.4],
-    ["girdi", 2, 0, 200],
-    ["ates", "git", 11.4],
-    ["girdi", 2, 0, 200],
-    ["ates", "git", 18.5],
-    ["su", "git", 5.4],
-    ["girdi", 0, 2, 200],
-    ["su", "git", 11.4],
-    ["girdi", 0, 2, 200],
-    ["su", "git", 20.5]
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 8],
+    ["bekle", 68],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 80],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 4, 20],
+    ["bekle", 25],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 7]
   ]
 }

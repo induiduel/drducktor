@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Damla buluta değince serin bir gölge onu sarar: bir süre lavda buharlaşmaz.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Kor Dağları beni buharlaştırır… Bak, şurada serin bir bulut!"
-    },
-    {
-      "x": 4,
-      "y": 10,
-      "metin": "Buluta değ, sonra lava gir. Bulut titremeye başlarsa acele et!"
-    }
+    {"x": 2, "y": 10, "metin": "Kor Dağları beni buharlaştırır… Bak, şurada serin bir bulut!"},
+    {"x": 4, "y": 10, "metin": "Buluta değ, sonra lava gir. Bulut titremeye başlarsa acele et!"}
   ],
   "harita": [
     "########################",
@@ -35,15 +27,43 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "bulutlar": [
-    {
-      "x": 4,
-      "y": 10
-    }
+  "bulutlar": [{"x": 4, "y": 10}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 10, "tur": "kristal"},
+    {"x": 17, "y": 10, "tur": "ot"},
+    {"x": 20, "y": 10, "tur": "kristal"}
   ],
   "cozum": [
-    ["su", "git", 4.5],
-    ["su", "git", 22.5],
-    ["ates", "git", 21.5]
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 12],
+    ["bekle", 27],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 3],
+    ["bekle", 20],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 6]
   ]
 }

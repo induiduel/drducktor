@@ -4,17 +4,8 @@
   "tema": "kuru",
   "ipucu": "Damla lavın üstüne su atınca lav bir süre taş olur. Taş erimeden geç!",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Bu lav beni buharlaştırır… ama su atarsam soğur, değil mi?"
-    },
-    {
-      "x": 9,
-      "y": 10,
-      "metin": "Taş birkaç saniyede erir. Çabuk ol!",
-      "yaricap": 2
-    }
+    {"x": 2, "y": 10, "metin": "Bu lav beni buharlaştırır… ama su atarsam soğur, değil mi?"},
+    {"x": 9, "y": 10, "metin": "Taş birkaç saniyede erir. Çabuk ol!", "yaricap": 2}
   ],
   "harita": [
     "########################",
@@ -35,23 +26,14 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "o",
-      "x": 4,
-      "y": 11,
-      "w": 5,
-      "h": 1,
-      "ters": true
-    }
+    {"id": "o", "x": 4, "y": 11, "w": 5, "h": 1, "ters": true}
   ],
   "platformlar": [],
-  "obsidyen": [
-    {
-      "x": 4,
-      "y": 11,
-      "w": 5,
-      "hedef": "o"
-    }
+  "obsidyen": [{"x": 4, "y": 11, "w": 5, "hedef": "o"}],
+  "zorluk": 3,
+  "suslar": [
+    {"x": 13, "y": 10, "tur": "ot"},
+    {"x": 18, "y": 10, "tur": "kemik"}
   ],
   "cozum": [
     ["su", "git", 3.3],

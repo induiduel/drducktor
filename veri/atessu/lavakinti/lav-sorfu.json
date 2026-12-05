@@ -4,16 +4,8 @@
   "tema": "kuru",
   "ipucu": "Akan lavın üstünde obsidyen tahta: Damla şeritteyken buharlaşmaz, akıntı onu taşır.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Lav akıyor! Ama bak: akıntının üstünde obsidyen tahtalar."
-    },
-    {
-      "x": 3,
-      "y": 10,
-      "metin": "Akıntıya bin Damla, seni karşıya taşır. Sakın şeritten çıkma!"
-    }
+    {"x": 2, "y": 10, "metin": "Lav akıyor! Ama bak: akıntının üstünde obsidyen tahtalar."},
+    {"x": 3, "y": 10, "metin": "Akıntıya bin Damla, seni karşıya taşır. Sakın şeritten çıkma!"}
   ],
   "harita": [
     "########################",
@@ -35,17 +27,47 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "sorf": [
-    {
-      "x": 4,
-      "y": 10,
-      "w": 15,
-      "h": 2,
-      "dx": 3
-    }
+  "sorf": [{"x": 4, "y": 10, "w": 15, "h": 2, "dx": 3}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 3, "y": 10, "tur": "fener"},
+    {"x": 20, "y": 10, "tur": "kristal"}
   ],
   "cozum": [
-    ["su", "git", 22.5],
-    ["ates", "git", 21.5]
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 5, 22],
+    ["girdi", 0, 1, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 5, 22],
+    ["girdi", 0, 1, 18],
+    ["bekle", 5],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 1]
   ]
 }

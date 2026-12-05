@@ -22,22 +22,16 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "k",
-      "x": 4,
-      "y": 11,
-      "w": 6,
-      "h": 1
-    }
+    {"id": "k", "x": 4, "y": 11, "w": 6, "h": 1}
   ],
   "platformlar": [],
-  "kemikler": [
-    {
-      "x": 4,
-      "y": 11,
-      "w": 6,
-      "hedef": "k"
-    }
+  "kemikler": [{"x": 4, "y": 11, "w": 6, "hedef": "k"}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 16, "y": 7, "tur": "kristal"},
+    {"x": 21, "y": 7, "tur": "ot"},
+    {"x": 12, "y": 10, "tur": "fener"},
+    {"x": 15, "y": 10, "tur": "fener"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],

@@ -20,28 +20,17 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 3,
-      "y": 10,
-      "hedef": "g"
-    }
+    {"x": 3, "y": 10, "hedef": "g"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "g",
-      "x": 4,
-      "y": 8,
-      "w": 1,
-      "h": 3
-    }
+    {"id": "g", "x": 4, "y": 8, "w": 1, "h": 3}
   ],
   "platformlar": [],
-  "bulutlar": [
-    {
-      "x": 5,
-      "y": 10
-    }
+  "bulutlar": [{"x": 5, "y": 10}],
+  "zorluk": 2,
+  "suslar": [
+    {"x": 18, "y": 10, "tur": "kemik"}
   ],
   "cozum": [
     ["girdi", 2, 0, 45],
@@ -50,21 +39,27 @@
     ["bekle", 8],
     ["girdi", 2, 0, 45],
     ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 3],
-    ["bekle", 20],
-    ["girdi", 2, 0, 2]
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 4, 0, 20],
+    ["bekle", 25],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 1, 2]
   ]
 }

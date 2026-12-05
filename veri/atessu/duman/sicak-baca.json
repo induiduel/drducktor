@@ -4,17 +4,8 @@
   "tema": "kuru",
   "ipucu": "Baca Kor'u düğmenin katına çıkarır. Düğme Damla'nın geçidini açar.",
   "balonlar": [
-    {
-      "x": 2,
-      "y": 10,
-      "metin": "Bacaya gir Kor, yukarıda bir düğme var."
-    },
-    {
-      "x": 11,
-      "y": 4,
-      "metin": "Düğmeye basılı tutarken Damla geçer. Sonra in, kapına yürü.",
-      "yaricap": 2.5
-    }
+    {"x": 2, "y": 10, "metin": "Bacaya gir Kor, yukarıda bir düğme var."},
+    {"x": 11, "y": 4, "metin": "Düğmeye basılı tutarken Damla geçer. Sonra in, kapına yürü.", "yaricap": 2.5}
   ],
   "harita": [
     "########################",
@@ -33,61 +24,70 @@
     "########################"
   ],
   "dugmeler": [
-    {
-      "x": 11,
-      "y": 4,
-      "hedef": "g"
-    }
+    {"x": 11, "y": 4, "hedef": "g"}
   ],
   "kollar": [],
   "gecitler": [
-    {
-      "id": "g",
-      "x": 18,
-      "y": 7,
-      "w": 1,
-      "h": 4
-    }
+    {"id": "g", "x": 18, "y": 7, "w": 1, "h": 4}
   ],
   "platformlar": [],
-  "sicakHava": [
-    {
-      "x": 7,
-      "y": 2,
-      "w": 3,
-      "h": 9
-    }
+  "sicakHava": [{"x": 7, "y": 2, "w": 3, "h": 9}],
+  "zorluk": 3,
+  "suslar": [
+    {"x": 5, "y": 4, "tur": "kristal"},
+    {"x": 13, "y": 4, "tur": "kemik"},
+    {"x": 5, "y": 6, "tur": "zincir"},
+    {"x": 11, "y": 6, "tur": "zincir"},
+    {"x": 4, "y": 10, "tur": "ot"},
+    {"x": 8, "y": 10, "tur": "kemik"},
+    {"x": 14, "y": 10, "tur": "ot"},
+    {"x": 21, "y": 10, "tur": "fener"}
   ],
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
     ["girdi", 0, 2, 45],
     ["bekle", 8],
-    ["girdi", 0, 2, 45],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 2, 0, 22],
     ["bekle", 8],
     ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 3],
-    ["bekle", 20],
-    ["girdi", 2, 0, 22],
-    ["bekle", 8],
-    ["girdi", 2, 0, 22],
-    ["bekle", 8],
-    ["girdi", 6, 0, 1],
-    ["girdi", 2, 0, 39],
+    ["girdi", 0, 2, 18],
     ["bekle", 5],
-    ["girdi", 0, 2, 45],
+    ["girdi", 0, 2, 22],
     ["bekle", 8],
     ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 3],
+    ["girdi", 2, 0, 18],
+    ["bekle", 124],
+    ["girdi", 6, 0, 1],
+    ["girdi", 2, 0, 39],
+    ["bekle", 19],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 22],
+    ["bekle", 8],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 3],
     ["bekle", 20],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 28],
+    ["girdi", 2, 0, 12],
+    ["bekle", 20],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
     ["girdi", 6, 0, 22],
     ["girdi", 2, 0, 18],
     ["bekle", 13],
     ["girdi", 6, 0, 22],
     ["girdi", 2, 0, 3],
     ["bekle", 35],
-    ["girdi", 0, 2, 9]
+    ["girdi", 2, 0, 1]
   ]
 }
