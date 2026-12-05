@@ -492,7 +492,7 @@ export const TANITIM: Record<OyunTur, Tanitim> = {
   },
   atessu: {
     amac: 'Kor ile Damla’yı birlikte kendi kapılarına ulaştırmak.',
-    ag: { t: 'puan', p: [['Kor', 5], ['Damla', 5]], alt: '13 bölüm, birlikte kazanılır' },
+    ag: { t: 'puan', p: [['Kor', 5], ['Damla', 5]], alt: '100’ü aşkın bölüm, birlikte kazanılır' },
     kurulum: ['2 kişi: masa koduyla iki cihazda gerçek zamanlı, ya da bot koltuğuyla aynı cihazda.', 'Kor ateş, Damla su karakteri; telefonda dokunmatik tuşlar, bilgisayarda oklar ve WASD.'],
     adim: [
       ['Sıvılar', 'Kor lavdan geçer ama suda söner; Damla sudan geçer ama lavda buharlaşır. Yeşil zehir ikinizi de bitirir.'],
@@ -503,7 +503,7 @@ export const TANITIM: Record<OyunTur, Tanitim> = {
       ['Tuzaklar', 'Asılı tahtalar üstünde durunca düşer; dikenli ezici inip kalkar.'],
       ['Kapı', 'İkiniz de kendi kapınızda durunca bölüm biter.'],
     ],
-    kazan: ['Sekiz bölümü bitirince birlikte kazanırsınız; biri düşerse bölüm baştan başlar.'],
+    kazan: ['Haritadaki hikâyeyi bölüm bölüm birlikte bitirirsiniz; biri düşerse bölüm baştan başlar.'],
     ipucu: ['Önce konuşun: kim düğmede bekleyecek?', 'Zıplarken tavana dikkat: alçak yerde zıplama kısalır.'],
   },
   hediye: {

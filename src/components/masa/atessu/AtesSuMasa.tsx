@@ -19,7 +19,10 @@ import AtesSuMenu, { type MenuEkran } from './AtesSuMenu';
 import AtesSuOdul from './AtesSuOdul';
 import AtesSuYukleme, { useAcilis } from './AtesSuYukleme';
 import AtesSuBitis, { type BitisBilgi } from './AtesSuBitis';
-import { bolumDuragi } from '../../../services/masa/motor/atesSuHarita';
+import { bolumDuragi, DURAKLAR } from '../../../services/masa/motor/atesSuHarita';
+/** Oyuncunun gördüğü sıra haritadaki hikâye duraklarıdır (ana menüdeki "Hikâye: n/N" ile aynı ölçek, K4 N8). */
+const HIKAYE = DURAKLAR.filter((d) => d.tur !== 'yan').map((d) => d.bolum);
+const zorlukNokta = (z?: number) => { const n = Math.min(5, Math.max(1, Math.ceil((z || 1) / 2))); return '●'.repeat(n) + '○'.repeat(5 - n); };
 import { canavarCiz } from './atesSuCanavarCiz';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { efektCiz } from './atesSuEfektCiz';
@@ -28,7 +31,7 @@ import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/moto
 import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
-import { ANA_IDLER, bolumBilgi, bolumSira, type AtesSuBolum } from '../../../services/masa/motor/atesSuBolumler';
+import { bolumBilgi, bolumSira, type AtesSuBolum } from '../../../services/masa/motor/atesSuBolumler';
 import { bolgeYukle } from '../../../services/masa/motor/atesSuYukle';
 import { useBolum } from './useBolum';
 import {
@@ -427,7 +430,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
             </span>
           </div>
           <div className="as-levha" aria-live="polite">
-            <span className="as-levha-no">{bolumSira(g.bolum) < 0 ? <>Yan bölüm<i> · zorluk {bilgi?.zorluk ?? '?'}/10</i></> : <>Bölüm {bolumSira(g.bolum) + 1}<i>/{ANA_IDLER.length}</i></>}</span>
+            <span className="as-levha-no">{bolumSira(g.bolum) < 0 ? <>Yan bölüm<i aria-label={`zorluk ${bilgi?.zorluk ?? '?'} / 10`}> · {zorlukNokta(bilgi?.zorluk)}</i></> : HIKAYE.includes(g.bolum) ? <>Bölüm {HIKAYE.indexOf(g.bolum) + 1}<i>/{HIKAYE.length}</i></> : 'Bölüm'}</span>
             <b className="as-levha-ad">{bilgi?.ad ?? bolum.ad}</b>
             <span className="as-levha-alt" title="Toplam elmas · deneme">◆ {elmasSay}/{toplam}<span aria-hidden="true"> · </span>↻ {g.olum}</span>
           </div>
@@ -446,7 +449,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           </p>
         )}
         {olum && <p className="as-duyuru is-hata" role="status">{olum} Bölüm baştan.</p>}
-        {g.bitti && <p className="as-duyuru is-ok" role="status">{ANA_IDLER.length} bölümün hepsi bitti. Birlikte kazandınız!</p>}
+        {g.bitti && <p className="as-duyuru is-ok" role="status">{HIKAYE.length} bölümün hepsi bitti. Birlikte kazandınız!</p>}
       </div>
       {dokunmatik && benimler.length > 0 && oynuyor && (
         <div className={`as-tuslar${benimler.length > 1 ? ' is-iki' : ''}${kontrol === 'kol' ? ' is-kol' : ''}`}>

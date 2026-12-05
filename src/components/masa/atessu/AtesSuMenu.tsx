@@ -99,7 +99,7 @@ export default function AtesSuMenu(o: Ozellik) {
               <button type="button" className="asm-dugme" onClick={o.onHarita}><HaritaSimge size={18} /> Haritadan bölüm seç</button>
               <button type="button" className="asm-dugme" onClick={() => setAyar(true)}><Settings size={18} /> Ayarlar</button>
             </nav>
-            {!yeni && <p className="asm-not asm-hikaye">Hikâye: {h.bitti.filter((id) => ANA_DURAK.has(id)).length}/{ANA_DURAK.size} durak{bolge ? ` · ${bolge.ad}` : ''}</p>}
+            {!yeni && <p className="asm-not asm-hikaye">Hikâye: {h.bitti.filter((id) => ANA_DURAK.has(id)).length}/{ANA_DURAK.size} bölüm{bolge ? ` · ${bolge.ad}` : ''}</p>}
             {!o.kurucu && <p className="asm-not">Bölümü ve kipi masayı kuran seçer; sen “Devam et” ile katıl.</p>}
           </section>
         ) : (
