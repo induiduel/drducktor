@@ -27,24 +27,43 @@ db.exec(`
 
 const KOD_SURE = 10 * 60_000;
 const KOD_DENEME = 5;
-/** Adres başına, yeni kod istense de sıfırlanmayan günlük sınırlar (veritabanında kalıcı) */
-const PENCERE = 24 * 3_600_000;
-const GUNLUK_KOD = 8;
-const GUNLUK_HATA = 10;
+/**
+ * Kalıcı (veritabanında, yeniden başlatmada sıfırlanmayan) saatlik sayaçlar:
+ * - kod isteği adres başına: yeni kod istemek yanlış deneme sayacını sıfırlamaz
+ * - yanlış deneme (adres + IP öneki) başına: başkası bir adrese yanlış kod girerek sahibini kilitleyemez
+ */
+const PENCERE = 3_600_000;
+const SAATLIK_KOD = 5;
+const SAATLIK_HATA = 10;
 
-type Sinir = { pencere: number; istek: number; hata: number };
-function sinirAl(eposta: string): Sinir {
-  const z = Date.now();
-  const s = db.prepare('select pencere, istek, hata from eposta_sinir where eposta = ?').get(eposta) as unknown as Sinir | undefined;
-  if (s && z - s.pencere < PENCERE) return s;
-  db.prepare('insert or replace into eposta_sinir (eposta, pencere, istek, hata) values (?, ?, 0, 0)').run(eposta, z);
-  return { pencere: z, istek: 0, hata: 0 };
-}
-/** IPv6 adresleri /64 önekine indirgenir (bir kullanıcının tüm bloğu tek sayılır) */
-const ipAnahtar = (ip: string | undefined) => {
-  const a = String(ip || '').replace(/^::ffff:/, '');
-  return a.includes(':') ? a.split(':').slice(0, 4).join(':') : a;
+const sayacOku = (k: string): number => {
+  const s = db.prepare('select pencere, istek from eposta_sinir where eposta = ?').get(k) as unknown as { pencere: number; istek: number } | undefined;
+  return s && Date.now() - s.pencere < PENCERE ? s.istek : 0;
 };
+const sayacArtir = (k: string) => {
+  const z = Date.now();
+  db.prepare(`insert into eposta_sinir (eposta, pencere, istek, hata) values (?, ?, 1, 0)
+    on conflict(eposta) do update set istek = case when ? - pencere < ? then istek + 1 else 1 end,
+      pencere = case when ? - pencere < ? then pencere else ? end`).run(k, z, z, PENCERE, z, PENCERE, z);
+};
+const sayacSil = (k: string) => { db.prepare('delete from eposta_sinir where eposta = ?').run(k); };
+setInterval(() => {
+  const z = Date.now();
+  db.prepare('delete from eposta_sinir where pencere < ?').run(z - PENCERE);
+  db.prepare('delete from eposta_kod where son < ?').run(z);
+}, 10 * 60_000).unref();
+
+/** IP anahtarı: IPv4 olduğu gibi; IPv6 tam açılıp /64 önekine indirgenir (bir kullanıcının bloğu tek sayılır) */
+export function ipAnahtar(ip: string | undefined): string {
+  let a = String(ip || '').trim().replace(/^::ffff:(?=\d+\.)/i, '').replace(/%.*$/, '');
+  if (!a.includes(':')) return a;
+  if (/\d+\.\d+\.\d+\.\d+$/.test(a)) a = a.replace(/:?(\d+\.\d+\.\d+\.\d+)$/, ':0:0');
+  const [sol, sag] = a.split('::');
+  const bol = (x?: string) => (x ? x.split(':').filter(Boolean) : []);
+  const s1 = bol(sol), s2 = sag === undefined ? [] : bol(sag);
+  const gruplar = sag === undefined ? s1 : [...s1, ...Array(Math.max(0, 8 - s1.length - s2.length)).fill('0'), ...s2];
+  return gruplar.slice(0, 4).map((g) => (parseInt(g, 16) || 0).toString(16)).join(':') + '::/64';
+}
 const EPOSTA_RE = /^[^\s@<>()[\],;:"]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 export const epostaTemiz = (s: unknown) => String(s ?? '').trim().toLowerCase().slice(0, 254);
@@ -75,7 +94,11 @@ export function epostaYollari(app: express.Express) {
   const hizSinir = (k: string, n: number, ms: number) => {
     const z = Date.now(), s = sinir.get(k);
     if (!s || z - s.z > ms) {
-      if (sinir.size > 20000) for (const [a, v] of sinir) if (z - v.z > 3_600_000) sinir.delete(a);
+      sinir.delete(k);
+      if (sinir.size >= 20000) {
+        for (const [a, v] of sinir) if (z - v.z > ms) sinir.delete(a);
+        for (const a of sinir.keys()) { if (sinir.size < 19000) break; sinir.delete(a); } /* kesin üst sınır: en eskiler atılır */
+      }
       sinir.set(k, { n: 1, z }); return true;
     }
     return ++s.n <= n;
@@ -84,11 +107,10 @@ export function epostaYollari(app: express.Express) {
   app.post('/api/hesap/eposta/kod', async (req, res) => {
     const eposta = epostaTemiz(req.body?.eposta);
     if (!EPOSTA_RE.test(eposta)) return res.status(400).json({ error: 'E-posta adresi geçersiz.' });
-    const sn = sinirAl(eposta);
-    if (!hizSinir('ek-ip:' + ipAnahtar(req.ip), 10, 3_600_000) || sn.istek >= GUNLUK_KOD || sn.hata >= GUNLUK_HATA) {
-      return res.status(429).json({ error: 'Çok fazla deneme; biraz sonra yeniden dene.' });
+    if (!hizSinir('ek-ip:' + ipAnahtar(req.ip), 10, 3_600_000) || sayacOku('k:' + eposta) >= SAATLIK_KOD) {
+      return res.status(429).json({ error: 'Çok fazla kod istendi; bir saat sonra yeniden dene.' });
     }
-    db.prepare('update eposta_sinir set istek = istek + 1 where eposta = ?').run(eposta);
+    sayacArtir('k:' + eposta);
     const kod = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
     db.prepare('insert or replace into eposta_kod (eposta, kod_ozet, son, deneme) values (?, ?, ?, 0)').run(eposta, kodOzet(eposta, kod), Date.now() + KOD_SURE);
     if (!(await gonder(eposta, kod))) return res.status(502).json({ error: 'E-posta gönderilemedi; biraz sonra yeniden dene.' });
@@ -99,17 +121,19 @@ export function epostaYollari(app: express.Express) {
     const eposta = epostaTemiz(req.body?.eposta);
     const kod = String(req.body?.kod ?? '').replace(/\D/g, '');
     if (!hizSinir('dg-ip:' + ipAnahtar(req.ip), 30, 3_600_000)) return res.status(429).json({ error: 'Çok fazla deneme; biraz sonra yeniden dene.' });
-    if (sinirAl(eposta).hata >= GUNLUK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış kod; yarın yeniden dene.' });
+    if (!EPOSTA_RE.test(eposta) || kod.length !== 6) return res.status(400).json({ error: 'Kod yanlış.' });
+    const hataAnahtari = 'h:' + eposta + '|' + ipAnahtar(req.ip);
+    if (sayacOku(hataAnahtari) >= SAATLIK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış kod; bir saat sonra yeniden dene.' });
     const s = db.prepare('select * from eposta_kod where eposta = ?').get(eposta) as unknown as { kod_ozet: string; son: number; deneme: number } | undefined;
     if (!s || s.son < Date.now() || s.deneme >= KOD_DENEME) return res.status(400).json({ error: 'Kodun süresi doldu; yeni kod iste.' });
     const dogru = crypto.timingSafeEqual(Buffer.from(s.kod_ozet), Buffer.from(kodOzet(eposta, kod)));
     if (!dogru) {
       db.prepare('update eposta_kod set deneme = deneme + 1 where eposta = ?').run(eposta);
-      db.prepare('update eposta_sinir set hata = hata + 1 where eposta = ?').run(eposta);
+      sayacArtir(hataAnahtari);
       return res.status(400).json({ error: KOD_DENEME - s.deneme - 1 > 0 ? 'Kod yanlış.' : 'Kod yanlış; yeni kod iste.' });
     }
     db.prepare('delete from eposta_kod where eposta = ?').run(eposta);
-    db.prepare('delete from eposta_sinir where eposta = ?').run(eposta);
+    sayacSil(hataAnahtari); sayacSil('k:' + eposta);
 
     let h = db.prepare('select * from hesap where giris_eposta = ?').get(eposta) as unknown as Hesap | undefined;
     let yeni = false;
