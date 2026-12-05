@@ -1150,8 +1150,9 @@ export type IstemciMesaj =
 export type SunucuMesaj =
   | { t: 'girdi'; ben: string; ad: string }
   | { t: 'durum'; oda: OdaGorunum; olaylar: Olay[] }
-  | { t: 'cikti' }
-  | { t: 'hata'; mesaj: string; kod?: 'kimlik' | 'kimlik-bekle' | 'oda-yok' | 'dolu' | 'basladi' | 'hamle' | 'kapali' }
+  /** neden 'baskaSekme': aynı kişi masayı başka sekmede/cihazda açtı, bu bağlantı düştü (masa sürüyor) */
+  | { t: 'cikti'; neden?: 'baskaSekme' }
+  | { t: 'hata'; mesaj: string; kod?: 'kimlik' | 'kimlik-bekle' | 'oda-yok' | 'dolu' | 'basladi' | 'hamle' | 'kapali' | 'baskaSekme' }
   | { t: 'pong'; z: number; s: number }
   | { t: 'akis'; o: string; v: unknown }
   | { t: 'akisTam'; v: unknown };

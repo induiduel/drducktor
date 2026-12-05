@@ -131,7 +131,7 @@ export class MasaCekirdek {
     let m = this.baglar.get(oda.kod);
     if (!m) this.baglar.set(oda.kod, (m = new Map()));
     const eski = m.get(b.id);
-    if (eski && eski !== b) { eski.kod = null; this.yolla(eski, { t: 'cikti' }); }
+    if (eski && eski !== b) { eski.kod = null; this.yolla(eski, { t: 'cikti', neden: 'baskaSekme' }); } // eski sekme nedenini bilsin (sessizce lobiye düşmesin)
     m.set(b.id, b);
     b.kod = oda.kod;
     this.kopZ.delete(`${oda.kod}:${this.sid(oda, b.id)}`);
@@ -238,6 +238,8 @@ export class MasaCekirdek {
       case 'hamle': {
         if (oda.asama !== 'oyun' || oda.durum == null) return this.hata(b, 'Şu an hamle yapılamaz.', 'hamle');
         if (oda.durdu) return this.hata(b, 'Oyun durduruldu. Kurucunun devam ettirmesi bekleniyor.', 'hamle');
+        // geliştirici hamleleri (ör. Ateş ve Su'da bütün durakları açma) yalnız sınama kimliğiyle (MEDS_MASA_TEST=1 sunucuda ?masatest)
+        if ((m.h as { gelistirici?: unknown } | null)?.gelistirici && !b.uid.startsWith('masa-test-')) return this.hata(b, 'Bu hamle yalnız sınama kipinde.', 'hamle');
         return this.hamle(oda, id, m.h, b);
       }
       case 'geriAl': {

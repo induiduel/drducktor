@@ -207,9 +207,11 @@ class MasaIstemci {
       }
       case 'cikti': {
         this.sonKod = ''; this.onayli = null;
-        try { localStorage.removeItem(SON_KEY); } catch { /* yok */ }
+        // başka sekme devraldı: masa sürüyor, "Yarım kalanlar" kaydı kalır; kullanıcıya neden söylenir
+        if (m.neden !== 'baskaSekme') { try { localStorage.removeItem(SON_KEY); } catch { /* yok */ } }
         this.yaz({ oda: null });
         if (this.durum.bekliyor) this.bekle(null);
+        if (m.neden === 'baskaSekme') this.hataYaz('Bu masa başka bir sekmede açıldı, bu sekmeden çıkıldı. Masa sürüyor: "Yarım kalanlar"dan geri dönebilirsin.', 'baskaSekme');
         break;
       }
       case 'hata': {
