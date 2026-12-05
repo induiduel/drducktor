@@ -1,0 +1,44 @@
+# Hetzner sunucusuna (drducktor.com) otomatik yayın: main'e her gönderimde sına → derle → yükle → yeniden başlat.
+# Gizli değer YOK: anahtar, sunucu adresi ve sunucunun parmak izi GitHub Secrets'ta.
+# Sunucuda `yayin` kullanıcısı yalnız /srv/yayin-gelen'e yükleyebilir ve root olarak yalnız
+# /usr/local/sbin/arzuturk-yayinla betiğini çalıştırabilir (docs/sunucu/BENIOKU.md).
+name: Sunucu
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: sunucu, cancel-in-progress: false }
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: { name: sunucu, url: 'https://drducktor.com' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: SSH
+        env:
+          ANAHTAR: ${{ secrets.YAYIN_SSH_ANAHTARI }}
+          BILINEN: ${{ secrets.YAYIN_BILINEN_SUNUCU }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$ANAHTAR" > ~/.ssh/yayin && chmod 600 ~/.ssh/yayin
+          printf '%s\n' "$BILINEN" > ~/.ssh/known_hosts
+      - name: Yükle
+        env: { SUNUCU: '${{ secrets.YAYIN_SUNUCU }}' }
+        run: |
+          rsync -az --delete --no-links -e "ssh -i ~/.ssh/yayin -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            --exclude node_modules --exclude .git --exclude .github --exclude gizli --exclude data \
+            ./ "yayin@$SUNUCU:/srv/yayin-gelen/"
+      - name: Yayınla
+        env: { SUNUCU: '${{ secrets.YAYIN_SUNUCU }}' }
+        run: ssh -i ~/.ssh/yayin -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "yayin@$SUNUCU" sudo -n /usr/local/sbin/arzuturk-yayinla
+      - name: Canlı denetim
+        run: curl -fsS https://drducktor.com/api/saglik
+      - if: always()
+        run: rm -f ~/.ssh/yayin
