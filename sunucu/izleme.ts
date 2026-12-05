@@ -113,14 +113,19 @@ const dakikaSeri = () => {
 
 export function izlemeYollari(app: express.Express) {
   const sinir = new Map<string, { n: number; z: number }>();
+  const genel = { dk: 0, n: 0 };
   /* ---------- herkese açık işaretçi ---------- */
   app.post('/api/izle', (req, res) => {
     const b = req.body || {};
     const oturum = String(b.oturum || '').replace(/[^\w-]/g, '').slice(0, 40);
     if (!oturum) return res.status(204).end();
-    const z = Date.now(), s = sinir.get(oturum);
-    if (!s || z - s.z > DK) sinir.set(oturum, { n: 1, z }); else if (++s.n > 60) return res.status(429).end();
-    if (sinir.size > 50000) sinir.clear();
+    // Sınır sunucunun bildiği IP'ye bağlı (yalnız bellekte, kaydedilmez); istemcinin seçtiği oturum sınırı aşamaz
+    const z = Date.now(), ip = String(req.ip || ''), s = sinir.get(ip);
+    if (!s || z - s.z > DK) { sinir.delete(ip); sinir.set(ip, { n: 1, z }); } else if (++s.n > 120) return res.status(429).end();
+    if (sinir.size > 50000) for (const [k, v] of sinir) { if (z - v.z <= DK && sinir.size <= 40000) break; sinir.delete(k); }
+    // Genel tavan: dakikada en çok 1200 işaretçi kalıcı yazıma ulaşır
+    if (genel.dk !== Math.floor(z / DK)) { genel.dk = Math.floor(z / DK); genel.n = 0; }
+    if (++genel.n > 1200) return res.status(429).end();
     const uid = istekUid(req), yol = yolTemiz(b.yol), tur = String(b.tur || '');
     let v = ziyaretler.get(oturum);
     if (!v) { if (ziyaretler.size > 20000) return res.status(204).end(); v = { oturum, uid, yol, cihaz: cihaz(String(req.headers['user-agent'] || '')), ilk: z, son: z, sayfa: 0 }; ziyaretler.set(oturum, v); if (tur !== 'sayfa') etkinlikYaz('giris', { uid, oturum, yol }); }
