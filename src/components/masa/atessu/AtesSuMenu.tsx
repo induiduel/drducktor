@@ -3,17 +3,20 @@
  * obsidyen taş kart, solda kor ışığı, sağda su ışığı, ortada canlı çizilmiş Kor ve Damla (atesSuKarakterCiz).
  * Menü yalnız istemci katmanıdır: bölüm seçimi (`sec`) ve can kipi (`canKipi`) yine hamleyle sunucuya gider.
  */
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2, History } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { bolumBilgi, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
 import { CAN_BAS, DURAKLAR, durakBolgesi, ILK_DURAK } from '../../../services/masa/motor/atesSuHarita';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { yerlestir } from './atesSuCizOrtak';
+import { sonMasa } from './atesSuGorulen';
+import { muzikVar, sesAyar, sesAyarla } from './atesSuSes';
 import '../../../styles/masa/atessu-menu.css';
 
 export type MenuEkran = 'ana' | 'ara';
+const ANA_DURAK = new Set(DURAKLAR.filter((d) => d.tur !== 'yan').map((d) => d.id));
 
 interface Ozellik {
   tur: MenuEkran;
@@ -29,6 +32,8 @@ interface Ozellik {
   onHarita: () => void;
   onAnaMenu: () => void;
   onBastan: () => void;
+  /** bu masanın kodu (son masa önerisi bu masayı göstermez) */
+  kod: string;
 }
 
 export default function AtesSuMenu(o: Ozellik) {
@@ -52,6 +57,8 @@ export default function AtesSuMenu(o: Ozellik) {
   const bolge = durakBolgesi(h.durak);
   const yeni = h.durak === ILK_DURAK && h.bitti.length === 0 && !g.olum; // bir kez bile denendiyse "Devam et"
   const kip = g.yerel ? 'ayni' : 'cevrim';
+  // Bu cihazda daha ileri bir masa varsa (ör. misafirken başka masada oynandı) oraya dönmeyi öner; ilerleme o masadadır
+  const oneri = useMemo(() => { const m = sonMasa(); return m && m.kod !== o.kod && m.bitti > h.bitti.length ? m : null; }, [o.kod, h.bitti.length]);
 
   return (
     <div className={`asm is-${tur}`} role="dialog" aria-modal="true" aria-label={tur === 'ana' ? 'Ateş ve Su ana menü' : 'Oyun duraklatıldı'}>
@@ -78,6 +85,7 @@ export default function AtesSuMenu(o: Ozellik) {
                 <button type="button" className="asm-anahtar" aria-pressed={o.kontrol === 'kol'} onClick={o.onKontrol}>{o.kontrol === 'kol' ? 'Kol' : 'Tuşlar'}</button>
               </div>
             )}
+            <SesAyarlari />
             <p className="asm-not">{g.yerel ? 'Kor: W A S D, atış E · Damla: oklar, atış Enter' : 'Yürü: ← → ya da A D · Zıpla: ↑ ya da W · Atış: E ya da Enter'} · Duraklat: Esc</p>
             <button ref={ilk} type="button" className="asm-dugme" onClick={() => setAyar(false)}><ArrowLeft size={18} /> Geri</button>
           </section>
@@ -92,6 +100,12 @@ export default function AtesSuMenu(o: Ozellik) {
               <button type="button" className="asm-dugme" onClick={o.onHarita}><HaritaSimge size={18} /> Haritadan bölüm seç</button>
               <button type="button" className="asm-dugme" onClick={() => setAyar(true)}><Settings size={18} /> Ayarlar</button>
             </nav>
+            {!yeni && <p className="asm-not asm-hikaye">Hikâye: {h.bitti.filter((id) => ANA_DURAK.has(id)).length}/{ANA_DURAK.size} durak{bolge ? ` · ${bolge.ad}` : ''}</p>}
+            {oneri && (
+              <button type="button" className="asm-dugme" onClick={() => location.assign(`/masa/${oneri.kod}`)}>
+                <History size={18} aria-hidden="true" /> Kaldığın masaya dön<small>{DURAKLAR.find((d) => d.id === oneri.durak)?.ad || ''} · {oneri.bitti} durak bitmiş</small>
+              </button>
+            )}
             {!o.kurucu && <p className="asm-not">Bölümü ve kipi masayı kuran seçer; sen “Devam et” ile katıl.</p>}
           </section>
         ) : (
@@ -152,5 +166,23 @@ function Ikili() {
       <canvas ref={ref} />
       <Droplet className="asm-simge is-damla" size={22} />
     </div>
+  );
+}
+
+/** Ses efektleri ve müzik anahtarları (cihazda saklanır) */
+function SesAyarlari() {
+  const [, yenile] = useState(0);
+  const degis = (k: 'efekt' | 'muzik') => { sesAyarla({ [k]: !sesAyar[k] }); yenile((n) => n + 1); };
+  return (
+    <>
+      <div className="asm-satir">
+        <span><Volume2 size={16} aria-hidden="true" /> Ses efektleri</span>
+        <button type="button" className="asm-anahtar" aria-pressed={sesAyar.efekt} onClick={() => degis('efekt')}>{sesAyar.efekt ? 'Açık' : 'Kapalı'}</button>
+      </div>
+      {muzikVar() && <div className="asm-satir">
+        <span><Music size={16} aria-hidden="true" /> Müzik</span>
+        <button type="button" className="asm-anahtar" aria-pressed={sesAyar.muzik} onClick={() => degis('muzik')}>{sesAyar.muzik ? 'Açık' : 'Kapalı'}</button>
+      </div>}
+    </>
   );
 }

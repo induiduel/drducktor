@@ -77,3 +77,15 @@
 
 .asm-can > span { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; }
 .asm-can.is-kapali { opacity: .55; }
+
+/* Açılış yükleme ekranı (AtesSuYukleme.tsx) */
+.asy { position: fixed; inset: 0; z-index: 61; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; font-family: var(--a-font);
+  background: radial-gradient(ellipse 60% 50% at 0% 100%, rgba(255,110,40,.3), transparent 70%), radial-gradient(ellipse 60% 50% at 100% 100%, rgba(60,160,255,.28), transparent 70%), radial-gradient(ellipse at 50% 0%, #2a1f38 0%, #0d0b14 65%);
+  color: #f3e6c8; }
+.asy-baslik { margin: 0; font: 700 clamp(2rem, 7vw, 3.2rem) var(--a-baslik-font, serif); letter-spacing: .04em; }
+.asy-baslik i { font-size: .5em; color: #9c8a68; }
+.asy-baslik .is-kor { color: #ff7a3a; text-shadow: 0 0 18px rgba(255,110,40,.6); }
+.asy-baslik .is-damla { color: #4fb0ff; text-shadow: 0 0 18px rgba(60,160,255,.6); }
+.asy-cubuk { width: min(320px, 70vw); height: 10px; border-radius: 99px; overflow: hidden; background: #0e0b13; box-shadow: inset 0 2px 4px rgba(0,0,0,.7), 0 0 0 1px #5a4630; }
+.asy-cubuk span { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #ff7a3a, #e8b14a 50%, #4fb0ff); transition: transform .3s ease-out; }
+.asy-yazi { margin: 0; font-size: .85rem; font-style: italic; color: #9c8a68; }

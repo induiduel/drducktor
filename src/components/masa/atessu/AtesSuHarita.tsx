@@ -108,26 +108,45 @@ const odulYazi = (o?: DurakOdul) => {
 };
 const TUR_AD = { egitim: 'Eğitim', hikaye: 'Hikâye', yan: 'Yan görev' } as const;
 
+/**
+ * Kor Dağları (Diyar V–VI) bölgelerinin kendi harita görünümü: yalnız çizim katmanı, bölge kimliğine göre zemin rengi
+ * ve süs. Kimliği burada olmayan bölge temasının varsayılan görünümünü alır. (x, y) süs yeri, i sıra.
+ */
+const SUS: Record<string, { zemin: string; sus: (x: number, y: number, i: number) => React.ReactNode; adet: number }> = {
+  duman: { zemin: '#4a4550', adet: 6, sus: (x, y, i) => <g key={i} className="ash-sus-duman"><circle cx={x} cy={y} r="9" /><circle cx={x + 8} cy={y - 7} r="7" /><circle cx={x - 7} cy={y - 5} r="6" /></g> },
+  obsidyen: { zemin: '#231c2c', adet: 6, sus: (x, y, i) => <path key={i} className="ash-sus-kristal" d={`M${x},${y - 18} L${x + 8},${y} L${x},${y + 8} L${x - 8},${y} Z M${x + 10},${y - 6} l5,8 l-5,4 l-4,-6 Z`} /> },
+  kukurt: { zemin: '#6b5a1e', adet: 6, sus: (x, y, i) => <g key={i}><ellipse className="ash-sus-kukurt" cx={x} cy={y} rx="10" ry="4" /><path className="ash-sus-buhar" d={`M${x - 3},${y - 4} q-4,-8 0,-14 q4,-6 0,-12`} /></g> },
+  demirci: { zemin: '#4b3a33', adet: 4, sus: (x, y, i) => <path key={i} className="ash-sus-ors" d={`M${x - 12},${y - 4} h24 l-4,6 h-4 v6 h6 v4 h-20 v-4 h6 v-6 h-4 Z`} /> },
+  korbahce: { zemin: '#5a2a22', adet: 7, sus: (x, y, i) => <g key={i} className="ash-sus-korcicek"><path d={`M${x},${y + 10} v-10`} /><circle cx={x} cy={y - 3} r="5" /></g> },
+  kanyon: { zemin: '#7a4a2c', adet: 4, sus: (x, y, i) => <path key={i} className="ash-sus-yarik" d={`M${x - 20},${y} l8,-4 l6,5 l9,-6 l7,4 l10,-3`} /> },
+  lavakinti: { zemin: '#3b2220', adet: 3, sus: (x, y, i) => <path key={i} className="ash-sus-lav" d={`M${x - 30},${y} q15,-10 30,0 t30,0`} /> },
+  buhar: { zemin: '#3e4a52', adet: 6, sus: (x, y, i) => <path key={i} className="ash-sus-buhar" d={`M${x},${y + 8} q-6,-8 0,-16 q6,-8 0,-16`} /> },
+  mezarlik: { zemin: '#2e2b36', adet: 6, sus: (x, y, i) => <path key={i} className="ash-sus-tas" d={`M${x - 6},${y + 8} v-12 a6,6 0 0 1 12,0 v12 Z`} /> },
+  kozbaba: { zemin: '#4a1d14', adet: 1, sus: (x, y, i) => <g key={i} className="ash-sus-yanardag"><path d={`M${x - 40},${y + 26} L${x - 10},${y - 22} h20 L${x + 40},${y + 26} Z`} /><path className="ash-sus-lav" d={`M${x - 8},${y - 22} q8,10 0,24 M${x + 6},${y - 22} q-4,14 6,30`} /></g> },
+};
+
 function BolgeCiz({ b }: { b: Bolge }) {
+  const ozel = SUS[b.id];
   const { x, y, w, h } = b.alan;
   // elle dalgalı kıyı: dört kenarı hafif şişkin kapalı eğri
   const d = `M${x + 30},${y} Q${x + w / 2},${y - 18} ${x + w - 30},${y + 6} Q${x + w + 14},${y + h / 2} ${x + w - 20},${y + h - 8} Q${x + w / 2},${y + h + 16} ${x + 24},${y + h - 4} Q${x - 16},${y + h / 2} ${x + 30},${y} Z`;
   return (
     <g className={`ash-bolge is-${b.tema}`}>
-      <path d={d} className="ash-bolge-zemin" />
-      {b.tema === 'orman' && [0, 1, 2, 3, 4, 5, 6].map((i) => {
+      <path d={d} className="ash-bolge-zemin" style={ozel ? { fill: ozel.zemin } : undefined} />
+      {ozel && Array.from({ length: ozel.adet }, (_, i) => ozel.sus(x + 30 + ((i * 97) % Math.max(1, w - 60)), y + 40 + ((i * 61) % Math.max(1, h - 90)), i))}
+      {!ozel && b.tema === 'orman' && [0, 1, 2, 3, 4, 5, 6].map((i) => {
         const tx = x + 40 + ((i * 97) % (w - 80)), ty = y + 40 + ((i * 61) % (h - 90));
         return <g key={i} className="ash-agac" transform={`translate(${tx} ${ty})`}><rect x="-2" y="6" width="4" height="8" /><circle r="11" /></g>;
       })}
-      {b.tema === 'kuru' && [0, 1, 2, 3, 4].map((i) => {
+      {!ozel && b.tema === 'kuru' && [0, 1, 2, 3, 4].map((i) => {
         const tx = x + 50 + ((i * 83) % (w - 100)), ty = y + 50 + ((i * 71) % (h - 100));
         return <path key={i} className="ash-kaktus" d={`M${tx},${ty + 16} v-22 a4,4 0 0 1 8,0 v22 M${tx},${ty} h-7 v-8 M${tx + 8},${ty - 4} h7 v-8`} />;
       })}
-      {b.tema === 'magara' && [0, 1, 2, 3].map((i) => {
+      {!ozel && b.tema === 'magara' && [0, 1, 2, 3].map((i) => {
         const tx = x + 40 + ((i * 113) % (w - 80)), ty = y + 60 + ((i * 89) % (h - 120));
         return <path key={i} className="ash-dag" d={`M${tx - 34},${ty + 22} L${tx},${ty - 26} L${tx + 34},${ty + 22} Z M${tx - 9},${ty - 13} L${tx},${ty - 26} L${tx + 9},${ty - 13} Z`} />;
       })}
-      {b.tema === 'deniz' && [0, 1, 2].map((i) => { // mercan dalı ve kabarcıklar (Diyar IV: su altı)
+      {!ozel && b.tema === 'deniz' && [0, 1, 2].map((i) => { // mercan dalı ve kabarcıklar (Diyar IV: su altı)
         const tx = x + 28 + ((i * 53) % (w - 56)), ty = y + 40 + ((i * 67) % (h - 90));
         return (
           <g key={i} transform={`translate(${tx} ${ty})`}>
@@ -225,15 +244,23 @@ function useKaydir(odak: { x: number; y: number }) {
   return { pencere, katman, ortala, yakinlik };
 }
 
-export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuGorunum; kurucu: boolean; onKapat: () => void; /** bölüm seçildi: menüler de kapanır */ onGit?: () => void }) {
+export default function AtesSuHarita({ g, kurucu, onKapat: kapatHemen, onGit }: { g: AtesSuGorunum; kurucu: boolean; onKapat: () => void; /** bölüm seçildi: menüler de kapanır */ onGit?: () => void }) {
   const h = g.harita;
   const il = useMemo(() => ({ bitti: h.bitti, elmas: h.elmas }), [h.bitti, h.elmas]);
   const [sekme, setSekme] = useState<Sekme>('harita');
+  // Oyuna dönüş: sayfa kısa bir karartmayla çekilir (hareket azaltılmışsa hemen)
+  const [cikiyor, setCikiyor] = useState(false);
+  const onKapat = () => {
+    if (cikiyor) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { kapatHemen(); return; }
+    setCikiyor(true); setTimeout(kapatHemen, 180);
+  };
   const [secili, setSecili] = useState<string>(h.durak);
   const [kart, setKart] = useState(true);
   // Ara sahneler haritada kendiliğinden açılmaz (masada bölüm başında/sonunda oynar); burada yalnız "Hikâyeyi oku" ile
   const [hikaye, setHikaye] = useState<Sahne | null>(null);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !hikaye) onKapat(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onKapat, hikaye]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !hikaye) onKapat(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hikaye, cikiyor]);
   const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(null); };
 
   const [sayfa, setSayfa] = useState(() => durakSayfa(h.durak));
@@ -263,7 +290,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
   const git = () => { if (sec.id !== h.durak) masa.hamle({ t: 'sec', durak: sec.id }); onGit?.(); onKapat(); };
 
   return (
-    <div className="ash" aria-label="Dünya">
+    <div className={`ash${cikiyor ? ' is-cikis' : ''}`} aria-label="Dünya">
       <header className="ash-cubuk">
         <button type="button" className="ash-geri" onClick={onKapat} aria-label="Oyuna dön (Esc)" title="Oyuna dön (Esc)"><ChevronLeft size={22} aria-hidden="true" /></button>
         <nav className="ash-sekmeler" role="tablist" aria-label="Dünya">
@@ -332,6 +359,9 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
                 ))}
               </nav>
             )}
+            <button type="button" className="ash-siradaki" onClick={() => { setSayfa(durakSayfa(h.durak)); setSecili(h.durak); setKart(true); kay.ortala(burasi.x, burasi.y); }}>
+              <small>{h.bitti.includes(h.durak) ? 'Buradasın' : 'Sıradaki'}</small> {durakBolgesi(h.durak)?.ad} · <b>{burasi.ad}</b>
+            </button>
             <div className="ash-yakinlik" role="group" aria-label="Yakınlaştırma">
               <button type="button" onClick={() => kay.yakinlik(1.25)} aria-label="Yakınlaştır"><Plus size={18} aria-hidden="true" /></button>
               <button type="button" onClick={() => kay.yakinlik(0.8)} aria-label="Uzaklaştır"><Minus size={18} aria-hidden="true" /></button>
@@ -421,8 +451,12 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
 /** Henüz görülmemiş sıradaki sahne: önsöz → (biten bölgelerin çıkışı) → bulunulan bölgenin girişi → son */
 export function siradakiSahne(g: AtesSuGorunum): Sahne | null {
   const gor = gorulenler(), h = g.harita;
-  const aday: (Sahne | null)[] = [SAHNELER.onsoz];
-  for (const b of BOLGELER) {
+  // Hesaptan gelen ilerlemeyle yeni cihazda eski bölgelerin sahneleri zorla oynatılmaz: yalnız bulunulan bölge ve bir öncekinin
+  // (yeni bitmiş olabilir) sahneleri adaydır; önsöz yalnız hiç durak bitmemişken.
+  const simdiki = BOLGELER.findIndex((b) => b.duraklar.some((d) => d.id === h.durak));
+  const aday: (Sahne | null)[] = h.bitti.length ? [] : [SAHNELER.onsoz];
+  for (const [i, b] of BOLGELER.entries()) {
+    if (simdiki > 0 && i < simdiki - 1) continue;
     const bitti = b.duraklar.every((d) => d.tur === 'yan' || h.bitti.includes(d.id));
     const icinde = b.duraklar.some((d) => d.id === h.durak);
     if (bitti || icinde) aday.push(bolgeSahnesi(b.id, 'giris'));

@@ -102,3 +102,7 @@
     font-size: .72rem; color: var(--a-yazi-3); pointer-events: none; }
   .as-sahne { margin-bottom: 22px; }
 }
+/* Oyun sahnesi harita/menü/bölüm sonu açıkken kararır, dönünce yumuşakça aydınlanır */
+.as-sahne { transition: filter .35s ease-out; }
+.as-kok.is-arkada .as-sahne { filter: brightness(.35) saturate(.7); transition-duration: .15s; }
+@media (prefers-reduced-motion: reduce) { .as-sahne { transition: none; } }

@@ -11,6 +11,7 @@ import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { KARAKTER_AD, PATRON_KARAKTER, type Arka, type PatronKarakter, type Ifade, type Sahne, type SahneKarakter } from '../../../services/masa/motor/atesSuSahneler';
 import { elips, golge, hale, kirp, yerlestir, yol, type CizOpt } from './atesSuCizOrtak';
 import { sahneNesneCiz } from './atesSuSahneNesneCiz';
+import { kalinanAdim, kalinanYaz } from './atesSuGorulen';
 import '../../../styles/masa/atessu-sahne.css';
 import '../../../styles/masa/atessu-tema.css';
 
@@ -276,7 +277,9 @@ const renkCoz = (j: string) => getComputedStyle(document.documentElement).getPro
 
 export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat: () => void }) {
   const tuval = useRef<HTMLCanvasElement>(null);
-  const [adim, setAdim] = useState(0);
+  // yarıda kalan sahne kaldığı kareden sürer (atesSuGorulen); her kare ilerleyişinde yer yazılır
+  const [adim, setAdim] = useState(() => Math.min(kalinanAdim(sahne.id), sahne.adimlar.length - 1));
+  useEffect(() => { kalinanYaz(sahne.id, adim); }, [sahne.id, adim]);
   const [harf, setHarf] = useState(0);
   const adimRef = useRef(0);
   adimRef.current = adim;

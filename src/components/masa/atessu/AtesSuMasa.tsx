@@ -14,9 +14,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Map as HaritaSimge, Pause, RotateCcw } from 'lucide-react';
 import AtesSuHarita, { siradakiSahne } from './AtesSuHarita';
 import AtesSuSahne from './AtesSuSahne';
-import { sahneGoruldu } from './atesSuGorulen';
+import { sahneGoruldu, sonMasaYaz } from './atesSuGorulen';
 import AtesSuMenu, { type MenuEkran } from './AtesSuMenu';
 import AtesSuOdul from './AtesSuOdul';
+import AtesSuYukleme, { useAcilis } from './AtesSuYukleme';
+import AtesSuBitis, { type BitisBilgi } from './AtesSuBitis';
+import { bolumDuragi } from '../../../services/masa/motor/atesSuHarita';
 import { canavarCiz } from './atesSuCanavarCiz';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { efektCiz } from './atesSuEfektCiz';
@@ -32,7 +35,7 @@ import {
   ADIM, adim, hazirla, sonduMu, halatKutu, bocekY, BOCEK_G, BOCEK_Y, ikisiKapida, KAR_G, KAR_Y, KUTU, SAG, SIVI_DERIN, SOL, YUKARI, ASAGI, AT, GIRDI_MASKE, TOP_R, etkinler, yeniDunya,
   type Dunya, type Hazir, type Kim,
 } from '../../../services/masa/motor/atesSuFizik';
-import { sesCal, titret } from '../ortak';
+import { efekt as sesCal, muzikCal, muzikDur, titret } from './atesSuSes';
 import '../../../styles/masa/atessu.css';
 import '../../../styles/masa/atessu-tema.css';
 import '../../../styles/masa/atessu-hud.css';
@@ -95,7 +98,21 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const bolum = yuklu ?? YER_TUTUCU;
   const bilgi = bolumBilgi(g.bolum);
   useEffect(() => { if (bilgi) bolgeYukle(bilgi.parca.replace(/^yan-/, ''), true).catch(() => undefined); }, [bilgi]);
-  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik && !hikaye && !!yuklu;
+  // Bölüm sonu ekranı: döngü oynanan bölümün anlık sonucunu (nesne üretmeden) yazar; bölüm oyun sürerken değişirse bölüm geçilmiştir
+  const acilis = useAcilis(g.bolum);
+  const [bitis, setBitis] = useState<BitisBilgi | null>(null);
+  const anlik = useRef({ bolum: '', elmas: 0, toplam: 0, t: 0, yonca: false, oy: false, enIyi: undefined as BitisBilgi['enIyi'] });
+  useEffect(() => {
+    const a = anlik.current;
+    if (a.bolum && a.bolum !== g.bolum && a.oy) setBitis({ bolum: a.bolum, elmas: a.elmas, toplam: a.toplam, sure: Math.round(a.t / 6) / 10, yonca: a.yonca, enIyi: a.enIyi });
+    a.oy = false;
+  }, [g.bolum]);
+  // Son masa özeti (cihazda): başka/yeni masada "kaldığın masaya dön" önerisi için
+  useEffect(() => { if (g.harita) sonMasaYaz({ kod: oda.kod, durak: g.harita.durak, bitti: g.harita.bitti.length, zaman: Date.now() }); }, [oda.kod, g.harita]);
+  // Müzik kancası: ekrana göre parça (dosya yoksa sessiz; atesSuSes.ts)
+  useEffect(() => { muzikCal(haritaAcik ? 'harita' : ekran ? 'menu' : 'oyun'); }, [haritaAcik, ekran]);
+  useEffect(() => () => muzikDur(), []);
+  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik && !hikaye && !bitis && !!yuklu;
   const tuval = useRef<HTMLCanvasElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
   const [elmasSay, setElmasSay] = useState(0);
@@ -279,7 +296,10 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           masa.hamle({ t: 'oldu', bolum: gg.bolum, deneme: gg.deneme, kim: s.d.olum.kim, neden: s.d.olum.neden });
         }
       }
-      const n = s.d.elmas.filter(Boolean).length;
+      let n = 0; for (const e of s.d.elmas) if (e) n++; // kare içinde dizi üretmeden say
+      { const a = anlik.current; // bölüm sonu ekranı için anlık sonuç (yalnız alan yazılır)
+        if (a.bolum !== gg.bolum) { a.bolum = gg.bolum; a.enIyi = gg.sonuclar[gg.bolum]; }
+        a.oy = oy; a.elmas = n; a.toplam = s.h.elmaslar.length; a.t = s.d.t; a.yonca = s.d.yonca; }
       if (n !== sonElmas) { if (sonElmas >= 0 && n > sonElmas) sesCal('isle'); sonElmas = n; setElmasSay(n); }
       if (s.d.yonca !== sonYonca) { if (s.d.yonca) { sesCal('kazan'); titret(20); } sonYonca = s.d.yonca; }
       // Bölüm sonu: ev oyuncusu bildirir (iki cihazda uzak karakterin kapıda olduğunu kendi paketi söyler)
@@ -379,7 +399,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const kurucu = oda.kurucu === ben || g.yerel;
 
   return (
-    <div className={`as-kok${tam ? ' is-tam' : ''}`} data-kat="birlikte" ref={kok}>
+    <div className={`as-kok${tam ? ' is-tam' : ''}${haritaAcik || ekran || bitis || !acilis.bitti ? ' is-arkada' : ''}`} data-kat="birlikte" ref={kok}>
       <div className="as-sahne" ref={kutu}>
         {/* Oyun içi gösterge: sahnenin üstüne oturan yarı saydam taş-altın HUD (oyunu kapatmaz; yalnız düğmeler tıklanır) */}
         <div className="as-hud">
@@ -422,12 +442,17 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           {benimler.length > 1 ? (<><Kume kim="ates" /><Kume kim="su" /></>) : <Kume kim={benimler[0]} tek />}
         </div>
       )}
-      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran || !!hikaye} />}
-      {hikaye && !ekran && !haritaAcik && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
-      {ekran && !haritaAcik && (
+      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran || !!hikaye || !!bitis} />}
+      {acilis.bitti && hikaye && !ekran && !haritaAcik && !bitis && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
+      {bitis && !ekran && !haritaAcik && (
+        <AtesSuBitis b={bitis} kurucu={kurucu} onSonraki={() => setBitis(null)} onHarita={() => { setBitis(null); setHaritaAcik(true); }}
+          onTekrar={() => { const d = bolumDuragi(bitis.bolum); masa.hamle(d ? { t: 'sec', durak: d.id } : { t: 'yan', bolum: bitis.bolum }); setBitis(null); }} />
+      )}
+      {!acilis.bitti && <AtesSuYukleme oran={acilis.oran} hata={acilis.hata} onYeniden={acilis.yeniden} />}
+      {acilis.bitti && ekran && !haritaAcik && (
         <AtesSuMenu tur={ekran} g={g} kurucu={kurucu} dokunmatik={dokunmatik && benimler.length > 0} kontrol={kontrol} onKontrol={kontrolDegis} tam={tam} onTam={tamEkran}
           onDevam={() => setEkran(null)} onHarita={() => setHaritaAcik(true)} onAnaMenu={() => setEkran('ana')}
-          onBastan={() => { masa.hamle({ t: 'bastan' }); setEkran(null); }} />
+          onBastan={() => { masa.hamle({ t: 'bastan' }); setEkran(null); }} kod={oda.kod} />
       )}
       {haritaAcik && g.harita && <AtesSuHarita g={g} kurucu={kurucu} onKapat={() => setHaritaAcik(false)} onGit={() => setEkran(null)} />}
     </div>
