@@ -188,6 +188,18 @@ dene('düşen tahta düşer ve geri gelir; dikenli ezici öldürür', () => {
 const motor = atesSuMotor;
 const yeni = (bot = false) => motor.elBaslat({ oyuncular: [{ id: 'k' }, { id: 'd', bot }], elNo: 1, baslayan: 0, rng: Math.random }) as AtesSuDurum;
 
+dene('motor: geçişte geçersiz/eksik süre en iyi süre sayılmaz (0 sn rekor olmaz)', () => {
+  for (const sure of [undefined, 'x', NaN, Infinity]) {
+    const d = ok(motor.uygula(yeni(), 'k', { t: 'gec', bolum: B(0), elmas: 0, sure }, Math.random));
+    assert.ok(d.sonuclar[B(0)].sure >= 3, `sure ${String(sure)} → ${d.sonuclar[B(0)].sure}`);
+  }
+  // geçerli bir süre sonradan gelince onu geçer
+  let d = ok(motor.uygula(yeni(), 'k', { t: 'gec', bolum: B(0), elmas: 0 }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'sec', bolum: B(0) }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(0), elmas: 0, sure: 40 }, Math.random));
+  assert.equal(d.sonuclar[B(0)].sure, 40);
+});
+
 dene('motor: geçiş, ölüm, yeniden başlama ve bitiş', () => {
   let d = yeni();
   assert.equal(d.bolum, B(0));

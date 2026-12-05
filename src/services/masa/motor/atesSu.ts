@@ -135,7 +135,8 @@ export const atesSuMotor: Motor = {
         const sonuclar = { ...d.sonuclar }, bolum = bolumBilgi(d.bolum)!; // hafif dizin: istemcide gövde yüklü olmasa da
         // istemci bildirimi: elmas bölümdeki gerçek elmas sayısıyla, süre makul bir alt sınırla sınırlanır
         const elmasSay = bolum.elmas;
-        const yeni = { elmas: Math.max(0, Math.min(elmasSay, tamsayi(h.elmas))), sure: sayi(h.sure, 3, 36000) };
+        // geçersiz süre (sayı değil) en kötü süre sayılır: `sayi` 0 döndürür, 0 sn rekor olmasın
+        const yeni = { elmas: Math.max(0, Math.min(elmasSay, tamsayi(h.elmas))), sure: typeof h.sure === 'number' && Number.isFinite(h.sure) ? sayi(h.sure, 3, 36000) : 36000 };
         const eski = sonuclar[d.bolum];
         sonuclar[d.bolum] = !eski || yeni.elmas > eski.elmas || (yeni.elmas === eski.elmas && yeni.sure < eski.sure) ? yeni : eski;
         const il = ilerlemeAl(d);
