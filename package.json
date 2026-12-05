@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --clear-screen=false sunucu/index.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/sunucu-derle.mjs",
     "start": "NODE_ENV=production tsx sunucu/index.ts",
     "lint": "tsc --noEmit",
     "test": "node scripts/sinamalar.mjs",
@@ -17,7 +17,8 @@
     "edge:paketle": "tsc -p tsconfig.edge.json && esbuild edge/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:npm:* --main-fields=module,main --outfile=supabase/functions/api/index.js --log-level=warning",
     "edge:yayinla": "npm run edge:paketle && node --env-file=gizli/.env scripts/edge-yayinla.mjs",
     "sunucu:yayinla": "bash scripts/sunucu-yayinla.sh",
-    "uctan": "playwright test"
+    "uctan": "playwright test",
+    "sunucu:derle": "node scripts/sunucu-derle.mjs"
   },
   "dependencies": {
     "@supabase/realtime-js": "^2.120.0",

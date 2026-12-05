@@ -52,7 +52,7 @@ hesapYollari(app);
 epostaYollari(app);
 /* ---------- genişletilmiş profil, arkadaş bulma, engel, sıralama (sunucu/profilEk.ts) ---------- */
 profilEkYollari(app);
-app.get('/api/saglik', (_req, res) => { res.json({ ok: true, vt: 'sqlite', surum: process.env.npm_package_version || 'dev' }); });
+app.get('/api/saglik', (_req, res) => { res.json({ ok: true, vt: 'sqlite', surum: process.env.SUNUCU_SURUM || process.env.npm_package_version || 'dev', commit: process.env.SUNUCU_COMMIT || 'gelistirme' }); });
 
 masaSunucu.registerRoutes(app);
 

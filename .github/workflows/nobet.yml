@@ -1,0 +1,26 @@
+# Nöbet: 15 dakikada bir drducktor.com'u denetler. Site, API ya da HTTPS sertifikası sorunluysa iş başarısız olur
+# ve GitHub depo sahibine e-posta gönderir (zamanlanmış işin başarısızlık bildirimi).
+name: Nöbet
+on:
+  schedule: [{ cron: '*/15 * * * *' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  denetle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site ve API
+        run: |
+          for deneme in 1 2 3; do
+            if curl -fsS --max-time 15 https://drducktor.com/api/saglik | grep -q '"ok":true' \
+              && curl -fsS --max-time 15 -o /dev/null https://drducktor.com/; then echo "✓ ayakta"; exit 0; fi
+            sleep 20
+          done
+          echo "::error::drducktor.com yanıt vermiyor"; exit 1
+      - name: Sertifika süresi (14 günden az kaldıysa uyar)
+        run: |
+          bitis=$(echo | openssl s_client -connect drducktor.com:443 -servername drducktor.com 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          kalan=$(( ($(date -d "$bitis" +%s) - $(date +%s)) / 86400 ))
+          echo "Sertifika: $kalan gün kaldı"
+          [ "$kalan" -ge 14 ] || { echo "::error::Sertifika $kalan gün içinde bitiyor"; exit 1; }

@@ -7,8 +7,9 @@ User=oyun
 Group=oyun
 WorkingDirectory=/srv/arzuturk
 Environment=NODE_ENV=production HOST=127.0.0.1 PORT=5180
-# npm/npx sarmalayıcısı olmadan doğrudan node (bir süreç ve ~40 MB bellek eksik)
-ExecStart=/usr/bin/node --import tsx sunucu/index.ts
+# Derlenmiş sunucu (npm run build → sunucu-derli/); yoksa tsx ile kaynaktan
+Environment=NODE_OPTIONS=--enable-source-maps
+ExecStart=/bin/sh -c 'test -f sunucu-derli/index.mjs && exec /usr/bin/node sunucu-derli/index.mjs || exec /usr/bin/node --import tsx sunucu/index.ts'
 Restart=always
 RestartSec=2
 LimitNOFILE=65536

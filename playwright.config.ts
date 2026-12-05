@@ -17,7 +17,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${PORT}`, locale: 'tr-TR', trace: 'retain-on-failure', reducedMotion: 'reduce' },
   webServer: {
-    command: 'npx tsx sunucu/index.ts',
+    command: 'node sunucu-derli/index.mjs', // yayına çıkan derlenmiş sunucu (npm run build üretir)
     env: { PORT: String(PORT), NODE_ENV: 'production', OYUN_VERI: VERI },
     url: `http://localhost:${PORT}/api/saglik`,
     reuseExistingServer: false,
