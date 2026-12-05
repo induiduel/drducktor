@@ -93,6 +93,8 @@ export function durumOzet(d: Dunya): string {
     d.kollar.map(Number).join(''), d.anahtar.map(Number).join(''), d.halat.map(Number).join(''), d.sondu.map(Number).join(''),
     d.gecit.map((g) => yuvarla(g)).join(''), d.terazi.map((t) => yuvarla(t)).join(','), d.cubuk.map((c) => yuvarla(c)).join(''),
     d.yanik.map((y) => yuvarla(y)).join(''), d.bocek.map((b) => (b.olu ? 1 : 0)).join(''), d.canavar.length,
+    // eklenti durumu (gelgit yüzeyi, hava süresi…): ondalıklar ¼ kareye, sayaçlar ½ saniyeye yuvarlanır
+    d.ek ? JSON.stringify(d.ek, (_k, v) => (typeof v === 'number' ? (Number.isInteger(v) ? Math.round(v / 30) : yuvarla(v, 0.25)) : v)) : '',
   ].join('|');
 }
 

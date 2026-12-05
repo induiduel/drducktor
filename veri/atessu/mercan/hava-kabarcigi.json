@@ -1,0 +1,65 @@
+{
+  "id": "hava-kabarcigi",
+  "ad": "Hava Kabarcığı",
+  "tema": "orman",
+  "ipucu": "Kor kabarcığa değince içine girer; kabarcık sönene dek su onu söndürmez.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 11,
+      "metin": "Mercanların kabarcıkları hava dolu. Kor, birine dokun!"
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "metin": "Kabarcığın içindeyken suda yürüyebilirsin. Yanıp sönmeye başlarsa acele et!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          r           #",
+    "#            b         #",
+    "#as                  AS#",
+    "########WWWWWWWW########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kabarciklar": [
+    {
+      "x": 5,
+      "y": 11
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 34]
+  ]
+}

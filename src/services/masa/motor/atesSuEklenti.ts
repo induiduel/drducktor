@@ -11,7 +11,7 @@
  * Kurallar (motor gibi): rastgelelik yok, `Math.random` yok; durum düz JSON; aynı girdi → aynı sonuç (iki cihaz aynı dünyayı görür).
  * Eklenti modülü bir kez içe aktarılınca kendini kaydeder; kayıt sırası çalışma sırasıdır.
  */
-import type { Dunya, Hazir, Kim } from './atesSuFizik';
+import type { Dunya, Hazir, Kim, Neden } from './atesSuFizik';
 
 export interface Eklenti<S = unknown> {
   /** tekil ad; durumu `d.ek[ad]` altında tutulur */
@@ -22,6 +22,8 @@ export interface Eklenti<S = unknown> {
   kur?: (h: Hazir, d: Dunya) => S;
   /** her fizik adımının sonunda */
   adim?: (h: Hazir, d: Dunya, giris: Record<Kim, number>, durum: S, yerel: Kim[]) => void;
+  /** ölümden koruma: karakter bu nedenle ölecekken true dönerse ölmez (ör. hava kabarcığındaki Kor suya girer) */
+  koru?: (h: Hazir, d: Dunya, kim: Kim, neden: Neden, durum: S) => boolean;
 }
 
 const kayit: Eklenti[] = [];
@@ -45,4 +47,9 @@ export function eklentiYurut(h: Hazir, d: Dunya, giris: Record<Kim, number>, yer
     e.adim(h, d, giris, d.ek?.[e.ad], yerel);
     if (d.olum) return;
   }
+}
+/** çekirdek (sıvı teması) ve eklentiler çağırır: etkin bir eklenti bu ölümü önlüyor mu */
+export function eklentiKorur(h: Hazir, d: Dunya, kim: Kim, neden: Neden): boolean {
+  for (const e of kayit) if (e.koru && (!e.etkin || e.etkin(h)) && d.ek && e.ad in d.ek && e.koru(h, d, kim, neden, d.ek[e.ad])) return true;
+  return false;
 }

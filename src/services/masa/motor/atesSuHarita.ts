@@ -49,7 +49,7 @@ export interface Bolge {
   giris: string;
   /** bölge bitince gösterilen metin */
   cikis: string;
-  tema: 'orman' | 'kuru' | 'magara' | 'lab';
+  tema: 'orman' | 'kuru' | 'magara' | 'lab' | 'deniz';
   /** haritadaki bölge alanı (SVG birimi) */
   alan: { x: number; y: number; w: number; h: number };
   duraklar: Durak[];
@@ -149,6 +149,30 @@ export const BOLGELER: Bolge[] = [
       { id: 'm6', tur: 'hikaye', bolum: 'ayna-kuyusu', ad: 'Ayna Kuyusu', x: 800, y: 230, onceki: ['m5'], odul: { parca: 1, para: 25, sandik: 'gumus' } },
       { id: 'mp', tur: 'hikaye', bolum: 'konduktor-golem', ad: 'Kondüktör Golem', x: 900, y: 250, onceki: ['m6'], odul: { para: 50, sandik: 'altin' } },
       { id: 'm4', tur: 'hikaye', bolum: 'direk-ve-halat', ad: 'Laboratuvar Kapısı', x: 860, y: 100, onceki: ['mp'], odul: { para: 50, sandik: 'altin' } },
+    ],
+  },
+  // Diyar IV — Derinlerin Krallığı (docs/atessu-hikaye.md, bölge 31–40). Diyar I'in 4–10. bölgeleri ile Diyar II–III henüz oyunda yok:
+  // belgedeki sıra korunur, Diyar IV haritanın denizinde (sağ alt) durur ve oyundaki son hikâye durağına (m4) kilitle bağlanır.
+  {
+    id: 'kiyi', ad: 'Kıyı Mağaraları', tema: 'deniz', alan: { x: 850, y: 390, w: 135, h: 195 },
+    giris: 'Damla kökenini arıyor: yağmurun indiği deniz. Kıyı mağaralarında gelgit gelip gidiyor; Kor su yükselmeden geçmeli.',
+    cikis: 'Mağaranın dibinde mercan kokan bir akıntı: Derinlerin Krallığı\'nın kapısı açıldı.',
+    duraklar: [
+      { id: 'k1', tur: 'egitim', bolum: 'gelgit-magarasi', ad: 'Gelgit Mağarası', x: 885, y: 420, onceki: ['m4'], odul: { para: 15 } },
+      { id: 'k2', tur: 'egitim', bolum: 'ada-tasi', ad: 'Ada Taşı', x: 955, y: 445, onceki: ['k1'], odul: { para: 15, sandik: 'tahta' } },
+      { id: 'k3', tur: 'hikaye', bolum: 'nobetci-kaya', ad: 'Nöbetçi Kaya', x: 895, y: 495, onceki: ['k2'], odul: { para: 20 } },
+      { id: 'k4', tur: 'hikaye', bolum: 'kiyi-kapisi', ad: 'Kıyı Kapısı', x: 955, y: 530, onceki: ['k3'], odul: { para: 30, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'mercan', ad: 'Mercan Bahçesi', tema: 'deniz', alan: { x: 670, y: 400, w: 160, h: 185 },
+    giris: 'Su Kraliçesi Dalga\'nın bahçesi. Kor burada çok zayıf: yalnız mercanların hava kabarcıkları onu korur.',
+    cikis: 'Dalga, Damla\'ya "kızım" dedi ve Kor\'a sırtını döndü. İnci Sarayı\'nın yolu ileride, ama ikisi el ele.',
+    duraklar: [
+      { id: 'c1', tur: 'egitim', bolum: 'hava-kabarcigi', ad: 'Hava Kabarcığı', x: 800, y: 440, onceki: ['k4'], odul: { para: 15 } },
+      { id: 'c2', tur: 'egitim', bolum: 'kabarciktan-kabarciga', ad: 'Kabarcıktan Kabarcığa', x: 725, y: 435, onceki: ['c1'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'c3', tur: 'hikaye', bolum: 'ates-mercani', ad: 'Ateş Mercanı', x: 765, y: 495, onceki: ['c2'], odul: { para: 20 } },
+      { id: 'c4', tur: 'hikaye', bolum: 'mercan-kapisi', ad: 'Mercan Kapısı', x: 705, y: 535, onceki: ['c3'], odul: { para: 35, sandik: 'altin' } },
     ],
   },
 ];

@@ -130,6 +130,15 @@ function BolgeCiz({ b }: { b: Bolge }) {
         const tx = x + 40 + ((i * 113) % (w - 80)), ty = y + 60 + ((i * 89) % (h - 120));
         return <path key={i} className="ash-dag" d={`M${tx - 34},${ty + 22} L${tx},${ty - 26} L${tx + 34},${ty + 22} Z M${tx - 9},${ty - 13} L${tx},${ty - 26} L${tx + 9},${ty - 13} Z`} />;
       })}
+      {b.tema === 'deniz' && [0, 1, 2].map((i) => { // mercan dalı ve kabarcıklar (Diyar IV: su altı)
+        const tx = x + 28 + ((i * 53) % (w - 56)), ty = y + 40 + ((i * 67) % (h - 90));
+        return (
+          <g key={i} transform={`translate(${tx} ${ty})`}>
+            <path className="ash-mercan" d="M0,14 v-10 m0,4 l-7,-8 m7,4 l6,-9" />
+            <circle className="ash-kabarcik" cx="9" cy="-14" r="3" /><circle className="ash-kabarcik" cx="13" cy="-22" r="2" />
+          </g>
+        );
+      })}
       <text x={x + w / 2} y={y + h - 14} className="ash-bolge-ad" textAnchor="middle">{b.ad}</text>
     </g>
   );

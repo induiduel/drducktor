@@ -3,7 +3,9 @@
 import type { AtesSuBolum } from '../atesSuBolumler';
 
 export const PARCALAR: Record<string, () => Promise<{ default: AtesSuBolum[] }>> = {
+  'kiyi': () => import('./p/kiyi'),
   'magara': () => import('./p/magara'),
+  'mercan': () => import('./p/mercan'),
   'orman': () => import('./p/orman'),
   'vadi': () => import('./p/vadi'),
   'yan-magara': () => import('./p/yan-magara'),

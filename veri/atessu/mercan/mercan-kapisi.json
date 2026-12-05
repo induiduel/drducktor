@@ -1,0 +1,89 @@
+{
+  "id": "mercan-kapisi",
+  "ad": "Mercan Kapısı",
+  "tema": "orman",
+  "ipucu": "Önce gelgitin çekilmesini bekle, sonra kabarcığı kapıp sudan geç. Kolu kim iterse kapılar açılır.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#      r       b       #",
+    "#                 r    #",
+    "#as                  AS#",
+    "###      ###WWWWW#######",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [
+    {
+      "x": 18,
+      "y": 10,
+      "hedef": "k"
+    }
+  ],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 20,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "gelgit": [
+    {
+      "x": 3,
+      "w": 6,
+      "ust": 11.2,
+      "alt": 12.5,
+      "periyot": 6,
+      "faz": 0.5
+    }
+  ],
+  "kabarciklar": [
+    {
+      "x": 10,
+      "y": 10
+    }
+  ],
+  "cozum": [
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 12],
+    ["bekle", 27],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 5, 12],
+    ["bekle", 87],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 9],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 3],
+    ["bekle", 20],
+    ["girdi", 0, 2, 6]
+  ]
+}

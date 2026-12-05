@@ -17,7 +17,7 @@
  * Bu modül istemcide (oyun döngüsü) ve sınamada çalışır; `adim` verilen dünyayı yerinde günceller (kopyasını `dunyaKopya` verir).
  */
 import type { AtesSuBolum } from './atesSuBolumler';
-import { eklentiKur, eklentiYurut } from './atesSuEklenti';
+import { eklentiKorur, eklentiKur, eklentiYurut } from './atesSuEklenti';
 import { canavarAdim, canavarBoy, CANAVARLAR, vur, yeniCanavar, type CanavarDurum } from './atesSuCanavar';
 
 export const ADIM = 1 / 60;
@@ -752,6 +752,7 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
       if (kk[kim] === undefined) kk[kim] = KORUMA_KARE;
       if (kk[kim]! > 0) n = null;
     }
+    if (n && eklentiKorur(h, d, kim, n)) n = null; // eklenti koruması (ör. hava kabarcığı)
     if (n && !d.olum) { k.olu = true; d.olum = { kim, neden: n }; }
     for (const [i, p] of h.bolum.platformlar.entries()) {
       if (!p.diken || d.olum) continue;

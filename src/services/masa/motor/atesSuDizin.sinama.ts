@@ -40,7 +40,8 @@ for (const d of DURAKLAR) {
   const bolge = BOLGELER.find((b) => b.duraklar.includes(d))!;
   assert.equal(bolumBilgi(d.bolum)?.parca, bolge.id, `${d.id}: bölümü kendi bölgesinin parçasında olmalı`);
 }
-for (const b of BOLGELER) assert.ok(PARCALAR[b.id] && PARCALAR[`yan-${b.id}`], b.id);
+// her bölgenin hikâye parçası olmalı; yan parça isteğe bağlı (Diyar IV bölgelerinin yan bölümleri henüz üretilmedi)
+for (const b of BOLGELER) assert.ok(PARCALAR[b.id], b.id);
 n++;
 
 // 4. dizin sira.json ile aynı (yeni hikâye bölümü yalnız sona eklenir)

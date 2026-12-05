@@ -1,0 +1,94 @@
+{
+  "id": "ada-tasi",
+  "ad": "Ada Taşı",
+  "tema": "kuru",
+  "ipucu": "İki havza farklı ritimde dolar. Kor ortadaki taşta bekleyip ikinci havzanın çekilmesini kollasın.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 10,
+      "metin": "İki havza aynı anda dolmuyor. Ortadaki ada taşı güvenli."
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "metin": "Burada bekle, öbür havzanın suyu çekilince atla!",
+      "yaricap": 2
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          rb          #",
+    "#as                  AS#",
+    "###        ##        ###",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "gelgit": [
+    {
+      "x": 3,
+      "w": 8,
+      "ust": 11.2,
+      "alt": 12.5,
+      "periyot": 5,
+      "faz": 0.5
+    },
+    {
+      "x": 13,
+      "w": 8,
+      "ust": 11.2,
+      "alt": 12.5,
+      "periyot": 5,
+      "faz": 0
+    }
+  ],
+  "cozum": [
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 6],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 6, 0, 12],
+    ["bekle", 27],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 9],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 3],
+    ["bekle", 16],
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 9],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 12],
+    ["bekle", 15]
+  ]
+}

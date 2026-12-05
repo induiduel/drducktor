@@ -1,0 +1,75 @@
+{
+  "id": "kabarciktan-kabarciga",
+  "ad": "Kabarcıktan Kabarcığa",
+  "tema": "orman",
+  "ipucu": "Bahçe su altında. Kor bir kabarcıktan ötekine geçerek ilerlesin; kabarcık söner sönmez yenisine ulaşmalı.",
+  "balonlar": [
+    {
+      "x": 2,
+      "y": 11,
+      "metin": "Burası tamamen su! Bir kabarcık yetmez; yoldaki öbür kabarcığa yetiş."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#      r      r        #",
+    "#          b           #",
+    "#as                  AS#",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "gelgit": [
+    {
+      "x": 4,
+      "w": 16,
+      "ust": 10.3,
+      "alt": 10.3,
+      "periyot": 1
+    }
+  ],
+  "kabarciklar": [
+    {
+      "x": 3,
+      "y": 11
+    },
+    {
+      "x": 12,
+      "y": 11
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 39]
+  ]
+}

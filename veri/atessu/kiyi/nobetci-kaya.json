@@ -1,0 +1,94 @@
+{
+  "id": "nobetci-kaya",
+  "ad": "Nöbetçi Kaya",
+  "tema": "kuru",
+  "ipucu": "Damla havzadaki düğmede beklesin; Kor su çekilince geçitten geçip öbür düğmeye bassın, sonra Damla gelsin.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                   b  #",
+    "#       r     b        #",
+    "#as                  AS#",
+    "####         ###########",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 8,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 17,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "gelgit": [
+    {
+      "x": 4,
+      "w": 9,
+      "ust": 11.2,
+      "alt": 12.5,
+      "periyot": 7,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 22],
+    ["bekle", 8],
+    ["girdi", 0, 5, 1],
+    ["girdi", 0, 1, 39],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 2, 0, 12]
+  ]
+}

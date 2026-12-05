@@ -1,0 +1,85 @@
+{
+  "id": "kiyi-kapisi",
+  "ad": "Kıyı Kapısı",
+  "tema": "kuru",
+  "ipucu": "İki havza ters ritimde. İkinci havzanın dibindeki kol kapıların geçidini açar.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#    r         b       #",
+    "#            r         #",
+    "#as                  AS#",
+    "###      ###      ######",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [
+    {
+      "x": 15,
+      "y": 11,
+      "hedef": "k"
+    }
+  ],
+  "gecitler": [
+    {
+      "id": "k",
+      "x": 20,
+      "y": 7,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "gelgit": [
+    {
+      "x": 3,
+      "w": 6,
+      "ust": 11.2,
+      "alt": 12.5,
+      "periyot": 6,
+      "faz": 0.5
+    },
+    {
+      "x": 12,
+      "w": 6,
+      "ust": 11.2,
+      "alt": 12.5,
+      "periyot": 6,
+      "faz": 0
+    }
+  ],
+  "cozum": [
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 4],
+    ["girdi", 2, 0, 2]
+  ]
+}

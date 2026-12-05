@@ -19,6 +19,10 @@
 .ash-bolge.is-orman .ash-bolge-zemin { fill: var(--a-yosun); }
 .ash-bolge.is-kuru .ash-bolge-zemin { fill: var(--a-kaya-2); }
 .ash-bolge.is-magara .ash-bolge-zemin { fill: var(--a-metal-2); }
+.ash-bolge.is-deniz .ash-bolge-zemin { fill: var(--a-su); fill-opacity: .55; stroke-dasharray: 6 5; }
+.ash-bolge.is-deniz .ash-bolge-ad { font-size: 15px; }
+.ash-mercan { fill: none; stroke: var(--a-lav); stroke-width: 3; stroke-linecap: round; opacity: .8; }
+.ash-kabarcik { fill: none; stroke: var(--a-kar); stroke-width: 1.2; opacity: .7; }
 .ash-agac circle { fill: var(--a-yaprak); } .ash-agac rect { fill: var(--a-kurukok); }
 .ash-kaktus { fill: none; stroke: var(--a-yaprak-2); stroke-width: 4; stroke-linecap: round; }
 .ash-dag { fill: var(--a-magara-2); }

@@ -1,0 +1,89 @@
+{
+  "id": "ates-mercani",
+  "ad": "Ateş Mercanı",
+  "tema": "orman",
+  "ipucu": "Damla sudaki düğmeye bassın; Kor kabarcıkla geçidi aşıp öbür düğmeyi tutsun.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                  b   #",
+    "#     r   r            #",
+    "#as                  AS#",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 9,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 17,
+      "y": 7,
+      "w": 1,
+      "h": 5
+    }
+  ],
+  "platformlar": [],
+  "gelgit": [
+    {
+      "x": 4,
+      "w": 12,
+      "ust": 10.3,
+      "alt": 10.3,
+      "periyot": 1
+    }
+  ],
+  "kabarciklar": [
+    {
+      "x": 3,
+      "y": 11
+    }
+  ],
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 8],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 22],
+    ["bekle", 8],
+    ["girdi", 2, 0, 12]
+  ]
+}

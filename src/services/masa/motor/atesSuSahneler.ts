@@ -6,13 +6,13 @@
  * Saf veri; oynatıcı: components/masa/atessu/AtesSuSahne.tsx.
  */
 
-export type SahneKarakter = 'kor' | 'damla' | 'ducktor' | 'vak' | 'lili' | 'isilti' | 'kuzgun' | PatronKarakter;
+export type SahneKarakter = 'kor' | 'damla' | 'ducktor' | 'vak' | 'lili' | 'isilti' | 'kuzgun' | 'dalga' | PatronKarakter;
 /** Patronlar (çizim: atesSuCanavarCiz; ifade 'kizgin'/'kahkaha' saldırı pozu, 'mutlu' arınmış hâl) */
 export type PatronKarakter = 'donukKugu' | 'magmaOrdegi' | 'kondukturGolem';
 export const PATRON_KARAKTER: PatronKarakter[] = ['donukKugu', 'magmaOrdegi', 'kondukturGolem'];
 export type Ifade = 'normal' | 'mutlu' | 'korku' | 'kizgin' | 'saskin' | 'kahkaha' | 'uzgun';
 export type Hareket = 'gir' | 'cik' | 'zipla' | 'titre' | 'yaklas' | 'uzaklas' | 'don';
-export type Arka = 'gece' | 'lab' | 'orman' | 'vadi' | 'magara' | 'kapi';
+export type Arka = 'gece' | 'lab' | 'orman' | 'vadi' | 'magara' | 'kapi' | 'deniz';
 
 export interface SahneAdim {
   kim: SahneKarakter;
@@ -35,7 +35,7 @@ export interface Sahne {
 }
 
 export const KARAKTER_AD: Record<SahneKarakter, string> = {
-  kor: 'Kor', damla: 'Damla', ducktor: 'Dr. Ducktor', vak: 'Vak', lili: 'Kâhin Lili', isilti: 'Işıltı', kuzgun: '???',
+  kor: 'Kor', damla: 'Damla', ducktor: 'Dr. Ducktor', vak: 'Vak', lili: 'Kâhin Lili', isilti: 'Işıltı', kuzgun: '???', dalga: 'Su Kraliçesi Dalga',
   donukKugu: 'Donuk Kuğu', magmaOrdegi: 'Magma Ördeği', kondukturGolem: 'Kondüktör Golem',
 };
 
@@ -522,6 +522,60 @@ export const SAHNELER: Record<string, Sahne> = {
     ],
   },
 
+  // ---------------------------------------------------------------- Diyar IV — Derinlerin Krallığı (bölge 31–40) ----------------------------------------------------------------
+  'kiyi-giris': {
+    id: 'kiyi-giris', baslik: 'Diyar IV: Derinlerin Krallığı', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.42 }, { kim: 'vak', x: 0.78, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'damla', metin: 'Laboratuvarın ardında bir kıyı… Bu tuz kokusunu tanıyorum. Ben buradan geldim, Kor.', ifade: 'saskin' },
+      { kim: 'kor', metin: 'Deniz mi? Burası bana hiç iyi gelmiyor. Alevim şimdiden titriyor.', ifade: 'korku', hareket: 'titre' },
+      { kim: 'vak', metin: 'Vak! Size yetiştim. Yolda çok şey oldu: kazan patladı, öz parçaları dünyaya saçıldı…', ifade: 'korku', hareket: 'gir' },
+      { kim: 'vak', metin: 'Ama bir şey biliyorum: Damla\'nın özü derinlerden geliyor. Kraliçe Dalga orada hüküm sürüyor.', ifade: 'normal' },
+      { kim: 'damla', metin: 'O zaman inmeliyiz. Ama Kor\'u suya sokmadan.', ifade: 'normal', rehber: 'Kıyı Mağaraları: gelgit havzaları yavaşça dolup boşalır. Su tepedeyken Kor girerse söner; Damla her an geçer.' },
+      { kim: 'kor', metin: 'Plan şu: su çekilince koş. Bu sefer gerçekten bir plan!', ifade: 'mutlu', hareket: 'zipla' },
+    ],
+  },
+  'durak-k3': {
+    id: 'durak-k3', baslik: 'Nöbetçi Kaya', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }],
+    adimlar: [
+      { kim: 'damla', metin: 'Geçit bir düğmeye bağlı, düğme de havzanın dibinde. Ben suda beklerim.', ifade: 'normal', rehber: 'Damla havzadaki düğmede beklesin; Kor su çekilince geçitten geçip öbür düğmeyi tutsun.' },
+      { kim: 'kor', metin: 'Sen suyun dibinde, ben kenarında. Hep böyle mi olacak?', ifade: 'uzgun' },
+      { kim: 'damla', metin: 'Hep birlikte olacak. Hadi.', ifade: 'mutlu' },
+    ],
+  },
+  'kiyi-cikis': {
+    id: 'kiyi-cikis', baslik: 'Mercan kokan akıntı', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.28 }, { kim: 'damla', x: 0.45 }, { kim: 'dalga', x: 0.8, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Kızım… Yağmurla göğe çıkan damlam. Sonunda eve döndün.', ifade: 'mutlu', hareket: 'gir' },
+      { kim: 'damla', metin: 'Sen… beni tanıyor musun?', ifade: 'saskin' },
+      { kim: 'dalga', metin: 'Bütün sular benim çocuğumdur. Ama o ateş parçası krallığıma giremez.', ifade: 'kizgin' },
+      { kim: 'kor', metin: 'Ateş parçası değilim, adım Kor! Ve Damla\'yı bırakmam.', ifade: 'kizgin', hareket: 'zipla' },
+      { kim: 'dalga', metin: 'Göreceğiz. Mercan Bahçem seni nefessiz bırakır, küçük kıvılcım.', ifade: 'normal', hareket: 'cik' },
+    ],
+  },
+  'mercan-giris': {
+    id: 'mercan-giris', baslik: 'Mercan Bahçesi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.47 }, { kim: 'isilti', x: 0.75, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'kor', metin: 'Burada her yer su. Adım atsam sönerim.', ifade: 'korku', hareket: 'titre' },
+      { kim: 'isilti', metin: 'Bzzt! Kabarcığımın içinde buraya kadar geldim. Mercanlar hava üfler, görüyor musunuz?', ifade: 'mutlu', hareket: 'gir' },
+      { kim: 'isilti', metin: 'Bir kabarcığa değ, Kor: seni sarar ve su sana dokunamaz. Ama hava biter!', rehber: 'Hava kabarcığı: Kor değince içine girer; kabarcık yanıp sönmeye başlayınca hava bitmek üzeredir. Bir sonrakine yetişin.' },
+      { kim: 'damla', metin: 'Ben önden gider, kabarcıkları gösteririm.', ifade: 'normal' },
+    ],
+  },
+  'mercan-cikis': {
+    id: 'mercan-cikis', baslik: 'Kraliçenin teklifi', arka: 'deniz',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.45 }, { kim: 'dalga', x: 0.78, yon: -1 }],
+    adimlar: [
+      { kim: 'dalga', metin: 'Damla, burada kal. İnci Sarayı\'nda hiçbir şey seni buharlaştıramaz.', ifade: 'mutlu' },
+      { kim: 'damla', metin: 'Peki Kor? O burada bir saat bile dayanamaz.', ifade: 'uzgun' },
+      { kim: 'dalga', metin: 'Ateş ile su birlikte olmaz. Ondan uzaklaştıkça hafifleyeceksin.', ifade: 'normal' },
+      { kim: 'kor', metin: 'Biz aynı şişeden doğduk. Ayrılınca ikimiz de sönüyoruz!', ifade: 'kizgin', hareket: 'yaklas' },
+      { kim: 'damla', metin: 'Saraya geleceğim, Kraliçe. Ama Kor\'la birlikte.', ifade: 'kizgin', rehber: 'Diyar IV\'ün devamı (Batık Gemi, İnci Sarayı, Dalga\'nın Tahtı) yakında.' },
+    ],
+  },
   son: {
     id: 'son', baslik: 'Laboratuvar susuyor', arka: 'lab',
     oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.45 }, { kim: 'ducktor', x: 0.75, yon: -1 }, { kim: 'kuzgun', x: 0.92, yon: -1, gizli: true }],

@@ -9,6 +9,8 @@
  */
 import { adim, ASAGI, AT, hazirla, ikisiKapida, KAR_G, SAG, SOL, YUKARI, yeniDunya, type Dunya, type Hazir, type Kim } from './atesSuFizik';
 import type { AtesSuBolum } from './atesSuBolumler';
+// eklenti düzenekleri (gelgit, hava kabarcığı…): betikli çözümler oyunla aynı fiziği oynasın
+import './eklentiler';
 
 export type BetikAdim = [Kim, 'git', number] | [Kim, 'tirman', -1 | 1, number] | [Kim, 'at'] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number] | ['girdi', number, number, number];
 
