@@ -13,6 +13,7 @@
 .aso-bildirim.is-can { border-left-color: var(--a-hata, #ff8a6a); } .aso-bildirim.is-can svg { color: var(--a-hata, #ff8a6a); }
 .aso-bildirim.is-malzeme { border-left-color: var(--a-ok, #8fe3a0); } .aso-bildirim.is-malzeme svg { color: var(--a-ok, #8fe3a0); }
 .aso-bildirim.is-parca, .aso-bildirim.is-techizat { border-left-color: var(--a-mor, #c9a8ff); } .aso-bildirim.is-parca svg, .aso-bildirim.is-techizat svg { color: var(--a-mor, #c9a8ff); }
+.aso-bildirim.is-bilgi { align-items: flex-start; animation: aso-gir .35s ease-out, aso-cik .4s ease-in 8.6s forwards; } .aso-bildirim.is-bilgi small { color: var(--a-yazi-2, #cdb990); }
 @keyframes aso-gir { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 @keyframes aso-cik { to { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .aso-bildirim { animation: none; } }

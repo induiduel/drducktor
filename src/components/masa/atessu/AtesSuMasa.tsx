@@ -30,6 +30,7 @@ import { yerlestir } from './atesSuCizOrtak';
 import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/motor/atesSuCanavar';
 import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
+import type { Sahne as OlaySahne } from '../../../services/masa/motor/atesSuSahneler';
 import { masa } from '../../../services/masa/istemci';
 import { bolumBilgi, bolumSira, type AtesSuBolum } from '../../../services/masa/motor/atesSuBolumler';
 import { bolgeYukle } from '../../../services/masa/motor/atesSuYukle';
@@ -89,12 +90,21 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   // Harita ya da menü açıkken beklerler; sahne sürerken fizik durur.
   // Bölüm başına en çok bir kendiliğinden sahne: ardışık sahne zinciri oyunu bekletmesin; kalanlar sonraki bölümlerde sırayla gelir.
   const sahneHakki = useRef(false);
-  const [hikaye, setHikaye] = useState(() => (g.harita ? siradakiSahne(g) : null));
+  // "İlk yonca/sandık/parça/tezgâh" olay sahneleri sahne olarak oynamaz: görüldü sayılır, ödül bildirimi olur (K4 N12)
+  const [olaylar, setOlaylar] = useState<OlaySahne[]>([]);
+  const sahneSec = (gg: AtesSuGorunum) => {
+    const olay: OlaySahne[] = [];
+    let s = siradakiSahne(gg);
+    while (s && s.id.startsWith('ilk-') && olay.length < 8) { sahneGoruldu(s.id); olay.push(s); s = siradakiSahne(gg); }
+    return { s, olay };
+  };
+  const [hikaye, setHikaye] = useState(() => (g.harita ? sahneSec(g).s : null));
   useEffect(() => { sahneHakki.current = true; }, [g.bolum]);
   useEffect(() => {
-    if (!g.harita || !sahneHakki.current) return;
-    const s = siradakiSahne(g);
-    if (s) { sahneHakki.current = false; setHikaye((o) => o || s); }
+    if (!g.harita) return;
+    const { s, olay } = sahneSec(g);
+    if (olay.length) setOlaylar((q) => [...q, ...olay]);
+    if (s && sahneHakki.current) { sahneHakki.current = false; setHikaye((o) => o || s); }
   }, [g]);
   const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(null); };
   // Sayfalı yükleme: bölümün bölge parçası gelene dek yer tutucu çizilir, fizik durur; bölge ve komşuları arka planda yüklenir
@@ -456,7 +466,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           {benimler.length > 1 ? (<><Kume kim="ates" /><Kume kim="su" /></>) : <Kume kim={benimler[0]} tek />}
         </div>
       )}
-      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran || !!hikaye || !!bitis} />}
+      {g.harita && <AtesSuOdul g={g} olaylar={olaylar} />}
       {acilis.bitti && hikaye && !ekran && !haritaAcik && !bitis && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
       {bitis && !ekran && !haritaAcik && (
         <AtesSuBitis b={bitis} kurucu={kurucu} onSonraki={() => setBitis(null)} onHarita={() => { setBitis(null); setHaritaAcik(true); }}
