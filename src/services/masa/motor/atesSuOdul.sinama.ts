@@ -24,7 +24,7 @@ export const ODUL_BEKLEYEN: readonly string[] = [
   // Diyar II–III, V–VI
   'donan-su', 'buz-kopru', 'murekkep-baligi', 'kutup-suyu', 'ayri-yollar', 'gumus-yol', 'kopekbaligi-gecidi',
   'gelgit-cicegi', 'tahtin-esigi', 'bag-cubugu', 'ayrilik', 'dalganin-tahti', 'obsidyen-ocagi', 'iki-tas',
-  'obsidyen-kaplumbaga', 'obsidyen', 'kor-cicegi', 'kaya-kartali', 'ejder-pulu', 'ejder-kalbi', 'kozbaba-uyaniyor',
+  'obsidyen-kaplumbaga', 'kor-cicegi', 'kaya-kartali', 'ejder-pulu', 'ejder-kalbi', 'kozbaba-uyaniyor',
   'kul-yagmuru', 'kozbabanin-yuvasi',
 ];
 
