@@ -24,6 +24,8 @@ export const ADIM = 1 / 60;
 /** ayrı düşme: bu kadar kare yakınken bağ dolar; saniyede dolum oranı */
 /** Ayrı düşme bağı (Kor–Damla ipi) ARŞİVDE: mekanik anlamsız bulundu; yeniden tasarlanana dek kapalı. Kod ve bölüm verisi duruyor. */
 export const AYRI_BAG_ACIK = false;
+/** İp bağı (ayrı düşme bölümlerinde): iki karakter arası en çok bu kadar kare; gerilince yerdeki havadakini tutar */
+export const IP_UZUN = 6;
 export const BAG_YAKIN = 5;
 export const BAG_DOLUM = 0.25;
 /** iksir süreleri (kare, 60/sn) */
@@ -662,6 +664,35 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
   }
 }
 
+/**
+ * İp: Kor ile Damla arası IP_UZUN'u aşınca ip gerilir. Yerde (ya da merdivende) duran çapadır, havadaki ona doğru çekilir:
+ * biri düşerse öbürü onu tutar, ip boyunca sallanır. İkisi de yerde ya da havadaysa ikisi yarı yarıya çekilir.
+ * Çekiş katılardan geçmez (tasi); dışa doğru hız sönür.
+ */
+function ipYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
+  const a = d.ates, b = d.su;
+  if (a.olu || b.olu) return;
+  const ax = a.x + KAR_G / 2, ay = a.y + KAR_Y / 2, bx = b.x + KAR_G / 2, by = b.y + KAR_Y / 2;
+  const u = Math.hypot(bx - ax, by - ay);
+  if (u <= IP_UZUN) return;
+  const nx = (bx - ax) / u, ny = (by - ay) / u, fazla = u - IP_UZUN;
+  const sabit = (k: Karakter) => k.yerde > 0 || !!k.tirman;
+  const sa = sabit(a), sb = sabit(b);
+  const pa = sa === sb ? 0.5 : sa ? 0 : 1; // a'nın çekilme payı
+  const cek = (k: Karakter, pay: number, yx: number, yy: number) => {
+    if (!pay) return;
+    const r = karKutu(k);
+    tasi(h, d, r, yx * fazla * pay, 0, etkin, -1, true, true);
+    tasi(h, d, r, 0, yy * fazla * pay, etkin, -1, true, true);
+    k.x = r.x; k.y = r.y;
+    const dis = -(k.vx * yx + k.vy * yy); // ipten uzaklaşan hız
+    if (dis > 0) { k.vx += dis * yx; k.vy += dis * yy; }
+    if (yy < 0) k.zipliyor = false;
+  };
+  cek(a, pa, nx, ny);
+  cek(b, 1 - pa, -nx, -ny);
+}
+
 const mKey = (i: number, j: number) => `${i},${j}`;
 /** Karakterin gövdesi (orta sütunu) bir merdiven karesiyle örtüşüyor mu */
 export function merdivende(h: Hazir, k: Karakter): boolean {
@@ -840,6 +871,7 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
   karakterYurut(h, d, d.su, giris.su, etkin);
   atisYap(d, 'ates', giris.ates); atisYap(d, 'su', giris.su);
   toplariYurut(h, d, etkin);
+  if (h.bolum.ayri) ipYurut(h, d, etkin);
   // Bağ: ayrı düşme bölümünde ikisi uzaktaysa azalır, yakınsa hızla dolar; biterse ikisi de düşer
   if (AYRI_BAG_ACIK && h.bolum.ayri && !d.olum) {
     const u = Math.hypot(d.ates.x - d.su.x, d.ates.y - d.su.y);

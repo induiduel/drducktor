@@ -22,7 +22,7 @@ export const ODUL_BEKLEYEN: readonly string[] = [
   'yanan-yosun', 'derin-gecit',
   // Diyar II–III, V–VI
   'donan-su', 'ayri-yollar',
-  'tahtin-esigi', 'obsidyen-ocagi', 'iki-tas',
+  'obsidyen-ocagi', 'iki-tas',
   'obsidyen-kaplumbaga', 'ejder-kalbi', 'kozbaba-uyaniyor',
   'kul-yagmuru', 'kozbabanin-yuvasi',
 ];

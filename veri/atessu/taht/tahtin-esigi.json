@@ -1,27 +1,27 @@
 {
   "id": "tahtin-esigi",
   "ad": "Tahtın Eşiği",
-  "ipucu": "Dalga sizi ayırmak istiyor: Kor üstte buzlu havuzdan, Damla altta akıntıya karşı. Bağ çubuğunu dolu tutun.",
+  "ipucu": "Kor ile Damla'yı bir ip bağlıyor. Damla kuyunun dibinde kaldı: Kor yerde çapa olsun, Damla zıplarken Kor uzaklaşsın, ip onu yukarı çeker. Kor havuzu yalnız buz tutunca geçer.",
   "tema": "magara",
   "ayri": {"sure":10},
   "balonlar": [
-    {"x":3,"y":7,"metin":"Kraliçe aramıza duvar ördü. Ama bağımız hâlâ burada."},
-    {"x":3,"y":11,"metin":"Akıntı beni geri itiyor, beni bekle Kor!"}
+    {"x":3,"y":3,"metin":"Aramızda ip var. Ben yerdeyken çapayım: düşersen seni tutarım."},
+    {"x":4,"y":8,"metin":"Lav çukuru! Sen üstten yürü Kor, ben ipte asılı geçerim."}
   ],
   "harita": [
     "########################",
     "#                      #",
     "#                      #",
+    "#a    r                #",
+    "#######WWWWWWW#####    #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#          r           #",
-    "#a                   A #",
-    "#########WWWWW##########",
-    "#                      #",
-    "#             b        #",
-    "#s                   S #",
-    "########################",
+    "#s                 S A #",
+    "#######  b    ##########",
+    "#######       ##########",
+    "#######       ##########",
+    "#######LLLLLLL##########",
     "########################"
   ],
   "dugmeler": [],
@@ -29,42 +29,21 @@
   "gecitler": [],
   "platformlar": [],
   "akintilar": [
-    {"x":6,"y":9,"w":12,"h":3,"dx":-2}
+    {"x":1,"y":5,"w":6,"h":4,"dx":-2}
   ],
   "buzlar": [
-    {"x":9,"w":5,"periyot":5}
+    {"x":7,"w":7,"periyot":5}
   ],
   "zorluk": 2,
   "cozum": [
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",6,0,22],
-    ["girdi",2,0,18],
-    ["bekle",5],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",0,2,45],
-    ["bekle",8],
-    ["girdi",1,0,8],
-    ["bekle",8],
-    ["girdi",1,0,8],
-    ["bekle",8],
-    ["girdi",6,0,12],
-    ["bekle",87],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,45],
-    ["bekle",8],
-    ["girdi",2,0,43]
+    ["ates","git",6.4],
+    ["su","git",6.4],
+    ["bekle",130],
+    ["girdi",2,2,90],
+    ["ates","git",18.4],
+    ["bekle",60],
+    ["su","git",19.4],
+    ["ates","git",21.4],
+    ["bekle",20]
   ]
 }

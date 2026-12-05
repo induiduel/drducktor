@@ -1,54 +1,56 @@
 {
   "id": "gumus-yol",
   "ad": "Gümüş Yol",
-  "ipucu": "Taş suya batar: Kor düğmede köprüyü tutsun, Damla taşı öbür yana itsin. Sonra Kor hava kabarcığına değip suyun içinden yürüsün. Bağınız uzun ayrılığa dayanmaz: çabuk olun.",
+  "ipucu": "Gümüş köprünün düğmesi kuyunun dibinde. Damla kuyuya insin, taşı düğmeye itsin; Kor geri çekilip onu ipten yukarı çeksin. Köprünün bittiği yerde Kor hava kabarcığıyla suyu yürür.",
   "tema": "orman",
   "ayri": {"sure":12},
   "harita": [
     "########################",
-    "#######      ###########",
-    "###                #####",
     "#                      #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                  S A #",
-    "#                 ######",
-    "#               b ######",
-    "#sa T     r       ######",
-    "########WWWWW###########",
+    "#                      #",
+    "#sa              r  S A#",
+    "#########   WWWWWWWW####",
+    "#########   ############",
+    "#########   ############",
+    "#########   ############",
+    "#########bT ############",
     "########################",
     "########################"
   ],
   "dugmeler": [
-    {"x":3,"y":10,"hedef":"k"}
+    {"x":11,"y":11,"hedef":"k"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
+    {"id":"k","x":12,"y":7,"w":3,"h":1,"ters":true}
   ],
   "platformlar": [],
   "kabarciklar": [
-    {"x":7,"y":10}
+    {"x":13,"y":6}
   ],
   "suslar": [
-    {"x":18,"y":7,"tur":"ot"},
-    {"x":5,"y":10,"tur":"kristal"},
-    {"x":13,"y":10,"tur":"fener"}
+    {"x":3,"y":6,"tur":"ot"},
+    {"x":9,"y":10,"tur":"kristal"},
+    {"x":21,"y":6,"tur":"fener"}
   ],
   "zorluk": 5,
   "cozum": [
-    ["ates","git",3.4],
-    ["su","git",16.4],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",19.4],
-    ["ates","git",7.4],
-    ["ates","git",16.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",21.4]
+    ["ates","git",8.5],
+    ["su","git",9.6],
+    ["bekle",30],
+    ["girdi",0,2,40],
+    ["bekle",20],
+    ["ates","git",1.5],
+    ["bekle",10],
+    ["ates","git",7],
+    ["su","git",8.6],
+    ["su","atla",1,45],
+    ["ates","git",8.6],
+    ["ates","atla",1,45],
+    ["ates","git",22.5],
+    ["su","git",20.5]
   ]
 }

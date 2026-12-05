@@ -1,66 +1,48 @@
 {
   "id": "kopekbaligi-gecidi",
   "ad": "Köpek Balığı Geçidi",
-  "ipucu": "Damla çukurda: Kor düğmede kapağı açsın, Damla taşa çıkıp fırlasın. Kor köprüyü tutarken Damla taşı suyun ötesine itsin; Kor suyu hava kabarcığıyla geçer. Bağ az bekler.",
+  "ipucu": "Geçidin dibi köpek balığının suyu. Kor lavın üstünde kenarda dursun, Damla koşup atlasın ve ipte sallanarak karşıya geçsin. Sonra Kor geçidin ortasındaki hava kabarcığına doğru aşağı atlasın; Damla geri çekilip onu sudan yukarı çeksin.",
   "tema": "orman",
   "ayri": {"sure":10},
   "harita": [
     "########################",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#                   SA #",
-    "#      b           #####",
-    "#  r               #####",
-    "#a         T       #####",
-    "####  #######WWWWW######",
-    "#     ##################",
-    "#sT   ##################",
-    "######WWWWWWWWWW########",
+    "#as                    #",
+    "#####LL                #",
+    "#######                #",
+    "#######  b        S  A #",
+    "#######     ############",
+    "#######    r############",
+    "#######     ############",
+    "#######     ############",
+    "#######WWWWW############",
     "########################",
     "########################"
   ],
-  "dugmeler": [
-    {"x":2,"y":7,"hedef":"h"},
-    {"x":10,"y":7,"hedef":"k"}
-  ],
+  "dugmeler": [],
   "kollar": [],
-  "gecitler": [
-    {"id":"h","x":4,"y":8,"w":2,"h":1},
-    {"id":"k","x":13,"y":8,"w":5,"h":1,"ters":true}
-  ],
+  "gecitler": [],
   "platformlar": [],
   "kabarciklar": [
-    {"x":12,"y":7}
+    {"x":9,"y":8}
   ],
   "suslar": [
-    {"x":19,"y":4,"tur":"ot"},
-    {"x":7,"y":7,"tur":"kristal"},
-    {"x":18,"y":7,"tur":"fener"}
+    {"x":1,"y":3,"tur":"ot"},
+    {"x":14,"y":6,"tur":"kristal"},
+    {"x":21,"y":6,"tur":"fener"}
   ],
   "zorluk": 7,
   "cozum": [
-    ["ates","git",2.4],
-    ["su","git",3.4],
-    ["su","atla",1,8],
-    ["su","git",4.3],
-    ["girdi",0,4,14],
-    ["girdi",0,6,14],
+    ["ates","git",6.6],
+    ["su","git",4.6],
+    ["su","atla",1,150],
+    ["bekle",10],
+    ["ates","git",9.5],
     ["bekle",20],
-    ["su","git",7.2],
-    ["su","atla",0,20],
-    ["ates","git",3.4],
-    ["ates","atla",0,20],
-    ["ates","git",10.3],
-    ["su","git",17.4],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",20.4],
-    ["ates","git",17.3],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",21.4]
+    ["su","git",22.5],
+    ["bekle",20],
+    ["ates","git",21.5],
+    ["su","git",18.5]
   ]
 }
