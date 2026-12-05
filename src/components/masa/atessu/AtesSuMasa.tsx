@@ -11,6 +11,12 @@ import { gecitCiz, teraziCiz } from './atesSuMekanizma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import AtesSuHarita from './AtesSuHarita';
+import { canavarCiz } from './atesSuCanavarCiz';
+import { KARAKTER_CIZ } from './atesSuKarakterCiz';
+import { efektCiz } from './atesSuEfektCiz';
+import { yerlestir } from './atesSuCizOrtak';
+import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/motor/atesSuCanavar';
+import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
 import { DURAKLAR, durakAcikMi } from '../../../services/masa/motor/atesSuHarita';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
@@ -23,10 +29,10 @@ import { sesCal, titret } from '../ortak';
 import '../../../styles/masa/atessu.css';
 
 const AD: Record<Kim, string> = { ates: 'Kor', su: 'Damla' };
-const NEDEN = { lav: 'lavda buharlaştı', su: 'suda söndü', zehir: 'zehre düştü', diken: 'dikenlere çarptı', bocek: 'bir böceğe yakalandı' } as const;
+const NEDEN = { lav: 'lavda buharlaştı', su: 'suda söndü', zehir: 'zehre düştü', diken: 'dikenlere çarptı', bocek: 'bir böceğe yakalandı', canavar: 'bir canavara yakalandı' } as const;
 const ADI = (kim: Kim, neden: keyof typeof NEDEN) => `${AD[kim]} ${NEDEN[neden]}.`;
 
-type Paket = { n: number; b: number; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[] } };
+type Paket = { n: number; b: number; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][] } };
 
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
   const g = oda.oyun?.tur === 'atessu' ? (oda.oyun as AtesSuGorunum) : null;
@@ -159,6 +165,12 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       p.w.z?.forEach((v, i) => { if (i < s.d.terazi.length) s.d.terazi[i] = Math.max(-1, Math.min(1, v)); });
       p.w.y?.forEach((v, i) => { if (i < s.d.yanik.length && v > s.d.yanik[i]) s.d.yanik[i] = v; });
       p.w.bo?.forEach((v, i) => { const b = s.d.bocek[i]; if (b && v) b.olu = true; });
+      if (p.w.cn) s.d.canavar = p.w.cn.flatMap(([n, cx, cy, yon, olcek, dost, can], i) => {
+        const t = s.h.bolum.canavarlar?.[n]; if (!t || !CANAVARLAR[t.id]) return [];
+        const o = s.d.canavar[i]?.n === n ? s.d.canavar[i] : { ...yeniCanavar(t.id, cx, cy), n };
+        const uzak = Math.hypot(cx - o.x, cy - o.y) > 1.2;
+        return [{ ...o, x: uzak ? cx : o.x + (cx - o.x) * 0.6, y: uzak ? cy : o.y + (cy - o.y) * 0.6, yon: (yon < 0 ? -1 : 1) as 1 | -1, olcek, dost: !!dost, can }];
+      });
       p.w.ts?.forEach((v, i) => { const t = s.d.kutular[i]; if (t && t.su !== undefined) t.su = v; });
       if (Math.abs(p.w.t - s.d.t) > 20) s.d.t = p.w.t;
     }
@@ -215,6 +227,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           p: s.d.platformlar.map((b) => [Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000]),
           l: s.d.kollar.map((v) => (v ? 1 : 0)), a: s.d.anahtar.map((v) => (v ? 1 : 0)), z: s.d.terazi.map((v) => Math.round(v * 1000) / 1000), t: s.d.t,
           y: s.d.yanik.map((v) => Math.round(v * 100) / 100), bo: s.d.bocek.map((b) => (b.olu ? 1 : 0)), ts: s.d.kutular.map((b) => b.su ?? 0),
+          cn: s.d.canavar.map((c) => [c.n, Math.round(c.x * 1000) / 1000, Math.round(c.y * 1000) / 1000, c.yon, Math.round(c.olcek * 100) / 100, c.dost ? 1 : 0, c.can]),
         };
         masa.akis(p);
       }
@@ -347,7 +360,7 @@ function renkOku(): Renk {
 
 type Parca = { x: number; y: number; vx: number; vy: number; om: number; omMax: number; r: number; renk: keyof Renk };
 type GorselK = { y: number; sx: number; sy: number; hava: boolean; ilk: boolean; sivi?: boolean };
-type Anim = { ates: GorselK; su: GorselK; parca: Parca[]; kam?: { x: number; y: number; z: number }; dug?: number[]; halka?: { x: number; y: number; t: number; renk: string }[] };
+type Anim = { ates: GorselK; su: GorselK; parca: Parca[]; kam?: { x: number; y: number; z: number }; dug?: number[]; halka?: { x: number; y: number; t: number; renk: string }[]; /** efekt parçacıkları (atesSuEfekt fiziği) ve canavarların önceki hâli */ ef?: Efekt[]; cn?: Map<number, { x: number; y: number; dost: boolean; adet: number; id: string }> };
 const yeniAnim = (): Anim => ({ ates: { y: 0, sx: 1, sy: 1, hava: false, ilk: true }, su: { y: 0, sx: 1, sy: 1, hava: false, ilk: true }, parca: [] });
 
 /** Görsel durum: basamakta konum yumuşar, inişte basılma + toz, zıplamada uzama; Kor kıvılcım, Damla damlacık saçar */
@@ -380,6 +393,24 @@ function animYurut(a: Anim, d: Dunya, dt: number, h?: Hazir) {
   }
   for (const p of a.parca) { p.om -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.renk === '--a-isik' || p.renk === '--a-lav' ? -0.5 : 6) * dt; }
   a.parca = a.parca.filter((p) => p.om > 0).slice(-120);
+  // Canavar efektleri: yok olan → patlama (+ sıvıdaysa buhar), arınan → arınma halkası, bölünen → mürekkep; patron/böcek ortam efektleri
+  const ef = a.ef || [], once = a.cn, simdi = new Map<number, { x: number; y: number; dost: boolean; adet: number; id: string }>();
+  for (const c of d.canavar) {
+    const [w, hh] = canavarBoy(c), v = simdi.get(c.n);
+    simdi.set(c.n, { x: c.x + w / 2, y: c.y + hh / 2, dost: c.dost || !!v?.dost, adet: (v?.adet || 0) + 1, id: c.id });
+    if (!c.dost && Math.random() < dt * 4) {
+      if (c.id === 'kivilcimBocegi' || c.id === 'magmaOrdegi') ef.push(...YAYICI.kivilcim(c.x + w / 2, c.y + 0.1, Math.random, 1));
+      if (c.id === 'simyaGolgesi' || c.id === 'kondukturGolem') ef.push(...YAYICI.duman(c.x + w / 2, c.y, Math.random, 1));
+    }
+  }
+  if (once) for (const [n, o] of once) {
+    const y = simdi.get(n);
+    if (!y) ef.push(...YAYICI.patlama(o.x, o.y, Math.random), ...(CANAVARLAR[o.id]?.zayif === 'su' ? YAYICI.buhar(o.x, o.y, Math.random, 8) : []));
+    else if (y.dost && !o.dost) ef.push(...YAYICI.arinma(y.x, y.y, Math.random));
+    else if (y.adet > o.adet) ef.push(...YAYICI.murekkep(y.x, y.y, Math.random));
+  }
+  a.cn = simdi;
+  a.ef = efektAdim(ef, dt, h ? (ex, ey) => h.hucre[Math.floor(ey)]?.[Math.floor(ex)] === '#' : undefined);
 }
 
 function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim) {
@@ -689,6 +720,16 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
     x.beginPath(); x.moveTo(cx, cy - 0.3); x.lineTo(cx + 0.24, cy - 0.08); x.lineTo(cx, cy + 0.3); x.lineTo(cx - 0.24, cy - 0.08); x.closePath(); x.fill();
     x.fillStyle = r['--a-kar']; x.globalAlpha = 0.6; x.beginPath(); x.moveTo(cx - 0.12, cy - 0.12); x.lineTo(cx, cy - 0.24); x.lineTo(cx + 0.05, cy - 0.08); x.closePath(); x.fill(); x.globalAlpha = 1;
   });
+  // Hikâye figürü (yalnız görünür) ve canavarlar
+  const rf = (j: string) => (r as Record<string, string>)[j] || (j.startsWith('--') ? getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888' : j);
+  const fg = h.bolum.figur;
+  if (fg) yerlestir(x, KARAKTER_CIZ[fg.id], fg.x + 0.5, fg.y + 1, 1.9, { t: zaman, renk: rf, ifade: fg.ifade, yon: -1 });
+  for (const c of d.canavar) {
+    const [w, hh] = canavarBoy(c), t = CANAVARLAR[c.id];
+    const boy = t.patron ? t.boy[1] : 2.2; // çizici: 100 birim = 2,2 kare (patron: tam boy)
+    yerlestir(x, (xx, o) => canavarCiz(xx, c.id, o), c.x + w / 2, c.y + hh, boy * c.olcek, { t: zaman + c.n * 0.37, renk: rf, yon: c.yon, dost: c.dost, vurus: Math.max(0, 1 - c.vurus / 0.5), saldiri: c.uyanik && (t.davranis === 'nobet' || (t.davranis === 'kovala' && c.vy < 0)) });
+  }
+  if (anim?.ef?.length) efektCiz(x, anim.ef, 1, rf);
   // Parçacıklar (toz, kıvılcım, damlacık) karakterlerin arkasında
   for (const p of anim?.parca || []) {
     x.globalAlpha = Math.max(0, p.om / p.omMax) * 0.9; x.fillStyle = r[p.renk];

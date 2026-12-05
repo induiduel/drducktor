@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import { arit, CANAVAR_SIRASI, CANAVARLAR, canavarAdim, degiyorMu, vur, yeniCanavar, type CanavarCevre, type CanavarDurum } from './atesSuCanavar';
 import { efektAdim, YAYICI, EFEKT_SINIR } from './atesSuEfekt';
+import { BOLUMLER, type AtesSuBolum } from './atesSuBolumler';
+import { adim, hazirla, yeniDunya, canavarKutu, KAR_Y } from './atesSuFizik';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
@@ -108,6 +110,40 @@ dene('efekt: üst sınır korunur, girdi değişmez', () => {
   const y = efektAdim(e, DT);
   assert.equal(y.length, EFEKT_SINIR); assert.equal(JSON.stringify(e[0]), ilk);
   e = y;
+});
+
+// Dünya içi: küçük bir oda, Kor solda, canavar sağda
+const odaBolum = (canavarlar: AtesSuBolum['canavarlar']): AtesSuBolum => ({
+  ...BOLUMLER[0], canavarlar, bocekler: [], yonca: undefined, gecitler: [], kollar: [], platformlar: [], dugmeler: [] as never,
+  harita: ['############', '#          #', '#          #', '#          #', '#          #', '#a       sAS#', '############'],
+} as AtesSuBolum);
+const bos = { ates: 0, su: 0 };
+
+dene('dünya: yerleştirilen canavarlar zemine oturur ve hikâye bölümlerinde yaşar', () => {
+  for (const b of BOLUMLER.filter((x) => x.canavarlar?.length)) {
+    const h = hazirla(b), d = yeniDunya(h);
+    for (let i = 0; i < 180; i++) adim(h, d, bos, []);
+    assert.equal(d.canavar.length, b.canavarlar!.length, `${b.ad}: canavar düşüp kaybolmamalı`);
+  }
+});
+
+dene('dünya: yandan değen canavar karakteri yakalar', () => {
+  const h = hazirla(odaBolum([{ id: 'kivilcimBocegi', x: 3, y: 5, yon: -1 }])), d = yeniDunya(h);
+  for (let i = 0; i < 120 && !d.olum; i++) adim(h, d, bos);
+  assert.deepEqual(d.olum, { kim: 'ates', neden: 'canavar' });
+});
+
+dene('dünya: üstüne zıplayan ezer ve seker; dost canavar zarar vermez', () => {
+  const h = hazirla(odaBolum([{ id: 'kivilcimBocegi', x: 4, y: 5 }])), d = yeniDunya(h);
+  for (let i = 0; i < 30; i++) adim(h, d, bos);
+  const c = canavarKutu(d.canavar[0]);
+  d.su.x = c.x; d.su.y = c.y - KAR_Y - 0.05; d.su.vy = 4;
+  for (let i = 0; i < 10 && d.canavar.length; i++) adim(h, d, bos);
+  assert.equal(d.canavar.length, 0, 'su böceği ezince söndürmeli'); assert.equal(d.olum, null);
+  const h2 = hazirla(odaBolum([{ id: 'kivilcimBocegi', x: 3, y: 5, yon: -1 }])), d2 = yeniDunya(h2);
+  d2.canavar[0] = { ...d2.canavar[0], dost: true };
+  for (let i = 0; i < 120; i++) adim(h2, d2, bos);
+  assert.equal(d2.olum, null);
 });
 
 console.log(`${say} sınama geçti`);

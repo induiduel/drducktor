@@ -37,6 +37,10 @@ export interface AtesSuBolum {
   balonlar?: { x: number; y: number; metin: string; yaricap?: number }[];
   /** şans yoncası (bölümde en çok bir; ikisinden biri alır): bitirişte motor yonca verir, sandığı bir kat iyileştirir */
   yonca?: { x: number; y: number };
+  /** canavarlar (atesSuCanavar.ts kimliği; x, y başlangıç karesi) */
+  canavarlar?: { id: string; x: number; y: number; yon?: 1 | -1 }[];
+  /** yalnız görünen hikâye karakteri (ör. Dr. Ducktor kapının ardından izler) */
+  figur?: { id: 'ducktor' | 'vak' | 'lili'; x: number; y: number; ifade?: string };
   /** çevre teması (yoksa sıraya göre) */
   tema?: 'orman' | 'kuru' | 'magara';
 }
@@ -145,6 +149,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'Zehir Gölü',
+    canavarlar: [{ id: 'tozFaresi', x: 21, y: 5 }],
     ipucu: 'Gidip gelen sala binip gölü geçin. Kutuyu düğmeye itin: kapı önündeki geçit açık kalsın.',
     harita: [
       '########################',
@@ -294,6 +299,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'Rüzgâr Mağarası',
+    canavarlar: [{ id: 'camYarasa', x: 20, y: 1 }, { id: 'kivilcimBocegi', x: 18, y: 7 }],
     tema: 'magara',
     ipucu: 'Rüzgârın üstündeki geçidi düğme açar: biriniz aşağıda basarken öbürü yükselsin, sonra yukarıdaki düğmeyle yer değiştirin. Dikenlere dikkat!',
     harita: [
@@ -344,6 +350,8 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'Direk ve Halat',
+    canavarlar: [{ id: 'camYarasa', x: 15, y: 1 }],
+    figur: { id: 'ducktor', x: 26, y: 11, ifade: 'kahkaha' },
     tema: 'kuru',
     ipucu: 'Dik direği sağa it: devrilip köprü olur. Vidaya dokununca halat öbür vidaya gerilir. Sarı ışınlayıcı uzak çıkıntıdaki elmaslara götürür.',
     balonlar: [{ x: 3, y: 10, metin: 'Dik direği it, devrilip köprü olsun. Vidaya dokununca halat gerilir.' }],

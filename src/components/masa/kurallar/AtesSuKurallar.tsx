@@ -5,7 +5,7 @@ import { Akis, Kunye } from './gorsel';
 export function AtesSuKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
-      <Kunye tur="atessu" malzeme="14 bölüm, 2 karakter (Kor ve Damla), elmaslar, düğme, kol, kutu, taş, asansör, tahterevalli, makara, anahtar, tuzaklar, yay, rüzgâr, ışınlayıcı, diken, su borusu, yüzen sandık, devrilen direk, halat köprü, böcekler, merdiven, sarmaşık, testi, ateş ve su topları" amac="ikinizi birlikte kendi kapınıza ulaştırmak" />
+      <Kunye tur="atessu" malzeme="14 bölüm, 2 karakter (Kor ve Damla), elmaslar, düğme, kol, kutu, taş, asansör, tahterevalli, makara, anahtar, tuzaklar, yay, rüzgâr, ışınlayıcı, diken, su borusu, yüzen sandık, devrilen direk, halat köprü, böcekler, canavarlar, merdiven, sarmaşık, testi, ateş ve su topları" amac="ikinizi birlikte kendi kapınıza ulaştırmak" />
       <p className="mk-kural-giris">Gerçek zamanlı oynanır: sıra yok, ikiniz aynı anda koşar ve zıplarsınız. Birlikte kazanır, birlikte baştan başlarsınız.</p>
       <Akis adimlar={[
         { ikon: <Flame size={18} />, ad: 'Kor', metin: 'Lavdan geçer, suda söner.' },
@@ -29,6 +29,7 @@ export function AtesSuKurallar() {
         <li><b>Su borusu</b>: düğmesine basınca akan su lavı söndürür; lav kalıcı taşa döner. <b>Sandık</b> suda yüzer, üstüne basılır.</li>
         <li><b>Dik direk</b>: itince devrilir, köprü olur. <b>Halat vidası</b>: dokununca halat öbür vidaya gerilir. Sarı ve mor <b>ışınlayıcılar</b> çift çift çalışır.</li>
         <li><b>Böcek</b>: değen biter; üstüne zıplarsan ezilir.</li>
+        <li><b>Dr. Ducktor'un canavarları</b> (Kıvılcım Böceği, Toz Faresi, Cam Yarasa…): yandan değen yakalanır. Üstüne zıplarsan ya da topunla vurursan, zayıf olduğu öğeyse yenilir (ör. Kıvılcım Böceği suya, Cam Yarasa ikisine de zayıf). Cam Yarasa yakınında koşunca uyanır.</li>
         <li><b>Merdiven</b>: yukarı tutarak tırman, aşağı tutarak in; tepesinde durulabilir.</li>
         <li><b>Atış</b>: Kor <b>ateş topu</b> atar — sarmaşığı yakar, böceği yok eder. Damla <b>su topu</b> atar — böceği yavaşlatır, testiyi doldurur.</li>
         <li><b>Testi</b>: kutu gibi itilir; üç su topuyla dolar ve ağırlaşır. <b>Ağır düğme</b> yalnız dolu testi ya da taşla basılır.</li>

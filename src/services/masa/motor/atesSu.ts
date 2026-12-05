@@ -131,7 +131,7 @@ export const atesSuMotor: Motor = {
       }
       case 'oldu': {
         if (tamsayi(h.bolum) !== d.bolum || tamsayi(h.deneme) !== d.deneme) return { durum: d, olaylar };
-        const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' || h.neden === 'bocek' ? h.neden : 'zehir';
+        const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' || h.neden === 'bocek' || h.neden === 'canavar' ? h.neden : 'zehir';
         olaylar.push({ t: 'oldu', o: oyuncu } as unknown as Olay);
         const y: AtesSuDurum = { ...d, deneme: d.deneme + 1, olum: d.olum + 1, sonOlum: { kim, neden } };
         const il = ilerlemeAl(d);
