@@ -1,12 +1,12 @@
 // Uçtan uca Ateş ve Su arkadaş masası: sıfırdan (ilk durak) ve arkadaş kaydıyla devam (kayıttaki durak); hesap ilerlemesi yüklenmez.
-// node scripts/atessu-ortak-uctan.mjs [port]
+// node scripts/atessu-ortak-uctan.mjs [port | https://adres]
 import WebSocket from 'ws';
-const PORT = process.argv[2] || 5180, KOK = `http://localhost:${PORT}`;
+const ARG = process.argv[2] || '5180', KOK = /^https?:/.test(ARG) ? ARG.replace(/\/$/, '') : `http://localhost:${ARG}`, WS = KOK.replace(/^http/, 'ws');
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const hata = (m) => { console.error('✗', m); process.exit(1); };
 async function oyuncu(ad) {
   const { jeton } = await (await fetch(`${KOK}/api/hesap/oturum`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ad }) })).json();
-  const ws = new WebSocket(`ws://localhost:${PORT}/api/masa/ws`);
+  const ws = new WebSocket(`${WS}/api/masa/ws`);
   const o = { ws, oda: null, hatalar: [], y: (x) => ws.send(JSON.stringify(x)) };
   ws.on('message', (m) => { const v = JSON.parse(m); if (v.t === 'hata') o.hatalar.push(v.mesaj); if (v.t === 'durum') o.oda = v.oda; });
   await new Promise((r) => ws.on('open', r));
