@@ -17,7 +17,8 @@ import { geri } from './yol';
 import { masa } from '../services/masa/istemci';
 
 const MASA_OMRU = 3 * 24 * 3600_000;
-const ANA_SAYI = DURAKLAR.filter((d) => d.tur !== 'yan').length;
+const ANA_IDLER = new Set(DURAKLAR.filter((d) => d.tur !== 'yan').map((d) => d.id));
+const ANA_SAYI = ANA_IDLER.size;
 
 /** "Kıvılcım Ormanı · Nöbetçi Düğmeler" gibi kısa yer adı */
 function yerAdi(durak?: string) {
@@ -46,7 +47,8 @@ export default function AtesSuAcici({ kur, bekle, kurallarAc }: { kur: KurFn; be
 
   const kendi = useMemo(() => {
     const k = yerelKayit() as { ilerleme?: { durak?: string; bitti?: string[] } } | null;
-    const bitti = k?.ilerleme?.bitti?.length || 0;
+    // rozet ana bölümleri sayar: yan bölümler de sayılınca "110/106" gibi toplamı aşıyordu
+    const bitti = (k?.ilerleme?.bitti || []).filter((id) => ANA_IDLER.has(id)).length;
     return { yeni: !k || (!bitti && !k.ilerleme?.durak), yer: yerAdi(k?.ilerleme?.durak), bitti };
   }, []);
 
@@ -111,7 +113,7 @@ export default function AtesSuAcici({ kur, bekle, kurallarAc }: { kur: KurFn; be
                     <button type="button" className="asm-dugme asa-secim" disabled={bekle} onClick={() => arkadasDevam(a)}>
                       <span className="asa-bas" aria-hidden="true">{a.ad.slice(0, 1).toLocaleUpperCase('tr')}</span>
                       <span><b>{sec === a.anahtar ? 'Açılıyor…' : `${a.ad} ile devam`}</b><small>{yerAdi(a.durak) || 'İlk bölüm'} · {ne(a.zaman)}</small></span>
-                      <em className="asa-rozet">{a.bitti}/{ANA_SAYI}</em>
+                      <em className="asa-rozet">{Math.min(a.bitti, ANA_SAYI)}/{ANA_SAYI}</em>
                     </button>
                     <button type="button" className="asa-sil" aria-label={`${a.ad} ile olan macerayı sil`} title="Sil" disabled={bekle} onClick={() => sil(a)}><Trash2 size={16} /></button>
                   </li>

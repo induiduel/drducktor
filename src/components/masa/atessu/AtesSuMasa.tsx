@@ -806,9 +806,9 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   // Rüzgâr: ızgaralı pervane yuvası, dönen kanatlar ve yukarı akan çizgiler
   for (const f of h.fanlar) {
     const cx = f.x + 0.5, cy = f.y + 0.85, don = zaman * 16;
-    x.save(); x.globalAlpha = 0.16; const gr = x.createLinearGradient(0, f.y + 1, 0, f.y0);
+    x.save(); x.globalAlpha = 0.3; const gr = x.createLinearGradient(0, f.y + 1, 0, f.y0); // 0.16'da ağaçlı arka planda seçilmiyordu
     gr.addColorStop(0, r['--a-bag-3']); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(f.x + 0.05, f.y0, 0.9, f.y + 1 - f.y0); x.restore();
-    x.strokeStyle = r['--a-bag-3']; x.lineWidth = 0.035; x.globalAlpha = 0.55;
+    x.strokeStyle = r['--a-bag-3']; x.lineWidth = 0.055; x.globalAlpha = 0.85;
     for (let k = 0; k < 5; k++) {
       const boy = f.y + 1 - f.y0, o = (zaman * 3 + k * boy / 5) % boy, yy = f.y + 0.7 - o;
       const xx = f.x + 0.2 + ((k * 37) % 6) / 10;
@@ -824,8 +824,9 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
     for (let k = 1; k < 5; k++) { x.beginPath(); x.moveTo(f.x + 0.05 + k * 0.18, f.y + 0.72); x.lineTo(f.x + 0.05 + k * 0.18, f.y + 0.98); x.stroke(); }
   }
   // Işınlayıcılar: taş çerçeveli kemer, içinde dönen renkli girdap
-  h.portallar.forEach((p, i) => {
-    const cx = p.x + 0.5, cy = p.y + 0.5, rk = p.g === 'Q' ? r['--a-bag-2'] : i % 2 ? r['--a-bag-1'] : r['--a-bag-3'];
+  // renk çifte göre (O ↔ O, Q ↔ Q): sıraya göre renk verince aynı çiftin iki ucu farklı renkte çıkıyordu
+  h.portallar.forEach((p) => {
+    const cx = p.x + 0.5, cy = p.y + 0.5, rk = p.g === 'Q' ? r['--a-bag-2'] : r['--a-bag-3'];
     x.fillStyle = r['--a-kaya-2']; x.beginPath(); x.ellipse(cx, cy, 0.46, 0.5, 0, 0, 7); x.fill();
     const g2 = x.createRadialGradient(cx, cy, 0.02, cx, cy, 0.4);
     g2.addColorStop(0, '#FFFFFF'); g2.addColorStop(0.35, rk); g2.addColorStop(1, r['--a-magara']);
