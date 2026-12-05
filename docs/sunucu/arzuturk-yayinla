@@ -6,12 +6,12 @@ GELEN=/srv/yayin-gelen
 HEDEF=/srv/arzuturk
 [ -f "$GELEN/package.json" ] && [ -f "$GELEN/dist/index.html" ] || { echo "Yüklenen kopya eksik"; exit 1; }
 exec 9>/run/arzuturk-yayin.kilit; flock -w 900 9 || { echo "Başka bir yayın 15 dakikadır sürüyor"; exit 1; }
-rsync -a --delete --no-links \
+# Kopya oyun kullanıcısıyla yapılır: root, oyunun yazabildiği ağaçta dosya işlemi yapmaz (bağ/kısayol saldırısı olmaz)
+sudo -u oyun rsync -rlt --delete --no-links --no-perms --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
   --exclude /node_modules --exclude /gizli --exclude /data \
   --exclude "/dist/**.br" --exclude "/dist/**.gz" \
   --filter "P /dist/assets/**" \
   "$GELEN/" "$HEDEF/"
-chown -R oyun:oyun "$HEDEF"
 sudo -u oyun bash -s <<"SIKISTIR"
 set -euo pipefail
 cd /srv/arzuturk/dist
