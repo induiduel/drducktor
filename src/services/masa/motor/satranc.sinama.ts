@@ -1,7 +1,7 @@
 /** Satranç motoru sınaması: `npx tsx src/services/masa/motor/satranc.sinama.ts` */
 import assert from 'node:assert/strict';
 import type { Rng } from '../tipler';
-import { fenden, gosterim, konumUygula, satrancBaslangic, satrancBotSec, satrancMotor, yasalHamleler, yetersizTas, type Konum, type SatrancDurum } from './satranc';
+import { fenden, gosterim, konumUygula, satrancBaslangic, satrancBotSec, satrancMotor, BERABERLIK_ARALIK, yasalHamleler, yetersizTas, type Konum, type SatrancDurum } from './satranc';
 
 const tohumlu = (t: number): Rng => () => { t = (t + 0x6d2b79f5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 let adet = 0;
@@ -114,6 +114,50 @@ sina('bot oyunları: kurala uygun hamleler', () => {
     if (d.sonuc) bitti++;
   }
   console.log(`    ${bitti}/6 oyun sonuçlandı`);
+});
+
+sina('beraberlik teklifi: yalnız kendi sırasında, rakip kabul eder → berabere', () => {
+  const d = yeni();
+  const u = (dd: SatrancDurum, o: string, t: string) => satrancMotor.uygula(dd, o, { t }, tohumlu(1));
+  assert('hata' in u(d, 'b', 'beraberlikTeklif'), 'sıra dışı teklif');
+  assert('hata' in u(d, 'b', 'beraberlikKabul'), 'teklif yokken kabul');
+  const r = u(d, 'a', 'beraberlikTeklif') as { durum: SatrancDurum };
+  assert.equal(r.durum.teklif, 'w');
+  assert.equal((satrancMotor.gorunum(r.durum, 'b') as { teklif: string }).teklif, 'w');
+  assert('hata' in u(r.durum, 'a', 'beraberlikKabul'), 'kendi teklifini kabul edemez');
+  assert('hata' in u(r.durum, 'a', 'beraberlikTeklif'), 'bekleyen teklif varken yenisi yok');
+  const k = u(r.durum, 'b', 'beraberlikKabul') as { durum: SatrancDurum };
+  assert.equal(k.durum.sonuc?.neden, 'berabere');
+  assert.equal(k.durum.sonuc?.kazananlar.length, 0);
+});
+sina('beraberlik teklifi: red, hamleyle düşme ve sıklık sınırı', () => {
+  let d = yeni();
+  const u = (dd: SatrancDurum, o: string, t: string) => satrancMotor.uygula(dd, o, { t }, tohumlu(1));
+  d = (u(d, 'a', 'beraberlikTeklif') as { durum: SatrancDurum }).durum;
+  d = oyna(d, 'e2e4'); // teklif eden oynayınca teklif durur
+  assert.equal(d.teklif, 'w');
+  d = oyna(d, 'e7e5'); // rakip yanıt vermeden oynarsa teklif düşer
+  assert.equal(d.teklif, null);
+  assert.equal(d.sonuc, null);
+  assert('hata' in u(d, 'a', 'beraberlikTeklif'), 'hemen yeniden teklif edilemez');
+  assert.equal((satrancMotor.gorunum(d, 'a') as { teklifEdebilir: boolean }).teklifEdebilir, false);
+  const tur = ['g1f3', 'g8f6', 'b1c3', 'b8c6', 'f1c4', 'f8c5', 'd2d3', 'd7d6', 'a2a3', 'a7a6', 'h2h3', 'h7h6'];
+  d = oyna(d, ...tur.slice(0, 2 * BERABERLIK_ARALIK - 4)); // teklif e4'ten önceydi: e4 e5 + bunlar = 2·ARALIK − 2 yarım hamle
+  assert('hata' in u(d, 'a', 'beraberlikTeklif'));
+  d = oyna(d, ...tur.slice(2 * BERABERLIK_ARALIK - 4, 2 * BERABERLIK_ARALIK - 2));
+  assert.equal((satrancMotor.gorunum(d, 'a') as { teklifEdebilir: boolean }).teklifEdebilir, true);
+  d = (u(d, 'a', 'beraberlikTeklif') as { durum: SatrancDurum }).durum;
+  const red = u(d, 'b', 'beraberlikRed') as { durum: SatrancDurum };
+  assert.equal(red.durum.teklif, null);
+  assert.equal(red.durum.sonuc, null);
+});
+sina('bot beraberlik: açılışta reddeder, az ve eşit taşta kabul eder', () => {
+  let d = yeni();
+  d = (satrancMotor.uygula(d, 'a', { t: 'beraberlikTeklif' }, tohumlu(1)) as { durum: SatrancDurum }).durum;
+  assert.deepEqual(satrancMotor.botHamle(d, 'b', tohumlu(1)), { t: 'beraberlikRed' });
+  assert.equal((satrancMotor.botHamle(d, 'a', tohumlu(1)) as { t: string }).t, 'oyna'); // teklif eden kendi teklifini yanıtlamaz
+  const az: SatrancDurum = { ...d, ...fenden('4k3/4r3/8/8/8/8/4R3/4K3 w - -'), teklif: 'w' };
+  assert.deepEqual(satrancMotor.botHamle(az, 'b', tohumlu(1)), { t: 'beraberlikKabul' });
 });
 
 console.log(`\nTAMAM: ${adet} sınama`);

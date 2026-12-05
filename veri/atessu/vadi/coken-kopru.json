@@ -1,0 +1,32 @@
+{
+  "id": "coken-kopru",
+  "ad": "Çöken Köprü",
+  "tema": "kuru",
+  "ipucu": "Sarı tahtalar basınca titrer ve düşer: durmadan tahtadan tahtaya atlayın. Düşen tahta bir süre sonra yerine döner.",
+  "balonlar": [{"x":3,"y":10,"metin":"Köprü çürük! Tahtada oyalanmadan atla, atla, atla!"}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#         rb           #",
+    "#    rb              AS#",
+    "#                    ###",
+    "#as                    #",
+    "####ZZZZZZZZZZZZZZZ#####",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [
+    {"x":5,"y":11,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true},
+    {"x":8.5,"y":9.5,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true},
+    {"x":12,"y":9.5,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true},
+    {"x":15.5,"y":11,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true}
+  ]
+}

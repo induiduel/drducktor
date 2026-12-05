@@ -1,0 +1,28 @@
+{
+  "id": "magma-ordegi",
+  "ad": "Magma Ördeği",
+  "tema": "kuru",
+  "ipucu": "Magma Ördeği sudan korkar! Su havuzunun öbür yanında bekleyin: ördek peşinizden suya düşer ve söner.",
+  "balonlar": [{"x":20,"y":10,"metin":"Ördeğin alevi suda söner. Havuzun bu yanında kal, gelsin bakalım!"}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          b   r       #",
+    "#                      #",
+    "# A S                as#",
+    "#############WW#########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "platformlar": [],
+  "gecitler": [{"id":"patron","x":5,"y":8,"w":1,"h":4}],
+  "canavarlar": [{"id":"magmaOrdegi","x":7,"y":11,"yon":1}]
+}

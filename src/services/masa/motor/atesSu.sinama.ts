@@ -3,9 +3,10 @@
  * Fizik kuralları + her bölümün betikli çözümle baştan sona oynanması + motor (geçiş, ölüm, akış süzgeci).
  */
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import type { AtesSuGorunum, Motor } from '../tipler';
-import { atesSuMotor, type AtesSuDurum } from './atesSu';
-import { BOLUMLER } from './atesSuBolumler';
+import { atesSuMotor, durumAl, type AtesSuDurum } from './atesSu';
+import { BOLUMLER, bolumBul } from './atesSuBolumler';
 import { CAN_BAS, DURAKLAR, TECHIZAT } from './atesSuHarita';
 import { MALZEMELER, sandikAc } from './atesSuSimya';
 import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
@@ -16,6 +17,8 @@ import { CANAVARLAR } from './atesSuCanavar';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
+/** bölümün kalıcı sırasından kimliği (v1 indisleriyle yazılmış sınamalar için) */
+const B = (i: number) => BOLUMLER[i].id;
 const ok = (r: ReturnType<Motor['uygula']>) => { if ('hata' in r) throw new Error(r.hata); return r.durum as AtesSuDurum; };
 
 const tirman = (k: 'ates' | 'su'): BetikAdim[] => [[k, 'git', 20.3], [k, 'atla', 1, 20], [k, 'git', 21.5], [k, 'atla', -1, 25], [k, 'git', 19.6], [k, 'atla', 1, 25], [k, 'git', 21.6], [k, 'atla', -1, 35]];
@@ -186,14 +189,14 @@ const yeni = (bot = false) => motor.elBaslat({ oyuncular: [{ id: 'k' }, { id: 'd
 
 dene('motor: geçiş, ölüm, yeniden başlama ve bitiş', () => {
   let d = yeni();
-  assert.equal(d.bolum, 0);
-  d = ok(motor.uygula(d, 'k', { t: 'oldu', bolum: 0, deneme: 0, kim: 'su', neden: 'lav' }, Math.random));
+  assert.equal(d.bolum, B(0));
+  d = ok(motor.uygula(d, 'k', { t: 'oldu', bolum: B(0), deneme: 0, kim: 'su', neden: 'lav' }, Math.random));
   assert.equal(d.deneme, 1); assert.equal(d.olum, 1);
   // Aynı ölümü öbürü de bildirirse sayılmaz
-  d = ok(motor.uygula(d, 'd', { t: 'oldu', bolum: 0, deneme: 0, kim: 'su', neden: 'lav' }, Math.random));
+  d = ok(motor.uygula(d, 'd', { t: 'oldu', bolum: B(0), deneme: 0, kim: 'su', neden: 'lav' }, Math.random));
   assert.equal(d.olum, 1);
-  assert.equal(ok(motor.uygula(d, 'k', { t: 'gec', bolum: 3, elmas: 0, sure: 10 }, Math.random)).bolum, 0, 'eski geçiş yok sayılır');
-  assert.ok('hata' in motor.uygula(d, 'k', { t: 'sec', bolum: 2 }, Math.random));
+  assert.equal(ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(3), elmas: 0, sure: 10 }, Math.random)).bolum, B(0), 'eski geçiş yok sayılır');
+  assert.ok('hata' in motor.uygula(d, 'k', { t: 'sec', bolum: B(2) }, Math.random));
   for (let i = 0; i < BOLUMLER.length && !d.sonuc; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 2, sure: 30 }, Math.random)); // ana yol sırasıyla (bölüm dizini sırası değil)
   assert.ok(motor.sonuc(d));
   assert.deepEqual(motor.sonuc(d)!.kazananlar.sort(), ['d', 'k']);
@@ -245,7 +248,7 @@ dene('harita: duraklar geçerli bölümlere bakar, her bölüm bir durakta, kura
   const ids = new Set(DURAKLAR.map((k) => k.id));
   assert.equal(ids.size, DURAKLAR.length);
   for (const k of DURAKLAR) {
-    assert.ok(BOLUMLER[k.bolum], k.id);
+    assert.ok(bolumBul(k.bolum), k.id);
     for (const o of k.onceki || []) assert.ok(ids.has(o), `${k.id} → ${o}`);
     if (k.odul?.techizat) assert.ok(TECHIZAT[k.odul.techizat], k.id);
   }
@@ -269,14 +272,14 @@ dene('motor/harita: sonOdul ilk bitirişi (sandık içeriği dâhil) özetler, y
   for (const id of ['o1', 'o2', 'o3', 'o4']) { d = ok(motor.uygula(d, 'k', { t: 'sec', durak: id }, Math.random)); d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 9, sure: 30 }, Math.random)); }
   const once = { ...g().envanter }, paraOnce = g().para;
   d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o6' }, Math.random));
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 30 }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(5), elmas: 1, sure: 30 }, Math.random));
   const y = g().sonOdul!;
   assert.equal(y.durak, 'o6'); assert.ok(y.sandik); assert.equal(y.techizat, 'pusula');
   assert.equal(y.para, g().para - paraOnce);
   for (const [m, n] of Object.entries(y.malzeme)) assert.equal((g().envanter[m] || 0) - (once[m] || 0), n, m);
   // yeniden bitirmek yeni ödül üretmez
   d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o6' }, Math.random));
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 20 }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(5), elmas: 1, sure: 20 }, Math.random));
   assert.deepEqual(g().sonOdul, y);
 });
 
@@ -295,16 +298,16 @@ dene('motor/harita: yan durak elmasla açılır, ödül bir kez verilir, ana yol
   const para = g().para;
   assert.ok(g().elmas >= 8);
   d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o6' }, Math.random));
-  assert.equal(d.bolum, 5);
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 30 }, Math.random));
+  assert.equal(d.bolum, B(5));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(5), elmas: 1, sure: 30 }, Math.random));
   assert.deepEqual(g().techizat, ['pusula']);
   const yanSonra = g().para;
   assert.ok(yanSonra >= para + 20 + 15, 'durak parası + gümüş sandık');
   assert.equal(g().durak, 'o5', 'yan duraktan sonra ana yola dönülür');
   d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o6' }, Math.random));
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 20 }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(5), elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().para, yanSonra, 'ödül tekrar verilmez');
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 4, elmas: 1, sure: 20 }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(4), elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().durak, 'o8', 'orman o5\'ten sonra o8 ile sürer');
   for (let i = 0; i < 3; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().parca, 1, 'orman parçası son durakta (o10)');
@@ -321,13 +324,13 @@ dene('motor/harita: can kipi isteğe bağlı; can bitince bölge başına dönü
   assert.equal(g().can, CAN_BAS, 'kip kapalıyken can gitmez');
   for (let i = 0; i < 2; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, Math.random));
   d = ok(motor.uygula(d, 'd', { t: 'canKipi', acik: true }, Math.random));
-  assert.equal(d.bolum, 2);
+  assert.equal(d.bolum, B(2));
   ol(); ol();
   assert.equal(g().can, 1);
   ol();
   assert.equal(g().can, CAN_BAS);
   assert.equal(g().durak, 'o1');
-  assert.equal(d.bolum, 0);
+  assert.equal(d.bolum, B(0));
   assert.deepEqual(g().bitti, ['o1', 'o2'], 'bitenler kalır');
   d = ok(motor.uygula(d, 'k', { t: 'canKipi', acik: false }, Math.random));
   assert.equal(g().canKipi, false);
@@ -352,13 +355,13 @@ dene('motor/sandık: ilk bitirişte açılır, envantere ve paraya eklenir, tekr
   for (let i = 0; i < 2; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, () => 0.5));
   assert.deepEqual(g().envanter, {});
   const para = g().para;
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 2, elmas: 0, sure: 30 }, () => 0.5)); // o3: tahta sandık
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(2), elmas: 0, sure: 30 }, () => 0.5)); // o3: tahta sandık
   const env = g().envanter;
   assert.ok(Object.values(env).reduce((a, b) => a + b, 0) >= 1);
   assert.ok(g().para > para + 10);
   const sonra = g().para;
   d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o3' }, () => 0.5));
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 2, elmas: 0, sure: 20 }, () => 0.5));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(2), elmas: 0, sure: 20 }, () => 0.5));
   assert.deepEqual(g().envanter, env);
   assert.equal(g().para, sonra);
 });
@@ -391,18 +394,18 @@ dene('yonca: dokunan alır; motor yalnız yoncalı bölümde, bir kez verir; san
   assert.equal(w.yonca, true);
   let d = yeni();
   const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 0, elmas: 0, sure: 30, yonca: true }, () => 0.5));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(0), elmas: 0, sure: 30, yonca: true }, () => 0.5));
   assert.equal(g().envanter.yonca, 1);
   d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o1' }, () => 0.5));
-  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 0, elmas: 0, sure: 20, yonca: true }, () => 0.5));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(0), elmas: 0, sure: 20, yonca: true }, () => 0.5));
   assert.equal(g().envanter.yonca, 1, 'bir kez');
   d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30, yonca: true }, () => 0.5));
   assert.ok(!g().envanter.yonca || g().envanter.yonca === 1, 'yoncasız bölümde verilmez');
   // o3 tahta sandık yonca ile gümüşe çıkar: gümüş en az 15 para
   const para = g().para;
-  const d2 = ok(motor.uygula(structuredClone(d), 'k', { t: 'gec', bolum: 2, elmas: 0, sure: 30 }, () => 0));
+  const d2 = ok(motor.uygula(structuredClone(d), 'k', { t: 'gec', bolum: B(2), elmas: 0, sure: 30 }, () => 0));
   const d3 = { ...d }; (BOLUMLER[2] as { yonca?: { x: number; y: number } }).yonca = { x: 1, y: 1 };
-  const d4 = ok(motor.uygula(d3, 'k', { t: 'gec', bolum: 2, elmas: 0, sure: 30, yonca: true }, () => 0));
+  const d4 = ok(motor.uygula(d3, 'k', { t: 'gec', bolum: B(2), elmas: 0, sure: 30, yonca: true }, () => 0));
   delete (BOLUMLER[2] as { yonca?: unknown }).yonca;
   assert.equal((motor.gorunum(d2, 'k') as AtesSuGorunum).harita.para - para, 10 + 5, 'tahta: durak 10 + en az 5');
   assert.equal((motor.gorunum(d4, 'k') as AtesSuGorunum).harita.para - para, 10 + 15, 'gümüş: durak 10 + en az 15');
@@ -431,7 +434,7 @@ dene('motor/iksir içme: saklı iksir bölüm için etkinleşir; Taş Deri bir k
   d = ok(motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'sesFisegi' }, Math.random));
   assert.deepEqual(g().hazir, ['tasDeri', 'sesFisegi']);
   assert.deepEqual(g().iksirler, { tasDeri: 1 });
-  d = ok(motor.uygula(d, 'k', { t: 'kalkan', bolum: 5, deneme: d.deneme }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'kalkan', bolum: B(5), deneme: d.deneme }, Math.random));
   assert.deepEqual(g().hazir, ['tasDeri', 'sesFisegi'], 'yanlış bölüm: yok sayılır');
   d = ok(motor.uygula(d, 'k', { t: 'kalkan', bolum: d.bolum, deneme: d.deneme }, Math.random));
   assert.deepEqual(g().hazir, ['sesFisegi']);
@@ -510,13 +513,42 @@ dene('motor/iksir: Altın Yonca sıradaki sandığı altın yapar; tuket yalnız
 });
 
 dene('motor/harita: ilerlemesi olmayan eski kayıt açılır', () => {
-  const d = yeni();
+  // v1 kaydı: bölüm sayısal indis, sonuçlar indisli dizi
+  const d = { ...yeni(), bolum: 0, sonuclar: BOLUMLER.map((_, i) => (i === 0 ? { elmas: 2, sure: 10 } : null)) } as unknown as AtesSuDurum;
   delete d.ilerleme;
-  d.sonuclar[0] = { elmas: 2, sure: 10 };
   const h = (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
   assert.deepEqual(h.bitti, ['o1']);
   assert.deepEqual(h.envanter, {});
-  assert.ok(!('hata' in motor.uygula(d, 'k', { t: 'sec', bolum: 1 }, Math.random)));
+  assert.ok(!('hata' in motor.uygula(d, 'k', { t: 'sec', bolum: B(1) }, Math.random)));
+});
+
+dene('motor: v1 kaydı (sayısal bölüm, dizi sonuç, sayısal yonca) kimliğe çevrilir; eski istemcinin sayısal hamlesi de anlaşılır', () => {
+  const v2 = yeni();
+  const v1 = { ...v2, bolum: 3, sonuclar: BOLUMLER.map((_, i) => (i === 2 ? { elmas: 4, sure: 12 } : null)), ilerleme: { ...v2.ilerleme!, durak: 'o4', bitti: ['o1', 'o2', 'o3'], yoncalar: [0, 2] } } as unknown as AtesSuDurum;
+  const d = durumAl(v1);
+  assert.equal(d.bolum, 'iki-asansor');
+  assert.deepEqual(d.sonuclar, { 'kutu-basamak': { elmas: 4, sure: 12 } });
+  assert.deepEqual(d.ilerleme!.yoncalar, ['kivilcim-ile-damla', 'kutu-basamak']);
+  assert.equal(durumAl(d), d, 'v2 durum olduğu gibi döner');
+  assert.equal((v1 as unknown as { bolum: number }).bolum, 3, 'girdi değişmez');
+  const g = motor.gorunum(v1, 'k') as AtesSuGorunum;
+  assert.equal(g.bolum, 'iki-asansor'); assert.equal(g.harita.elmas, 4);
+  const y = ok(motor.uygula(v1, 'k', { t: 'gec', bolum: 3, elmas: 0, sure: 30 }, () => 0));
+  assert.ok(y.ilerleme!.bitti.includes('o4'), 'sayısal hamle (eski istemci) kimliğe çevrilir');
+  assert.equal(typeof y.bolum, 'string');
+});
+
+dene('bölüm kayıtları: kimlikler tekil, dosya adıyla aynı, bolumBul buluyor', () => {
+  assert.equal(new Set(BOLUMLER.map((b) => b.id)).size, BOLUMLER.length);
+  for (const b of BOLUMLER) { assert.match(b.id, /^[a-z0-9-]+$/); assert.equal(bolumBul(b.id), b); }
+  assert.equal(bolumBul('yok'), undefined);
+  const dosyalar = readdirSync('veri/atessu').flatMap((bolge) => readdirSync(`veri/atessu/${bolge}`).map((f) => ({ bolge, id: f.replace(/\.json$/, '') })));
+  assert.equal(dosyalar.length, BOLUMLER.length, 'her JSON dosyası BOLUMLER kaydında');
+  for (const { bolge, id } of dosyalar) {
+    assert.ok(bolumBul(id), `kayıtsız dosya: ${bolge}/${id}.json`);
+    const durak = DURAKLAR.find((k) => k.bolum === id);
+    if (durak) assert.equal(BOLGELER.find((g) => g.duraklar.includes(durak))!.id, bolge, `${id}: klasör durağın bölgesi olmalı`);
+  }
 });
 
 dene('Tüy Hafifliği yavaş düşürür (zıplama aynı); Kaya Eldiveni ağır taşı daha hızlı iter', () => {

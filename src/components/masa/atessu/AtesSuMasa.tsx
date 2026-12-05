@@ -22,7 +22,7 @@ import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/moto
 import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
-import { BOLUMLER } from '../../../services/masa/motor/atesSuBolumler';
+import { BOLUMLER, bolumBul, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
 import {
   ADIM, adim, hazirla, sonduMu, halatKutu, bocekY, BOCEK_G, BOCEK_Y, ikisiKapida, KAR_G, KAR_Y, KUTU, SAG, SIVI_DERIN, SOL, YUKARI, ASAGI, AT, GIRDI_MASKE, TOP_R, etkinler, yeniDunya,
   type Dunya, type Hazir, type Kim,
@@ -36,7 +36,7 @@ const AD: Record<Kim, string> = { ates: 'Kor', su: 'Damla' };
 const NEDEN = { lav: 'lavda buharlaştı', su: 'suda söndü', zehir: 'zehre düştü', diken: 'dikenlere çarptı', bocek: 'bir böceğe yakalandı', canavar: 'bir canavara yakalandı', bag: 've eşi birbirinden çok uzak kaldı; bağları koptu' } as const;
 const ADI = (kim: Kim, neden: keyof typeof NEDEN) => `${AD[kim]} ${NEDEN[neden]}.`;
 
-type Paket = { n: number; b: number; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][]; /** eklenti durumları (atesSuEklenti) */ ek?: Record<string, unknown> } };
+type Paket = { n: number; b: string; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][]; /** eklenti durumları (atesSuEklenti) */ ek?: Record<string, unknown> } };
 
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
   const g = oda.oyun?.tur === 'atessu' ? (oda.oyun as AtesSuGorunum) : null;
@@ -62,7 +62,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const [ekran, setEkran] = useState<MenuEkran | null>('ana');
   const [haritaAcik, setHaritaAcik] = useState(false);
   const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik;
-  const bolum = BOLUMLER[g.bolum];
+  const bolum = bolumBul(g.bolum) ?? BOLUMLER[0];
   const tuval = useRef<HTMLCanvasElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
   const [elmasSay, setElmasSay] = useState(0);
@@ -356,7 +356,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
             </span>
           </div>
           <div className="as-levha" aria-live="polite">
-            <span className="as-levha-no">Bölüm {g.bolum + 1}<i>/{BOLUMLER.length}</i></span>
+            <span className="as-levha-no">Bölüm {bolumSira(g.bolum) + 1}<i>/{BOLUMLER.length}</i></span>
             <b className="as-levha-ad">{bolum.ad}</b>
             <span className="as-levha-alt" title="Toplam elmas · deneme">◆ {elmasSay}/{toplam}<span aria-hidden="true"> · </span>↻ {g.olum}</span>
           </div>

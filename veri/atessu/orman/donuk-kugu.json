@@ -1,0 +1,28 @@
+{
+  "id": "donuk-kugu",
+  "ad": "Donuk Kuğu",
+  "tema": "orman",
+  "ipucu": "Dr. Ducktor'un buz kuğusu sizi kovalıyor! Lav gölünün öbür yanında kalın: kuğu peşinizden lava düşer, kapılar ancak o zaman açılır.",
+  "balonlar": [{"x":3,"y":10,"metin":"Kuğu ateşten korkar! Lav gölünün bu yanında bekle, peşimizden gelsin."}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#       r   b          #",
+    "#                      #",
+    "#as                A S #",
+    "#########LL#############",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "platformlar": [],
+  "gecitler": [{"id":"patron","x":18,"y":8,"w":1,"h":4}],
+  "canavarlar": [{"id":"donukKugu","x":15,"y":11,"yon":-1}]
+}

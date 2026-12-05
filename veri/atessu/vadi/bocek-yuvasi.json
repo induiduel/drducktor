@@ -1,0 +1,35 @@
+{
+  "id": "bocek-yuvasi",
+  "ad": "Böcek Yuvası",
+  "tema": "kuru",
+  "ipucu": "Kor ateş topuyla böcekleri yakar. Merdivenle çıkıntıya tırmanın; anahtarı alan kapıların önündeki geçidi açar.",
+  "balonlar": [
+    {"x":3,"y":10,"metin":"Böcekler! Ben ateş topu atarım, sen arkamda kal Damla."},
+    {"x":15,"y":4,"metin":"Anahtar! Alınca aşağıdaki geçit açılır."}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#         r b     rb   #",
+    "#  #####H############  #",
+    "#       H              #",
+    "#       H              #",
+    "#       H              #",
+    "#    rb H              #",
+    "#as     H           AS #",
+    "###ZZ###################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [{"id":"g","x":19,"y":9,"w":1,"h":3}],
+  "platformlar": [],
+  "anahtarlar": [{"x":16,"y":5,"hedef":"g"}],
+  "bocekler": [
+    {"x":6,"y":11,"min":5,"max":7},
+    {"x":14,"y":5,"min":12,"max":17}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "yaylar-ve-ruzgar",
+  "ad": "Yaylar ve Rüzgâr",
+  "canavarlar": [{"id":"tozFaresi","x":20,"y":11,"yon":-1}],
+  "tema": "orman",
+  "ipucu": "Yaya basan havaya fırlar, rüzgâr sütunu yukarı taşır. Rüzgârın tepesinde sola dönüp kapılara yürüyün.",
+  "balonlar": [{"x":3,"y":10,"metin":"Yay seni yukarı fırlatır; rüzgâr akımı havada tutar."}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#  A S          b r    #",
+    "##########    #######  #",
+    "#                      #",
+    "#                      #",
+    "#       r     b        #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#as     Y  F   Y       #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": []
+}

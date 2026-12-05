@@ -22,6 +22,7 @@ const HAMLE: Record<string, string> = {
   cek: 'çekti', at: 'attı', ac: 'per açtı', ac101: 'el açtı', isle: 'taş işledi', duzenle: 'masayı düzenledi', devret: 'eli devretti', geriKoy: 'taşı geri koydu', bitir: 'bitirdi',
   oyna: 'kart oynadı', uno: '“Uno!” dedi', yakala: 'Uno yakaladı', itiraz: 'itiraz etti', kabul: 'kabul etti', renk: 'renk seçti', ver: 'kart verdi', yalan: 'blöf dedi', inan: 'inandı', sorgula: 'sorguladı', goster: 'gösterdi', yeter: 'yeter dedi', kos: 'koştu', cik: 'çıktı',
   zar: 'zar attı', ilerle: 'ilerledi', bekle: 'bekledi',
+  beraberlikTeklif: 'beraberlik teklif etti', beraberlikKabul: 'beraberliği kabul etti', beraberlikRed: 'beraberliği reddetti',
   basla: 'anlatmaya başladı', ipucu: 'ipucu verdi', tahmin: 'tahmin etti', dogru: 'doğru işaretledi', tabu: '“Tabu!” bastı', atla: 'turu atladı', sureBitti: 'süre doldu',
 };
 const OLAY: Record<string, string> = {

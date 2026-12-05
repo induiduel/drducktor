@@ -1,0 +1,34 @@
+{
+  "id": "kivilcim-ile-damla",
+  "ad": "Kıvılcım ile Damla",
+  "yonca": {"x":21,"y":5},
+  "ipucu": "Kor lavdan, Damla sudan geçer. Öbürünün havuzunun üstünden atla; yeşil zehre ikiniz de girmeyin.",
+  "balonlar": [
+    {"x":3,"y":10,"metin":"Merhaba! Ben Kor, bu da Damla. Birlikte kapılarımıza varmalıyız."},
+    {"x":5,"y":10,"metin":"Turuncu lav bana dokunmaz ama Damla'yı söndürür. Damla üstünden atlasın!"},
+    {"x":11,"y":10,"metin":"Mavi su Damla'nın evi; Kor ise suya girerse söner."},
+    {"x":17,"y":10,"metin":"Yeşil zehir ikimizi de bitirir. İkimiz de atlayalım!"},
+    {"x":9,"y":8,"metin":"Kırmızı elmasları Kor, mavileri Damla toplar."},
+    {"x":3,"y":2,"metin":"Kapılar burada! Kor kırmızı kapıya, Damla mavi kapıya girsin.","yaricap":3}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "# A S                  #",
+    "#######   r     b      #",
+    "#      #####  #####    #",
+    "#                    ###",
+    "#                      #",
+    "#                  ##  #",
+    "#  b     r             #",
+    "#                ###   #",
+    "#as                    #",
+    "#####LL####WW####ZZ#####",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": []
+}

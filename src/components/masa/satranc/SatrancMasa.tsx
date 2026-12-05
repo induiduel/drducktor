@@ -3,7 +3,7 @@
  * çekilen şah, terfi seçimi, alınan taşlar, hamle kaydı ve (süreliyse) saat. Kurallar motor/satranc.ts.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Flag, RotateCcw, X } from 'lucide-react';
+import { Check, Flag, Handshake, RotateCcw, X } from 'lucide-react';
 import type { OdaGorunum } from '../../../services/masa/tipler';
 import type { SatrancAdim, SatrancGorunum, SatrancRenk, Terfi } from '../../../services/masa/motor/satranc';
 import { masa } from '../../../services/masa/istemci';
@@ -11,13 +11,12 @@ import { sesCal, titret } from '../ortak';
 import { OyuncuSerit, benOyuncuMu, rakipId } from '../tahta/ortak';
 import { Onay } from '../kabukOrtak';
 import { useIzgaraKlavye } from '../tahtaHucre';
+import { TasSekli, TasSimge } from './taslar';
 import '../../../styles/masa/tahta.css';
 import '../../../styles/masa/dama.css';
 import '../../../styles/masa/satranc.css';
 
 const S = 100;
-/** Dolu glifler; FE0E emoji görünümünü engeller */
-const GLIF: Record<string, string> = { K: '♚︎', Q: '♛︎', R: '♜︎', B: '♝︎', N: '♞︎', P: '♟︎' };
 const AD: Record<string, string> = { K: 'şah', Q: 'vezir', R: 'kale', B: 'fil', N: 'at', P: 'piyon' };
 const renkOf = (p: string): SatrancRenk => (p === p.toUpperCase() ? 'w' : 'b');
 const kareAd = (i: number) => `${String.fromCharCode(97 + (i % 8))}${8 - Math.floor(i / 8)}`;
@@ -28,9 +27,6 @@ export default function SatrancMasa({ oda }: { oda: OdaGorunum }) {
   return <Tahta oda={oda} g={g} />;
 }
 
-function Tas({ p, x, y }: { p: string; x: number; y: number }) {
-  return <text x={x} y={y + S * 0.33} textAnchor="middle" className={`ss-tas ${renkOf(p) === 'w' ? 'is-beyaz' : 'is-siyah'}`}>{GLIF[p.toUpperCase()]}</text>;
-}
 
 /** Kalan süre; sırası gelen için yerel olarak geri sayar */
 function Saat({ g, renk }: { g: SatrancGorunum; renk: SatrancRenk }) {
@@ -48,7 +44,7 @@ function Saat({ g, renk }: { g: SatrancGorunum; renk: SatrancRenk }) {
 
 function Alinan({ taslar }: { taslar: string[] }) {
   if (!taslar.length) return null;
-  return <span className="ss-alinan" aria-label={`Alınan: ${taslar.map((p) => AD[p.toUpperCase()]).join(', ')}`}>{taslar.map((p) => GLIF[p.toUpperCase()]).join('')}</span>;
+  return <span className="ss-alinan" aria-label={`Alınan: ${taslar.map((p) => AD[p.toUpperCase()]).join(', ')}`}>{taslar.map((p, i) => <TasSimge key={i} p={p} boyut={18} />)}</span>;
 }
 
 function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
@@ -63,6 +59,16 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
   const kayitRef = useRef<HTMLOListElement>(null);
   const terfiRef = useRef<HTMLDivElement>(null);
   const [teslim, setTeslim] = useState(false);
+  const [berabere, setBerabere] = useState(false);
+  const [redNot, setRedNot] = useState(false);
+  // Teklifim reddedilince kısa bir not göster (bot hemen yanıtlar; bekleyen bildirim kendiliğinden kalkar)
+  useEffect(() => masa.olayDinle((olaylar) => {
+    for (const o of olaylar) {
+      if (o.t === 'beraberlikRed' && o.o !== ben) setRedNot(true);
+      if (o.t === 'beraberlikTeklif' && o.o !== ben) { sesCal('sira'); titret([20, 40, 20]); }
+    }
+  }), [ben]);
+  useEffect(() => { if (!redNot) return; const t = setTimeout(() => setRedNot(false), 3500); return () => clearTimeout(t); }, [redNot]);
   const klavye = useIzgaraKlavye({ sutun: 8, satir: 8, baslangic: 52 });
   // Terfi seçimi açılınca ilk seçenek odaklanır; Escape seçimi kapatır, odak tahtaya döner
   useEffect(() => { if (terfi) terfiRef.current?.querySelector<HTMLButtonElement>('button')?.focus(); }, [terfi]);
@@ -105,6 +111,8 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
 
   const sonK = new Set(g.son ? [g.son.k, g.son.h] : []);
   const ikon = (r: SatrancRenk) => <span className={`ds-ikon is-${r === 'w' ? 'beyaz' : 'siyah'}`} aria-hidden="true" />;
+  const teklifBende = etkin && g.teklif != null && g.teklif === rakipRenk;
+  const teklifBekliyor = etkin && g.teklif != null && g.teklif === benRenk;
   const durum = g.bitti ? (g.aciklama ?? 'Oyun bitti.')
     : siraBende ? (g.sah != null ? 'Şah! Şahını kurtar.' : secili == null ? 'Oynatmak istediğin taşa dokun.' : 'Gideceği kareye dokun.')
       : g.sah != null ? 'Şah çektin. Rakip düşünüyor…' : 'Rakip düşünüyor…';
@@ -124,7 +132,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
                 {g.sah === i && <><rect x={x} y={y} width={S} height={S} className="ss-sah" /><rect x={x + 4} y={y + 4} width={S - 8} height={S - 8} rx="6" className="ss-sah-halka" /></>}
                 {c === 0 && <text x={x + 6} y={y + 22} className={`ss-koord ${(r + c) % 2 ? 'is-acik' : 'is-koyu'}`}>{8 - Math.floor(i / 8)}</text>}
                 {r === 7 && <text x={x + S - 6} y={y + S - 7} textAnchor="end" className={`ss-koord ${(r + c) % 2 ? 'is-acik' : 'is-koyu'}`}>{String.fromCharCode(97 + (i % 8))}</text>}
-                {p && <Tas p={p} x={x + S / 2} y={y + S / 2} />}
+                {p && <TasSekli p={p} x={x + S / 2} y={y + S / 2} boy={S} />}
                 {secili === i && <rect x={x + 3} y={y + 3} width={S - 6} height={S - 6} rx="8" className="ds-secili" />}
                 {hedef && (p ? <circle cx={x + S / 2} cy={y + S / 2} r={S * 0.45} className="ss-hedef-al" /> : <circle cx={x + S / 2} cy={y + S / 2} r={S * 0.14} className="ds-hedef" />)}
               </g>
@@ -146,7 +154,7 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
             onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); terfiKapat(); } }}>
             {(['Q', 'R', 'B', 'N'] as Terfi[]).map((t) => (
               <button key={t} type="button" className="ss-terfi-dugme" aria-label={AD[t]} onClick={() => oyna({ ...terfi, terfi: t })}>
-                <span className={`ss-terfi-glif ${benRenk === 'w' ? 'is-beyaz' : 'is-siyah'}`}>{GLIF[t]}</span>
+                <TasSimge p={benRenk === 'w' ? t : t.toLowerCase()} boyut={44} />
               </button>
             ))}
             <button type="button" className="ss-terfi-dugme is-vazgec" aria-label="Vazgeç" onClick={terfiKapat}><X size={22} /></button>
@@ -161,13 +169,25 @@ function Tahta({ oda, g }: { oda: OdaGorunum; g: SatrancGorunum }) {
           ))}
         </ol>
       )}
+      {teklifBende && (
+        <div className="ss-teklif" role="alert">
+          <span><Handshake size={18} aria-hidden="true" /> Rakibin beraberlik teklif ediyor.</span>
+          <button type="button" className="mk-dugme is-ana" onClick={() => masa.hamle({ t: 'beraberlikKabul' })}><Check size={16} aria-hidden="true" /> Kabul</button>
+          <button type="button" className="mk-dugme is-acik" onClick={() => masa.hamle({ t: 'beraberlikRed' })}><X size={16} aria-hidden="true" /> Reddet</button>
+        </div>
+      )}
+      {redNot && !teklifBekliyor && <p className="ss-teklif is-bekliyor" role="status">Rakibin beraberlik teklifini reddetti.</p>}
+      {teklifBekliyor && <p className="ss-teklif is-bekliyor" role="status">Beraberlik teklifin rakibe iletildi. Hamle yapmaya devam edebilirsin.</p>}
       {oyuncu && (
         <div className="tm-eylem">
           <p className={`tm-not${!g.bitti && siraBende && g.sah != null ? ' is-uyari' : ''}`} aria-live="polite">{durum}</p>
           {(oda.geriAl ?? 0) > 0 && <button type="button" className="mk-dugme is-soluk" disabled={!siraBende} onClick={() => masa.geriAl()} aria-label="Son hamleni geri al" title="Son hamleni (ve botun yanıtını) geri al"><RotateCcw size={18} /></button>}
+          <button type="button" className="mk-dugme is-soluk" disabled={!etkin || !g.teklifEdebilir} onClick={() => setBerabere(true)} aria-label="Berabere teklif et"
+            title={g.teklifEdebilir ? 'Berabere teklif et' : 'Beraberliği kendi sıranda teklif edebilirsin (birkaç hamlede bir)'}><Handshake size={18} /></button>
           <button type="button" className="mk-dugme is-soluk" disabled={!etkin} onClick={() => setTeslim(true)} aria-label="Teslim ol" title="Teslim ol"><Flag size={18} /></button>
         </div>
       )}
+      <Onay ac={berabere} kapat={() => setBerabere(false)} baslik="Berabere teklif et" onayAd="Teklif et" onay={() => masa.hamle({ t: 'beraberlikTeklif' })} metin="Rakibin kabul ederse oyun berabere biter. Reddederse birkaç hamle sonra yeniden teklif edebilirsin." />
       <Onay ac={teslim} kapat={() => setTeslim(false)} baslik="Teslim ol" onayAd="Teslim ol" tehlike onay={() => masa.hamle({ t: 'teslim' })} metin="Bu eli rakibe bırakırsın." />
     </div>
   );

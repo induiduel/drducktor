@@ -1,0 +1,27 @@
+{
+  "id": "sandik-nobetci",
+  "ad": "Sandık Nöbetçi",
+  "tema": "orman",
+  "ipucu": "Geçidin düğmesinde beklemek yerine sandığı düğmeye itin: sandık nöbet tutar, geçit açık kalır. Soldaki basamaklardan elmaslara çıkın.",
+  "balonlar": [{"x":6,"y":10,"metin":"Biri düğmede beklemek zorunda değil… şu sandık bizim yerimize nöbet tutabilir!"}],
+  "harita": [
+    "########################",
+    "#            #         #",
+    "#            #         #",
+    "#            #         #",
+    "#            #         #",
+    "#            #         #",
+    "#            #         #",
+    "#    r b     #         #",
+    "#   ####               #",
+    "#                r b   #",
+    "#       ##             #",
+    "#as     k          A S #",
+    "#####ZZ#######WW#LL#####",
+    "########################"
+  ],
+  "dugmeler": [{"x":11,"y":11,"hedef":"g"}],
+  "kollar": [],
+  "gecitler": [{"id":"g","x":13,"y":8,"w":1,"h":4}],
+  "platformlar": []
+}

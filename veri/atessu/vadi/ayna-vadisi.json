@@ -1,0 +1,30 @@
+{
+  "id": "ayna-vadisi",
+  "ad": "Ayna Vadisi",
+  "tema": "kuru",
+  "ipucu": "Vadi bir ayna gibi ikiye ayrılmış: Kor sol yandan, Damla sağ yandan tırmanır. Tepede buluşun.",
+  "balonlar": [
+    {"x":2,"y":10,"metin":"Ben soldan, sen sağdan. Tepede buluşalım!"},
+    {"x":11,"y":2,"metin":"Buluştuk! Ayna yolu bitti.","yaricap":3}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#     r          b     #",
+    "#        A    S        #",
+    "#   ################   #",
+    "#          ##          #",
+    "##         ##         ##",
+    "#    r     ##     b    #",
+    "# #WW#LL#  ##  #WW#LL# #",
+    "#          ##          #",
+    "#        ######        #",
+    "#a  r      ##      b  s#",
+    "####WW############LL####",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": []
+}

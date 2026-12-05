@@ -1,0 +1,31 @@
+{
+  "id": "asili-tuzaklar",
+  "ad": "Asılı Tuzaklar",
+  "ipucu": "Tahtalar üstünde durunca düşer: oyalanmadan atla. Dikenli ezici kalkınca altından geç.",
+  "balonlar": [{"x":3,"y":10,"metin":"Dikenli ezici iner kalkar: kalkınca altından koş! Sarı tahtalar basınca düşer."}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#     r       b        #",
+    "#                      #",
+    "#as                 A S#",
+    "#####ZZZZZZZZZZZZ#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [
+    {"x":5.5,"y":11,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true},
+    {"x":9.5,"y":11,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true},
+    {"x":13.5,"y":11,"w":2,"h":0.3,"dx":0,"dy":0,"dus":true},
+    {"x":17.6,"y":4,"w":1.8,"h":0.6,"dx":0,"dy":6.4,"oto":1.5,"diken":true}
+  ]
+}

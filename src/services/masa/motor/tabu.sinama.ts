@@ -1,6 +1,6 @@
 /** Tabu motoru sınamaları: npx tsx src/services/masa/motor/tabu.sinama.ts */
 import assert from 'node:assert/strict';
-import { altinMi, paketHavuzu, tabuMotor, tahminDogru, yasakBul, type TabuDurum } from './tabu';
+import { altinMi, paketHavuzu, tabuMotor, tahminDogru, TABU_HAZIR_SURE, yasakBul, type TabuDurum } from './tabu';
 import { TABU_KARTLAR, TABU_PAKETLER } from './tabuKelime';
 import type { TabuGorunum } from '../tipler';
 
@@ -180,5 +180,12 @@ t('anlatıcı başlatmazsa hazır süresi dolunca tur puansız geçer', () => {
   assert.equal(d2.asama, 'hazir');
   assert.notEqual(anlatan(d2), ilk);
   assert.equal(d2.puan.A + d2.puan.B, 0);
+});
+t('görünüm hazır süresini herkese verir, tur başlayınca kalkar', () => {
+  const d = yeni();
+  for (const o of [anlatan(d), rakip(d), null]) assert.equal((tabuMotor.gorunum(d, o) as TabuGorunum).hazirBitis, d.hazirBitis);
+  assert.equal(d.hazirBitis! - Date.now() <= TABU_HAZIR_SURE, true);
+  const d2 = uy(d, anlatan(d), { t: 'basla' }, 1000);
+  assert.equal((tabuMotor.gorunum(d2, anlatan(d2)) as TabuGorunum).hazirBitis, null);
 });
 console.log(`${n} sınama geçti.`);

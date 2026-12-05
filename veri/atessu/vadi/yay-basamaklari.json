@@ -1,0 +1,30 @@
+{
+  "id": "yay-basamaklari",
+  "ad": "Yay Basamakları",
+  "tema": "kuru",
+  "ipucu": "Sağ köşedeki yay sizi yukarı fırlatır: havadayken sola yönelip çıkıntıya konun. Çıkıntıdaki yay da sizi kapıların katına atar.",
+  "balonlar": [
+    {"x":20,"y":10,"metin":"Yaya bas, havadayken sola dön! Çıkıntıya konmalıyız."},
+    {"x":11,"y":6,"metin":"İkinci yay daha yükseğe atar; tepede sağa yönel."}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#               A S    #",
+    "#            #######   #",
+    "#          r           #",
+    "#          b           #",
+    "#          Y           #",
+    "#       #############  #",
+    "#                      #",
+    "#                      #",
+    "#as     r    b        Y#",
+    "#####ZZ######LL###WW####",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": []
+}

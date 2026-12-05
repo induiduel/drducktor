@@ -1,0 +1,29 @@
+{
+  "id": "boru-sal-ve-bocek",
+  "ad": "Boru, Sal ve Böcek",
+  "tema": "orman",
+  "ipucu": "Düğme boruyu açar: su lavı söndürür, lav taşa döner. Sandığı suya itin, yüzen sandık Kor’a basamak olur. Böceğin üstüne zıplarsan ezilir!",
+  "balonlar": [{"x":3,"y":10,"metin":"Böceklere yandan değme! Üstlerine zıplarsan ezilirler. Düğme borudan su akıtır, lav taşa döner."}],
+  "harita": [
+    "################################",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#               r              #",
+    "#         b             rb     #",
+    "#as            k            A S#",
+    "########LLLLLL####WWW###########",
+    "################################"
+  ],
+  "dugmeler": [{"x":5,"y":11,"hedef":"p"}],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "borular": [{"x":10,"y":8,"hedef":"p","alan":{"x":8,"y":12,"w":6}}],
+  "bocekler": [{"x":24,"y":11,"min":23,"max":27}]
+}

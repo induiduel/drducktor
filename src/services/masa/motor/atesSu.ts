@@ -12,7 +12,7 @@
  * Fizik: atesSuFizik.ts (kendi sabit adımlı AABB fiziğimiz), bölümler: atesSuBolumler.ts.
  */
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
-import { BOLUMLER } from './atesSuBolumler';
+import { BOLUMLER, bolumBul, bolumSira, eskiBolumId } from './atesSuBolumler';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet, type SandikTuru } from './atesSuSimya';
 import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 
@@ -30,8 +30,8 @@ export interface AtesSuIlerleme {
   envanter?: Envanter;
   /** tezgâhta yapılmış, saklanan iksirler (eski kayıtlarda yok) */
   iksirler?: Record<string, number>;
-  /** yoncası alınmış bölümler (her bölümün yoncası bir kez sayılır) */
-  yoncalar?: number[];
+  /** yoncası alınmış bölümlerin kimlikleri (her bölümün yoncası bir kez sayılır; v1 kayıtlarda sayısal indis — `durumAl` çevirir) */
+  yoncalar?: string[];
   /** bu bölüm için hazırlanmış (içilmiş) iksirler: 'tasDeri' bir ölümü önler, 'sesFisegi' Işıltı'yı sürekli rehber yapar */
   hazir?: string[];
   /** Altın Yonca içildi: sıradaki sandık altın olur */
@@ -48,28 +48,53 @@ export interface AtesSuDurum {
   elNo: number;
   oyuncular: [string, string];
   botlar: string[];
-  bolum: number;
+  /** oynanan bölümün kimliği (v1 kayıtlarda BOLUMLER indisi — `durumAl` çevirir) */
+  bolum: string;
   acik: number;
   deneme: number;
   olum: number;
   sonOlum: AtesSuGorunum['sonOlum'];
-  sonuclar: ({ elmas: number; sure: number } | null)[];
+  /** bölüm kimliğine göre en iyi sonuç (v1 kayıtlarda indisli dizi) */
+  sonuclar: Record<string, AtesSuSonuc>;
   sonuc: ElSonuc | null;
   ilerleme?: AtesSuIlerleme;
 }
 
-export const ilerlemeAl = (d: AtesSuDurum): AtesSuIlerleme =>
-  d.ilerleme ? { ...d.ilerleme, envanter: d.ilerleme.envanter || {}, iksirler: d.ilerleme.iksirler || {}, yoncalar: d.ilerleme.yoncalar || [], hazir: d.ilerleme.hazir || [] } : { durak: bolumDuragi(d.bolum)?.id || ILK_DURAK, bitti: DURAKLAR.filter((k) => d.sonuclar[k.bolum]).map((k) => k.id), para: 0, can: CAN_BAS, canKipi: false, techizat: [], parca: 0, envanter: {}, iksirler: {}, yoncalar: [], hazir: [] };
-export const toplamElmas = (d: AtesSuDurum) => d.sonuclar.reduce((t, s) => t + (s?.elmas || 0), 0);
+export interface AtesSuSonuc { elmas: number; sure: number }
+
+/**
+ * Eski (v1) kayıt uyumu: bölüm sayısal indisken (durum.bolum, sonuclar dizisi, ilerleme.yoncalar) kimliğe çevirir.
+ * Zaten v2 olan durumu olduğu gibi döndürür (girdi değiştirilmez).
+ */
+export function durumAl(d: AtesSuDurum): AtesSuDurum {
+  const v = d as unknown as { bolum: unknown; sonuclar: unknown };
+  const yon = d.ilerleme?.yoncalar as unknown[] | undefined;
+  const eskiYonca = !!yon?.some((x) => typeof x !== 'string');
+  if (typeof v.bolum === 'string' && !Array.isArray(v.sonuclar) && !eskiYonca) return d;
+  const sonuclar: Record<string, AtesSuSonuc> = {};
+  if (Array.isArray(v.sonuclar)) (v.sonuclar as (AtesSuSonuc | null)[]).forEach((s, i) => { const id = eskiBolumId(i); if (s && id) sonuclar[id] = s; });
+  else Object.assign(sonuclar, v.sonuclar);
+  const y: AtesSuDurum = { ...d, bolum: eskiBolumId(v.bolum) ?? BOLUMLER[0].id, sonuclar };
+  if (d.ilerleme && eskiYonca) y.ilerleme = { ...d.ilerleme, yoncalar: [...new Set(yon!.map(eskiBolumId).filter((x): x is string => !!x))] };
+  return y;
+}
+
+export const ilerlemeAl = (d0: AtesSuDurum): AtesSuIlerleme => {
+  const d = durumAl(d0);
+  return d.ilerleme ? { ...d.ilerleme, envanter: d.ilerleme.envanter || {}, iksirler: d.ilerleme.iksirler || {}, yoncalar: d.ilerleme.yoncalar || [], hazir: d.ilerleme.hazir || [] } : { durak: bolumDuragi(d.bolum)?.id || ILK_DURAK, bitti: DURAKLAR.filter((k) => d.sonuclar[k.bolum]).map((k) => k.id), para: 0, can: CAN_BAS, canKipi: false, techizat: [], parca: 0, envanter: {}, iksirler: {}, yoncalar: [], hazir: [] };
+};
+export const toplamElmas = (d: AtesSuDurum) => Object.values(d.sonuclar).reduce((t, s) => t + (s?.elmas || 0), 0);
 /** Eski `acik` alanı (bölüm seçici): açık durakların en büyük bölümü */
 const acikBolum = (d: AtesSuDurum, il: AtesSuIlerleme) =>
-  DURAKLAR.filter((k) => durakAcikMi(k, { bitti: il.bitti, elmas: toplamElmas(d) })).reduce((m, k) => Math.max(m, k.bolum), 0);
+  DURAKLAR.filter((k) => durakAcikMi(k, { bitti: il.bitti, elmas: toplamElmas(d) })).reduce((m, k) => Math.max(m, bolumSira(k.bolum)), 0);
 
 const sayi = (v: unknown, a: number, b: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 1000) / 1000)) : 0);
 const tamsayi = (v: unknown) => (Number.isInteger(v) ? (v as number) : -1);
+/** hamledeki bölüm (kimlik; eski istemciden gelen sayısal indis de çevrilir) */
+const bolumAl = (v: unknown) => eskiBolumId(v);
 
 function sonuclandir(d: AtesSuDurum): ElSonuc {
-  const elmas = d.sonuclar.reduce((t, s) => t + (s?.elmas || 0), 0);
+  const elmas = toplamElmas(d);
   return {
     neden: 'bitti', kazananlar: [...d.oyuncular],
     satirlar: d.oyuncular.map((id) => ({ id, puan: elmas, kalan: 0, kazandi: true, cezalar: [], dokum: `${BOLUMLER.length} bölüm · ${elmas} elmas · ${d.olum} deneme` })),
@@ -82,23 +107,23 @@ export const atesSuMotor: Motor = {
   elBaslat({ oyuncular, elNo }) {
     const d: AtesSuDurum = {
       tur: 'atessu', elNo, oyuncular: [oyuncular[0].id, oyuncular[1].id], botlar: oyuncular.filter((o) => o.bot).map((o) => o.id),
-      bolum: 0, acik: 0, deneme: 0, olum: 0, sonOlum: null, sonuclar: BOLUMLER.map(() => null), sonuc: null,
+      bolum: BOLUMLER[0].id, acik: 0, deneme: 0, olum: 0, sonOlum: null, sonuclar: {}, sonuc: null,
     };
     d.ilerleme = ilerlemeAl(d);
     return d;
   },
 
   uygula(durum, oyuncu, hamle, rastgele = Math.random) {
-    const d = durum as AtesSuDurum, h = hamle as { t?: string; tarif?: unknown; yonca?: unknown; iksir?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
+    const d = durumAl(durum as AtesSuDurum), h = hamle as { t?: string; tarif?: unknown; yonca?: unknown; iksir?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
     if (!d.oyuncular.includes(oyuncu)) return { hata: 'Bu masada oyuncu değilsin.' };
     if (d.sonuc) return { hata: 'Oyun bitti.' };
     const olaylar: Olay[] = [];
     switch (h?.t) {
       case 'gec': {
-        if (tamsayi(h.bolum) !== d.bolum) return { durum: d, olaylar }; // eski/yinelenen bildirim: yok say
-        const sonuclar = d.sonuclar.slice();
+        if (bolumAl(h.bolum) !== d.bolum) return { durum: d, olaylar }; // eski/yinelenen bildirim: yok say
+        const sonuclar = { ...d.sonuclar }, bolum = bolumBul(d.bolum)!;
         // istemci bildirimi: elmas bölümdeki gerçek elmas sayısıyla, süre makul bir alt sınırla sınırlanır
-        const elmasSay = BOLUMLER[d.bolum].harita.reduce((n, satir) => n + (satir.match(/[rb]/g)?.length ?? 0), 0);
+        const elmasSay = bolum.harita.reduce((n, satir) => n + (satir.match(/[rb]/g)?.length ?? 0), 0);
         const yeni = { elmas: Math.max(0, Math.min(elmasSay, tamsayi(h.elmas))), sure: sayi(h.sure, 3, 36000) };
         const eski = sonuclar[d.bolum];
         sonuclar[d.bolum] = !eski || yeni.elmas > eski.elmas || (yeni.elmas === eski.elmas && yeni.sure < eski.sure) ? yeni : eski;
@@ -106,7 +131,7 @@ export const atesSuMotor: Motor = {
         const durak = durakBul(il.durak)?.bolum === d.bolum ? durakBul(il.durak)! : bolumDuragi(d.bolum);
         const yeniIl: AtesSuIlerleme = { ...il, bitti: il.bitti.slice(), techizat: il.techizat.slice(), hazir: [] }; // bölüm bitti: hazır iksirlerin etkisi biter
         // yonca: yalnız bölümde yonca varsa kabul; her bölümün yoncası bir kez envantere girer
-        const yonca = h.yonca === true && !!BOLUMLER[d.bolum].yonca;
+        const yonca = h.yonca === true && !!bolum.yonca;
         if (yonca && !(il.yoncalar || []).includes(d.bolum)) {
           yeniIl.yoncalar = [...(il.yoncalar || []), d.bolum];
           yeniIl.envanter = envantereEkle(yeniIl.envanter || {}, { yonca: 1 });
@@ -146,7 +171,7 @@ export const atesSuMotor: Motor = {
         return { durum: y, olaylar };
       }
       case 'oldu': {
-        if (tamsayi(h.bolum) !== d.bolum || tamsayi(h.deneme) !== d.deneme) return { durum: d, olaylar };
+        if (bolumAl(h.bolum) !== d.bolum || tamsayi(h.deneme) !== d.deneme) return { durum: d, olaylar };
         const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' || h.neden === 'bocek' || h.neden === 'canavar' || h.neden === 'bag' ? h.neden : 'zehir';
         olaylar.push({ t: 'oldu', o: oyuncu } as unknown as Olay);
         const y: AtesSuDurum = { ...d, deneme: d.deneme + 1, olum: d.olum + 1, sonOlum: { kim, neden } };
@@ -166,7 +191,7 @@ export const atesSuMotor: Motor = {
         return { durum: { ...d, deneme: d.deneme + 1, sonOlum: null }, olaylar };
       case 'sec': {
         const il = ilerlemeAl(d);
-        const durak = typeof h.durak === 'string' ? durakBul(h.durak) : bolumDuragi(tamsayi(h.bolum));
+        const durak = typeof h.durak === 'string' ? durakBul(h.durak) : bolumDuragi(bolumAl(h.bolum) ?? '');
         if (!durak) return { hata: 'Böyle bir durak yok.' };
         if (!durakAcikMi(durak, { bitti: il.bitti, elmas: toplamElmas(d) })) return { hata: 'Bu bölüm henüz açılmadı.' };
         return { durum: { ...d, bolum: durak.bolum, ilerleme: { ...il, durak: durak.id, hazir: durak.bolum === d.bolum ? il.hazir : [] }, deneme: d.deneme + 1, sonOlum: null }, olaylar };
@@ -202,13 +227,13 @@ export const atesSuMotor: Motor = {
       }
       case 'kalkan': { // Taş Deri bir ölümü emdi (istemci karakteri son güvenli yerde diriltti)
         const il = ilerlemeAl(d);
-        if (tamsayi(h.bolum) !== d.bolum || !(il.hazir || []).includes('tasDeri')) return { durum: d, olaylar };
+        if (bolumAl(h.bolum) !== d.bolum || !(il.hazir || []).includes('tasDeri')) return { durum: d, olaylar };
         olaylar.push({ t: 'kalkan', o: oyuncu } as unknown as Olay);
         return { durum: { ...d, ilerleme: { ...il, hazir: (il.hazir || []).filter((x) => x !== 'tasDeri') } }, olaylar };
       }
       case 'tuket': { // tek kullanımlık bölüm iksiri bölümde harcandı (Dönüşüm, Pelerin, Arınma)
         const il = ilerlemeAl(d), id = typeof h.iksir === 'string' ? h.iksir : '';
-        if (tamsayi(h.bolum) !== d.bolum || !(il.hazir || []).includes(id) || !['donusum', 'golgePelerini', 'arinma'].includes(id)) return { durum: d, olaylar };
+        if (bolumAl(h.bolum) !== d.bolum || !(il.hazir || []).includes(id) || !['donusum', 'golgePelerini', 'arinma'].includes(id)) return { durum: d, olaylar };
         olaylar.push({ t: 'tuket', iksir: id, o: oyuncu } as unknown as Olay);
         return { durum: { ...d, ilerleme: { ...il, hazir: (il.hazir || []).filter((x) => x !== id) } }, olaylar };
       }
@@ -221,7 +246,7 @@ export const atesSuMotor: Motor = {
   },
 
   gorunum(durum, bakan) {
-    const d = durum as AtesSuDurum;
+    const d = durumAl(durum as AtesSuDurum);
     const ev = d.oyuncular.find((o) => !d.botlar.includes(o)) || d.oyuncular[0];
     const g: AtesSuGorunum = {
       tur: 'atessu', elNo: d.elNo, oyuncular: d.oyuncular,
@@ -245,7 +270,7 @@ export const atesSuMotor: Motor = {
     const p = (v || {}) as Record<string, unknown>;
     const dizi = (x: unknown, n: number) => (Array.isArray(x) ? x.slice(0, n).map((y) => sayi(y, -50, 50)) : undefined);
     const ilet: Record<string, unknown> = {
-      n: tamsayi(p.n), b: tamsayi(p.b), k: dizi(p.k, 4), g: tamsayi(p.g) & 7, e: tamsayi(p.e) & 0xffff, kp: p.kp ? 1 : 0, yo: p.yo ? 1 : 0,
+      n: tamsayi(p.n), b: typeof p.b === 'string' ? p.b.slice(0, 64) : '', k: dizi(p.k, 4), g: tamsayi(p.g) & 7, e: tamsayi(p.e) & 0xffff, kp: p.kp ? 1 : 0, yo: p.yo ? 1 : 0,
     };
     if (p.w && typeof p.w === 'object') {
       const w = p.w as Record<string, unknown>;

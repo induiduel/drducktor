@@ -1,0 +1,31 @@
+{
+  "id": "direk-ve-halat",
+  "ad": "Direk ve Halat",
+  "canavarlar": [{"id":"camYarasa","x":15,"y":1}],
+  "figur": {"id":"ducktor","x":26,"y":11,"ifade":"kahkaha"},
+  "tema": "kuru",
+  "ipucu": "Dik direği sağa it: devrilip köprü olur. Vidaya dokununca halat öbür vidaya gerilir. Sarı ışınlayıcı uzak çıkıntıdaki elmaslara götürür.",
+  "balonlar": [{"x":3,"y":10,"metin":"Dik direği it, devrilip köprü olsun. Vidaya dokununca halat gerilir."}],
+  "harita": [
+    "################################",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#                         Qrb  #",
+    "#                       ###### #",
+    "#                              #",
+    "#                              #",
+    "#                              #",
+    "#     Q                        #",
+    "#    ###        rb             #",
+    "#as                         A S#",
+    "##########ZZZZ######ZZZZ########",
+    "################################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "cubuklar": [{"x":9,"y":11,"boy":5,"yon":1}],
+  "halatlar": [{"a":{"x":19,"y":11},"b":{"x":24,"y":11}}]
+}

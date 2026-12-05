@@ -51,6 +51,8 @@
 
 .tb-hazir { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 460px; margin: auto; padding: 24px 18px; text-align: center; }
 .tb-hazir h2 { margin: 0; font-size: 1.5rem; }
+.tb-hazir-sure { display: flex; justify-content: center; }
+.tb-hazir-sure .tb-sayac-iz { stroke: var(--a-cizgi); }
 .tb-hazir p { margin: 0 0 6px; opacity: .85; line-height: 1.5; }
 .tb-rozet { padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: #fff; }
 .tb-rozet.is-A { background: var(--tb-a); }

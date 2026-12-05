@@ -1,0 +1,32 @@
+{
+  "id": "nobetci-dugmeler",
+  "ad": "Nöbetçi Düğmeler",
+  "ipucu": "Biriniz düğmede beklerken öbürü geçidi geçer; sonra yer değiştirin.",
+  "balonlar": [
+    {"x":8,"y":10,"metin":"Düğmeye basılı durunca geçit açılır. Biriniz burada beklesin."},
+    {"x":13,"y":10,"metin":"Geçide vardın! Şimdi öbürüne düğmeyi tut, yer değiştirin."}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#   A  S         rb    #",
+    "########LL##WW#####    #",
+    "#                      #",
+    "#                    ###",
+    "#                      #",
+    "#                  ##  #",
+    "#    r                 #",
+    "#                    ###",
+    "#as                    #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {"x":9,"y":11,"hedef":"g"},
+    {"x":15,"y":11,"hedef":"g"}
+  ],
+  "kollar": [],
+  "gecitler": [{"id":"g","x":12,"y":8,"w":1,"h":4}],
+  "platformlar": []
+}

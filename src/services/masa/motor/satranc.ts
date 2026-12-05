@@ -14,7 +14,11 @@ import type { BotZorluk, ElSonuc, Motor, OdaAyar, Olay, Rng, Takim } from '../ti
 export type SatrancRenk = 'w' | 'b';
 export type Terfi = 'Q' | 'R' | 'B' | 'N';
 export interface SatrancAdim { k: number; h: number; terfi?: Terfi }
-export type SatrancHamle = { t: 'oyna'; k: number; h: number; terfi?: Terfi; z?: number } | { t: 'teslim' } | { t: 'sureBitti'; z?: number };
+export type SatrancHamle = { t: 'oyna'; k: number; h: number; terfi?: Terfi; z?: number } | { t: 'teslim' } | { t: 'sureBitti'; z?: number }
+  | { t: 'beraberlikTeklif' } | { t: 'beraberlikKabul' } | { t: 'beraberlikRed' };
+
+/** Aynı oyuncu yeni beraberlik teklifi için en az bu kadar kendi hamlesini oynamış olmalı (ısrar/spam olmasın) */
+export const BERABERLIK_ARALIK = 5;
 
 export interface SatrancGorunum {
   tur: 'satranc';
@@ -34,6 +38,10 @@ export interface SatrancGorunum {
   saat: { kalan: Record<SatrancRenk, number>; gecen: number } | null;
   bitti: boolean;
   aciklama: string | null;
+  /** Bekleyen beraberlik teklifi: teklif edenin rengi (yoksa null) */
+  teklif: SatrancRenk | null;
+  /** Bakan şu an beraberlik teklif edebilir mi */
+  teklifEdebilir: boolean;
 }
 
 export interface Konum {
@@ -58,6 +66,10 @@ export interface SatrancDurum extends Konum {
   saat: { kalan: Record<SatrancRenk, number>; sonZ: number } | null;
   zorluk: BotZorluk;
   sonuc: ElSonuc | null;
+  /** Bekleyen beraberlik teklifi (teklif edenin rengi); eski kayıtlarda yok */
+  teklif?: SatrancRenk | null;
+  /** Renge göre son teklifin yapıldığı kayıt uzunluğu (yarım hamle sayısı) */
+  sonTeklif?: Partial<Record<SatrancRenk, number>>;
 }
 
 const karsi = (r: SatrancRenk): SatrancRenk => (r === 'w' ? 'b' : 'w');
@@ -365,6 +377,24 @@ function elBaslat(g: { oyuncular: { id: string; takim?: Takim }[]; elNo: number;
   };
 }
 
+/** Beraberlik teklif edilebilir mi: kendi sıran, bekleyen teklif yok, son teklifinden beri en az BERABERLIK_ARALIK hamle */
+export function teklifEdebilir(d: SatrancDurum, renk: SatrancRenk): boolean {
+  if (d.sonuc || d.teklif || d.sira !== renk) return false;
+  const son = d.sonTeklif?.[renk];
+  return son == null || d.kayit.length - son >= 2 * BERABERLIK_ARALIK;
+}
+
+/** Bot teklifi yalnız malzeme eşit ve tahtada az taş kalmışken kabul eder */
+export function botBeraberlikKabul(t: string[]): boolean {
+  let fark = 0, adet = 0;
+  for (const p of t) {
+    if (!p || tip(p) === 'K') continue;
+    adet++;
+    fark += (renkOf(p) === 'w' ? 1 : -1) * DEGER[tip(p)];
+  }
+  return fark === 0 && adet <= 6;
+}
+
 const BASLANGIC_SAYI: Record<string, number> = { P: 8, N: 2, B: 2, R: 2, Q: 1 };
 
 export const satrancMotor: Motor = {
@@ -378,6 +408,15 @@ export const satrancMotor: Motor = {
     if (!renk) return { hata: 'Bu masada oyuncu değilsin.' };
     if (h?.t === 'teslim') {
       return { durum: { ...d, sonuc: sonuclandir(d, idOf(d, karsi(renk)), `${RENK_AD[renk]} teslim oldu`) }, olaylar: [{ t: 'teslim', o: oyuncu }, { t: 'elBitti' }] };
+    }
+    if (h?.t === 'beraberlikTeklif') {
+      if (!teklifEdebilir(d, renk)) return { hata: d.teklif ? 'Bekleyen bir teklif var.' : d.sira !== renk ? 'Beraberliği yalnız kendi sıranda teklif edebilirsin.' : `Yeni teklif için en az ${BERABERLIK_ARALIK} hamle oynamalısın.` };
+      return { durum: { ...d, teklif: renk, sonTeklif: { ...d.sonTeklif, [renk]: d.kayit.length } }, olaylar: [{ t: 'beraberlikTeklif', o: oyuncu }] };
+    }
+    if (h?.t === 'beraberlikKabul' || h?.t === 'beraberlikRed') {
+      if (!d.teklif || d.teklif === renk) return { hata: 'Yanıtlanacak teklif yok.' };
+      if (h.t === 'beraberlikRed') return { durum: { ...d, teklif: null }, olaylar: [{ t: 'beraberlikRed', o: oyuncu }] };
+      return { durum: { ...d, teklif: null, sonuc: sonuclandir(d, null, 'Beraberlik teklifi kabul edildi: berabere') }, olaylar: [{ t: 'beraberlikKabul', o: oyuncu }, { t: 'elBitti' }] };
     }
     if (h?.t === 'sureBitti') {
       const sonu = satrancSureSonu(d);
@@ -406,7 +445,7 @@ export const satrancMotor: Motor = {
     const y0 = konumUygula(k, m);
     const yarim = alma || tip(d.tahta[m.k]) === 'P' ? 0 : d.yarim + 1;
     const im = imza(y0);
-    const y: SatrancDurum = { ...d, ...y0, yarim, gecmis: [...d.gecmis, im], kayit: [...d.kayit, not], son: m, saat };
+    const y: SatrancDurum = { ...d, ...y0, yarim, gecmis: [...d.gecmis, im], kayit: [...d.kayit, not], son: m, saat, teklif: d.teklif === renk ? d.teklif : null };
     const olaylar: Olay[] = [{ t: 'oynadi', o: oyuncu, al: alma, not }];
     const rakipYasal = yasalHamleler(y0);
     const sah = sahCekili(y0);
@@ -444,13 +483,18 @@ export const satrancMotor: Motor = {
       kayit: d.kayit, alinan,
       saat: d.saat ? { kalan: d.saat.kalan, gecen: d.sonuc ? 0 : Math.max(0, Date.now() - d.saat.sonZ) } : null,
       bitti: !!d.sonuc, aciklama: d.sonuc?.satirlar[0]?.aciklama ?? null,
+      teklif: d.sonuc ? null : d.teklif ?? null,
+      teklifEdebilir: bakan === d.oyuncular[0] ? teklifEdebilir(d, 'w') : bakan === d.oyuncular[1] ? teklifEdebilir(d, 'b') : false,
     };
     return g;
   },
 
   botHamle(durum, bot, rng) {
     const d = durum as SatrancDurum;
-    if (d.sonuc || idOf(d, d.sira) !== bot) return null;
+    if (d.sonuc) return null;
+    // Rakibin teklifi bekliyorsa önce onu yanıtla (sıra botta olmasa da)
+    if (d.teklif && idOf(d, karsi(d.teklif)) === bot) return { t: botBeraberlikKabul(d.tahta) ? 'beraberlikKabul' : 'beraberlikRed' };
+    if (idOf(d, d.sira) !== bot) return null;
     const m = satrancBotSec(konumOf(d), d.zorluk, rng);
     return m ? { t: 'oyna', k: m.k, h: m.h, ...(m.terfi ? { terfi: m.terfi } : {}) } : null;
   },

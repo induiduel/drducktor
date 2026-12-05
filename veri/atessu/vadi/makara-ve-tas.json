@@ -1,0 +1,29 @@
+{
+  "id": "makara-ve-tas",
+  "ad": "Makara ve Taş",
+  "canavarlar": [{"id":"tozFaresi","x":19,"y":11}],
+  "ipucu": "Kor sağdaki kefeye binsin; Damla taşı soldaki kefeye itsin. Kor yükselip anahtarı alınca Damla’ya köprü kalkar.",
+  "balonlar": [{"x":6,"y":10,"metin":"Ağır taş makarada iki kişi sayılır. Taşı tablaya it, öbür tabla yükselsin."}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#sT     b     r     A S#",
+    "####         ###########",
+    "####                   #",
+    "####                   #",
+    "####                   #",
+    "####                   #",
+    "####    a              #",
+    "##############LLL#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [{"x":6,"y":9,"w":4,"h":0.3,"dx":0,"dy":-3,"hedef":"k"}],
+  "teraziler": [{"tip":"makara","a":{"x":4,"y":8.85},"b":{"x":10,"y":8.85},"w":2,"genlik":2.85,"bas":-1}],
+  "anahtarlar": [{"x":16,"y":5,"hedef":"k"}]
+}

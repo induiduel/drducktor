@@ -277,7 +277,7 @@ export const tabuMotor: Motor = {
       tur: 'tabu', asama: d.asama, kip: d.kip, rol,
       sira: d.asama === 'bitti' ? null : anlatan, anlatici: anlatan, siraTakim: d.siraTakim, takimlar: d.takimlar,
       kart: kartGorur ? TABU_KARTLAR[d.kart!] as unknown as string[] : null, kartNo: d.kartNo, altin: d.kart != null && altinMi(d),
-      pasKalan: d.pasKalan, pasHak: d.pasHak, bitis: d.bitis, sure: d.sure, puan: d.puan, turPuan: d.turPuan,
+      pasKalan: d.pasKalan, pasHak: d.pasHak, bitis: d.bitis, hazirBitis: d.asama === 'hazir' ? d.hazirBitis ?? null : null, sure: d.sure, puan: d.puan, turPuan: d.turPuan,
       aktif: aktifler(d), ortak: !!d.ortak, tur_: Math.floor(d.tamam / (d.ortak ? d.takimlar.A.length : aktifler(d).length)) + 1, turSayisi: d.turSayisi,
       ipuclari: d.ipuclari.map((x) => x.metin), tahminler: d.tahminler,
       // Geçmişteki kelimeler herkese açık (kart artık oyunda değil)

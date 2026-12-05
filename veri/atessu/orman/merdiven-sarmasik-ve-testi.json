@@ -1,0 +1,35 @@
+{
+  "id": "merdiven-sarmasik-ve-testi",
+  "ad": "Merdiven, Sarmaşık ve Testi",
+  "canavarlar": [{"id":"kivilcimBocegi","x":16,"y":11}],
+  "tema": "orman",
+  "ipucu": "Merdivende yukarı/aşağı tut. Kor ateş topuyla böceği ve sarmaşığı yakar; Damla su topuyla testiyi doldurur. Dolu testi ağır düğmeye basar.",
+  "balonlar": [
+    {"x":3,"y":10,"metin":"Atış tuşuyla ben ateş topu atarım: böcekler yanar! Damla su topu atar: böcekleri yavaşlatır."},
+    {"x":12,"y":10,"metin":"Merdivene geldin! Yukarı tutarak tırman, aşağı tutarak in."},
+    {"x":13,"y":7,"metin":"Sarmaşık yolu kapatıyor. Kor, ateş topuyla yak onu!"},
+    {"x":16,"y":7,"metin":"Bu ağır düğme yalnız dolu testiyle basılır. Damla, testiye üç su topu at, sonra düğmeye it."}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#            rb  U   AS#",
+    "#       ####H###########",
+    "#           H          #",
+    "#           H          #",
+    "#as         H          #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [{"x":18,"y":7,"hedef":"g","agir":true}],
+  "kollar": [],
+  "gecitler": [{"id":"g","x":19,"y":5,"w":1,"h":3}],
+  "platformlar": [],
+  "sarmasiklar": [{"x":15.2,"y":5,"w":0.6,"h":3}],
+  "bocekler": [{"x":7,"y":11,"min":5,"max":11}]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "yarik-vadi",
+  "ad": "Yarık Vadi",
+  "ipucu": "Deprem vadiyi ikiye böldü. Kor aşağıdaki düğmede beklerken Damla tırmanır; sonra Damla yukarıdaki düğmeye basar, Kor tırmanır.",
+  "ayri": {"sure":40},
+  "tema": "kuru",
+  "balonlar": [
+    {"x":8,"y":11,"metin":"Ben bu düğmede beklerim, Damla. Senin kapağın açıldı, tırman!"},
+    {"x":15,"y":3,"metin":"Yukarıdayım! Bu düğmede durursam senin kapağın açılır, Kor.","yaricap":3},
+    {"x":4,"y":11,"metin":"Su bana yasak, üstünden atlamalıyım."}
+  ],
+  "harita": [
+    "########################",
+    "#          ##          #",
+    "#          ##          #",
+    "#      A        S      #",
+    "##########H##H##########",
+    "#         H##H         #",
+    "#         H##H         #",
+    "#         H##H         #",
+    "#         H##H         #",
+    "#         H##H         #",
+    "#    r    H##H     b   #",
+    "# a       H##H       s #",
+    "#####WW##########LL#####",
+    "########################"
+  ],
+  "dugmeler": [
+    {"x":8,"y":11,"hedef":"gd"},
+    {"x":15,"y":3,"hedef":"gk"}
+  ],
+  "kollar": [],
+  "gecitler": [
+    {"id":"gd","x":13,"y":4,"w":1,"h":1},
+    {"id":"gk","x":10,"y":4,"w":1,"h":1}
+  ],
+  "platformlar": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "zehir-golu",
+  "ad": "Zehir Gölü",
+  "canavarlar": [{"id":"tozFaresi","x":21,"y":5}],
+  "ipucu": "Gidip gelen sala binip gölü geçin. Kutuyu düğmeye itin: kapı önündeki geçit açık kalsın.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#       r   b          #",
+    "# A S                  #",
+    "#######LL##WW##ZZ##    #",
+    "#                      #",
+    "#                    ###",
+    "#                      #",
+    "#                  ##  #",
+    "#         r  b         #",
+    "#                    ###",
+    "#as              k     #",
+    "#######ZZZZZZZZZZ#######",
+    "########################"
+  ],
+  "dugmeler": [{"x":20,"y":11,"hedef":"g"}],
+  "kollar": [],
+  "gecitler": [{"id":"g","x":5,"y":1,"w":1,"h":3}],
+  "platformlar": [{"x":7,"y":11.7,"w":3,"h":0.3,"dx":7,"dy":0,"oto":3}]
+}

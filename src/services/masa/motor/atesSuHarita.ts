@@ -12,10 +12,6 @@
  */
 
 import type { SandikTuru } from './atesSuSimya';
-import { BOLUMLER } from './atesSuBolumler';
-
-/** Bölüm numarası adından (patron arenaları listenin sonunda; başka bölüm eklenince kaymasın) */
-const bolumNo = (ad: string) => BOLUMLER.findIndex((b) => b.ad === ad);
 
 export type DurakTur = 'egitim' | 'hikaye' | 'yan';
 
@@ -33,8 +29,8 @@ export interface DurakOdul {
 export interface Durak {
   id: string;
   tur: DurakTur;
-  /** BOLUMLER dizinindeki bölüm (ileride üretilmiş bölüm kimliği de olabilir) */
-  bolum: number;
+  /** bölüm kimliği (`bolumBul`; veri/atessu/<bolge>/<id>.json) */
+  bolum: string;
   ad: string;
   /** harita üzerindeki konum (0–1000 × 0–600 SVG birimi) */
   x: number;
@@ -84,17 +80,17 @@ export const BOLGELER: Bolge[] = [
     giris: 'Kaçışın ilk gecesi. Kor ile Damla birbirlerinin gücünü tanımalı: biri lavdan, öbürü sudan geçer.',
     cikis: 'Ormanın kenarında yırtık bir kâğıt parçası: üstünde bir dağ ve bir duman çizgisi. İlk harita parçası!',
     duraklar: [
-      { id: 'o1', tur: 'egitim', bolum: 0, ad: 'Kıvılcım ile Damla', x: 70, y: 530 },
-      { id: 'o2', tur: 'egitim', bolum: 1, ad: 'Nöbetçi Düğmeler', x: 150, y: 480, onceki: ['o1'] },
-      { id: 'o3', tur: 'egitim', bolum: 2, ad: 'Kutu Basamak', x: 230, y: 520, onceki: ['o2'], odul: { para: 10, sandik: 'tahta' } },
-      { id: 'o4', tur: 'hikaye', bolum: 3, ad: 'İki Asansör', x: 290, y: 440, onceki: ['o3'], odul: { para: 10 } },
-      { id: 'o5', tur: 'hikaye', bolum: 4, ad: 'Zehir Gölü', x: 220, y: 370, onceki: ['o4'], odul: { para: 15, sandik: 'tahta' } },
-      { id: 'o6', tur: 'yan', bolum: 5, ad: 'Tahterevalli Hazinesi', x: 90, y: 380, onceki: ['o4'], elmas: 8, odul: { techizat: 'pusula', para: 20, sandik: 'gumus' } },
-      { id: 'o7', tur: 'yan', bolum: 13, ad: 'Merdiven, Sarmaşık ve Testi', x: 150, y: 330, onceki: ['o5'], odul: { para: 20 } },
-      { id: 'o8', tur: 'hikaye', bolum: 17, ad: 'Ateşböceği Patikası', x: 310, y: 375, onceki: ['o5'], odul: { para: 15 } },
-      { id: 'o9', tur: 'hikaye', bolum: 18, ad: 'Sandık Nöbetçi', x: 250, y: 315, onceki: ['o8'], odul: { para: 15, sandik: 'tahta' } },
-      { id: 'o10', tur: 'hikaye', bolum: 19, ad: 'Sal ve Asansör', x: 330, y: 315, onceki: ['o9'], odul: { parca: 1, para: 20, sandik: 'tahta' } },
-      { id: 'op', tur: 'hikaye', bolum: bolumNo('Donuk Kuğu'), ad: 'Donuk Kuğu', x: 110, y: 450, onceki: ['o10'], odul: { para: 40, sandik: 'altin' } },
+      { id: 'o1', tur: 'egitim', bolum: 'kivilcim-ile-damla', ad: 'Kıvılcım ile Damla', x: 70, y: 530 },
+      { id: 'o2', tur: 'egitim', bolum: 'nobetci-dugmeler', ad: 'Nöbetçi Düğmeler', x: 150, y: 480, onceki: ['o1'] },
+      { id: 'o3', tur: 'egitim', bolum: 'kutu-basamak', ad: 'Kutu Basamak', x: 230, y: 520, onceki: ['o2'], odul: { para: 10, sandik: 'tahta' } },
+      { id: 'o4', tur: 'hikaye', bolum: 'iki-asansor', ad: 'İki Asansör', x: 290, y: 440, onceki: ['o3'], odul: { para: 10 } },
+      { id: 'o5', tur: 'hikaye', bolum: 'zehir-golu', ad: 'Zehir Gölü', x: 220, y: 370, onceki: ['o4'], odul: { para: 15, sandik: 'tahta' } },
+      { id: 'o6', tur: 'yan', bolum: 'tahterevalli-ve-anahtar', ad: 'Tahterevalli Hazinesi', x: 90, y: 380, onceki: ['o4'], elmas: 8, odul: { techizat: 'pusula', para: 20, sandik: 'gumus' } },
+      { id: 'o7', tur: 'yan', bolum: 'merdiven-sarmasik-ve-testi', ad: 'Merdiven, Sarmaşık ve Testi', x: 150, y: 330, onceki: ['o5'], odul: { para: 20 } },
+      { id: 'o8', tur: 'hikaye', bolum: 'atesbocegi-patikasi', ad: 'Ateşböceği Patikası', x: 310, y: 375, onceki: ['o5'], odul: { para: 15 } },
+      { id: 'o9', tur: 'hikaye', bolum: 'sandik-nobetci', ad: 'Sandık Nöbetçi', x: 250, y: 315, onceki: ['o8'], odul: { para: 15, sandik: 'tahta' } },
+      { id: 'o10', tur: 'hikaye', bolum: 'sal-ve-asansor', ad: 'Sal ve Asansör', x: 330, y: 315, onceki: ['o9'], odul: { parca: 1, para: 20, sandik: 'tahta' } },
+      { id: 'op', tur: 'hikaye', bolum: 'donuk-kugu', ad: 'Donuk Kuğu', x: 110, y: 450, onceki: ['o10'], odul: { para: 40, sandik: 'altin' } },
     ],
   },
   {
@@ -102,18 +98,18 @@ export const BOLGELER: Bolge[] = [
     giris: 'Ağaçlar seyreldi, toprak çatladı. Profesörün makaraları ve asılı tuzakları vadinin her yerinde.',
     cikis: 'Vadi çıkışındaki eski kulübede ikinci harita parçası duruyordu. Yol dağa doğru kıvrılıyor.',
     duraklar: [
-      { id: 'v1', tur: 'hikaye', bolum: 6, ad: 'Makara ve Taş', x: 380, y: 400, onceki: ['op'], odul: { para: 15 } },
-      { id: 'v2', tur: 'hikaye', bolum: 7, ad: 'Asılı Tuzaklar', x: 480, y: 330, onceki: ['v1'], odul: { para: 15, sandik: 'tahta' } },
-      { id: 'v4', tur: 'hikaye', bolum: 15, ad: 'Yarık Vadi', x: 540, y: 360, onceki: ['v2'], odul: { para: 20, sandik: 'tahta' } },
-      { id: 'v3', tur: 'yan', bolum: 8, ad: 'Rüzgâr Sandığı', x: 600, y: 400, onceki: ['v1'], elmas: 14, odul: { can: 1, techizat: 'eldiven', sandik: 'gumus' } },
-      { id: 'v5', tur: 'hikaye', bolum: 20, ad: 'Yay Basamakları', x: 600, y: 300, onceki: ['v4'], odul: { para: 20 } },
-      { id: 'v6', tur: 'hikaye', bolum: 21, ad: 'Kol Takası', x: 520, y: 270, onceki: ['v5'], odul: { para: 20, sandik: 'tahta' } },
-      { id: 'v7', tur: 'hikaye', bolum: 22, ad: 'Çöken Köprü', x: 440, y: 250, onceki: ['v6'], odul: { para: 20 } },
-      { id: 'v8', tur: 'hikaye', bolum: 23, ad: 'Rüzgâr Bacası', x: 380, y: 300, onceki: ['v7'], odul: { para: 25, sandik: 'tahta' } },
-      { id: 'v9', tur: 'hikaye', bolum: 24, ad: 'Böcek Yuvası', x: 390, y: 200, onceki: ['v8'], odul: { para: 25 } },
-      { id: 'v10', tur: 'hikaye', bolum: 26, ad: 'Vadi Kapısı', x: 480, y: 180, onceki: ['v9'], odul: { parca: 1, para: 30, sandik: 'gumus' } },
-      { id: 'vp', tur: 'hikaye', bolum: bolumNo('Magma Ördeği'), ad: 'Magma Ördeği', x: 600, y: 200, onceki: ['v10'], odul: { para: 45, sandik: 'altin' } },
-      { id: 'v11', tur: 'yan', bolum: 25, ad: 'Ayna Vadisi', x: 460, y: 420, onceki: ['v6'], elmas: 40, odul: { can: 1, para: 30, sandik: 'gumus' } },
+      { id: 'v1', tur: 'hikaye', bolum: 'makara-ve-tas', ad: 'Makara ve Taş', x: 380, y: 400, onceki: ['op'], odul: { para: 15 } },
+      { id: 'v2', tur: 'hikaye', bolum: 'asili-tuzaklar', ad: 'Asılı Tuzaklar', x: 480, y: 330, onceki: ['v1'], odul: { para: 15, sandik: 'tahta' } },
+      { id: 'v4', tur: 'hikaye', bolum: 'yarik-vadi', ad: 'Yarık Vadi', x: 540, y: 360, onceki: ['v2'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'v3', tur: 'yan', bolum: 'yaylar-ve-ruzgar', ad: 'Rüzgâr Sandığı', x: 600, y: 400, onceki: ['v1'], elmas: 14, odul: { can: 1, techizat: 'eldiven', sandik: 'gumus' } },
+      { id: 'v5', tur: 'hikaye', bolum: 'yay-basamaklari', ad: 'Yay Basamakları', x: 600, y: 300, onceki: ['v4'], odul: { para: 20 } },
+      { id: 'v6', tur: 'hikaye', bolum: 'kol-takasi', ad: 'Kol Takası', x: 520, y: 270, onceki: ['v5'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'v7', tur: 'hikaye', bolum: 'coken-kopru', ad: 'Çöken Köprü', x: 440, y: 250, onceki: ['v6'], odul: { para: 20 } },
+      { id: 'v8', tur: 'hikaye', bolum: 'ruzgar-bacasi', ad: 'Rüzgâr Bacası', x: 380, y: 300, onceki: ['v7'], odul: { para: 25, sandik: 'tahta' } },
+      { id: 'v9', tur: 'hikaye', bolum: 'bocek-yuvasi', ad: 'Böcek Yuvası', x: 390, y: 200, onceki: ['v8'], odul: { para: 25 } },
+      { id: 'v10', tur: 'hikaye', bolum: 'vadi-kapisi', ad: 'Vadi Kapısı', x: 480, y: 180, onceki: ['v9'], odul: { parca: 1, para: 30, sandik: 'gumus' } },
+      { id: 'vp', tur: 'hikaye', bolum: 'magma-ordegi', ad: 'Magma Ördeği', x: 600, y: 200, onceki: ['v10'], odul: { para: 45, sandik: 'altin' } },
+      { id: 'v11', tur: 'yan', bolum: 'ayna-vadisi', ad: 'Ayna Vadisi', x: 460, y: 420, onceki: ['v6'], elmas: 40, odul: { can: 1, para: 30, sandik: 'gumus' } },
     ],
   },
   {
@@ -121,13 +117,13 @@ export const BOLGELER: Bolge[] = [
     giris: 'Dağın içinden geçen mağaralar laboratuvara çıkıyor. Böcekler ve borular… profesör yakında.',
     cikis: 'Üçüncü parça! Parçalar birleşince laboratuvarın kapısı ortaya çıktı.',
     duraklar: [
-      { id: 'm1', tur: 'hikaye', bolum: 9, ad: 'Işınlayıcı', x: 560, y: 250, onceki: ['vp'], odul: { para: 20 } },
-      { id: 'm2', tur: 'yan', bolum: 10, ad: 'Yankı Hazinesi', x: 690, y: 320, onceki: ['m1'], elmas: 20, odul: { techizat: 'fener', para: 30, can: 1, sandik: 'altin' } },
-      { id: 'm3', tur: 'hikaye', bolum: 11, ad: 'Boru, Sal ve Böcek', x: 700, y: 180, onceki: ['m1'], odul: { parca: 1, para: 20, sandik: 'gumus' } },
-      { id: 'm5', tur: 'hikaye', bolum: 14, ad: 'Çatlak Mağara', x: 790, y: 150, onceki: ['m3'], odul: { para: 25, sandik: 'gumus' } },
-      { id: 'm6', tur: 'hikaye', bolum: 16, ad: 'Ayna Kuyusu', x: 800, y: 230, onceki: ['m5'], odul: { parca: 1, para: 25, sandik: 'gumus' } },
-      { id: 'mp', tur: 'hikaye', bolum: bolumNo('Kondüktör Golem'), ad: 'Kondüktör Golem', x: 900, y: 250, onceki: ['m6'], odul: { para: 50, sandik: 'altin' } },
-      { id: 'm4', tur: 'hikaye', bolum: 12, ad: 'Laboratuvar Kapısı', x: 860, y: 100, onceki: ['mp'], odul: { para: 50, sandik: 'altin' } },
+      { id: 'm1', tur: 'hikaye', bolum: 'isinlayici', ad: 'Işınlayıcı', x: 560, y: 250, onceki: ['vp'], odul: { para: 20 } },
+      { id: 'm2', tur: 'yan', bolum: 'ruzgar-magarasi', ad: 'Yankı Hazinesi', x: 690, y: 320, onceki: ['m1'], elmas: 20, odul: { techizat: 'fener', para: 30, can: 1, sandik: 'altin' } },
+      { id: 'm3', tur: 'hikaye', bolum: 'boru-sal-ve-bocek', ad: 'Boru, Sal ve Böcek', x: 700, y: 180, onceki: ['m1'], odul: { parca: 1, para: 20, sandik: 'gumus' } },
+      { id: 'm5', tur: 'hikaye', bolum: 'catlak-magara', ad: 'Çatlak Mağara', x: 790, y: 150, onceki: ['m3'], odul: { para: 25, sandik: 'gumus' } },
+      { id: 'm6', tur: 'hikaye', bolum: 'ayna-kuyusu', ad: 'Ayna Kuyusu', x: 800, y: 230, onceki: ['m5'], odul: { parca: 1, para: 25, sandik: 'gumus' } },
+      { id: 'mp', tur: 'hikaye', bolum: 'konduktor-golem', ad: 'Kondüktör Golem', x: 900, y: 250, onceki: ['m6'], odul: { para: 50, sandik: 'altin' } },
+      { id: 'm4', tur: 'hikaye', bolum: 'direk-ve-halat', ad: 'Laboratuvar Kapısı', x: 860, y: 100, onceki: ['mp'], odul: { para: 50, sandik: 'altin' } },
     ],
   },
 ];
@@ -140,7 +136,7 @@ export const SON_DURAK = DURAKLAR.filter((d) => d.tur !== 'yan').at(-1)!.id;
 export const ILK_DURAK = DURAKLAR[0].id;
 
 export const durakBul = (id: string): Durak | undefined => DIZIN.get(id);
-export const bolumDuragi = (bolum: number): Durak | undefined => DURAKLAR.find((d) => d.bolum === bolum);
+export const bolumDuragi = (bolum: string): Durak | undefined => DURAKLAR.find((d) => d.bolum === bolum);
 export const durakBolgesi = (id: string): Bolge | undefined => BOLGELER.find((b) => b.duraklar.some((d) => d.id === id));
 
 export interface HaritaIlerleme {

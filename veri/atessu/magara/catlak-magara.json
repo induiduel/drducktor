@@ -1,0 +1,38 @@
+{
+  "id": "catlak-magara",
+  "ad": "Çatlak Mağara",
+  "ipucu": "Duvar sizi ayırdı. Kor sol kolu sağa iterek Damla'nın kapağını, Damla sağ kolu sola iterek Kor'un kapağını açar. Bağ çubuğu bitmeden yukarıda buluşun!",
+  "ayri": {"sure":40},
+  "tema": "magara",
+  "balonlar": [
+    {"x":2,"y":10,"metin":"Damla! Duvarın öbür yanında kaldın! Bağımız zayıflıyor, üstteki çubuğa bak!"},
+    {"x":21,"y":10,"metin":"Kor, yanımdaki kolu sola itersem senin kapağın açılır. Sen de seninkini sağa it!"},
+    {"x":2,"y":4,"metin":"Yukarıda, kapıların yanında buluşalım. Yakınlaşınca bağımız yeniden dolar.","yaricap":3}
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#        A    S        #",
+    "#   ################   #",
+    "#          ##          #",
+    "###   r    ##    b   ###",
+    "#          ##          #",
+    "#    ###   ##   ###    #",
+    "#          ##          #",
+    "#       ## ## ##       #",
+    "# a        ##        s #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [
+    {"x":4,"y":11,"hedef":"kd"},
+    {"x":19,"y":11,"hedef":"ka","acik":true}
+  ],
+  "gecitler": [
+    {"id":"kd","x":20,"y":4,"w":3,"h":1},
+    {"id":"ka","x":1,"y":4,"w":3,"h":1,"ters":true}
+  ],
+  "platformlar": []
+}

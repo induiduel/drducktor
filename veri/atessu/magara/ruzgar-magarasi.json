@@ -1,0 +1,33 @@
+{
+  "id": "ruzgar-magarasi",
+  "ad": "Rüzgâr Mağarası",
+  "canavarlar": [
+    {"id":"camYarasa","x":20,"y":1},
+    {"id":"kivilcimBocegi","x":18,"y":7}
+  ],
+  "tema": "magara",
+  "ipucu": "Rüzgârın üstündeki geçidi düğme açar: biriniz aşağıda basarken öbürü yükselsin, sonra yukarıdaki düğmeyle yer değiştirin. Dikenlere dikkat!",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#  A S                 #",
+    "##########    ##########",
+    "#                      #",
+    "#                      #",
+    "#   b    r             #",
+    "#                ##### #",
+    "#                      #",
+    "#                  Y   #",
+    "#as   ^    F    ^      #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {"x":3,"y":11,"hedef":"g"},
+    {"x":8,"y":3,"hedef":"g"}
+  ],
+  "kollar": [],
+  "gecitler": [{"id":"g","x":10,"y":5,"w":4,"h":1}],
+  "platformlar": []
+}

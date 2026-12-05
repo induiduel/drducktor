@@ -517,10 +517,10 @@ export const XOX_HEDEF: Record<XoxBoyut, number> = { 3: 3, 4: 4, 5: 4, 6: 5 };
 
 /** Ateş ve Su: bölüm geçişi ve ölüm hamleyle; konum/girdi akışla (`akis`) eşitlenir. Kurallar motor/atesSu.ts. */
 export type AtesSuHamle =
-  | { t: 'gec'; bolum: number; elmas: number; sure: number; /** şans yoncası alındı mı */ yonca?: boolean }
-  | { t: 'oldu'; bolum: number; deneme: number; kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag' }
+  | { t: 'gec'; /** bölüm kimliği */ bolum: string; elmas: number; sure: number; /** şans yoncası alındı mı */ yonca?: boolean }
+  | { t: 'oldu'; bolum: string; deneme: number; kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag' }
   | { t: 'bastan' }
-  | { t: 'sec'; bolum: number }
+  | { t: 'sec'; bolum: string }
   | { t: 'sec'; durak: string }
   /** isteğe bağlı can kipi (motor/atesSuHarita.ts) */
   | { t: 'canKipi'; acik: boolean }
@@ -529,9 +529,9 @@ export type AtesSuHamle =
   /** saklı iksiri bu bölüm için iç (tasDeri, sesFisegi) */
   | { t: 'iksirKullan'; iksir: string }
   /** Taş Deri bir ölümü emdi */
-  | { t: 'kalkan'; bolum: number; deneme: number }
+  | { t: 'kalkan'; bolum: string; deneme: number }
   /** tek kullanımlık bölüm iksiri harcandı */
-  | { t: 'tuket'; iksir: string; bolum: number };
+  | { t: 'tuket'; iksir: string; bolum: string };
 export interface AtesSuGorunum {
   tur: 'atessu';
   elNo: number;
@@ -545,15 +545,17 @@ export interface AtesSuGorunum {
   yerel: boolean;
   /** dünyayı (kutu, platform, kol) yayan oyuncu */
   ev: string;
-  bolum: number;
+  /** bölüm kimliği (motor/atesSuBolumler.ts `bolumBul`) */
+  bolum: string;
   acik: number;
   deneme: number;
   olum: number;
   sonOlum: { kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag' } | null;
-  sonuclar: ({ elmas: number; sure: number } | null)[];
+  /** bölüm kimliğine göre en iyi sonuç */
+  sonuclar: Record<string, { elmas: number; sure: number }>;
   bitti: boolean;
   /** hikâye haritası: bulunulan durak, bitenler, toplam elmas, para, can (kip kapalıysa yok sayılır), teçhizat, harita parçası, simya envanteri */
-  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: number[]; hazir: string[]; altinSandik: boolean;
+  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: string[]; hazir: string[]; altinSandik: boolean;
     /** son ilk-bitiriş ödülü (sandık içeriği dâhil); bildirim ve ödül sahneleri bundan türer */
     sonOdul?: { durak: string; para: number; can: number; parca: number; techizat?: string; sandik?: 'tahta' | 'gumus' | 'altin'; malzeme: Record<string, number> } };
 }
@@ -689,6 +691,8 @@ export interface TabuGorunum {
   altin: boolean;
   pasKalan: number; pasHak: number;
   bitis: number | null; sure: number;
+  /** Hazır aşamasında anlatıcının turu başlatması için son an (geçerse tur puansız atlanır) */
+  hazirBitis?: number | null;
   puan: Record<Takim, number>; turPuan: number;
   /** Oyundaki takımlar sırasıyla (2 ya da 3) */
   aktif: Takim[];

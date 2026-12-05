@@ -1,0 +1,33 @@
+{
+  "id": "ayna-kuyusu",
+  "ad": "Ayna Kuyusu",
+  "ipucu": "Halkalar sizi yarığın öbür yanına geçirir: Kor soldaki halkaya, Damla sağdaki halkaya girsin. Öbür yanda size yasak sıvılar var, üstünden atlayın!",
+  "ayri": {"sure":45},
+  "tema": "magara",
+  "balonlar": [
+    {"x":3,"y":11,"metin":"Kapım yarığın öbür yanında. Soldaki halka beni oraya geçirir!"},
+    {"x":20,"y":11,"metin":"Benim kapım da senin tarafında, Kor. Sağdaki halkadan geçiyorum!"},
+    {"x":14,"y":11,"metin":"Önümde su var… Damla'nın suyu. Atlamalıyım!"},
+    {"x":9,"y":11,"metin":"Burada lav var! Kor'un lavı bana yasak, üstünden atlayayım."}
+  ],
+  "harita": [
+    "########################",
+    "#          ##          #",
+    "#          ##          #",
+    "# S        ##        A #",
+    "####H      ##      H####",
+    "#   H      ##      H   #",
+    "#   H      ##      H   #",
+    "#   H      ##      H   #",
+    "#   H      ##      H   #",
+    "#   H      ##      H   #",
+    "#   H  b   ##   r  H   #",
+    "#O  H a   Q##O   s H  Q#",
+    "#######LL######WW#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": []
+}

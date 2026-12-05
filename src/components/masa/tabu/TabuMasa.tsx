@@ -99,27 +99,38 @@ function TakimKutu({ t, g, ad, ben }: { t: Takim; g: TabuGorunum; ad: Record<str
   );
 }
 
-function Sayac({ kalan, sure }: { kalan: number; sure: number }) {
+function Sayac({ kalan, sure, etiket }: { kalan: number; sure: number; etiket?: string }) {
   const r = 22, c = 2 * Math.PI * r, oran = Math.max(0, Math.min(1, kalan / sure));
   return (
-    <div className={`tb-sayac${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={`${kalan} saniye`}>
+    <div className={`tb-sayac${kalan <= 10 ? ' is-az' : ''}`} role="timer" aria-label={etiket ?? `${kalan} saniye`}>
       <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r={r} className="tb-sayac-iz" /><circle cx="26" cy="26" r={r} className="tb-sayac-dolu" strokeDasharray={c} strokeDashoffset={c * (1 - oran)} /></svg>
       <b>{kalan}</b>
     </div>
   );
 }
 
+/** Hazır aşamasında anlatıcının başlatma süresi (sunucu TABU_HAZIR_SURE sonunda turu puansız geçer) */
+const HAZIR_SN = 30;
+
 function Hazir({ g, ad, oda }: { g: TabuGorunum; ad: Record<string, string>; oda: OdaGorunum }) {
   const ben = g.anlatici === oda.ben;
+  const kalan = useKalan(g.hazirBitis ?? null);
   return (
     <div className="tb-hazir">
+      {kalan != null && (
+        <div className="tb-hazir-sure">
+          <Sayac kalan={kalan} sure={Math.max(HAZIR_SN, kalan)} etiket={ben ? `Başlatmak için ${kalan} saniye` : `Anlatıcının başlatması için ${kalan} saniye`} />
+          {/* Ekran okuyucuya her saniye değil, yalnız son 10 saniyeye girilince bir kez söylenir */}
+          <span className="mp-sr" aria-live="polite">{kalan <= 10 && kalan > 0 ? (ben ? 'Başlatmak için 10 saniyeden az kaldı.' : 'Anlatıcının başlatması için 10 saniyeden az kaldı.') : ''}</span>
+        </div>
+      )}
       <span className={`tb-rozet is-${g.siraTakim}`}>{g.ortak ? 'Ortak kip · birlikte rekor kırın' : `${g.siraTakim} takımı anlatıyor`}</span>
       <h2>{ben ? 'Sıra sende, anlatıcı sensin!' : <>Anlatıcı: <b>{ad[g.anlatici]}</b></>}</h2>
       <p>{ben ? (g.kip === 'yazili' ? 'Kartı göreceksin. İpucu yaz; kelimeyi ya da yasak kelimeleri yazarsan Tabu sayılır.' : 'Kartı göreceksin. Sesli anlat, takımın bilince “Doğru” bas.')
         : g.rol === 'tahminci' ? 'Takım arkadaşın anlatacak; tahminlerini yaz, ilk doğru tahmin puan getirir.'
         : g.rol === 'gozcu' ? 'Karşı takım anlatacak. Kartı sen de göreceksin; yasak kelime geçerse TABU bas!' : 'İzliyorsun.'}</p>
       {ben && <button type="button" className="mk-dugme is-ana is-buyuk" onClick={() => masa.hamle({ t: 'basla' })}><Timer size={20} /> Başla ({g.sure} sn)</button>}
-      {ben && <small className="tb-not">30 saniye içinde başlatmazsan sıra geçer.</small>}
+      {ben ? <small className="tb-not">{HAZIR_SN} saniye içinde başlatmazsan sıra geçer.</small> : <small className="tb-not">Anlatıcı süre içinde başlatmazsa sıra geçer.</small>}
     </div>
   );
 }

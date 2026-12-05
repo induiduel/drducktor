@@ -1,0 +1,33 @@
+{
+  "id": "iki-asansor",
+  "ad": "İki Asansör",
+  "canavarlar": [{"id":"camYarasa","x":2,"y":1}],
+  "ipucu": "Alttaki düğme sol asansörü, üstteki düğme sağ asansörü kaldırır. Biri basar, öbürü biner.",
+  "balonlar": [{"x":4,"y":10,"metin":"Düğme bir asansörü yürütür. Biri basarken öbürü binsin."}],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#     b        r   A  S#",
+    "##########    ##########",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#as  r  b              #",
+    "#############ZZZ########",
+    "########################"
+  ],
+  "dugmeler": [
+    {"x":7,"y":11,"hedef":"e1"},
+    {"x":17,"y":3,"hedef":"e2"}
+  ],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [
+    {"x":10,"y":11.7,"w":2,"h":0.3,"dx":0,"dy":-7.7,"hedef":"e1"},
+    {"x":12,"y":11.7,"w":2,"h":0.3,"dx":0,"dy":-7.7,"hedef":"e2"}
+  ]
+}

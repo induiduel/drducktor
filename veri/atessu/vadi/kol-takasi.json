@@ -1,0 +1,36 @@
+{
+  "id": "kol-takasi",
+  "ad": "Kol Takası",
+  "tema": "kuru",
+  "ipucu": "Biriniz düğmede beklerken öbürü geçidi geçsin; hemen arkadaki kol geçidi kalıcı açar. Yukarıdaki kol da kapıların önündeki geçidi açar.",
+  "balonlar": [
+    {"x":4,"y":10,"metin":"Ben düğmede beklerim, sen geç. Arkadaki kolu itersen geçit açık kalır!"},
+    {"x":17,"y":6,"metin":"Bu kol kapıların önündeki geçidi açıyor."}
+  ],
+  "harita": [
+    "########################",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#    r b    #   r b    #",
+    "#   ####    #   ###    #",
+    "#                      #",
+    "#       ##    ##       #",
+    "#as                  AS#",
+    "######LL########WW######",
+    "########################"
+  ],
+  "dugmeler": [{"x":4,"y":11,"hedef":"g"}],
+  "kollar": [
+    {"x":13,"y":11,"hedef":"g"},
+    {"x":17,"y":7,"hedef":"b"}
+  ],
+  "gecitler": [
+    {"id":"g","x":12,"y":9,"w":1,"h":3},
+    {"id":"b","x":20,"y":9,"w":1,"h":3}
+  ],
+  "platformlar": []
+}
