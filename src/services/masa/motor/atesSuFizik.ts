@@ -22,6 +22,8 @@ import { canavarAdim, canavarBoy, CANAVARLAR, vur, yeniCanavar, type CanavarDuru
 
 export const ADIM = 1 / 60;
 /** ayrı düşme: bu kadar kare yakınken bağ dolar; saniyede dolum oranı */
+/** Ayrı düşme bağı (Kor–Damla ipi) ARŞİVDE: mekanik anlamsız bulundu; yeniden tasarlanana dek kapalı. Kod ve bölüm verisi duruyor. */
+export const AYRI_BAG_ACIK = false;
 export const BAG_YAKIN = 5;
 export const BAG_DOLUM = 0.25;
 /** iksir süreleri (kare, 60/sn) */
@@ -839,7 +841,7 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
   atisYap(d, 'ates', giris.ates); atisYap(d, 'su', giris.su);
   toplariYurut(h, d, etkin);
   // Bağ: ayrı düşme bölümünde ikisi uzaktaysa azalır, yakınsa hızla dolar; biterse ikisi de düşer
-  if (h.bolum.ayri && !d.olum) {
+  if (AYRI_BAG_ACIK && h.bolum.ayri && !d.olum) {
     const u = Math.hypot(d.ates.x - d.su.x, d.ates.y - d.su.y);
     if (u <= BAG_YAKIN) d.bag = Math.min(1, d.bag + BAG_DOLUM * ADIM);
     else d.bag = Math.max(0, d.bag - (ADIM / h.bolum.ayri.sure) * (d.bagYavas ? 0.5 : 1));

@@ -11,7 +11,7 @@ import { CAN_BAS, DURAKLAR, HIKAYE_SONU_DURAK, SON_DURAK, TECHIZAT } from './ate
 import { MALZEMELER, sandikAc } from './atesSuSimya';
 import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
 import { BOLGELER } from './atesSuHarita';
-import { adim, ASAGI, AT, hazirla, ikisiKapida, SAG, YUKARI, yeniDunya } from './atesSuFizik';
+import { adim, AYRI_BAG_ACIK, ASAGI, AT, hazirla, ikisiKapida, SAG, YUKARI, yeniDunya } from './atesSuFizik';
 import { cozumGirdileri, oynat, type BetikAdim } from './atesSuOyna';
 import { CANAVARLAR } from './atesSuCanavar';
 
@@ -469,7 +469,7 @@ dene('motor/iksir içme: saklı iksir bölüm için etkinleşir; Taş Deri bir k
   assert.deepEqual(g().hazir, []);
 });
 
-dene('ayrı düşme: uzak kalınca bağ azalır ve biter (ikisi de düşer); yakınlaşınca dolar; Bağ İksiri yavaşlatır', () => {
+if (AYRI_BAG_ACIK) dene('ayrı düşme: uzak kalınca bağ azalır ve biter (ikisi de düşer); yakınlaşınca dolar; Bağ İksiri yavaşlatır', () => {
   const b = BOLUMLER.find((x) => x.ayri)!;
   const h = hazirla(b), d = yeniDunya(h);
   for (let i = 0; i < 60 * 10; i++) adim(h, d, { ates: 0, su: 0 });
