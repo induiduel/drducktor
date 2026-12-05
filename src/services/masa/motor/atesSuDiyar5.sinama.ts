@@ -102,7 +102,8 @@ dene('lav sörfü: şeritte Damla lavda buharlaşmaz ve sürüklenir; şeritsiz 
   assert.equal(d.olum, null);
   // sola akan şeritte duran Damla başa sürüklenir (kendi yürümediği hâlde x azalır)
   const h = hazirla(b), e = yeniDunya(h);
-  for (let i = 0; i < 70; i++) adim(h, e, { ates: 0, su: SAG });
+  e.su.x = 10.5; // şeridin ortasına koy (yolda sandık var)
+  for (let i = 0; i < 10; i++) adim(h, e, { ates: 0, su: 0 });
   const x0 = e.su.x;
   for (let i = 0; i < 30; i++) adim(h, e, { ates: 0, su: 0 });
   assert.ok(e.su.x < x0 - 0.5 && !e.olum, `sürüklendi (${x0} → ${e.su.x})`);

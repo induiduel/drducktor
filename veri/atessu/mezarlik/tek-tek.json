@@ -1,62 +1,54 @@
 {
   "id": "tek-tek",
   "ad": "Tek Tek",
+  "ipucu": "Eski kemik yalnız birinizi taşır. Kor sandığı köprüden geçirsin, Damla sonra tek başına geçsin. Damla'nın kapısını Kor'un aşağıdaki düğmesi açar.",
   "tema": "kuru",
-  "ipucu": "İki köprü, aralarında dar bir taş. Taşta buluşun, köprülere ayrı ayrı basın.",
-  "balonlar": [
-    {"x": 2, "y": 10, "metin": "Ortadaki taşa kadar biri, sonra öbürü. Köprüde asla ikimiz!"}
-  ],
+  "balonlar": [],
   "harita": [
     "########################",
+    "#######      ###########",
+    "###                #####",
     "#                      #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#     b      r     b   #",
-    "#as                  AS#",
-    "####ZZZZZZ##ZZZZZZ######",
-    "####ZZZZZZ##ZZZZZZ######",
+    "#                  A S #",
+    "#                 ######",
+    "#               r ######",
+    "#as k     b       ######",
+    "########ZZZZZ###########",
+    "########################",
     "########################"
   ],
-  "dugmeler": [],
+  "dugmeler": [
+    {"x":14,"y":10,"hedef":"d"}
+  ],
   "kollar": [],
   "gecitler": [
-    {"id": "k", "x": 4, "y": 11, "w": 6, "h": 1},
-    {"id": "m", "x": 12, "y": 11, "w": 6, "h": 1}
+    {"id":"g","x":8,"y":11,"w":5,"h":1},
+    {"id":"d","x":20,"y":7,"w":1,"h":1}
   ],
   "platformlar": [],
-  "kemikler": [{"x": 4, "y": 11, "w": 6, "hedef": "k"}, {"x": 12, "y": 11, "w": 6, "hedef": "m"}],
-  "zorluk": 2,
-  "suslar": [
-    {"x": 20, "y": 10, "tur": "kristal"}
+  "kemikler": [
+    {"x":8,"y":11,"w":5,"hedef":"g"}
   ],
+  "suslar": [
+    {"x":2,"y":9,"tur":"kemik"},
+    {"x":6,"y":10,"tur":"ot"}
+  ],
+  "zorluk": 6,
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 18],
-    ["bekle", 5],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 17]
+    ["ates","git",16.4],
+    ["ates","git",14.4],
+    ["su","git",16.4],
+    ["su","atla",1,30],
+    ["girdi",0,4,1],
+    ["girdi",0,6,40],
+    ["su","git",21.4],
+    ["ates","git",16.4],
+    ["ates","atla",1,30],
+    ["girdi",4,0,1],
+    ["girdi",6,0,40],
+    ["ates","git",19.4]
   ]
 }
