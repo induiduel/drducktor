@@ -169,6 +169,18 @@ dene('doruklar: gelgit ve eğik güverte son bölümün gerçek aşaması', () =
 dene('özgün doruklar: her biri bölgesinin düzeneği olmadan bitmez', () => {
   duzeneksizBitmez('mercan-kapisi', 'kabarciklar');
   duzeneksizBitmez('inci-salonu', 'salonlar');
+  duzeneksizBitmez('akinti-kabugu', 'akintilar');
+  duzeneksizBitmez('kutup-suyu', 'buzlar');
+  duzeneksizBitmez('derin-gecit', 'kabarciklar');
+});
+
+dene('çeşitlenen orta bölümler: her biri bölgesinin düzeneği olmadan bitmez', () => {
+  for (const [id, alan] of [
+    ['ada-tasi', 'gelgit'], ['kabarciktan-kabarciga', 'kabarciklar'], ['ambar-kapagi', 'guverte'], ['ters-akinti', 'akintilar'],
+    ['inci-kapilar', 'salonlar'], ['buz-kopru', 'buzlar'], ['donan-su', 'buzlar'], ['akinti-oklari', 'akintilar'],
+    ['nobetci-kaya', 'gelgit'], ['ates-mercani', 'kabarciklar'], ['pasli-pusula', 'guverte'], ['yosun-yilani', 'yosunlar'],
+    ['girdap-vatozu', 'akintilar'], ['murekkep-baligi', 'buzlar'],
+  ]) duzeneksizBitmez(id, alan);
 });
 
 console.log(`diyar4: ${say} sınama tamam`);

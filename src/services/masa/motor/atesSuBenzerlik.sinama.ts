@@ -7,11 +7,8 @@ import { BOLUMLER } from './atesSuBolumler';
 import { BENZERLIK_ESIK, benzerlik } from './atesSuBenzerlik';
 
 export const KOPYA_BEKLEYEN: readonly string[] = [
-  'ada-tasi', 'akinti-kabugu', 'akinti-oklari', 'ambar-kapagi', 'ates-kelebegi', 'ates-mercani', 'buz-kopru',
-  'demirci-golem', 'donan-su', 'girdap-vatozu', 'hava-kabarcigi', 'inci-kapilar', 'kabarciktan-kabarciga',
-  'kaya-kartali', 'kaya-yagmuru', 'kemik-ejdercik', 'kukurt-kurbagasi', 'kul-yagmuru', 'kutup-suyu',
-  'magma-baligi', 'murekkep-baligi', 'nobetci-kaya', 'obsidyen-ocagi', 'ors-ezici', 'pasli-pusula', 'tek-tek',
-  'ters-akinti', 'ters-akinti-lav', 'yosun-ipi', 'yosun-tarlasi', 'yosun-yilani',
+  'ates-kelebegi', 'demirci-golem', 'kaya-kartali', 'kaya-yagmuru', 'kemik-ejdercik', 'kukurt-kurbagasi', 'kul-yagmuru',
+  'magma-baligi', 'obsidyen-ocagi', 'ors-ezici', 'tek-tek', 'ters-akinti-lav',
 ];
 
 const yuksek = new Set<string>();

@@ -1,45 +1,59 @@
 {
   "id": "derin-gecit",
   "ad": "Derin Geçit",
+  "ipucu": "Karanlıkta iki kat. Kor aşağıda, geçidin dibi baştan sona su: kabarcığı al ama Damla yukarıda düğmeye basmadan dalma, ortadaki kapak kapalıysa nefesin biter. Karşıda Kor'un düğmesi lav çukuruna taş döşer; Damla geçince Kor basamaklardan çıkar.",
   "tema": "magara",
-  "ipucu": "Geçidin dibi su dolu. Kor hava kabarcığına girip suyun içinden geçsin; Damla düğmede beklesin.",
   "harita": [
     "########################",
-    "#               #      #",
-    "#               #      #",
-    "#               #      #",
-    "#               #      #",
-    "#               #      #",
-    "#               #      #",
-    "#               #      #",
-    "#               #      #",
     "#                      #",
-    "#       r    b         #",
-    "#as                  AS#",
-    "######WWWWWWWWW#########",
+    "#                      #",
+    "#                      #",
+    "#           b          #",
+    "#                      #",
+    "#   s           SA     #",
+    "#   #######     ####   #",
+    "#         #LLLLL#   #  #",
+    "#         #######    r #",
+    "#                     ##",
+    "#a                     #",
+    "####WWWWWWWWWWWWWWWW####",
     "########################"
   ],
   "dugmeler": [
-    {"x": 3, "y": 11, "hedef": "g"},
-    {"x": 19, "y": 11, "hedef": "g"}
+    {"x":6,"y":6,"hedef":"g"},
+    {"x":20,"y":11,"hedef":"t"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id": "g", "x": 16, "y": 9, "w": 1, "h": 3}
+    {"id":"g","x":12,"y":10,"w":1,"h":2},
+    {"id":"t","x":11,"y":7,"w":5,"h":1,"ters":true}
   ],
   "platformlar": [],
-  "kabarciklar": [{"x": 5, "y": 11}],
-  "fenerBaliklari": [{"x": 6, "y": 9, "min": 6, "max": 15, "periyot": 5}],
-  "zorluk": 6,
-  "suslar": [
-    {"x": 5, "y": 11, "tur": "fener"},
-    {"x": 20, "y": 11, "tur": "kristal"}
+  "fenerBaliklari": [
+    {"x":5,"y":10,"min":4,"max":18,"periyot":6},
+    {"x":8,"y":5,"min":5,"max":19,"periyot":7,"faz":0.4}
   ],
+  "kabarciklar": [
+    {"x":2,"y":11}
+  ],
+  "suslar": [
+    {"x":1,"y":10,"tur":"kristal"},
+    {"x":21,"y":6,"tur":"kristal"},
+    {"x":14,"y":10,"tur":"fener"}
+  ],
+  "zorluk": 7,
   "cozum": [
-    ["su", "git", 3.5],
-    ["ates", "git", 5.5],
-    ["ates", "git", 19.5],
-    ["su", "git", 22.5],
-    ["ates", "git", 21.5]
+    ["su","git",6.5],
+    ["ates","git",2.5],
+    ["ates","git",20.5],
+    ["su","git",10.4],
+    ["su","atla",1,30],
+    ["su","git",16.5],
+    ["ates","git",21.2],
+    ["ates","atla",1,15],
+    ["ates","atla",-1,20],
+    ["ates","atla",-1,20],
+    ["ates","git",17.5],
+    ["su","git",16.5]
   ]
 }

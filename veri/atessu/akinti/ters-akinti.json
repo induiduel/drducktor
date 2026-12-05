@@ -1,57 +1,70 @@
 {
   "id": "ters-akinti",
   "ad": "Ters Akıntı",
-  "ipucu": "Taş suya batar: Kor düğmede köprüyü tutsun, Damla taşı öbür yana itsin. Sonra Kor akıntının içine atlasın; akıntı onu suyun ötesine taşır. Taş kayalığın basamağı.",
+  "ipucu": "Akıntı yalnız sola taşır, geri dönüş yok. Kor karşıya geçip Damla'nın kafesini açsın; Damla kapı düğmesine bassın, Kor içeri girip öbür düğmeden kapıyı Damla'ya tutsun.",
   "tema": "kuru",
   "balonlar": [
-    {"x":2,"y":10,"metin":"Suyun üstünde akıntı var: atlarsan seni sağa taşır."}
+    {"x":15,"y":10,"metin":"Akıntı sola akıyor: atlarsan seni zehrin ötesine taşır. Ama geri getirmez!"}
   ],
   "harita": [
     "########################",
-    "#######      ###########",
-    "###                #####",
     "#                      #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                  S A #",
-    "#          r      ######",
-    "#               b ######",
-    "#sa T             ######",
-    "########WWWWW###########",
-    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#####             ######",
+    "#         r   b        #",
+    "#                      #",
+    "#AS             a    s #",
+    "########ZZZZZZZZ########",
     "########################"
   ],
   "dugmeler": [
-    {"x":3,"y":10,"hedef":"k"}
+    {"x":17,"y":11,"hedef":"k"},
+    {"x":3,"y":11,"hedef":"k"},
+    {"x":6,"y":11,"hedef":"m"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
+    {"id":"k","x":4,"y":9,"w":1,"h":3},
+    {"id":"m","x":19,"y":9,"w":1,"h":3}
   ],
   "platformlar": [],
   "akintilar": [
-    {"x":8,"y":6,"w":5,"h":4,"dx":6}
+    {"x":8,"y":7,"w":8,"h":5,"dx":-11}
   ],
   "suslar": [
-    {"x":18,"y":7,"tur":"ot"},
-    {"x":5,"y":10,"tur":"kristal"},
-    {"x":13,"y":10,"tur":"fener"}
+    {"x":2,"y":6,"tur":"ot"},
+    {"x":21,"y":6,"tur":"kristal"},
+    {"x":11,"y":4,"tur":"fener"}
   ],
-  "zorluk": 5,
+  "zorluk": 4,
   "cozum": [
-    ["ates","git",3.4],
-    ["su","git",16.4],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",19.4],
-    ["ates","git",7.15],
-    ["ates","atla",1,40],
-    ["ates","git",16.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",21.4]
+    ["girdi",0,1,22],
+    ["bekle",8],
+    ["girdi",5,0,22],
+    ["girdi",1,0,18],
+    ["bekle",5],
+    ["girdi",5,0,12],
+    ["bekle",26],
+    ["girdi",0,1,45],
+    ["bekle",8],
+    ["girdi",1,0,45],
+    ["bekle",8],
+    ["girdi",0,5,22],
+    ["girdi",0,1,18],
+    ["bekle",6],
+    ["girdi",0,1,45],
+    ["bekle",8],
+    ["girdi",2,0,8],
+    ["bekle",8],
+    ["girdi",0,1,22],
+    ["bekle",8],
+    ["girdi",1,0,22],
+    ["bekle",8],
+    ["girdi",0,1,6]
   ]
 }
