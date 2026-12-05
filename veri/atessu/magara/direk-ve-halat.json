@@ -37,7 +37,7 @@
   ],
   "figur": {"id": "ducktor", "x": 26, "y": 11, "ifade": "kahkaha"},
   "canavarlar": [{"id": "camYarasa", "x": 15, "y": 1}],
-  "zorluk": 7,
+  "zorluk": 9,
   "suslar": [
     {"x": 22, "y": 7, "tur": "fener"},
     {"x": 27, "y": 7, "tur": "kristal"},
