@@ -47,8 +47,8 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 |   | ↳ Not: hamle `{t:'satinAl'}`; teçhizat bölgeye varınca satılır, iki oyuncu da alabilir; etkiler `hazirla(…,{techizat})` ile, seçenek yoksa çözümler değişmez. `atesSuHarita.ts` kısmı e3f7b0e içine karıştı. Dükkân ekranı tarayıcıda denenmedi. | | |
 | 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ✅ d835a30 |
 |   | ↳ Not: hafif dizin `atesSuVeri/dizin.ts` (`node scripts/atessu-dizin.mjs` üretir); istemcide `BOLUMLER`/`YAN_BOLUMLER` boş — arayüz `bolumBul`/`bolumBilgi` kullanmalı; sunucu/edge/sınama `tum.ts` ile hepsini görür. Kalıcı sıra `veri/atessu-sira.json`. |  | |
-| 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | 🔄 7279fd1: bölge 31 Kıyı Mağaraları + 32 Mercan Bahçesi (4'er bölüm, eklenti `gelgit`, `havaKabarcigi`, Su Kraliçesi Dalga); 33–40 sürüyor |
-|   | ↳ Not: Diyar I 4–10 ve Diyar II–III oyunda yok; Diyar IV haritada belgedeki sırayla, m4'ten sonra açılır. Yeni duraklar harita parçası değil para/sandık verir (sis bozulmasın). Son sahne şu an c4'ten sonra oynuyor — düzeltilecek. |  | |
+| 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | ✅ 7279fd1, 10f597b (son sahne düzeltmesi), 6bc6633 + f788d47 (bölüm/harita, başka oturumun commit'ine karıştı), f46ec26 (sahneler) — 10 bölge, 39 bölüm, 8 eklenti |
+|   | ↳ Not: Diyar I 4–10 ve Diyar II–III oyunda yok; Diyar IV haritada belgedeki sırayla, m4'ten sonra açılır. Yeni duraklar harita parçası değil para/sandık verir (sis bozulmasın). Son sahne `hikayeSonu` (m4) / `oyunSonu` (tp) işaretleriyle düzeltildi (10f597b). Diyar IV'te yan bölüm yok (üreteç yalnız orman/vadi/mağara temalı). Tarayıcıda denenmedi. |  | |
 | 13 | Diyar V–VI | 12 | ⬜ |
 | 14 | Diyar VII–VIII | 13 | ⬜ |
 | 15 | Diyar IX–X ve ana son | 14 | ⬜ |
