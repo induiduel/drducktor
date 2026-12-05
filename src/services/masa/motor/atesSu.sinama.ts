@@ -253,6 +253,33 @@ dene('harita: duraklar geçerli bölümlere bakar, her bölüm bir durakta, kura
   for (const b of BOLUMLER) for (const n of b.balonlar || []) assert.ok(n.metin.length > 5 && n.x >= 0 && n.y >= 0 && n.x < b.harita[0].length && n.y < 14, b.ad);
 });
 
+dene('motor/harita: sonOdul ilk bitirişi (sandık içeriği dâhil) özetler, yeniden oynayınca değişmez', () => {
+  let d = yeni();
+  const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
+  assert.equal(g().sonOdul, undefined, 'başta ödül yok');
+  const ilk = DURAKLAR.find((k) => k.id === g().durak)!;
+  const para0 = g().para;
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, Math.random));
+  const s = g().sonOdul!;
+  assert.equal(s.durak, ilk.id);
+  assert.equal(s.para, g().para - para0, 'para farkı');
+  assert.equal(s.parca, ilk.odul?.parca || 0);
+  // sandıklı yan durak: malzeme ve sandık türü özetlenir
+  for (let i = 0; i < 3; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, Math.random));
+  for (const id of ['o1', 'o2', 'o3', 'o4']) { d = ok(motor.uygula(d, 'k', { t: 'sec', durak: id }, Math.random)); d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 9, sure: 30 }, Math.random)); }
+  const once = { ...g().envanter }, paraOnce = g().para;
+  d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o6' }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 30 }, Math.random));
+  const y = g().sonOdul!;
+  assert.equal(y.durak, 'o6'); assert.ok(y.sandik); assert.equal(y.techizat, 'pusula');
+  assert.equal(y.para, g().para - paraOnce);
+  for (const [m, n] of Object.entries(y.malzeme)) assert.equal((g().envanter[m] || 0) - (once[m] || 0), n, m);
+  // yeniden bitirmek yeni ödül üretmez
+  d = ok(motor.uygula(d, 'k', { t: 'sec', durak: 'o6' }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 20 }, Math.random));
+  assert.deepEqual(g().sonOdul, y);
+});
+
 dene('motor/harita: yan durak elmasla açılır, ödül bir kez verilir, ana yola dönülür', () => {
   let d = yeni();
   const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
@@ -388,6 +415,7 @@ dene('sahneler: kimlik anahtarla aynı, karakterler tanımlı, durak/bölge sahn
     for (const a of sh.adimlar) { assert.ok(KARAKTER_AD[a.kim], `${k}: ${a.kim}`); assert.ok(a.metin.length > 3, k); }
     for (const o of sh.oyuncular) assert.ok(o.x >= 0 && o.x <= 1, k);
     if (k.startsWith('durak-')) assert.ok(DURAKLAR.some((d) => d.id === k.slice(6)), k);
+    if (k.startsWith('yenik-')) assert.ok(DURAKLAR.some((d) => d.id === k.slice(6)), k);
     const m = /^(\w+)-(giris|cikis)$/.exec(k) || /^kamp-(\w+)$/.exec(k);
     if (m) assert.ok(BOLGELER.some((b) => b.id === m[1]), k);
   }
