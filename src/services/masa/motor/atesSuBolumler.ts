@@ -121,6 +121,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'İki Asansör',
+    canavarlar: [{ id: 'camYarasa', x: 2, y: 1 }],
     ipucu: 'Alttaki düğme sol asansörü, üstteki düğme sağ asansörü kaldırır. Biri basar, öbürü biner.',
     balonlar: [{ x: 4, y: 10, metin: 'Düğme bir asansörü yürütür. Biri basarken öbürü binsin.' }],
     harita: [
@@ -200,6 +201,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'Makara ve Taş',
+    canavarlar: [{ id: 'tozFaresi', x: 19, y: 11 }],
     ipucu: 'Kor sağdaki kefeye binsin; Damla taşı soldaki kefeye itsin. Kor yükselip anahtarı alınca Damla’ya köprü kalkar.',
     balonlar: [{ x: 6, y: 10, metin: 'Ağır taş makarada iki kişi sayılır. Taşı tablaya it, öbür tabla yükselsin.' }],
     harita: [
@@ -253,6 +255,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'Yaylar ve Rüzgâr',
+    canavarlar: [{ id: 'tozFaresi', x: 20, y: 11, yon: -1 }],
     tema: 'orman',
     ipucu: 'Yaya basan havaya fırlar, rüzgâr sütunu yukarı taşır. Rüzgârın tepesinde sola dönüp kapılara yürüyün.',
     balonlar: [{ x: 3, y: 10, metin: 'Yay seni yukarı fırlatır; rüzgâr akımı havada tutar.' }],
@@ -377,6 +380,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   },
   {
     ad: 'Merdiven, Sarmaşık ve Testi',
+    canavarlar: [{ id: 'kivilcimBocegi', x: 16, y: 11 }],
     tema: 'orman',
     ipucu: 'Merdivende yukarı/aşağı tut. Kor ateş topuyla böceği ve sarmaşığı yakar; Damla su topuyla testiyi doldurur. Dolu testi ağır düğmeye basar.',
     balonlar: [
