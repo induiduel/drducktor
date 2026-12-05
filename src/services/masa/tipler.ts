@@ -955,6 +955,14 @@ export interface Motor {
   /* `ilet` null ise akış yalnız saklanır, kimseye iletilmez (ör. herkesin kendi tuvali) */
   /** Akışın tamamı (masaya oturan / kopup dönen / eksik fark eden istemciye `{ t: 'akisTam' }`); bakan: o istemcinin koltuğu */
   akisTam?(durum: unknown, bakan?: string): unknown;
+  /**
+   * Hesaba kalıcı ilerleme (ör. Ateş ve Su haritası). Sunucu el başında oturan hesapların kayıtlarını okuyup `kaliciYukle` ile
+   * duruma işler; her hamleden sonra `kaliciImza` değiştiyse her hesabın kaydını `kaliciBirlestir(eski, durum)` ile yazar.
+   * İstemci ilerleme bildirmez; bot ve hesapsız koltuk atlanır.
+   */
+  kaliciYukle?(durum: unknown, kayitlar: unknown[]): unknown;
+  kaliciImza?(durum: unknown): string;
+  kaliciBirlestir?(eski: unknown, durum: unknown): unknown;
 }
 
 /* ------------------------------------------------------------------ oda ------------------------------------------------------------------ */

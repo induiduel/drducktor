@@ -54,6 +54,7 @@ async function masaIstek(q: Istek, hedefKod: string | null): Promise<{ ben: Sunu
     if (q.m.t === 'kur') satirlar.push(...(await sql<Satir>`select kod, veri, surum from masa_oda where veri->>'kurucu' = ${q.kimlik} and asama <> 'bitti' and not (kod = any(${[...kodlar]}::text[]))`));
     const masa = new EdgeMasa();
     masa.yukle(satirlar);
+    try { await masa.ilerlemeHazirla(q.m); } catch (e) { console.warn('[Masa] kalıcı ilerleme okunamadı:', (e as Error)?.message); }
     const s = masa.isleIstek(q);
     try { await masa.yaz(); }
     catch (e) {

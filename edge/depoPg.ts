@@ -26,10 +26,31 @@ function olayOzet(olaylar: { t: string }[]) {
   });
 }
 
+/** Kalıcı ilerlemesi olan oyunlar → tablo (supabase/migrations/20261208000000_atessu_ilerleme.sql) */
+const ILERLEME_TABLO: Partial<Record<OyunTur, 'atessu_ilerleme'>> = { atessu: 'atessu_ilerleme' };
+
 /** Çekirdeğe verilen eşzamanlı depo: yazımları kuyruğa alır */
 export function kayitKuyrugu() {
   const kuyruk: Islem[] = [];
+  /** Kalıcı ilerleme önbelleği (tur → uid → kayıt): çekirdek eşzamanlı okuduğu için istekten önce `ilerlemeOnYukle` doldurur */
+  const ilerlemeler = new Map<string, Map<string, unknown>>();
   const depo = {
+    ilerlemeOku(tur: OyunTur, uidler: string[]): Record<string, unknown> {
+      const m = ilerlemeler.get(tur);
+      return Object.fromEntries(uidler.filter((u) => m?.has(u)).map((u) => [u, m!.get(u)]));
+    },
+    /** Oku-birleştir-yaz tek işlemde, satır kilidiyle; hesabı olmayan (misafir) kimlik sessizce atlanır */
+    ilerlemeGuncelle(tur: OyunTur, uid: string, birlestir: (eski: unknown) => unknown) {
+      if (!ILERLEME_TABLO[tur]) return;
+      kuyruk.push(async (t) => {
+        const [h] = await t`select 1 from hesap where uid = ${uid}`;
+        if (!h) return;
+        const [r] = await t<{ ilerleme: unknown }>`select ilerleme from atessu_ilerleme where uid = ${uid} for update`;
+        const yeni = birlestir(r ? r.ilerleme : null);
+        await t`insert into atessu_ilerleme (uid, ilerleme, guncel) values (${uid}, ${t.json(yeni as never)}, ${Date.now()})
+          on conflict (uid) do update set ilerleme = excluded.ilerleme, guncel = excluded.guncel`;
+      });
+    },
     odaYaz() { /* odayı Edge işleyicisi kendisi yazar (sürüm denetimiyle) */ },
     macBasla(id: string, kod: string, tur: OyunTur, ayar: unknown, oyuncular: MacOyuncu[]) {
       const z = Date.now();
@@ -68,7 +89,15 @@ export function kayitKuyrugu() {
       });
     },
   };
-  return { depo, async uygula() { if (kuyruk.length) await sql.begin(async (t) => { for (const f of kuyruk) await f(t); }); } };
+  /** El başlatabilecek istekten önce: odalardaki hesapların kayıtlı ilerlemesini önbelleğe al */
+  async function ilerlemeOnYukle(tur: OyunTur, uidler: string[]) {
+    if (!ILERLEME_TABLO[tur] || !uidler.length) return;
+    const r = await sql<{ uid: string; ilerleme: unknown }>`select uid, ilerleme from atessu_ilerleme where uid = any(${uidler}::text[])`;
+    let m = ilerlemeler.get(tur);
+    if (!m) ilerlemeler.set(tur, (m = new Map()));
+    for (const x of r) m.set(x.uid, x.ilerleme);
+  }
+  return { depo, ilerlemeOnYukle, async uygula() { if (kuyruk.length) await sql.begin(async (t) => { for (const f of kuyruk) await f(t); }); } };
 }
 
 /* ---------------- okumalar ---------------- */

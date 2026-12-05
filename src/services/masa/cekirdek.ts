@@ -493,9 +493,28 @@ export class MasaCekirdek {
     oda.elNo += 1;
     oda.baslayan = (oda.baslayan + 1) % oda.oyuncular.length;
     oda.durum = motor.elBaslat({ oyuncular: oda.oyuncular.map((k) => ({ id: k.id, takim: k.takim, ...(k.bot ? { bot: true } : {}) })), elNo: oda.elNo, baslayan: oda.baslayan, rng, ayar: oda.ayar });
+    if (motor.kaliciYukle && this.d.depo.ilerlemeOku) {
+      try {
+        const kayitlar = Object.values(this.d.depo.ilerlemeOku(oda.tur, this.kaliciUidler(oda)));
+        if (kayitlar.length) oda.durum = motor.kaliciYukle(oda.durum, kayitlar);
+      } catch (e: any) { console.warn('[Masa] kalıcı ilerleme okunamadı:', e?.message); }
+    }
     oda.geri = undefined;
     oda.elSonuc = undefined; oda.asama = 'oyun'; oda.durdu = false;
     this.yayin(oda, [{ t: 'dagit' }]);
+  }
+
+  /** Kalıcı ilerleme: bot olmayan, hesabı olan koltuklar (misafir/hesapsız koltuk atlanır) */
+  private kaliciUidler(oda: Oda) { return [...new Set(oda.oyuncular.filter((k) => !k.bot && k.uid).map((k) => k.uid!))]; }
+  /** Hamle ilerlemeyi değiştirdiyse her hesabın kaydı sunucuda birleştirilip yazılır (istemci ilerleme bildirmez) */
+  private kaliciYaz(oda: Oda, onceki: unknown) {
+    const motor = MOTORLAR[oda.tur];
+    if (!motor.kaliciImza || !motor.kaliciBirlestir || !this.d.depo.ilerlemeGuncelle || oda.durum == null) return;
+    try {
+      if (onceki != null && motor.kaliciImza(onceki) === motor.kaliciImza(oda.durum)) return;
+      const durum = oda.durum, birlestir = motor.kaliciBirlestir;
+      for (const uid of this.kaliciUidler(oda)) this.d.depo.ilerlemeGuncelle(oda.tur, uid, (eski) => birlestir(eski, durum));
+    } catch (e: any) { console.warn('[Masa] kalıcı ilerleme yazılamadı:', e?.message); }
   }
 
   protected hamle(oda: Oda, oyuncu: string, h: unknown, b?: Bag) {
@@ -508,6 +527,7 @@ export class MasaCekirdek {
     if ('hata' in r) { if (b) this.hata(b, r.hata, 'hamle'); return false; }
     const onceki = oda.durum;
     oda.durum = r.durum;
+    this.kaliciYaz(oda, onceki);
     const olaylar = [...r.olaylar];
     if (oda.macId) { try { this.d.depo.hamleYaz(oda.macId, oda.elNo, oyuncu, h, olaylar); } catch (e: any) { console.warn('[Masa] hamle kaydı:', e?.message); } }
     // Öğrenen sözlük: sözlükte olmayan kelimenin oylama sonucu kaydedilir (yeterince kabul gören kelime sözlüğe girer)

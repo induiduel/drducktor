@@ -36,6 +36,7 @@ db.exec(`
     mac_id text not null, el_no integer not null, sira integer not null, kimlik text not null, hamle text not null, olaylar text not null, z integer not null,
     primary key (mac_id, el_no, sira)
   );
+  create table if not exists atessu_ilerleme (uid text primary key references hesap(uid) on delete cascade, ilerleme text not null, guncel integer not null);
   create table if not exists kelime_oy (kelime text not null, kimlik text not null, kabul integer not null, guncel integer not null, primary key (kelime, kimlik));
 `);
 const KELIME_SAYIM = 'select kelime, sum(kabul) as kabul, sum(1 - kabul) as red from kelime_oy';
@@ -46,6 +47,8 @@ ogrenilenEkle((db.prepare(`${KELIME_SAYIM} group by kelime`).all() as { kelime: 
 export interface MacOyuncu { id: string; uid: string | null; ad: string; bot: boolean; takim?: string }
 export interface OdaKayit { kod: string; asama: string; [k: string]: unknown }
 
+/** Kalıcı ilerlemesi olan oyunlar → tablo (Postgres'te supabase/migrations/20261208000000_atessu_ilerleme.sql) */
+const ILERLEME_TABLO: Partial<Record<OyunTur, string>> = { atessu: 'atessu_ilerleme' };
 const json = (s: unknown, yedek: unknown) => { try { return JSON.parse(String(s)); } catch { return yedek; } };
 const GUN = 86_400_000;
 
@@ -98,6 +101,28 @@ export const depo = {
   macUye(id: string, uid: string) { db.prepare('insert or ignore into mac_uye (mac_id, uid) values (?, ?)').run(id, uid); },
   macBitti(id: string, skor: Record<string, number>) {
     db.prepare('update mac set bitis = ?, guncel = ?, skor = ? where id = ?').run(Date.now(), Date.now(), JSON.stringify(skor), id);
+  },
+
+  /* ---------- hesaba kalıcı oyun ilerlemesi (yalnız sunucu yazar) ---------- */
+  /** Hesapların kayıtlı ilerlemesi (kaydı olmayan / hesabı olmayan atlanır) */
+  ilerlemeOku(tur: OyunTur, uidler: string[]): Record<string, unknown> {
+    const tablo = ILERLEME_TABLO[tur];
+    const o: Record<string, unknown> = {};
+    if (!tablo) return o;
+    for (const uid of uidler) {
+      const r = db.prepare(`select ilerleme from ${tablo} where uid = ?`).get(uid) as { ilerleme: string } | undefined;
+      if (r) o[uid] = json(r.ilerleme, null);
+    }
+    return o;
+  },
+  /** Kayıtlı ilerlemeyi birleştirerek yazar; hesabı olmayan (misafir) kimlik sessizce atlanır */
+  ilerlemeGuncelle(tur: OyunTur, uid: string, birlestir: (eski: unknown) => unknown) {
+    const tablo = ILERLEME_TABLO[tur];
+    if (!tablo || !db.prepare('select 1 from hesap where uid = ?').get(uid)) return;
+    // node:sqlite eşzamanlı: oku-birleştir-yaz arasına başka iş giremez
+    const r = db.prepare(`select ilerleme from ${tablo} where uid = ?`).get(uid) as { ilerleme: string } | undefined;
+    db.prepare(`insert into ${tablo} (uid, ilerleme, guncel) values (?, ?, ?) on conflict(uid) do update set ilerleme = excluded.ilerleme, guncel = excluded.guncel`)
+      .run(uid, JSON.stringify(birlestir(r ? json(r.ilerleme, null) : null)), Date.now());
   },
 
   /* ---------- hamle kaydı ---------- */

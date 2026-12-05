@@ -105,6 +105,19 @@ export class EdgeMasa extends MasaCekirdek {
     }
   }
 
+  /** El başlatan iletilerden önce (baslat/sonrakiEl): yüklü odalardaki hesapların kalıcı ilerlemesini önbelleğe al */
+  async ilerlemeHazirla(m: { t: string }) {
+    if (m.t !== 'baslat' && m.t !== 'sonrakiEl') return;
+    const turler = new Map<string, Set<string>>();
+    for (const oda of this.odalar.values()) {
+      if (!MOTORLAR[oda.tur]?.kaliciYukle) continue;
+      const s = turler.get(oda.tur) || new Set<string>();
+      for (const k of oda.oyuncular) if (!k.bot && k.uid) s.add(k.uid);
+      turler.set(oda.tur, s);
+    }
+    for (const [tur, s] of turler) await this.kuyruk.ilerlemeOnYukle(tur as Oda['tur'], [...s]);
+  }
+
   /** Bekleyen zamanlayıcıları yeniden kur (bot vadesi kayıttan gelir) */
   private zamanlayicilariKur() {
     for (const oda of this.odalar.values()) {
