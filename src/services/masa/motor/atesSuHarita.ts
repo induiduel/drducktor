@@ -156,7 +156,7 @@ export const BOLGELER: Bolge[] = [
     ],
   },
   // Diyar IV — Derinlerin Krallığı (docs/atessu-hikaye.md, bölge 31–40). Diyar I'in 4–10. bölgeleri ile Diyar II–III henüz oyunda yok:
-  // belgedeki sıra korunur, Diyar IV haritanın denizinde (sağ alt) durur ve oyundaki son hikâye durağına (m4) kilitle bağlanır.
+  // belgedeki sıra korunur, Diyar IV haritanın denizinde (sağ alt, güney kıyısı ve kuzeybatı) durur ve oyundaki son hikâye durağına (m4) kilitle bağlanır.
   {
     id: 'kiyi', ad: 'Kıyı Mağaraları', tema: 'deniz', alan: { x: 850, y: 390, w: 135, h: 195 },
     giris: 'Damla kökenini arıyor: yağmurun indiği deniz. Kıyı mağaralarında gelgit gelip gidiyor; Kor su yükselmeden geçmeli.',
@@ -176,7 +176,96 @@ export const BOLGELER: Bolge[] = [
       { id: 'c1', tur: 'egitim', bolum: 'hava-kabarcigi', ad: 'Hava Kabarcığı', x: 800, y: 440, onceki: ['k4'], odul: { para: 15 } },
       { id: 'c2', tur: 'egitim', bolum: 'kabarciktan-kabarciga', ad: 'Kabarcıktan Kabarcığa', x: 725, y: 435, onceki: ['c1'], odul: { para: 20, sandik: 'tahta' } },
       { id: 'c3', tur: 'hikaye', bolum: 'ates-mercani', ad: 'Ateş Mercanı', x: 765, y: 495, onceki: ['c2'], odul: { para: 20 } },
-      { id: 'c4', tur: 'hikaye', bolum: 'mercan-kapisi', ad: 'Mercan Kapısı', x: 705, y: 535, onceki: ['c3'], odul: { para: 35, sandik: 'altin' }, oyunSonu: true },
+      { id: 'c4', tur: 'hikaye', bolum: 'mercan-kapisi', ad: 'Mercan Kapısı', x: 705, y: 535, onceki: ['c3'], odul: { para: 35, sandik: 'altin' } },
+    ],
+  },
+  // Bölge 33–34 denizin güney kıyısında (batı yönüne), 35–40 haritanın kuzeybatısındaki açık denizde.
+  {
+    id: 'gemi', ad: 'Batık Gemi', tema: 'deniz', alan: { x: 505, y: 465, w: 150, h: 120 },
+    giris: 'Mercanların ardında yan yatmış dev bir gemi. Güvertesi eğik: durana kayma, yürüyene ağır yol.',
+    cikis: 'Kaptan köşkünde paslı bir pusula buldular. İğnesi kuzeyi değil, derinleri gösteriyor.',
+    duraklar: [
+      { id: 'g1', tur: 'egitim', bolum: 'egik-guverte', ad: 'Eğik Güverte', x: 630, y: 490, onceki: ['c4'], odul: { para: 15 } },
+      { id: 'g2', tur: 'egitim', bolum: 'ambar-kapagi', ad: 'Ambar Kapağı', x: 565, y: 495, onceki: ['g1'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'g3', tur: 'hikaye', bolum: 'pasli-pusula', ad: 'Paslı Pusula', x: 615, y: 545, onceki: ['g2'], odul: { para: 20 } },
+      { id: 'g4', tur: 'hikaye', bolum: 'hayalet-ahtapot', ad: 'Hayalet Ahtapot', x: 540, y: 550, onceki: ['g3'], odul: { para: 35, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'yosun', ad: 'Deniz Yosunu Ormanı', tema: 'deniz', alan: { x: 355, y: 465, w: 145, h: 120 },
+    giris: 'Boy boy yosunlar ayağa dolanıyor. Kor\'un ateş topu yosunu yakar, ama yosun çabuk büyür.',
+    cikis: 'Yosunların arasından bir ip uzanıyor: kuzeydeki ışıklı derinliğe iniyor.',
+    duraklar: [
+      { id: 'y1', tur: 'egitim', bolum: 'yosun-tarlasi', ad: 'Yosun Tarlası', x: 475, y: 490, onceki: ['g4'], odul: { para: 15 } },
+      { id: 'y2', tur: 'egitim', bolum: 'yanan-yosun', ad: 'Yanan Yosun', x: 410, y: 495, onceki: ['y1'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'y3', tur: 'hikaye', bolum: 'yosun-yilani', ad: 'Yosun Yılanı', x: 460, y: 548, onceki: ['y2'], odul: { para: 25 } },
+      { id: 'y4', tur: 'hikaye', bolum: 'yosun-ipi', ad: 'Yosun İpi', x: 385, y: 550, onceki: ['y3'], odul: { para: 35, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'derinlik', ad: 'Işıklı Derinlik', tema: 'deniz', alan: { x: 225, y: 20, w: 100, h: 135 },
+    giris: 'Işığın bittiği yer. Kor\'un alevi bile sönük; yolu yalnız fener balıkları gösteriyor.',
+    cikis: 'Bir fener balığı onlara bir damla fosfor bıraktı. Karanlıkta bile birbirlerini bulabilecekler.',
+    duraklar: [
+      { id: 'd1', tur: 'egitim', bolum: 'fener-baligi', ad: 'Fener Balığı', x: 250, y: 45, onceki: ['y4'], odul: { para: 20 } },
+      { id: 'd2', tur: 'egitim', bolum: 'fosfor-yolu', ad: 'Fosfor Yolu', x: 300, y: 60, onceki: ['d1'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'd3', tur: 'hikaye', bolum: 'derin-gecit', ad: 'Derin Geçit', x: 255, y: 95, onceki: ['d2'], odul: { para: 25 } },
+      { id: 'd4', tur: 'hikaye', bolum: 'fosfor-damlasi', ad: 'Fosfor Damlası', x: 300, y: 110, onceki: ['d3'], odul: { para: 35, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'akinti', ad: 'Akıntı Labirenti', tema: 'deniz', alan: { x: 122, y: 20, w: 100, h: 135 },
+    giris: 'Su burada hiç durmuyor. Akıntı okları kimi yolu kısaltıyor, kimini imkânsız kılıyor.',
+    cikis: 'Labirentin çıkışında akıntı kabuğu: içinde sarayın uğultusu duyuluyor.',
+    duraklar: [
+      { id: 'a1', tur: 'egitim', bolum: 'akinti-oklari', ad: 'Akıntı Okları', x: 195, y: 45, onceki: ['d4'], odul: { para: 20 } },
+      { id: 'a2', tur: 'egitim', bolum: 'ters-akinti', ad: 'Ters Akıntı', x: 145, y: 60, onceki: ['a1'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'a3', tur: 'hikaye', bolum: 'girdap-vatozu', ad: 'Girdap Vatozu', x: 195, y: 100, onceki: ['a2'], odul: { para: 25 } },
+      { id: 'a4', tur: 'hikaye', bolum: 'akinti-kabugu', ad: 'Akıntı Kabuğu', x: 145, y: 115, onceki: ['a3'], odul: { para: 35, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'saray', ad: 'İnci Sarayı', tema: 'deniz', alan: { x: 20, y: 20, w: 100, h: 135 },
+    giris: 'Kraliçe Dalga\'nın sarayı. Salonları kendi kendine döner; kapılar sırayla açılır, sırayla kapanır.',
+    cikis: 'Muhafızlar çekildi. Saray avlusundan aşağı, buz gibi bir kuyu iniyor.',
+    duraklar: [
+      { id: 's1', tur: 'egitim', bolum: 'donen-salon', ad: 'Dönen Salon', x: 95, y: 45, onceki: ['a4'], odul: { para: 20 } },
+      { id: 's2', tur: 'egitim', bolum: 'inci-kapilar', ad: 'İnci Kapılar', x: 45, y: 60, onceki: ['s1'], odul: { para: 25, sandik: 'tahta' } },
+      { id: 's3', tur: 'hikaye', bolum: 'saray-muhafizi', ad: 'Saray Muhafızı', x: 95, y: 100, onceki: ['s2'], odul: { para: 25 } },
+      { id: 's4', tur: 'hikaye', bolum: 'inci-salonu', ad: 'İnci Salonu', x: 45, y: 115, onceki: ['s3'], odul: { para: 40, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'buzkuyu', ad: 'Buz Kuyusu', tema: 'deniz', alan: { x: 20, y: 160, w: 100, h: 135 },
+    giris: 'Kuyunun suyu donup çözülüyor. Buz tutunca Kor geçebilir; çatırdarsa geri durmalı.',
+    cikis: 'Kuyunun dibinde kutup suyu: Damla bir yudum alınca Kor\'un elini daha sıkı tuttu.',
+    duraklar: [
+      { id: 'b1', tur: 'egitim', bolum: 'donan-su', ad: 'Donan Su', x: 45, y: 185, onceki: ['s4'], odul: { para: 20 } },
+      { id: 'b2', tur: 'egitim', bolum: 'buz-kopru', ad: 'Buz Köprü', x: 95, y: 200, onceki: ['b1'], odul: { para: 25, sandik: 'tahta' } },
+      { id: 'b3', tur: 'hikaye', bolum: 'murekkep-baligi', ad: 'Mürekkep Balığı', x: 45, y: 240, onceki: ['b2'], odul: { para: 30 } },
+      { id: 'b4', tur: 'hikaye', bolum: 'kutup-suyu', ad: 'Kutup Suyu', x: 95, y: 255, onceki: ['b3'], odul: { para: 40, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'bahce', ad: 'Kraliçenin Bahçesi', tema: 'deniz', alan: { x: 122, y: 160, w: 100, h: 135 },
+    giris: 'Dalga bahçesini ikiye böldü: Kor yukarıdan, Damla aşağıdan. Aralarındaki bağ uzaklaştıkça zayıflıyor.',
+    cikis: 'Gelgit çiçeği iki yolun buluştuğu yerde açtı. Tahtın kapısı ardında.',
+    duraklar: [
+      { id: 'h1', tur: 'egitim', bolum: 'ayri-yollar', ad: 'Ayrı Yollar', x: 145, y: 185, onceki: ['b4'], odul: { para: 20 } },
+      { id: 'h2', tur: 'egitim', bolum: 'gumus-yol', ad: 'Gümüş Yol', x: 195, y: 200, onceki: ['h1'], odul: { para: 25, sandik: 'tahta' } },
+      { id: 'h3', tur: 'hikaye', bolum: 'kopekbaligi-gecidi', ad: 'Köpek Balığı Geçidi', x: 145, y: 240, onceki: ['h2'], odul: { para: 30 } },
+      { id: 'h4', tur: 'hikaye', bolum: 'gelgit-cicegi', ad: 'Gelgit Çiçeği', x: 195, y: 255, onceki: ['h3'], odul: { para: 40, sandik: 'gumus' } },
+    ],
+  },
+  {
+    id: 'taht', ad: 'Dalga\'nın Tahtı', tema: 'deniz', alan: { x: 225, y: 160, w: 100, h: 135 },
+    giris: 'Taht salonu. Dalga son kez sınayacak: Damla krallıkta mı kalacak, Kor\'la mı gidecek?',
+    cikis: 'Damla Kor\'u seçti. Dalga gözyaşını bir taşa döktü ve verdi: Gelgit Taşı. "Su nereye giderse gitsin, denize döner."',
+    duraklar: [
+      { id: 't1', tur: 'egitim', bolum: 'tahtin-esigi', ad: 'Tahtın Eşiği', x: 250, y: 185, onceki: ['h4'], odul: { para: 25 } },
+      { id: 't2', tur: 'hikaye', bolum: 'bag-cubugu', ad: 'Bağ Çubuğu', x: 300, y: 200, onceki: ['t1'], odul: { para: 30, sandik: 'tahta' } },
+      { id: 't3', tur: 'hikaye', bolum: 'ayrilik', ad: 'Ayrılık', x: 250, y: 240, onceki: ['t2'], odul: { para: 35 } },
+      { id: 'tp', tur: 'hikaye', bolum: 'dalganin-tahti', ad: 'Dalga\'nın Tahtı', x: 300, y: 260, onceki: ['t3'], odul: { para: 60, sandik: 'altin' }, oyunSonu: true },
     ],
   },
 ];

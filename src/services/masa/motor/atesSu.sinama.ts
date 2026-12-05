@@ -101,6 +101,7 @@ dene('bölümler: en az 24 geniş, 14 yüksek, birer başlangıç ve kapı, en a
     assert.ok(t.includes('r') && t.includes('b'));
     const hedefler = new Set([...b.dugmeler, ...b.kollar, ...(b.anahtarlar || [])].map((x) => x.hedef));
     if ((b.canavarlar || []).some((c) => CANAVARLAR[c.id]?.patron)) hedefler.add('patron'); // patron yenilince açılır
+    for (const sa of (b as { salonlar?: { hedef: string }[] }).salonlar || []) hedefler.add(sa.hedef); // dönen salon eklentisi kendi açar
     for (const g of b.gecitler) assert.ok(hedefler.has(g.id), `${b.ad} geçit ${g.id}`);
     for (const p of b.platformlar) assert.ok(p.oto || p.dus || hedefler.has(p.hedef || ''), `${b.ad} platform`);
   }
