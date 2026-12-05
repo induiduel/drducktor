@@ -10,3 +10,9 @@
 - Sunucuda `yayin` kullanıcısı (`restrict` anahtarlar) yalnız `/srv/yayin-gelen`'e yükler ve sudo ile yalnız `/usr/local/sbin/arzuturk-yayinla`'yı çalıştırır: kopyala (gizli/, data/ korunur) → sıkıştır → kilit dosyası değiştiyse `npm ci` → yeniden başlat → sağlık denetimi.
 - Yedek: her gece 04:17 `data/oyun.db` → `/root/yedek/oyun-<gün>.db` (7 gün döner).
 - Güvenlik duvarı: 22/tcp, 80/tcp, 443/tcp, 443/udp. Şifreyle SSH kapalı.
+
+## Yedekler
+- Sunucuda her gece 04:17: `/root/yedek/oyun-<haftanın günü>.db` (7 günlük döngü).
+- **Sunucu dışı, 2 günde bir 04:40:** `/usr/local/sbin/arzuturk-uzak-yedek` → tutarlı kopya (`.backup`) + bütünlük denetimi + zstd → Oracle sunucusu (MeDSor), `~/yedekler/drducktor/`. Son 15 yedek (~1 ay) tutulur. Hetzner'deki anahtar (`/root/.ssh/oracle_yedek`) Oracle'da `restrict,command=` ile yalnız `~/bin/drducktor-yedek-al` komutunu çalıştırabilir. Günlük: `journalctl -t arzuturk-yedek`.
+- Bu bilgisayara elle: `bash scripts/yerel-yedek.sh` → `~/yedekler/drducktor/`.
+- Geri yükleme: `zstd -d oyun-….db.zst -o oyun.db`, servisi durdur, `/srv/arzuturk/data/oyun.db` yerine koy (sahibi `oyun`), servisi başlat.
