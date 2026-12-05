@@ -162,6 +162,8 @@ dene('doruklar: bölgenin düzeneği son bölümün gerçek aşaması', () => {
   duzeneksizBitmez('kukurt', 'kukurt');
   duzeneksizBitmez('kizil-kum', 'kayalar');
   duzeneksizBitmez('magma-incisi', 'sorf');
+  duzeneksizBitmez('kor-cicegi', 'bulutlar');
+  duzeneksizBitmez('ejder-pulu', 'kemikler');
 });
 
 dene('düşen kaya: hedef yalnız çarpma sarsıntısında etkin', () => {
