@@ -9,8 +9,9 @@ import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, Pause, RotateCcw } from 'lucide-react';
 import AtesSuHarita from './AtesSuHarita';
+import AtesSuMenu, { type MenuEkran } from './AtesSuMenu';
 import AtesSuOdul from './AtesSuOdul';
 import { canavarCiz } from './atesSuCanavarCiz';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
@@ -18,7 +19,6 @@ import { efektCiz } from './atesSuEfektCiz';
 import { yerlestir } from './atesSuCizOrtak';
 import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/motor/atesSuCanavar';
 import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
-import { DURAKLAR, durakAcikMi } from '../../../services/masa/motor/atesSuHarita';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { BOLUMLER } from '../../../services/masa/motor/atesSuBolumler';
@@ -57,7 +57,10 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const ben = oda.ben;
   const benimler: Kim[] = useMemo(() => (g.yerel && g.kim ? ['ates', 'su'] : g.kim ? [g.kim] : []), [g.yerel, g.kim]);
   const evMi = g.yerel || g.ev === ben;
-  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti;
+  // Masa açılınca önce ana menü; ara menü (Esc / ⏸) ve harita açıkken bu cihazda fizik durur (hamle akışı aynı)
+  const [ekran, setEkran] = useState<MenuEkran | null>('ana');
+  const [haritaAcik, setHaritaAcik] = useState(false);
+  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik;
   const bolum = BOLUMLER[g.bolum];
   const tuval = useRef<HTMLCanvasElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
@@ -65,7 +68,6 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const [olum, setOlum] = useState<string | null>(null);
   const kok = useRef<HTMLDivElement>(null);
   const [tam, setTam] = useState(false);
-  const [haritaAcik, setHaritaAcik] = useState(false);
   const gercekTam = useRef(false);
   useEffect(() => {
     const f = () => { if (!document.fullscreenElement && gercekTam.current) { gercekTam.current = false; setTam(false); } };
@@ -141,6 +143,20 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     const kayip = () => { st.current.klavye = { ates: 0, su: 0 }; };
     window.addEventListener('keydown', asagi); window.addEventListener('keyup', yukari); window.addEventListener('blur', kayip);
     return () => { window.removeEventListener('keydown', asagi); window.removeEventListener('keyup', yukari); window.removeEventListener('blur', kayip); };
+  }, []);
+
+  // Esc: oyundayken ara menüyü açar (menü ve harita açıkken kendi Esc'lerini kendileri işler)
+  const katman = useRef({ ekran, haritaAcik });
+  katman.current = { ekran, haritaAcik };
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const { ekran: ek, haritaAcik: ha } = katman.current;
+      if (ek || ha || document.querySelector('.ass-sahne, .asd')) return;
+      e.preventDefault(); setEkran('ara');
+    };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
   }, []);
 
   // Uzak paketler
@@ -339,6 +355,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           </div>
           <div className="as-hud-dugmeler">
             {dokunmatik && benimler.length > 0 && <button type="button" className="as-hud-dugme" onClick={kontrolDegis} aria-pressed={kontrol === 'kol'} title={kontrol === 'kol' ? 'Tuşlara geç' : 'Kola geç'} aria-label={kontrol === 'kol' ? 'Tuşlara geç' : 'Kola geç'}><Gamepad2 size={18} aria-hidden="true" /></button>}
+            <button type="button" className="as-hud-dugme" onClick={() => setEkran('ara')} title="Duraklat (Esc)" aria-label="Duraklat"><Pause size={18} aria-hidden="true" /></button>
             <button type="button" className="as-hud-dugme" onClick={() => setHaritaAcik(true)} title="Harita" aria-label="Harita"><HaritaSimge size={18} aria-hidden="true" /></button>
             <button type="button" className="as-hud-dugme" onClick={() => masa.hamle({ t: 'bastan' })} title="Bölümü baştan" aria-label="Bölümü baştan"><RotateCcw size={18} aria-hidden="true" /></button>
             <button type="button" className="as-hud-dugme" onClick={tamEkran} aria-pressed={tam} title={tam ? 'Tam ekrandan çık' : 'Tam ekran'} aria-label={tam ? 'Tam ekrandan çık' : 'Tam ekran'}>{tam ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
@@ -359,21 +376,17 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       )}
       {benimler.length > 0 && oynuyor && (
         <div className="as-eylem">
+          <button type="button" className="as-dugme" onClick={() => setEkran('ara')}><Pause size={16} /> Menü</button>
           <button type="button" className="as-dugme" onClick={() => masa.hamle({ t: 'bastan' })}><RotateCcw size={16} /> Bölümü baştan</button>
           <button type="button" className="as-dugme as-harita-ac" onClick={() => setHaritaAcik(true)}><HaritaSimge size={16} /> Harita</button>
-          {kurucu && g.harita && (
-            <label className="as-sec">Bölüm
-              <select value={g.harita.durak} onChange={(e) => masa.hamle({ t: 'sec', durak: e.target.value })}>
-                {DURAKLAR.map((k) => (durakAcikMi(k, g.harita)
-                  ? <option key={k.id} value={k.id}>{k.bolum + 1}. {k.ad}{k.tur === 'yan' ? ' (yan)' : ''}</option>
-                  : <option key={k.id} value={k.id} disabled>{k.bolum + 1}. ░░ sisli ░░</option>))}
-              </select>
-            </label>
-          )}
         </div>
       )}
-      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik} />}
-      {haritaAcik && g.harita && <AtesSuHarita g={g} kurucu={kurucu} onKapat={() => setHaritaAcik(false)} />}
+      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran} />}
+      {ekran && !haritaAcik && (
+        <AtesSuMenu tur={ekran} g={g} kurucu={kurucu} dokunmatik={dokunmatik && benimler.length > 0} kontrol={kontrol} onKontrol={kontrolDegis} tam={tam} onTam={tamEkran}
+          onDevam={() => setEkran(null)} onHarita={() => setHaritaAcik(true)} onAnaMenu={() => setEkran('ana')} />
+      )}
+      {haritaAcik && g.harita && <AtesSuHarita g={g} kurucu={kurucu} onKapat={() => setHaritaAcik(false)} onGit={() => setEkran(null)} />}
     </div>
   );
 }

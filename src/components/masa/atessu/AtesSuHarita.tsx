@@ -78,7 +78,7 @@ function DurakSimge({ d }: { d: Durak }) {
   return <path d="M-3,8 v-16 M-3,-8 l10,4 l-10,4" className="ash-ic" />; // bayrak
 }
 
-export default function AtesSuHarita({ g, kurucu, onKapat }: { g: AtesSuGorunum; kurucu: boolean; onKapat: () => void }) {
+export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuGorunum; kurucu: boolean; onKapat: () => void; /** bölüm seçildi: menüler de kapanır */ onGit?: () => void }) {
   const h = g.harita;
   const il = useMemo(() => ({ bitti: h.bitti, elmas: h.elmas }), [h.bitti, h.elmas]);
   const [secili, setSecili] = useState<string>(h.durak);
@@ -161,14 +161,9 @@ export default function AtesSuHarita({ g, kurucu, onKapat }: { g: AtesSuGorunum;
           <div className="ash-eylem">
             {kurucu ? (
               <button type="button" className="as-dugme is-birincil" disabled={!secAcik}
-                onClick={() => { masa.hamle({ t: 'sec', durak: sec.id }); onKapat(); }}>{sec.id === h.durak ? 'Devam et' : 'Bu bölüme git'}</button>
+                onClick={() => { if (sec.id !== h.durak) masa.hamle({ t: 'sec', durak: sec.id }); onGit?.(); onKapat(); }}>{sec.id === h.durak ? 'Devam et' : 'Bu bölüme git'}</button>
             ) : <p className="ash-not">Bölümü masayı kuran seçer.</p>}
-            {kurucu && (
-              <label className="ash-can">
-                <input type="checkbox" checked={h.canKipi} onChange={(e) => masa.hamle({ t: 'canKipi', acik: e.target.checked })} />
-                Can kipi ({CAN_BAS} can; bitince bölge başına)
-              </label>
-            )}
+            {h.canKipi && <p className="ash-not">Can kipi açık ({CAN_BAS} can). Kipi ana menüden değiştirebilirsin.</p>}
           </div>
           {h.techizat.length > 0 && (
             <ul className="ash-techizat" aria-label="Teçhizat">{h.techizat.map((t) => <li key={t} title={TECHIZAT[t]?.aciklama}>{TECHIZAT[t]?.ad || t}</li>)}</ul>
