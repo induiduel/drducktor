@@ -71,7 +71,8 @@ function KartTuval({ k, kayit }: { k: Kart; kayit: (c: HTMLCanvasElement | null,
   return <canvas ref={(c) => kayit(c, k)} className="asd-tuval" aria-hidden="true" />;
 }
 
-export default function AtesSuDefter({ onKapat }: { onKapat: () => void }) {
+/** gomulu: Dünya sayfasının "Defter" sekmesi olarak çizilir (kendi penceresi, kapat düğmesi ve Esc yok) */
+export default function AtesSuDefter({ onKapat, gomulu }: { onKapat?: () => void; gomulu?: boolean }) {
   const [sekme, setSekme] = useState<Sekme>('karakter');
   const [ifade, setIfade] = useState<string>('kibirli');
   const [canDurum, setCanDurum] = useState<'normal' | 'saldiri' | 'dost'>('normal');
@@ -85,7 +86,7 @@ export default function AtesSuDefter({ onKapat }: { onKapat: () => void }) {
     if (c) m.set(k.id, { c, k, e: eski?.e || [] }); else m.delete(k.id);
   };
 
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [onKapat]);
+  useEffect(() => { if (!onKapat) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [onKapat]);
 
   useEffect(() => {
     const renk = renkCoz(), az = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,7 +117,7 @@ export default function AtesSuDefter({ onKapat }: { onKapat: () => void }) {
   }, []);
 
   return (
-    <div className="asd" role="dialog" aria-modal="true" aria-label="Macera Defteri">
+    <div className={`asd${gomulu ? ' is-gomulu' : ''}`} {...(gomulu ? { 'aria-label': 'Macera Defteri' } : { role: 'dialog', 'aria-modal': true, 'aria-label': 'Macera Defteri' })}>
       <div className="asd-kart">
         <header className="asd-ust">
           <h2><BookOpen size={18} /> Macera Defteri</h2>
@@ -125,7 +126,7 @@ export default function AtesSuDefter({ onKapat }: { onKapat: () => void }) {
               <button key={s} type="button" role="tab" aria-selected={sekme === s} className={sekme === s ? 'is-secili' : ''} onClick={() => { setSekme(s); setSec(0); }}>{SEKME_AD[s]}</button>
             ))}
           </nav>
-          <button type="button" className="ash-kapat" onClick={onKapat} aria-label="Defteri kapat"><X size={18} /></button>
+          {onKapat && !gomulu && <button type="button" className="ash-kapat" onClick={onKapat} aria-label="Defteri kapat"><X size={18} /></button>}
         </header>
         {sekme === 'karakter' && (
           <div className="asd-araclar" aria-label="Dr. Ducktor ifadesi">

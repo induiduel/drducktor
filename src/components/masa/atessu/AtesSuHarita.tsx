@@ -11,7 +11,7 @@ import { gorulenler, sahneGoruldu } from './atesSuGorulen';
 import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne, yenikSahnesi } from '../../../services/masa/motor/atesSuSahneler';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
-import { Coins, Gem, Heart, Lock, Trophy, Map as HaritaSimge, Puzzle, Store, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, Coins, FlaskConical, Gem, Heart, LocateFixed, Lock, Map as HaritaSimge, Minus, Plus, Puzzle, Store, Tent, Trophy, X } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import {
@@ -20,6 +20,7 @@ import {
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
 import { bolumBilgi, YAN_IDLER } from '../../../services/masa/motor/atesSuBolumler';
 import { bolgeYukle } from '../../../services/masa/motor/atesSuYukle';
+import * as HaritaVeri from '../../../services/masa/motor/atesSuHarita';
 import { yanAcikMi, yanPara } from '../../../services/masa/motor/atesSu';
 import { basarimlar } from '../../../services/masa/motor/atesSuBasarim';
 import '../../../styles/masa/atessu-harita.css';
@@ -59,7 +60,6 @@ function YanBolumler({ bitti, sonuclar, kurucu, onGit }: { bitti: string[]; sonu
 
 const BASARIM_ANAHTAR = 'atessu-basarimlar';
 function Basarimlar({ h, sonuclar }: { h: AtesSuGorunum['harita']; sonuclar: AtesSuGorunum['sonuclar'] }) {
-  const [acik, setAcik] = useState(false);
   const liste = useMemo(() => basarimlar({ bitti: h.bitti || [], sonuclar: sonuclar || {}, para: h.para || 0, techizat: h.techizat || [], yoncalar: h.yoncalar || [], parca: h.parca || 0 }), [h, sonuclar]);
   const [gorulen] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(BASARIM_ANAHTAR) || '[]'); } catch { return []; } });
   const kazanilan = liste.filter((b) => b.acik);
@@ -70,20 +70,17 @@ function Basarimlar({ h, sonuclar }: { h: AtesSuGorunum['harita']; sonuclar: Ate
     <section className="ash-tezgah ash-basarim" aria-label="Başarımlar">
       <h3><Trophy size={15} aria-hidden="true" /> Başarımlar <small>{kazanilan.length}/{liste.length}</small></h3>
       {yeni.length > 0 && <p className="ash-basarim-yeni" role="status">Yeni: {yeni.map((b) => b.ad).join(', ')}</p>}
-      {acik && (
-        <ul>
-          {liste.map((b) => (
-            <li key={b.id} className={b.acik ? 'is-acik' : ''}>
-              <div>
-                <strong>{b.acik ? '★ ' : ''}{b.ad}</strong>
-                <small>{b.aciklama}</small>
-              </div>
-              <meter min={0} max={b.ilerleme[1]} value={b.ilerleme[0]} aria-label={`${b.ad}: ${b.ilerleme[0]} / ${b.ilerleme[1]}`} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" className="ash-baglanti" onClick={() => setAcik(!acik)}>{acik ? 'Gizle' : 'Başarımları göster'}</button>
+      <ul>
+        {liste.map((b) => (
+          <li key={b.id} className={b.acik ? 'is-acik' : ''}>
+            <div>
+              <strong>{b.acik ? '★ ' : ''}{b.ad}</strong>
+              <small>{b.aciklama}</small>
+            </div>
+            <meter min={0} max={b.ilerleme[1]} value={b.ilerleme[0]} aria-label={`${b.ad}: ${b.ilerleme[0]} / ${b.ilerleme[1]}`} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -151,154 +148,272 @@ function DurakSimge({ d }: { d: Durak }) {
   return <path d="M-3,8 v-16 M-3,-8 l10,4 l-10,4" className="ash-ic" />; // bayrak
 }
 
+type Sekme = 'harita' | 'kamp' | 'defter';
+const SEKMELER: { id: Sekme; ad: string; ikon: React.ReactNode }[] = [
+  { id: 'harita', ad: 'Harita', ikon: <HaritaSimge size={16} aria-hidden="true" /> },
+  { id: 'kamp', ad: 'Kamp', ikon: <Tent size={16} aria-hidden="true" /> },
+  { id: 'defter', ad: 'Defter', ikon: <BookOpen size={16} aria-hidden="true" /> },
+];
+/** Dünya çiziminin piksel boyu (yakınlık 1'de). Veri 1000×600 birimdir; çizim yalnız ölçeklenir. */
+/** Harita sayfaları (her diyar grubu kendi 1000×600 alanında; veri atesSuHarita.ts `sayfa`/`SAYFALAR`). Alan yoksa tek sayfa. */
+const sayfaNo = (b: Bolge) => (b as Bolge & { sayfa?: number }).sayfa ?? 0;
+const SAYFA_ADLARI: readonly { ad: string; alt?: string }[] = (HaritaVeri as { SAYFALAR?: readonly { ad: string; alt?: string }[] }).SAYFALAR ?? [{ ad: 'Dünya' }];
+const durakSayfa = (id: string) => { const b = durakBolgesi(id); return b ? sayfaNo(b) : 0; };
+const DUNYA_W = 2000, DUNYA_H = 1200, OLCEK = DUNYA_W / 1000;
+
+/**
+ * Kaydırılabilir dünya: fare/parmakla sürükle, tekerlek ya da iki parmakla yakınlaştır.
+ * Kaydırma React durumuna dokunmaz (dönüşüm doğrudan yazılır); sürükleme sonrası tıklama yutulur.
+ */
+function useKaydir(odak: { x: number; y: number }) {
+  const pencere = useRef<HTMLDivElement>(null), katman = useRef<HTMLDivElement>(null);
+  const d = useRef({ x: 0, y: 0, z: 1, zMin: 0.3 });
+  const yaz = () => {
+    const p = pencere.current, k = katman.current; if (!p || !k) return;
+    const v = d.current, W = p.clientWidth, H = p.clientHeight;
+    v.zMin = Math.max(W / DUNYA_W, H / DUNYA_H);
+    v.z = Math.min(2, Math.max(v.zMin, v.z));
+    v.x = Math.min(0, Math.max(W - DUNYA_W * v.z, v.x));
+    v.y = Math.min(0, Math.max(H - DUNYA_H * v.z, v.y));
+    k.style.transform = `translate3d(${v.x}px, ${v.y}px, 0) scale(${v.z})`;
+  };
+  const ortala = (x: number, y: number) => {
+    const p = pencere.current; if (!p) return;
+    const v = d.current; v.x = p.clientWidth / 2 - x * OLCEK * v.z; v.y = p.clientHeight / 2 - y * OLCEK * v.z; yaz();
+  };
+  useEffect(() => {
+    const p = pencere.current; if (!p) return;
+    d.current.z = Math.max(0.7, Math.max(p.clientWidth / DUNYA_W, p.clientHeight / DUNYA_H));
+    ortala(odak.x, odak.y);
+    const gozlem = new ResizeObserver(yaz); gozlem.observe(p);
+    const isaret = new Map<number, { x: number; y: number }>();
+    let surukle = 0, mesafe = 0;
+    const yakinlas = (z: number, cx: number, cy: number) => {
+      const v = d.current, r = p.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+      const yeni = Math.min(2, Math.max(v.zMin, z));
+      v.x = px - (px - v.x) * (yeni / v.z); v.y = py - (py - v.y) * (yeni / v.z); v.z = yeni; yaz();
+    };
+    const asagi = (e: PointerEvent) => { isaret.set(e.pointerId, { x: e.clientX, y: e.clientY }); surukle = 0; if (isaret.size === 2) { const [a, b] = [...isaret.values()]; mesafe = Math.hypot(a.x - b.x, a.y - b.y); } };
+    const hareket = (e: PointerEvent) => {
+      const o = isaret.get(e.pointerId); if (!o) return;
+      const dx = e.clientX - o.x, dy = e.clientY - o.y; o.x = e.clientX; o.y = e.clientY;
+      if (isaret.size === 2) {
+        const [a, b] = [...isaret.values()], m = Math.hypot(a.x - b.x, a.y - b.y);
+        if (mesafe) yakinlas(d.current.z * (m / mesafe), (a.x + b.x) / 2, (a.y + b.y) / 2);
+        mesafe = m; surukle += 10; return;
+      }
+      surukle += Math.abs(dx) + Math.abs(dy);
+      if (surukle > 6) { if (!p.hasPointerCapture(e.pointerId)) p.setPointerCapture(e.pointerId); p.classList.add('is-surukle'); }
+      d.current.x += dx; d.current.y += dy; yaz();
+    };
+    const yukari = (e: PointerEvent) => { isaret.delete(e.pointerId); if (!isaret.size) p.classList.remove('is-surukle'); mesafe = 0; };
+    const tik = (e: MouseEvent) => { if (surukle > 6) { e.stopPropagation(); e.preventDefault(); } };
+    const teker = (e: WheelEvent) => { e.preventDefault(); yakinlas(d.current.z * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); };
+    p.addEventListener('pointerdown', asagi); p.addEventListener('pointermove', hareket);
+    p.addEventListener('pointerup', yukari); p.addEventListener('pointercancel', yukari);
+    p.addEventListener('click', tik, true); p.addEventListener('wheel', teker, { passive: false });
+    return () => {
+      gozlem.disconnect();
+      p.removeEventListener('pointerdown', asagi); p.removeEventListener('pointermove', hareket);
+      p.removeEventListener('pointerup', yukari); p.removeEventListener('pointercancel', yukari);
+      p.removeEventListener('click', tik, true); p.removeEventListener('wheel', teker);
+    };
+    // açılışta bir kez bulunulan durağa ortalanır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const yakinlik = (k: number) => { const p = pencere.current; if (!p) return; const r = p.getBoundingClientRect(), v = d.current, cx = r.width / 2, cy = r.height / 2, yeni = Math.min(2, Math.max(v.zMin, v.z * k)); v.x = cx - (cx - v.x) * (yeni / v.z); v.y = cy - (cy - v.y) * (yeni / v.z); v.z = yeni; yaz(); };
+  return { pencere, katman, ortala, yakinlik };
+}
+
 export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuGorunum; kurucu: boolean; onKapat: () => void; /** bölüm seçildi: menüler de kapanır */ onGit?: () => void }) {
   const h = g.harita;
   const il = useMemo(() => ({ bitti: h.bitti, elmas: h.elmas }), [h.bitti, h.elmas]);
+  const [sekme, setSekme] = useState<Sekme>('harita');
   const [secili, setSecili] = useState<string>(h.durak);
-  const [defter, setDefter] = useState(false);
-  const [barinak, setBarinak] = useState(false);
+  const [kart, setKart] = useState(true);
   // Ara sahneler haritada kendiliğinden açılmaz (masada bölüm başında/sonunda oynar); burada yalnız "Hikâyeyi oku" ile
   const [hikaye, setHikaye] = useState<Sahne | null>(null);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onKapat]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !hikaye) onKapat(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onKapat, hikaye]);
   const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(null); };
 
-  const ana = yumusakYol(ANA);
-  const acikSon = ANA.reduce((n, d, i) => (h.bitti.includes(d.id) || d.id === h.durak ? i : n), 0);
-  const gidilen = yumusakYol(ANA.slice(0, acikSon + 1));
+  const [sayfa, setSayfa] = useState(() => durakSayfa(h.durak));
+  const bolgeler = BOLGELER.filter((b) => sayfaNo(b) === sayfa);
+  const duraklar = bolgeler.flatMap((b) => b.duraklar);
+  const anaS = ANA.filter((d) => durakSayfa(d.id) === sayfa);
+  const ana = yumusakYol(anaS);
+  const acikSon = anaS.reduce((n, d, i) => (h.bitti.includes(d.id) || d.id === h.durak ? i : n), 0);
+  const gidilen = yumusakYol(anaS.slice(0, acikSon + 1));
   const sec = DURAKLAR.find((d) => d.id === secili) || DURAKLAR[0];
+  const burasi = DURAKLAR.find((d) => d.id === h.durak) || DURAKLAR[0];
   const secAcik = durakAcikMi(sec, il);
   const bolge = durakBolgesi(sec.id);
+  const kay = useKaydir(burasi);
   // Sayfalı yükleme: görünen (seçili durağın) bölgesi ve komşuları arka planda yüklenir; oyun açılınca bölüm hazır olur
   useEffect(() => { if (bolge) bolgeYukle(bolge.id, true).catch(() => undefined); }, [bolge]);
   const sis = Math.max(0, 1 - h.parca / Math.max(1, PARCA_TOPLAM));
   // Paslı Pusula: sıradaki durak (bulunulan, bitmemiş) parlar
   const pusula = h.techizat.includes('pusula') && !h.bitti.includes(h.durak) ? h.durak : null;
   const dukkan = TECHIZAT_SIRASI.filter((t) => !h.techizat.includes(t) && dukkandaMi(t, h));
+  const durakSec = (id: string) => { setSecili(id); setKart(true); };
+  const sayfaSec = (n: number) => {
+    setSayfa(n);
+    const hedef = n === durakSayfa(h.durak) ? burasi : DURAKLAR.find((d) => durakSayfa(d.id) === n && d.tur !== 'yan');
+    if (hedef) { setSecili(hedef.id); kay.ortala(hedef.x, hedef.y); }
+  };
+  const git = () => { if (sec.id !== h.durak) masa.hamle({ t: 'sec', durak: sec.id }); onGit?.(); onKapat(); };
 
   return (
-    <div className="ash" role="dialog" aria-modal="true" aria-label="Hikâye haritası">
-      <div className="ash-kart">
-        <header className="ash-ust">
-          <h2><HaritaSimge size={18} /> Profesörün İzinde</h2>
-          <div className="ash-hud" aria-label="Kaynaklar">
-            <span title="Toplam elmas"><Gem size={15} /> {h.elmas}</span>
-            <span title="Para"><Coins size={15} /> {h.para}</span>
-            {h.canKipi && <span title="Can" className="is-can"><Heart size={15} /> {h.can}</span>}
-            <span title="Harita parçası" className="is-parca"><Puzzle size={15} /> {h.parca}/{PARCA_TOPLAM}</span>
-          </div>
-          <button type="button" className="ash-kapat" onClick={onKapat} aria-label="Haritayı kapat"><X size={18} /></button>
-        </header>
-
-        <div className="ash-sahne">
-          <svg viewBox="0 0 1000 600" className="ash-svg" role="img" aria-label="Dünya haritası">
-            <defs>
-              <pattern id="ash-dalga" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0,10 q10,-6 20,0 t20,0" className="ash-dalga" /></pattern>
-              <radialGradient id="ash-sis"><stop offset="0" className="ash-sis-ic" /><stop offset="1" className="ash-sis-dis" /></radialGradient>
-            </defs>
-            <rect width="1000" height="600" className="ash-deniz" />
-            <rect width="1000" height="600" fill="url(#ash-dalga)" />
-            {BOLGELER.map((b) => <BolgeCiz key={b.id} b={b} />)}
-            {/* laboratuvar: harita parçaları sisi kaldırır */}
-            <g className="ash-lab" transform="translate(905 70)">
-              <rect x="-26" y="-10" width="52" height="40" rx="4" /><rect x="10" y="-38" width="10" height="30" /><circle cx="15" cy="-46" r="7" className="ash-duman" />
-            </g>
-            <circle cx="880" cy="95" r="120" fill="url(#ash-sis)" opacity={sis} className="ash-sis" />
-            <path d={ana} className="ash-yol" />
-            <path d={gidilen} className="ash-yol is-gidilen" />
-            {DURAKLAR.filter((d) => d.tur === 'yan').map((d) => {
-              const o = DURAKLAR.find((k) => k.id === d.onceki?.[0]);
-              return o ? <path key={d.id} d={`M${o.x},${o.y} Q${(o.x + d.x) / 2},${(o.y + d.y) / 2 - 30} ${d.x},${d.y}`} className="ash-yol is-yan" /> : null;
-            })}
-            {DURAKLAR.map((d) => {
-              const acik = durakAcikMi(d, il), bitti = h.bitti.includes(d.id), burada = d.id === h.durak;
-              return (
-                <g key={d.id} transform={`translate(${d.x} ${d.y})`} className={`ash-durak is-${d.tur}${acik ? '' : ' is-kilitli'}${bitti ? ' is-bitti' : ''}${burada ? ' is-burada' : ''}${secili === d.id ? ' is-secili' : ''}`}
-                  role="button" tabIndex={0} aria-label={`${d.ad} (${TUR_AD[d.tur]}${acik ? '' : ', kilitli'}${bitti ? ', bitti' : ''})`}
-                  onClick={() => setSecili(d.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSecili(d.id); } }}>
-                  {burada && <circle r="24" className="ash-nabiz" />}
-                  {pusula === d.id && <circle r="30" className="ash-pusula" />}
-                  <circle r="17" className="ash-durak-zemin" />
-                  {acik ? <DurakSimge d={d} /> : <path d="M-5,-1 v-4 a5,5 0 0 1 10,0 v4 M-7,-1 h14 v9 h-14 Z" className="ash-ic" />}
-                  {bitti && <path d="M10,-16 l3,4 l6,-8" className="ash-tik" />}
-                  {burada && <g className="ash-ikili" transform="translate(-10 -30)"><circle r="6" cx="0" className="is-kor" /><circle r="6" cx="14" className="is-damla" /></g>}
-                </g>
-              );
-            })}
-          </svg>
+    <div className="ash" aria-label="Dünya">
+      <header className="ash-cubuk">
+        <button type="button" className="ash-geri" onClick={onKapat} aria-label="Oyuna dön (Esc)" title="Oyuna dön (Esc)"><ChevronLeft size={22} aria-hidden="true" /></button>
+        <nav className="ash-sekmeler" role="tablist" aria-label="Dünya">
+          {SEKMELER.map((s) => (
+            <button key={s.id} type="button" role="tab" aria-selected={sekme === s.id} className={sekme === s.id ? 'is-secili' : ''} onClick={() => setSekme(s.id)}>{s.ikon}<span>{s.ad}</span></button>
+          ))}
+        </nav>
+        <div className="ash-hud" aria-label="Kaynaklar">
+          <span title="Toplam elmas"><Gem size={15} aria-hidden="true" /> {h.elmas}</span>
+          <span title="Para"><Coins size={15} aria-hidden="true" /> {h.para}</span>
+          {h.canKipi && <span title="Can" className="is-can"><Heart size={15} aria-hidden="true" /> {h.can}</span>}
+          <span title="Harita parçası" className="is-parca"><Puzzle size={15} aria-hidden="true" /> {h.parca}/{PARCA_TOPLAM}</span>
         </div>
+      </header>
 
-        <aside className="ash-bilgi" aria-live="polite">
-          <p className="ash-etiket">{bolge?.ad} · {TUR_AD[sec.tur]}</p>
-          <h3>{secAcik || h.bitti.includes(sec.id) ? sec.ad : 'Sisli durak'}</h3>
-          {sec.id === h.durak && bolge && <p className="ash-giris">{bolge.giris}</p>}
-          {bolge && bolge.duraklar.every((d) => d.tur === 'yan' || h.bitti.includes(d.id)) && <p className="ash-giris">{bolge.cikis}</p>}
-          {odulYazi(sec.odul).length > 0 && <p className="ash-odul">Ödül: {odulYazi(sec.odul).join(' · ')}{h.bitti.includes(sec.id) ? ' (alındı)' : ''}</p>}
-          {g.sonuclar[sec.bolum] && <p className="ash-rekor">En iyi: {g.sonuclar[sec.bolum]!.elmas} elmas · {Math.round(g.sonuclar[sec.bolum]!.sure)} sn</p>}
-          {!secAcik && <p className="ash-kilit"><Lock size={14} /> {kilitNedeni(sec, il)}</p>}
-          <div className="ash-eylem">
-            {kurucu ? (
-              <button type="button" className="as-dugme is-birincil" disabled={!secAcik}
-                onClick={() => { if (sec.id !== h.durak) masa.hamle({ t: 'sec', durak: sec.id }); onGit?.(); onKapat(); }}>{sec.id === h.durak ? 'Devam et' : 'Bu bölüme git'}</button>
-            ) : <p className="ash-not">Bölümü masayı kuran seçer.</p>}
-            {h.canKipi && <p className="ash-not">Can kipi açık ({CAN_BAS} can). Kipi ana menüden değiştirebilirsin.</p>}
+      <div className={`ash-sayfa is-${sekme}`} key={sekme}>
+        {sekme === 'harita' && (
+          <>
+            <div className="ash-pencere" ref={kay.pencere}>
+              <div className="ash-katman" ref={kay.katman} style={{ width: DUNYA_W, height: DUNYA_H }}>
+                <svg viewBox="0 0 1000 600" width={DUNYA_W} height={DUNYA_H} className="ash-svg" role="img" aria-label="Dünya haritası">
+                  <defs>
+                    <pattern id="ash-dalga" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0,10 q10,-6 20,0 t20,0" className="ash-dalga" /></pattern>
+                    <radialGradient id="ash-sis"><stop offset="0" className="ash-sis-ic" /><stop offset="1" className="ash-sis-dis" /></radialGradient>
+                  </defs>
+                  <rect width="1000" height="600" className="ash-deniz" />
+                  <rect width="1000" height="600" fill="url(#ash-dalga)" />
+                  {bolgeler.map((b) => <BolgeCiz key={b.id} b={b} />)}
+                  {/* laboratuvar: harita parçaları sisi kaldırır */}
+                  {sayfa === 0 && (
+                    <>
+                      <g className="ash-lab" transform="translate(905 70)">
+                        <rect x="-26" y="-10" width="52" height="40" rx="4" /><rect x="10" y="-38" width="10" height="30" /><circle cx="15" cy="-46" r="7" className="ash-duman" />
+                      </g>
+                      <circle cx="880" cy="95" r="120" fill="url(#ash-sis)" opacity={sis} className="ash-sis" />
+                    </>
+                  )}
+                  <path d={ana} className="ash-yol" />
+                  <path d={gidilen} className="ash-yol is-gidilen" />
+                  {duraklar.filter((d) => d.tur === 'yan').map((d) => {
+                    const o = DURAKLAR.find((k) => k.id === d.onceki?.[0]);
+                    return o ? <path key={d.id} d={`M${o.x},${o.y} Q${(o.x + d.x) / 2},${(o.y + d.y) / 2 - 30} ${d.x},${d.y}`} className="ash-yol is-yan" /> : null;
+                  })}
+                  {duraklar.map((d) => {
+                    const acik = durakAcikMi(d, il), bitti = h.bitti.includes(d.id), burada = d.id === h.durak;
+                    return (
+                      <g key={d.id} transform={`translate(${d.x} ${d.y}) scale(.62)`} className={`ash-durak is-${d.tur}${acik ? '' : ' is-kilitli'}${bitti ? ' is-bitti' : ''}${burada ? ' is-burada' : ''}${secili === d.id ? ' is-secili' : ''}`}
+                        role="button" tabIndex={0} aria-label={`${d.ad} (${TUR_AD[d.tur]}${acik ? '' : ', kilitli'}${bitti ? ', bitti' : ''})`}
+                        onClick={() => durakSec(d.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); durakSec(d.id); } }}>
+                        {burada && <circle r="24" className="ash-nabiz" />}
+                        {pusula === d.id && <circle r="30" className="ash-pusula" />}
+                        <circle r="17" className="ash-durak-zemin" />
+                        {acik ? <DurakSimge d={d} /> : <path d="M-5,-1 v-4 a5,5 0 0 1 10,0 v4 M-7,-1 h14 v9 h-14 Z" className="ash-ic" />}
+                        {bitti && <path d="M10,-16 l3,4 l6,-8" className="ash-tik" />}
+                        {burada && <g className="ash-ikili" transform="translate(-10 -30)"><circle r="6" cx="0" className="is-kor" /><circle r="6" cx="14" className="is-damla" /></g>}
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+            </div>
+            {SAYFA_ADLARI.length > 1 && (
+              <nav className="ash-diyarlar" role="tablist" aria-label="Harita sayfası">
+                {SAYFA_ADLARI.map((p, i) => (
+                  <button key={p.ad} type="button" role="tab" aria-selected={sayfa === i} className={sayfa === i ? 'is-secili' : ''} onClick={() => sayfaSec(i)} title={p.alt}>{p.ad}</button>
+                ))}
+              </nav>
+            )}
+            <div className="ash-yakinlik" role="group" aria-label="Yakınlaştırma">
+              <button type="button" onClick={() => kay.yakinlik(1.25)} aria-label="Yakınlaştır"><Plus size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => kay.yakinlik(0.8)} aria-label="Uzaklaştır"><Minus size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setSayfa(durakSayfa(h.durak)); setSecili(h.durak); setKart(true); kay.ortala(burasi.x, burasi.y); }} aria-label="Bulunduğun yere git"><LocateFixed size={18} aria-hidden="true" /></button>
+            </div>
+            {kart && (
+              <aside className="ash-bilgi" aria-live="polite" key={sec.id}>
+                <button type="button" className="ash-bilgi-kapat" onClick={() => setKart(false)} aria-label="Kartı kapat"><X size={16} aria-hidden="true" /></button>
+                <p className="ash-etiket">{bolge?.ad} · {TUR_AD[sec.tur]}</p>
+                <h3>{secAcik || h.bitti.includes(sec.id) ? sec.ad : 'Sisli durak'}</h3>
+                {sec.id === h.durak && bolge && <p className="ash-giris">{bolge.giris}</p>}
+                {odulYazi(sec.odul).length > 0 && <p className="ash-odul">Ödül: {odulYazi(sec.odul).join(' · ')}{h.bitti.includes(sec.id) ? ' (alındı)' : ''}</p>}
+                {g.sonuclar[sec.bolum] && <p className="ash-rekor">En iyi: {g.sonuclar[sec.bolum]!.elmas} elmas · {Math.round(g.sonuclar[sec.bolum]!.sure)} sn</p>}
+                {!secAcik && <p className="ash-kilit"><Lock size={14} aria-hidden="true" /> {kilitNedeni(sec, il)}</p>}
+                {kurucu
+                  ? <button type="button" className="as-dugme is-birincil" disabled={!secAcik} onClick={git}>{sec.id === h.durak ? 'Oyna' : 'Bu bölüme git'}</button>
+                  : <p className="ash-not">Bölümü masayı kuran seçer.</p>}
+              </aside>
+            )}
+          </>
+        )}
+
+        {sekme === 'kamp' && (
+          <div className="ash-kamp">
+            <section className="ash-tezgah ash-canta" aria-label="Çanta">
+              <h3>Çanta</h3>
+              {h.techizat.length || MALZEME_SIRASI.some((m) => h.envanter[m]) ? (
+                <ul className="ash-techizat">
+                  {h.techizat.map((t) => <li key={t} title={TECHIZAT[t]?.aciklama}>{TECHIZAT[t]?.ad || t}</li>)}
+                  {MALZEME_SIRASI.filter((m) => h.envanter[m]).map((m) => <li key={m} className="is-malzeme" title={MALZEMELER[m].aciklama}>{MALZEMELER[m].ad} ×{h.envanter[m]}</li>)}
+                </ul>
+              ) : <p className="ash-not">Çanta boş. Sandıklar ve dükkân teçhizat, bölümler simya malzemesi verir.</p>}
+              {h.canKipi && <p className="ash-not">Can kipi açık ({CAN_BAS} can). Ana menüden değişir.</p>}
+              <button type="button" className="as-dugme" onClick={() => setHikaye(SAHNELER[g.bitti || h.bitti.includes(HIKAYE_SONU_DURAK) ? 'son' : 'onsoz'])}><BookOpen size={16} aria-hidden="true" /> Hikâyeyi oku</button>
+            </section>
+            {dukkan.length > 0 && (
+              <section className="ash-tezgah ash-dukkan" aria-label="Gezgin dükkânı">
+                <h3><Store size={15} aria-hidden="true" /> Gezgin dükkânı</h3>
+                <ul>
+                  {dukkan.map((id) => {
+                    const t = TECHIZAT[id];
+                    return (
+                      <li key={id}>
+                        <div><strong>{t.ad}</strong><small>{t.aciklama}</small></div>
+                        <button type="button" disabled={h.para < t.fiyat} onClick={() => masa.hamle({ t: 'satinAl', techizat: id })}
+                          aria-label={`${t.ad} satın al, ${t.fiyat} para`}><Coins size={13} aria-hidden="true" /> {t.fiyat}</button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            {TARIF_SIRASI.some((t) => Object.keys(TARIFLER[t].girdi).some((m) => h.envanter[m])) && (
+              <section className="ash-tezgah" aria-label="Simya tezgâhı">
+                <h3><FlaskConical size={15} aria-hidden="true" /> Simya tezgâhı</h3>
+                <ul>
+                  {TARIF_SIRASI.map((id) => {
+                    const t = TARIFLER[id], var_ = yapilabilir(t, h.envanter);
+                    const girdi = Object.entries(t.girdi).map(([m, n]) => `${MALZEMELER[m]?.ad || m} ${h.envanter[m] || 0}/${n}`).join(' · ');
+                    const aciklama = 'can' in t.cikti && !h.canKipi ? `Can kipi kapalı: ${CAN_YERINE_PARA} para verir.` : t.aciklama;
+                    return (
+                      <li key={id}>
+                        <div><strong>{t.ad}</strong>{h.iksirler[id] ? ` ×${h.iksirler[id]}` : ''}<small>{aciklama}</small><small className="ash-tezgah-girdi">{girdi}</small></div>
+                        <button type="button" disabled={!var_} onClick={() => masa.hamle({ t: 'iksir', tarif: id })}>Karıştır</button>
+                        {(BOLUM_IKSIRLERI.includes(id) || HARITA_IKSIRLERI.includes(id)) && ((h.hazir || []).includes(id) || (id === 'altinYonca' && h.altinSandik)
+                          ? <span className="ash-tezgah-hazir">Etkin</span>
+                          : h.iksirler[id] > 0 && <button type="button" onClick={() => masa.hamle({ t: 'iksirKullan', iksir: id })}>İç</button>)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            <YanBolumler bitti={h.bitti} sonuclar={g.sonuclar} kurucu={kurucu} onGit={() => { onGit?.(); onKapat(); }} />
+            <Basarimlar h={h} sonuclar={g.sonuclar} />
+            <AtesSuBarinak bitti={h.bitti} />
           </div>
-          {h.techizat.length > 0 && (
-            <ul className="ash-techizat" aria-label="Teçhizat">{h.techizat.map((t) => <li key={t} title={TECHIZAT[t]?.aciklama}>{TECHIZAT[t]?.ad || t}</li>)}</ul>
-          )}
-          <Basarimlar h={h} sonuclar={g.sonuclar} />
-          <YanBolumler bitti={h.bitti} sonuclar={g.sonuclar} kurucu={kurucu} onGit={() => { onGit?.(); onKapat(); }} />
-          {dukkan.length > 0 && (
-            <section className="ash-tezgah ash-dukkan" aria-label="Teçhizat dükkânı">
-              <h3><Store size={15} aria-hidden="true" /> Gezgin dükkânı</h3>
-              <ul>
-                {dukkan.map((id) => {
-                  const t = TECHIZAT[id];
-                  return (
-                    <li key={id}>
-                      <div><strong>{t.ad}</strong><small>{t.aciklama}</small></div>
-                      <button type="button" disabled={h.para < t.fiyat} onClick={() => masa.hamle({ t: 'satinAl', techizat: id })}
-                        aria-label={`${t.ad} satın al, ${t.fiyat} para`}><Coins size={13} aria-hidden="true" /> {t.fiyat}</button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-          {MALZEME_SIRASI.some((m) => h.envanter[m]) && (
-            <ul className="ash-techizat ash-envanter" aria-label="Simya malzemeleri">
-              {MALZEME_SIRASI.filter((m) => h.envanter[m]).map((m) => <li key={m} title={MALZEMELER[m].aciklama}>{MALZEMELER[m].ad} ×{h.envanter[m]}</li>)}
-            </ul>
-          )}
-          {TARIF_SIRASI.some((t) => Object.keys(TARIFLER[t].girdi).some((m) => h.envanter[m])) && (
-            <section className="ash-tezgah" aria-label="Simya tezgâhı">
-              <h3>Simya tezgâhı</h3>
-              <ul>
-                {TARIF_SIRASI.map((id) => {
-                  const t = TARIFLER[id], var_ = yapilabilir(t, h.envanter);
-                  const girdi = Object.entries(t.girdi).map(([m, n]) => `${MALZEMELER[m]?.ad || m} ${h.envanter[m] || 0}/${n}`).join(' · ');
-                  const aciklama = 'can' in t.cikti && !h.canKipi ? `Can kipi kapalı: ${CAN_YERINE_PARA} para verir.` : t.aciklama;
-                  return (
-                    <li key={id}>
-                      <div><strong>{t.ad}</strong>{h.iksirler[id] ? ` ×${h.iksirler[id]}` : ''}<small>{aciklama}</small><small className="ash-tezgah-girdi">{girdi}</small></div>
-                      <button type="button" disabled={!var_} onClick={() => masa.hamle({ t: 'iksir', tarif: id })}>Karıştır</button>
-                      {(BOLUM_IKSIRLERI.includes(id) || HARITA_IKSIRLERI.includes(id)) && ((h.hazir || []).includes(id) || (id === 'altinYonca' && h.altinSandik)
-                        ? <span className="ash-tezgah-hazir">Etkin</span>
-                        : h.iksirler[id] > 0 && <button type="button" onClick={() => masa.hamle({ t: 'iksirKullan', iksir: id })}>İç</button>)}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-          <button type="button" className="ash-baglanti" onClick={() => setHikaye(SAHNELER[g.bitti || h.bitti.includes(HIKAYE_SONU_DURAK) ? 'son' : 'onsoz'])}>Hikâyeyi oku</button>
-          <button type="button" className="ash-baglanti" onClick={() => setDefter(true)}>Macera Defteri</button>
-          <button type="button" className="ash-baglanti" onClick={() => setBarinak(true)}>Barınak ve mektuplar</button>
-        </aside>
+        )}
 
-        {hikaye && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
+        {sekme === 'defter' && <AtesSuDefter gomulu />}
       </div>
-      {defter && <AtesSuDefter onKapat={() => setDefter(false)} />}
-      {barinak && <AtesSuBarinak bitti={h.bitti} onKapat={() => setBarinak(false)} />}
+      {hikaye && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
     </div>
   );
 }
