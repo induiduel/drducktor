@@ -4,6 +4,7 @@
  * Çizimler bu dosyada kodla çizilir (özgün; hazır görsel yok). Renkler yalnız --a-* jetonları (canvas'a okunur).
  */
 import { cizimEklentileri } from './atesSuCizimEklenti';
+import './eklentiler';
 import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
 import { balonCiz } from './atesSuBalon';
