@@ -3,7 +3,9 @@
   "ad": "Magma Ördeği",
   "tema": "kuru",
   "ipucu": "Magma Ördeği sudan korkar! Su havuzunun öbür yanında bekleyin: ördek peşinizden suya düşer ve söner.",
-  "balonlar": [{"x":20,"y":10,"metin":"Ördeğin alevi suda söner. Havuzun bu yanında kal, gelsin bakalım!"}],
+  "balonlar": [
+    {"x": 20, "y": 10, "metin": "Ördeğin alevi suda söner. Havuzun bu yanında kal, gelsin bakalım!"}
+  ],
   "harita": [
     "########################",
     "#                      #",
@@ -23,6 +25,36 @@
   "dugmeler": [],
   "kollar": [],
   "platformlar": [],
-  "gecitler": [{"id":"patron","x":5,"y":8,"w":1,"h":4}],
-  "canavarlar": [{"id":"magmaOrdegi","x":7,"y":11,"yon":1}]
+  "gecitler": [
+    {"id": "patron", "x": 5, "y": 8, "w": 1, "h": 4}
+  ],
+  "canavarlar": [{"id": "magmaOrdegi", "x": 7, "y": 11, "yon": 1}],
+  "zorluk": 2,
+  "cozum": [
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 0, 5, 22],
+    ["girdi", 0, 1, 18],
+    ["bekle", 5],
+    ["girdi", 0, 5, 22],
+    ["girdi", 0, 1, 18],
+    ["bekle", 5],
+    ["girdi", 0, 1, 45],
+    ["bekle", 8],
+    ["girdi", 0, 5, 22],
+    ["girdi", 0, 1, 3],
+    ["bekle", 20],
+    ["girdi", 5, 0, 12],
+    ["bekle", 27],
+    ["girdi", 5, 0, 22],
+    ["girdi", 1, 0, 18],
+    ["bekle", 5],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 16]
+  ]
 }

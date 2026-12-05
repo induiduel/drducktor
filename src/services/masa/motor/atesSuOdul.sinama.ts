@@ -19,8 +19,7 @@ const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad)
 export const ODUL_BEKLEYEN: readonly string[] = [
   // Diyar I
   'kivilcim-ile-damla', 'iki-asansor', 'zehir-golu', 'ruzgar-magarasi', 'atesbocegi-patikasi',
-  'asili-tuzaklar', 'yaylar-ve-ruzgar', 'yay-basamaklari', 'kol-takasi', 'ruzgar-bacasi', 'bocek-yuvasi', 'ayna-vadisi', 'magma-ordegi',
-  'coken-kopru', 'boru-sal-ve-bocek', 'catlak-magara', 'konduktor-golem', 'direk-ve-halat',
+  'boru-sal-ve-bocek', 'catlak-magara', 'konduktor-golem', 'direk-ve-halat',
   // Diyar IV
   'gelgit-magarasi', 'nobetci-kaya', 'kiyi-kapisi', 'hava-kabarcigi', 'kabarciktan-kabarciga', 'ates-mercani', 'mercan-kapisi',
   'ambar-kapagi', 'pasli-pusula', 'hayalet-ahtapot', 'yosun-tarlasi', 'yanan-yosun', 'yosun-yilani', 'yosun-ipi', 'derin-gecit',

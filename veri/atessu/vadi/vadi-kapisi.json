@@ -4,9 +4,9 @@
   "tema": "kuru",
   "ipucu": "Sandığı düğmeye itin: yukarıdaki geçit açılır. Sal gidip gelir, zehre düşmeden binin; merdivenden çıkıp kapılara yürüyün.",
   "balonlar": [
-    {"x":4,"y":10,"metin":"Sandık düğmeye! Yukarıdaki geçit açılsın."},
-    {"x":9,"y":10,"metin":"Sal kıyıda durunca bin!"},
-    {"x":18,"y":3,"metin":"Vadinin kapısı! Ardında dağlar başlıyor.","yaricap":3}
+    {"x": 4, "y": 10, "metin": "Sandık düğmeye! Yukarıdaki geçit açılsın."},
+    {"x": 9, "y": 10, "metin": "Sal kıyıda durunca bin!"},
+    {"x": 18, "y": 3, "metin": "Vadinin kapısı! Ardında dağlar başlıyor.", "yaricap": 3}
   ],
   "harita": [
     "########################",
@@ -24,8 +24,15 @@
     "##########ZZZZZZZZ######",
     "########################"
   ],
-  "dugmeler": [{"x":6,"y":11,"hedef":"g"}],
+  "dugmeler": [
+    {"x": 6, "y": 11, "hedef": "g"}
+  ],
   "kollar": [],
-  "gecitler": [{"id":"g","x":7,"y":1,"w":1,"h":3}],
-  "platformlar": [{"x":10,"y":11.7,"w":3,"h":0.3,"dx":5,"dy":0,"oto":3}]
+  "gecitler": [
+    {"id": "g", "x": 7, "y": 1, "w": 1, "h": 3}
+  ],
+  "platformlar": [
+    {"x": 10, "y": 11.7, "w": 3, "h": 0.3, "dx": 5, "dy": 0, "oto": 3}
+  ],
+  "zorluk": 6
 }

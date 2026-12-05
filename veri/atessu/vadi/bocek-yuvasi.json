@@ -4,8 +4,8 @@
   "tema": "kuru",
   "ipucu": "Kor ateş topuyla böcekleri yakar. Merdivenle çıkıntıya tırmanın; anahtarı alan kapıların önündeki geçidi açar.",
   "balonlar": [
-    {"x":3,"y":10,"metin":"Böcekler! Ben ateş topu atarım, sen arkamda kal Damla."},
-    {"x":15,"y":4,"metin":"Anahtar! Alınca aşağıdaki geçit açılır."}
+    {"x": 3, "y": 10, "metin": "Böcekler! Ben ateş topu atarım, sen arkamda kal Damla."},
+    {"x": 15, "y": 4, "metin": "Anahtar! Alınca aşağıdaki geçit açılır."}
   ],
   "harita": [
     "########################",
@@ -25,11 +25,56 @@
   ],
   "dugmeler": [],
   "kollar": [],
-  "gecitler": [{"id":"g","x":19,"y":9,"w":1,"h":3}],
+  "gecitler": [
+    {"id": "g", "x": 19, "y": 9, "w": 1, "h": 3}
+  ],
   "platformlar": [],
-  "anahtarlar": [{"x":16,"y":5,"hedef":"g"}],
-  "bocekler": [
-    {"x":6,"y":11,"min":5,"max":7},
-    {"x":14,"y":5,"min":12,"max":17}
+  "anahtarlar": [{"x": 16, "y": 5, "hedef": "g"}],
+  "bocekler": [{"x": 6, "y": 11, "min": 5, "max": 7}, {"x": 14, "y": 5, "min": 12, "max": 17}],
+  "zorluk": 5,
+  "cozum": [
+    ["girdi", 2, 0, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 20],
+    ["girdi", 0, 6, 12],
+    ["bekle", 52],
+    ["girdi", 6, 0, 12],
+    ["bekle", 27],
+    ["girdi", 0, 2, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 25],
+    ["bekle", 124],
+    ["girdi", 0, 4, 40],
+    ["bekle", 10],
+    ["girdi", 0, 6, 20],
+    ["girdi", 0, 2, 20],
+    ["bekle", 4],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 20],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 6, 0, 25],
+    ["bekle", 124],
+    ["girdi", 4, 0, 40],
+    ["bekle", 10],
+    ["girdi", 6, 0, 21],
+    ["girdi", 2, 0, 4],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 1, 0, 21]
   ]
 }
