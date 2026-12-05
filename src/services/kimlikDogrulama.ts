@@ -27,6 +27,10 @@ export function jetonUret(uid: string, ad: string): string {
   return `${govde}.${imzala(govde)}`;
 }
 
+/** Oturum iptali: sunucu hesabın "bu andan önceki oturumlar geçersiz" zamanını denetleyen işlevi kurar (şifre değişimi vb.) */
+let iptalMi: ((uid: string, iat: number) => boolean) | null = null;
+export function oturumIptalDenetimi(f: (uid: string, iat: number) => boolean) { iptalMi = f; }
+
 export function erisimJetonuDogrula(jeton: string): JetonIcerik | null {
   const [govde, imza] = String(jeton || '').split('.');
   if (!govde || !imza) return null;
@@ -35,7 +39,8 @@ export function erisimJetonuDogrula(jeton: string): JetonIcerik | null {
   if (beklenen.length !== gelen.length || !crypto.timingSafeEqual(beklenen, gelen)) return null;
   try {
     const v = JSON.parse(Buffer.from(govde, 'base64url').toString('utf8'));
-    return typeof v?.uid === 'string' && /^[a-z0-9]{12,40}$/.test(v.uid) ? v : null;
+    if (typeof v?.uid !== 'string' || !/^[a-z0-9]{12,40}$/.test(v.uid)) return null;
+    return iptalMi && iptalMi(v.uid, Number(v.iat) || 0) ? null : v;
   } catch { return null; }
 }
 

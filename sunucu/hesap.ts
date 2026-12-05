@@ -11,7 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import type express from 'express';
 import { DatabaseSync } from 'node:sqlite';
-import { erisimJetonuDogrula, jetonUret, yeniUid } from '../src/services/kimlikDogrulama';
+import { erisimJetonuDogrula, jetonUret, oturumIptalDenetimi, yeniUid } from '../src/services/kimlikDogrulama';
 import { engelliMi, istekKontrol } from './profilEk';
 
 // OYUN_VERI: sınamalar ayrı, geçici bir veritabanı kullanır (gerçek data/ bozulmaz)
@@ -55,6 +55,9 @@ db.exec(`
   create index if not exists sohbet_mesaj_sohbet on sohbet_mesaj(sohbet_id, zaman desc);
 `);
 
+/** Bu zamandan (ms) önce verilmiş oturum jetonları geçersizdir: şifre değişince ya da e-posta kaldırılınca öbür cihazlar çıkar */
+try { db.exec('alter table hesap add column oturum_kes integer'); } catch { /* sütun zaten var */ }
+
 const CEREZ = 'oturum';
 const YIL = 400 * 86_400_000;
 const CEVRIMICI_MS = 90_000;
@@ -62,7 +65,7 @@ const KOD_HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const RENKLER = ['#e8b04a', '#e4572e', '#2a9d8f', '#5cc8f2', '#ff8fab', '#7fb069', '#9b5de5', '#f4a261'];
 const AYAR_MAKS = 4096;
 
-export interface Hesap { uid: string; kimlik: string; ad: string; renk: string; arkadas_kodu: string; anahtar_ozet: string | null; ayarlar: string; istek_acik: number; olusturma: number; son_gorulme: number; giris_eposta?: string | null; sifre_ozet?: string | null }
+export interface Hesap { uid: string; kimlik: string; ad: string; renk: string; arkadas_kodu: string; anahtar_ozet: string | null; ayarlar: string; istek_acik: number; olusturma: number; son_gorulme: number; giris_eposta?: string | null; sifre_ozet?: string | null; oturum_kes?: number | null }
 
 export const kimlikUret = (uid: string) => crypto.createHash('sha256').update('kimlik:' + uid).digest('base64url').slice(0, 12);
 const adTemiz = (s: unknown) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -121,6 +124,18 @@ function cerezOku(req: express.Request): string {
 function cerezYaz(req: express.Request, res: express.Response, jeton: string) {
   const guvenli = req.secure || req.headers['x-forwarded-proto'] === 'https';
   res.append('Set-Cookie', `${CEREZ}=${encodeURIComponent(jeton)}; Path=/; Max-Age=${YIL / 1000}; HttpOnly; SameSite=Lax${guvenli ? '; Secure' : ''}`);
+}
+
+oturumIptalDenetimi((uid, iat) => { const h = hesapAl(uid); return !!h?.oturum_kes && iat < h.oturum_kes; });
+
+/** Hesabın bütün oturumlarını kapatır ve bu isteği yapan cihaza yeni jeton verir (çerez yazılır, jeton döner) */
+export function oturumlariYenile(req: express.Request, res: express.Response, uid: string): string {
+  const z = Date.now();
+  db.prepare('update hesap set oturum_kes = ? where uid = ?').run(z, uid);
+  const h = hesapAl(uid)!;
+  const jeton = jetonUret(h.uid, h.ad); // iat ≥ oturum_kes: bu jeton geçerli kalır
+  cerezYaz(req, res, jeton);
+  return jeton;
 }
 
 /** Başlıktaki Bearer jeton ya da oturum çerezi → uid (hesap kaydı varsa) */

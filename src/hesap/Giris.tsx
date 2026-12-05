@@ -83,7 +83,7 @@ export default function Giris() {
   const sifreKaydet = async () => {
     if (sifre.length < SIFRE_EN_AZ) return setHata(`Şifre en az ${SIFRE_EN_AZ} karakter olsun.`);
     if (sifre !== sifre2) return setHata('Şifreler aynı değil.');
-    const r = await safeJsonFetch<{ profil: Profil }>('/api/hesap/sifre', { ...JSON_POST, body: JSON.stringify({ sifre, sifreIzni }) });
+    const r = await safeJsonFetch<{ jeton?: string; profil: Profil }>('/api/hesap/sifre', { ...JSON_POST, body: JSON.stringify({ sifre, sifreIzni }) });
     if (!r.ok || !r.data) return setHata(r.error || 'Şifre kaydedilemedi.');
     oturumUygula(r.data); setSifirla(false);
     await devam();

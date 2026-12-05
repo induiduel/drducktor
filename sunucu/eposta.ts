@@ -16,7 +16,7 @@
 import crypto from 'crypto';
 import type express from 'express';
 import { jetonUret, yeniUid } from '../src/services/kimlikDogrulama';
-import { db, hesapAl, istekUid, gorundu, hesapKurDis, profilGorunum, cerezYazDis, type Hesap } from './hesap';
+import { db, hesapAl, istekUid, gorundu, hesapKurDis, profilGorunum, cerezYazDis, oturumlariYenile, type Hesap } from './hesap';
 
 try { db.exec('alter table hesap add column giris_eposta text'); } catch { /* sütun zaten var */ }
 try { db.exec('alter table hesap add column sifre_ozet text'); } catch { /* sütun zaten var */ }
@@ -135,6 +135,25 @@ export function epostaYollari(app: express.Express) {
     return ++s.n <= n;
   };
 
+  /**
+   * Kimlik değişimi yetkisi: kodu bu istemcinin doğruladığı taze izin (sifreIzni) ya da doğru eski şifre.
+   * Yoksa yanıtı yazar ve false döner. Şifresi olmayan hesapta yalnız kod izni geçer.
+   */
+  const yetkiDenetle = (req: express.Request, res: express.Response, uid: string, h: Hesap): boolean => {
+    const izin = kodlaGiris.get(uid), verilen = String(req.body?.sifreIzni ?? '');
+    if (izin && Date.now() - izin.z < KOD_IZNI && verilen && crypto.timingSafeEqual(Buffer.from(izin.ozet), Buffer.from(izinOzet(verilen)))) return true;
+    const hataAnahtari = 'sd:' + uid;
+    if (!hizSinir('sd-ip:' + ipAnahtar(req.ip), 30, 3_600_000) || sayacOku(hataAnahtari) >= SAATLIK_HATA) {
+      res.status(429).json({ error: 'Çok fazla yanlış deneme; e-posta koduyla gir ya da bir saat sonra yeniden dene.' }); return false;
+    }
+    if (!h.sifre_ozet || !sifreDogru(String(req.body?.eskiSifre ?? '').slice(0, 128), h.sifre_ozet)) {
+      sayacArtir(hataAnahtari);
+      res.status(403).json({ error: h.sifre_ozet ? 'Bunun için şifreni gir ya da e-posta koduyla yeniden gir.' : 'Bunun için e-posta koduyla yeniden gir.' }); return false;
+    }
+    sayacSil(hataAnahtari);
+    return true;
+  };
+
   app.post('/api/hesap/eposta/kod', async (req, res) => {
     const eposta = epostaTemiz(req.body?.eposta);
     if (!EPOSTA_RE.test(eposta)) return res.status(400).json({ error: 'E-posta adresi geçersiz.' });
@@ -193,21 +212,12 @@ export function epostaYollari(app: express.Express) {
     const sifre = String(req.body?.sifre ?? '');
     if (sifre.length < SIFRE_EN_AZ || sifre.length > 128) return res.status(400).json({ error: `Şifre ${SIFRE_EN_AZ}–128 karakter olsun.` });
     // Şifre varken değiştirmek: yeni kod doğrulaması ya da eski şifre gerekir
-    const izin = kodlaGiris.get(uid), verilen = String(req.body?.sifreIzni ?? '');
-    const kodlaYeni = !!izin && Date.now() - izin.z < KOD_IZNI && !!verilen
-      && crypto.timingSafeEqual(Buffer.from(izin.ozet), Buffer.from(izinOzet(verilen)));
-    if (h.sifre_ozet && !kodlaYeni) {
-      const hataAnahtari = 'sd:' + uid;
-      if (!hizSinir('sd-ip:' + ipAnahtar(req.ip), 30, 3_600_000) || sayacOku(hataAnahtari) >= SAATLIK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış deneme; e-posta koduyla gir ya da bir saat sonra yeniden dene.' });
-      if (!sifreDogru(String(req.body?.eskiSifre ?? '').slice(0, 128), h.sifre_ozet)) {
-        sayacArtir(hataAnahtari);
-        return res.status(403).json({ error: 'Şifreni değiştirmek için eski şifreni gir ya da e-posta koduyla yeniden gir.' });
-      }
-      sayacSil(hataAnahtari);
-    }
+    if (h.sifre_ozet && !yetkiDenetle(req, res, uid, h)) return;
     kodlaGiris.delete(uid); // izin tek kullanımlık
     db.prepare('update hesap set sifre_ozet = ? where uid = ?').run(sifreOzetle(sifre), uid);
-    res.json({ profil: profilGorunum(hesapAl(uid)!) });
+    // Şifre değişti: öbür cihazlardaki oturumlar kapanır, bu cihaz yeni jetonla sürer
+    const jeton = oturumlariYenile(req, res, uid);
+    res.json({ jeton, profil: profilGorunum(hesapAl(uid)!) });
   });
 
   app.post('/api/hesap/eposta/giris', (req, res) => {
@@ -233,7 +243,13 @@ export function epostaYollari(app: express.Express) {
   app.post('/api/hesap/eposta/kaldir', (req, res) => {
     const uid = istekUid(req);
     if (!uid) return res.status(401).json({ error: 'Oturum yok.' });
+    const h = hesapAl(uid)!;
+    if (!h.giris_eposta) return res.json({ profil: profilGorunum(h) });
+    // Giriş yolunu silmek de kimlik değişimidir: eski şifre ya da taze e-posta kodu izni gerekir
+    if (!yetkiDenetle(req, res, uid, h)) return;
+    kodlaGiris.delete(uid);
     db.prepare('update hesap set giris_eposta = null, sifre_ozet = null where uid = ?').run(uid);
-    res.json({ profil: profilGorunum(hesapAl(uid)!) });
+    const jeton = oturumlariYenile(req, res, uid);
+    res.json({ jeton, profil: profilGorunum(hesapAl(uid)!) });
   });
 }
