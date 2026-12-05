@@ -11,7 +11,7 @@ import { gorulenler, sahneGoruldu } from './atesSuGorulen';
 import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne, yenikSahnesi } from '../../../services/masa/motor/atesSuSahneler';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
-import { Coins, Gem, Heart, Lock, Map as HaritaSimge, Puzzle, Store, X } from 'lucide-react';
+import { Coins, Gem, Heart, Lock, Trophy, Map as HaritaSimge, Puzzle, Store, X } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import {
@@ -20,6 +20,7 @@ import {
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
 import { YAN_BOLUMLER } from '../../../services/masa/motor/atesSuBolumler';
 import { yanAcikMi, yanPara } from '../../../services/masa/motor/atesSu';
+import { basarimlar } from '../../../services/masa/motor/atesSuBasarim';
 import '../../../styles/masa/atessu-harita.css';
 import '../../../styles/masa/atessu-tema.css';
 
@@ -51,6 +52,37 @@ function YanBolumler({ bitti, sonuclar, kurucu, onGit }: { bitti: string[]; sonu
         ))}
       </ul>
       {aciklar.length > 6 && <button type="button" className="ash-baglanti" onClick={() => setHepsi(!hepsi)}>{hepsi ? 'Daha az göster' : `Tümünü göster (${aciklar.length})`}</button>}
+    </section>
+  );
+}
+
+const BASARIM_ANAHTAR = 'atessu-basarimlar';
+function Basarimlar({ h, sonuclar }: { h: AtesSuGorunum['harita']; sonuclar: AtesSuGorunum['sonuclar'] }) {
+  const [acik, setAcik] = useState(false);
+  const liste = useMemo(() => basarimlar({ bitti: h.bitti || [], sonuclar: sonuclar || {}, para: h.para || 0, techizat: h.techizat || [], yoncalar: h.yoncalar || [], parca: h.parca || 0 }), [h, sonuclar]);
+  const [gorulen] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(BASARIM_ANAHTAR) || '[]'); } catch { return []; } });
+  const kazanilan = liste.filter((b) => b.acik);
+  const yeni = kazanilan.filter((b) => !gorulen.includes(b.id));
+  const kazanilanAnahtar = kazanilan.map((b) => b.id).join(',');
+  useEffect(() => { try { localStorage.setItem(BASARIM_ANAHTAR, JSON.stringify(kazanilanAnahtar ? kazanilanAnahtar.split(',') : [])); } catch { /* yok */ } }, [kazanilanAnahtar]);
+  return (
+    <section className="ash-tezgah ash-basarim" aria-label="Başarımlar">
+      <h3><Trophy size={15} aria-hidden="true" /> Başarımlar <small>{kazanilan.length}/{liste.length}</small></h3>
+      {yeni.length > 0 && <p className="ash-basarim-yeni" role="status">Yeni: {yeni.map((b) => b.ad).join(', ')}</p>}
+      {acik && (
+        <ul>
+          {liste.map((b) => (
+            <li key={b.id} className={b.acik ? 'is-acik' : ''}>
+              <div>
+                <strong>{b.acik ? '★ ' : ''}{b.ad}</strong>
+                <small>{b.aciklama}</small>
+              </div>
+              <meter min={0} max={b.ilerleme[1]} value={b.ilerleme[0]} aria-label={`${b.ad}: ${b.ilerleme[0]} / ${b.ilerleme[1]}`} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="ash-baglanti" onClick={() => setAcik(!acik)}>{acik ? 'Gizle' : 'Başarımları göster'}</button>
     </section>
   );
 }
@@ -203,6 +235,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
           {h.techizat.length > 0 && (
             <ul className="ash-techizat" aria-label="Teçhizat">{h.techizat.map((t) => <li key={t} title={TECHIZAT[t]?.aciklama}>{TECHIZAT[t]?.ad || t}</li>)}</ul>
           )}
+          <Basarimlar h={h} sonuclar={g.sonuclar} />
           <YanBolumler bitti={h.bitti} sonuclar={g.sonuclar} kurucu={kurucu} onGit={() => { onGit?.(); onKapat(); }} />
           {dukkan.length > 0 && (
             <section className="ash-tezgah ash-dukkan" aria-label="Teçhizat dükkânı">
@@ -238,7 +271,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
                     <li key={id}>
                       <div><strong>{t.ad}</strong>{h.iksirler[id] ? ` ×${h.iksirler[id]}` : ''}<small>{aciklama}</small><small className="ash-tezgah-girdi">{girdi}</small></div>
                       <button type="button" disabled={!var_} onClick={() => masa.hamle({ t: 'iksir', tarif: id })}>Karıştır</button>
-                      {(BOLUM_IKSIRLERI.includes(id) || HARITA_IKSIRLERI.includes(id)) && (h.hazir.includes(id) || (id === 'altinYonca' && h.altinSandik)
+                      {(BOLUM_IKSIRLERI.includes(id) || HARITA_IKSIRLERI.includes(id)) && ((h.hazir || []).includes(id) || (id === 'altinYonca' && h.altinSandik)
                         ? <span className="ash-tezgah-hazir">Etkin</span>
                         : h.iksirler[id] > 0 && <button type="button" onClick={() => masa.hamle({ t: 'iksirKullan', iksir: id })}>İç</button>)}
                     </li>

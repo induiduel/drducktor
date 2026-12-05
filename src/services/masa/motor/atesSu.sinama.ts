@@ -256,6 +256,26 @@ dene('harita: duraklar geçerli bölümlere bakar, her bölüm bir durakta, kura
   for (const b of BOLUMLER) for (const n of b.balonlar || []) assert.ok(n.metin.length > 5 && n.x >= 0 && n.y >= 0 && n.x < b.harita[0].length && n.y < 14, b.ad);
 });
 
+dene('harita çözülebilir: her durak öncülleriyle ulaşılır, elmas eşiği öncüllerin betikle toplanan elmasıyla aşılır', () => {
+  const elmas = new Map<string, number>();
+  const topla = (bolum: string) => {
+    if (!elmas.has(bolum)) { const b = bolumBul(bolum)!; const i = BOLUMLER.indexOf(b); const r = oynat(b, COZUMLER[i] ?? b.cozum!); assert.ok(r.bitti, b.ad); elmas.set(bolum, r.d.elmas.filter(Boolean).length); }
+    return elmas.get(bolum)!;
+  };
+  const ata = (id: string, s = new Set<string>()): Set<string> => {
+    for (const o of DURAKLAR.find((k) => k.id === id)!.onceki || []) if (!s.has(o)) { assert.notEqual(o, id, `${id} döngü`); s.add(o); ata(o, s); }
+    return s;
+  };
+  const ana = DURAKLAR.filter((k) => k.tur !== 'yan');
+  for (const k of DURAKLAR) {
+    const once = ata(k.id);
+    assert.ok(!once.has(k.id), `${k.id} kendine bağlı`);
+    if (k.tur !== 'yan') for (const o of once) assert.notEqual(DURAKLAR.find((x) => x.id === o)!.tur, 'yan', `${k.id} ana yolu yan duraka (${o}) bağlı`);
+    if (k.elmas) { let t = 0; for (const o of once) t += topla(DURAKLAR.find((x) => x.id === o)!.bolum); assert.ok(t >= k.elmas, `${k.id}: ${k.elmas} elmas gerekli, öncüllerde betikle ${t}`); }
+  }
+  assert.equal(ana.filter((k) => !k.onceki?.length).length, 1, 'tek başlangıç');
+});
+
 dene('motor/harita: sonOdul ilk bitirişi (sandık içeriği dâhil) özetler, yeniden oynayınca değişmez', () => {
   let d = yeni();
   const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;

@@ -112,3 +112,10 @@
 .ash-yan h3 small { margin-left: auto; font-weight: 500; opacity: .7; }
 .ash-yan li.is-gunun { outline: 2px solid var(--as-altin, #e8b93c); outline-offset: 2px; border-radius: 8px; }
 .ash-yan li em { font-style: normal; color: var(--as-altin, #e8b93c); font-size: .85em; }
+
+.ash-basarim h3 small { margin-left: auto; font-weight: 500; opacity: .7; }
+.ash-basarim li { opacity: .6; }
+.ash-basarim li.is-acik { opacity: 1; }
+.ash-basarim li.is-acik strong { color: var(--as-altin, #e8b93c); }
+.ash-basarim meter { width: 64px; flex: none; }
+.ash-basarim-yeni { margin: 0 0 6px; color: var(--as-altin, #e8b93c); font-weight: 600; font-size: .9em; }

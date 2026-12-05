@@ -42,14 +42,14 @@ export const cezaBilgi = (c: Ceza) => CEZA_BILGI[c.tur] || { ad: c.aciklama || '
 
 /* ---------------- hata sınırı ---------------- */
 
-export class HataSiniri extends React.Component<{ yedek: React.ReactNode | ((sifirla: () => void) => React.ReactNode); children: React.ReactNode }, { hata: boolean }> {
-  state = { hata: false };
-  static getDerivedStateFromError() { return { hata: true }; }
+export class HataSiniri extends React.Component<{ yedek: React.ReactNode | ((sifirla: () => void, hata: string) => React.ReactNode); children: React.ReactNode }, { hata: boolean; ileti: string }> {
+  state = { hata: false, ileti: '' };
+  static getDerivedStateFromError(e: unknown) { return { hata: true, ileti: e instanceof Error ? `${e.name}: ${e.message}` : String(e) }; }
   componentDidCatch(e: unknown) { console.error('[masa] bileşen hatası', e); }
   render() {
     if (!this.state.hata) return this.props.children;
     const y = this.props.yedek;
-    return typeof y === 'function' ? y(() => this.setState({ hata: false })) : y;
+    return typeof y === 'function' ? y(() => this.setState({ hata: false, ileti: '' }), this.state.ileti) : y;
   }
 }
 

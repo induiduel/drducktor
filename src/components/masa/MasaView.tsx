@@ -289,13 +289,18 @@ function MasaOyun({ oda, baglanti, gecikme, ucanlar, kurallarAc, istatAc, merkez
       <MasaUstCubuk oda={oda} baglanti={baglanti} gecikme={gecikme} kurallarAc={kurallarAc} merkezeDon={merkezeDon} />
       <div className="mk-sahne">
         <div className="mk-masa-yuva">
-          <HataSiniri key={masaAnahtar} yedek={
-            <div className="mk-sahne-ileti">
+          <HataSiniri key={masaAnahtar} yedek={(_s, hata) => (
+            <div className="mk-sahne-ileti is-hata">
               <h3>Masa çizilemedi</h3>
               <p>Oyun sunucuda sürüyor; masayı yenileyince kaldığı yerden görünür.</p>
-              <button type="button" className="mk-dugme is-ana" onClick={() => setMasaAnahtar((k) => k + 1)}><RefreshCw size={18} /> Masayı yenile</button>
+              {hata && <p className="mk-hata-ayrinti">{hata}</p>}
+              <button type="button" className="mk-dugme is-ana" onClick={() => {
+                // parça yüklenemediyse React.lazy reddi önbellekte tutar: yeniden bağlamak yetmez, sayfa yenilenir
+                if (/dynamically imported|Importing a module|Failed to fetch|parça boş|Load failed/i.test(hata)) location.reload();
+                else setMasaAnahtar((k) => k + 1);
+              }}><RefreshCw size={18} /> Masayı yenile</button>
             </div>
-          }>
+          )}>
             <Suspense fallback={<div className="mk-sahne-ileti"><span className="mk-donen" /><p>{OYUN_ADI[oda.tur]} masası hazırlanıyor…</p></div>}>
               <Masa oda={oda} />
             </Suspense>

@@ -134,7 +134,7 @@ export const BOLGELER: Bolge[] = [
       { id: 'v9', tur: 'hikaye', bolum: 'bocek-yuvasi', ad: 'Böcek Yuvası', x: 390, y: 200, onceki: ['v8'], odul: { para: 25 } },
       { id: 'v10', tur: 'hikaye', bolum: 'vadi-kapisi', ad: 'Vadi Kapısı', x: 480, y: 180, onceki: ['v9'], odul: { parca: 1, para: 30, sandik: 'gumus' } },
       { id: 'vp', tur: 'hikaye', bolum: 'magma-ordegi', ad: 'Magma Ördeği', x: 600, y: 200, onceki: ['v10'], odul: { para: 45, sandik: 'altin' } },
-      { id: 'v11', tur: 'yan', bolum: 'ayna-vadisi', ad: 'Ayna Vadisi', x: 460, y: 420, onceki: ['v6'], elmas: 40, odul: { can: 1, para: 30, sandik: 'gumus' } },
+      { id: 'v11', tur: 'yan', bolum: 'ayna-vadisi', ad: 'Ayna Vadisi', x: 460, y: 420, onceki: ['v6'], elmas: 32, odul: { can: 1, para: 30, sandik: 'gumus' } },
     ],
   },
   {

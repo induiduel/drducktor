@@ -110,12 +110,12 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>>; tec: string }>(null!);
   const anahtar = `${g.bolum}:${g.deneme}`;
   // Teçhizat fizik ayarıdır (görünümden: iki istemcide aynı). Bölüm ortasında değişirse (dükkân) dünya korunur, ayar yenilenir.
-  const tecAnahtar = (g.harita.techizat || []).join(',');
+  const tecAnahtar = (g.harita?.techizat || []).join(',');
   if (!st.current || st.current.anahtar !== anahtar) {
-    const h = hazirla(bolum, { techizat: g.harita.techizat });
+    const h = hazirla(bolum, { techizat: g.harita?.techizat });
     st.current = { h, d: yeniDunya(h), anahtar, tec: tecAnahtar, klavye: st.current?.klavye || { ates: 0, su: 0 }, dokun: { ates: 0, su: 0 }, uzak: null, uzakZaman: 0, oldum: false, gectim: false, elmasUzak: 0, kalkan: false, guvenli: {} };
   } else if (st.current.tec !== tecAnahtar) {
-    const h = hazirla(bolum, { techizat: g.harita.techizat });
+    const h = hazirla(bolum, { techizat: g.harita?.techizat });
     st.current.h = h; st.current.tec = tecAnahtar; st.current.d.eldiven = h.tec.eldiven; st.current.d.fener = h.tec.fener;
   }
 
@@ -230,7 +230,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         adim(s.h, s.d, giris, bm);
         for (const k of bm) { const c = s.d[k]; if (!c.olu && c.yerde > 0) s.guvenli[k] = { x: c.x, y: c.y }; }
         // Taş Deri: bölümde bir kez ölümü emer; karakter son güvenli yerinde dirilir
-        if (s.d.olum && !onceOlum && !s.kalkan && gg.harita.hazir?.includes('tasDeri') && bm.includes(s.d.olum.kim) && s.guvenli[s.d.olum.kim]) {
+        if (s.d.olum && !onceOlum && !s.kalkan && gg.harita?.hazir?.includes('tasDeri') && bm.includes(s.d.olum.kim) && s.guvenli[s.d.olum.kim]) {
           const kim = s.d.olum.kim, c = s.d[kim], gv = s.guvenli[kim]!;
           s.kalkan = true; c.olu = false; c.x = gv.x; c.y = gv.y; c.vx = 0; c.vy = 0; s.d.olum = null;
           sesCal('isle'); titret(20);
@@ -272,15 +272,15 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
       animYurut(anim.a, s.d, dtG, s.h);
-      rehberAyar.surekli = !!gg.harita.hazir?.includes('sesFisegi');
-      s.d.bagYavas = !!gg.harita.hazir?.includes('bagIksiri');
-      { const hz = gg.harita.hazir || []; s.d.etki = { donusum: hz.includes('donusum'), pelerin: hz.includes('golgePelerini'), arinma: hz.includes('arinma') }; }
-      rehberAyar.elmaslar = !!gg.harita.hazir?.includes('cifteSes');
+      rehberAyar.surekli = !!gg.harita?.hazir?.includes('sesFisegi');
+      s.d.bagYavas = !!gg.harita?.hazir?.includes('bagIksiri');
+      { const hz = gg.harita?.hazir || []; s.d.etki = { donusum: hz.includes('donusum'), pelerin: hz.includes('golgePelerini'), arinma: hz.includes('arinma') }; }
+      rehberAyar.elmaslar = !!gg.harita?.hazir?.includes('cifteSes');
       if (s.d.tuket?.length) { // tek kullanımlık iksir harcandı: sunucuya bildir (yalnız kendi karakterimiz oynayan cihaz)
         for (const iksir of s.d.tuket) { if (bm.length) masa.hamle({ t: 'tuket', iksir, bolum: gg.bolum }); sesCal('isle'); }
         s.d.tuket = [];
       }
-      s.d.tuyHafif = !!gg.harita.hazir?.includes('tuyHafifligi');
+      s.d.tuyHafif = !!gg.harita?.hazir?.includes('tuyHafifligi');
       // Ara değer: fizik 60/sn sabit adımlı; ekran daha hızlıysa iki adım arasını karıştırarak çiz (titreme yok)
       const geri = onceki && oy ? araDeger(s.d, onceki, birikim / ADIM) : null;
       ciz(tuval.current, s.h, s.d, renk, simdi / 1000, anim.a, dtG);

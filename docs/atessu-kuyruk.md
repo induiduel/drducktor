@@ -51,5 +51,5 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 | 14 | Diyar VII–VIII | 13 | ⬜ |
 | 15 | Diyar IX–X ve ana son | 14 | ⬜ |
 | 16 | Sonrası Diyar (101–110), Yıldız Özü | 15 | ⬜ |
-| 17 | Başarımlar + haftalık "günün yan bölümü" | 9 | 🔄 günün yan bölümü var (günlük, panelde vurgulu); başarımlar bekliyor |
+| 17 | Başarımlar + haftalık "günün yan bölümü" | 9 | ✅ günün yan bölümü + 14 başarım (ilerlemeden türetilir, haritada panel; atesSuBasarim.ts) |
 | 18 | Ek öneriler: tek kişilik kip, yıldız sistemi, erişilebilirlik (sesli balon, renk körü desen), haritada yürüyüş, paylaşılan ilerleme, bölüm oyu | 9 | ⬜ |

@@ -213,3 +213,10 @@ button.mk-baglanti-gosterge { border: 0; background: transparent; color: inherit
 .mk-kabuk.is-izleyici .om-eylem-dugmeler, .mk-kabuk.is-izleyici .um-eylem, .mk-kabuk.is-izleyici .pm-ipucu { display: none; }
 .mk-kabuk.is-gonderiliyor .mk-masa-yuva { pointer-events: none; }
 .mk-kabuk.is-gonderiliyor .om-istaka, .mk-kabuk.is-gonderiliyor .om-eylem-dugmeler { opacity: .7; transition: opacity .2s .25s; }
+/* hata yedeği her temada okunur: koyu kart üstünde açık yazı */
+.mk-sahne-ileti.is-hata { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); background: #1f2533; color: #f6efe2; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+.mk-hata-ayrinti { font: 12px/1.4 ui-monospace, monospace; opacity: .7 !important; word-break: break-word; user-select: all; }
+/* Ateş ve Su: oyun ekranı tam alan; üst çubuk yalnız köşede yarı saydam menü düğmesi olarak kalır */
+.mk-kabuk[data-tur='atessu'] .mk-cubuk { position: absolute !important; background: none !important; box-shadow: none !important; border: 0 !important; top: max(6px, env(safe-area-inset-top)); left: 6px; height: auto; padding: 0; gap: 0; background: none; box-shadow: none; }
+.mk-kabuk[data-tur='atessu'] .mk-cubuk > :is(.mk-cubuk-ad, .mk-cubuk-el, .mk-cubuk-sira, .mk-cubuk-bosluk, .is-skor, .mk-tepki-kap, .is-ses, .mk-baglanti-gosterge, .ms-dugme) { display: none; }
+.mk-kabuk[data-tur='atessu'] .mk-cubuk > .mk-cubuk-dugme:first-child { width: 40px; min-width: 40px; height: 40px; border-radius: 50%; background: rgba(10, 12, 24, .55) !important; color: #f6efe2 !important; box-shadow: none !important; backdrop-filter: blur(4px); }
