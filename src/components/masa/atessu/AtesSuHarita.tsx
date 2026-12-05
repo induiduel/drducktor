@@ -9,6 +9,7 @@ import AtesSuBarinak from './AtesSuBarinak';
 import AtesSuSahne from './AtesSuSahne';
 import { gorulenler, sahneGoruldu } from './atesSuGorulen';
 import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne, yenikSahnesi } from '../../../services/masa/motor/atesSuSahneler';
+import { Arazi } from './atesSuArazi';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { BookOpen, Check, ChevronLeft, Coins, Crown, Flag, FlaskConical, Gem, Gift, GraduationCap, Heart, LocateFixed, Lock, Map as HaritaSimge, Puzzle, Store, Tent, Trophy, X } from 'lucide-react';
@@ -164,6 +165,8 @@ function useYatay() {
 }
 /** yol koordinatını (x enine, y boyuna) bandın yerel SVG koordinatına çevirir */
 const nokta = (yatay: boolean, x: number, y: number) => (yatay ? { x: DUZEN.H - y, y: x } : { x, y });
+const NOKTA_DIKEY = (x: number, y: number) => ({ x, y });
+const NOKTA_YATAY = (x: number, y: number) => ({ x: DUZEN.H - y, y: x });
 const egriCevir = (yatay: boolean, d: string) => (yatay ? d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${DUZEN.H - +y},${x}`) : d);
 
 /** Kor ve Damla: bulunulan durağın üstünde, küçük tuvalde bir kez çizilir (kıpırtı CSS'te; hareket azaltılmışsa durur) */
@@ -292,8 +295,14 @@ export default function AtesSuHarita({ g, kurucu, onKapat: kapatHemen, onGit }: 
                   return (
                     <section key={bt.b.id} className={`ash-bant is-${bt.b.tema}${kilitliBolge ? ' is-kilitli' : ''}`} aria-label={bt.b.ad}
                       style={{ ...(yatay ? { width: bt.h } : { height: bt.h }), ...(ozel ? { '--bant-zemin': ozel.zemin } : {}) } as React.CSSProperties}>
+                      {!yatay && (
+                        <svg viewBox={`-620 ${bt.ust} 1640 ${bt.h}`} preserveAspectRatio="none" className="ash-arazi" aria-hidden="true">
+                          <Arazi b={bt.b} ust={bt.ust} h={bt.h} n={NOKTA_DIKEY} genis />
+                        </svg>
+                      )}
                       <div className="ash-bant-ic">
                         <svg viewBox={kutu} preserveAspectRatio="none" className="ash-bant-svg" aria-hidden="true">
+                          {yatay && <Arazi b={bt.b} ust={bt.ust} h={bt.h} n={NOKTA_YATAY} genis={false} />}
                           {Array.from({ length: adet }, (_, i) => {
                             const enine = i % 2 ? DUZEN.W - 26 - ((i * 13) % 20) : 26 + ((i * 17) % 20);
                             const p = nokta(yatay, enine, bt.ust + 40 + ((i + 0.5) * (bt.h - 80)) / adet);
