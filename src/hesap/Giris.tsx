@@ -1,10 +1,16 @@
-/** Giriş (tuval: Giris.dc.html): e-postaya gelen kodla kayıt/giriş, ad + renk seçimi ya da hesap anahtarıyla taşıma. Şifre yok. */
-import React, { useState } from 'react';
-import { Mail, TriangleAlert } from 'lucide-react';
+/**
+ * Giriş ve kayıt: e-posta → 6 haneli kod → (yeni ya da eksik hesapta) profil: ad, soyad, kullanıcı adı, yaş, renk.
+ * Şifre yok. Bilgiler sunucuya yazılır (/api/hesap: ad·renk, /api/profil: soyad·kullanıcı adı·doğum yılı).
+ * Eski yol: hesap anahtarıyla taşıma (küçük bağlantı).
+ */
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Check, Mail, TriangleAlert } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
 import { oturumUygula, type Profil } from '../services/auth';
 import { masa } from '../services/masa/istemci';
+import { kadiTemiz, KADI_EN_AZ } from '../services/hesap/profilKurallari';
 import { profilGuncelle, useProfil } from './depo';
+import { kadiSor, profilAl, profilYaz } from './profilDepo';
 import { git } from '../vitrin/yol';
 import { girisTamam } from './girisDurum';
 import '../styles/arayuz/bildirim.css';
@@ -12,102 +18,187 @@ import '../styles/arayuz/bildirim.css';
 /** Profil rengi hesaba hex olarak yazılır (veri, tema rengi değil) */
 const RENKLER: [string, string][] = [['Mavi', '#1A5FB4'], ['Kırmızı', '#BE3036'], ['Yeşil', '#1D6E3E'], ['Mor', '#7A3BA0'], ['Turuncu', '#8C500C'], ['Camgöbeği', '#00706A']];
 const bitir = () => { girisTamam(); git('/'); };
+const JSON_POST = { method: 'POST', headers: { 'Content-Type': 'application/json' } } as const;
+const BU_YIL = new Date().getFullYear();
+
+type Adim = 'eposta' | 'kod' | 'profil' | 'anahtar';
 
 export default function Giris() {
   const profil = useProfil();
-  const [sekme, setSekme] = useState<'eposta' | 'yeni' | 'tasi'>(profil?.eposta ? 'yeni' : 'eposta');
+  const [adim, setAdim] = useState<Adim>('eposta');
   const [eposta, setEposta] = useState(profil?.eposta || '');
   const [kod, setKod] = useState('');
-  const [kodGitti, setKodGitti] = useState(false);
-  const [ad, setAd] = useState(profil?.ad || '');
-  const [renk, setRenk] = useState(() => RENKLER.find(([, r]) => r.toLowerCase() === profil?.renk?.toLowerCase())?.[1] || RENKLER[0][1]);
   const [anahtar, setAnahtar] = useState('');
+  const [ad, setAd] = useState('');
+  const [soyad, setSoyad] = useState('');
+  const [kadi, setKadi] = useState('');
+  const [kadiDurum, setKadiDurum] = useState<{ uygun: boolean; mesaj?: string } | null>(null);
+  const [yas, setYas] = useState('');
+  const [renk, setRenk] = useState(RENKLER[0][1]);
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
 
+  /* Kullanıcı adı müsait mi (yazmayı bırakınca sor) */
+  useEffect(() => {
+    if (adim !== 'profil') return;
+    const k = kadiTemiz(kadi);
+    if (k.length < KADI_EN_AZ) { setKadiDurum(null); return; }
+    const t = setTimeout(async () => {
+      const r = await kadiSor(k);
+      if (r.ok && r.data) setKadiDurum({ uygun: r.data.uygun, mesaj: r.data.error });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [kadi, adim]);
+
+  const git_ = (a: Adim) => { setAdim(a); setHata(''); };
+
+  const kodIste = async () => {
+    const r = await safeJsonFetch<{ ok: boolean }>('/api/hesap/eposta/kod', { ...JSON_POST, body: JSON.stringify({ eposta: eposta.trim() }) });
+    if (!r.ok) { setHata(r.error || 'Kod gönderilemedi.'); return; }
+    setKod(''); git_('kod');
+  };
+
+  const kodDogrula = async () => {
+    const r = await safeJsonFetch<{ jeton: string; profil: Profil; yeni: boolean }>('/api/hesap/eposta/dogrula', { ...JSON_POST, body: JSON.stringify({ eposta: eposta.trim(), kod }) });
+    if (!r.ok || !r.data) { setHata(r.error || 'Kod doğrulanamadı.'); return; }
+    oturumUygula(r.data); masa.kapat(); masa.baglan();
+    /* Eksik bilgi varsa profil adımına geç; mevcut değerlerle doldur */
+    const p = await profilAl();
+    const ek = p.ok ? p.data?.profil : undefined;
+    const eksik = !ek || !ek.kullaniciAdi || !ek.soyad || !ek.dogumYili || !ek.ad || ek.ad === 'Oyuncu';
+    if (!eksik) { bitir(); return; }
+    setAd(ek?.ad && ek.ad !== 'Oyuncu' ? ek.ad : '');
+    setSoyad(ek?.soyad || '');
+    setKadi(ek?.kullaniciAdi || '');
+    setYas(ek?.dogumYili ? String(BU_YIL - ek.dogumYili) : '');
+    const r0 = RENKLER.find(([, x]) => x.toLowerCase() === r.data!.profil.renk?.toLowerCase());
+    if (r0) setRenk(r0[1]);
+    git_('profil');
+  };
+
+  const profilKaydet = async () => {
+    const a = ad.trim(), s = soyad.trim(), k = kadiTemiz(kadi), y = Number(yas);
+    if (a.length < 2) return setHata('Adın en az 2 harf olsun.');
+    if (s.length < 2) return setHata('Soyadın en az 2 harf olsun.');
+    if (k.length < KADI_EN_AZ) return setHata(`Kullanıcı adı en az ${KADI_EN_AZ} karakter olsun.`);
+    if (kadiDurum && !kadiDurum.uygun) return setHata(kadiDurum.mesaj || 'Bu kullanıcı adı alınmış.');
+    if (!Number.isInteger(y) || y < 3 || y > 100) return setHata('Yaşını 3 ile 100 arasında bir sayı olarak yaz.');
+    const h = await profilGuncelle({ ad: a, renk });
+    if (h) return setHata(h);
+    const r = await profilYaz({ soyad: s, kullaniciAdi: k, dogumYili: BU_YIL - y });
+    if (!r.ok) return setHata(r.error || 'Bilgiler kaydedilemedi.');
+    bitir();
+  };
+
+  const anahtarlaGir = async () => {
+    const r = await safeJsonFetch<{ jeton: string; profil: Profil }>('/api/hesap/geri-yukle', { ...JSON_POST, body: JSON.stringify({ anahtar: anahtar.trim() }) });
+    if (!r.ok || !r.data) { setHata(r.error || 'Anahtar tanınmadı.'); return; }
+    oturumUygula(r.data); masa.kapat(); masa.baglan();
+    bitir();
+  };
+
   const gonder = async (e: React.SyntheticEvent) => {
     e.preventDefault(); setHata(''); setBekle(true);
-    if (sekme === 'eposta') {
-      const json = { method: 'POST', headers: { 'Content-Type': 'application/json' } } as const;
-      if (!kodGitti) {
-        const r = await safeJsonFetch<{ ok: boolean }>('/api/hesap/eposta/kod', { ...json, body: JSON.stringify({ eposta: eposta.trim() }) });
-        setBekle(false);
-        if (!r.ok) { setHata(r.error || 'Kod gönderilemedi.'); return; }
-        setKodGitti(true); return;
-      }
-      const r = await safeJsonFetch<{ jeton: string; profil: Profil; yeni: boolean }>('/api/hesap/eposta/dogrula', { ...json, body: JSON.stringify({ eposta: eposta.trim(), kod: kod.trim(), ad: ad.trim() }) });
-      setBekle(false);
-      if (!r.ok || !r.data) { setHata(r.error || 'Kod doğrulanamadı.'); return; }
-      oturumUygula(r.data); masa.kapat(); masa.baglan();
-      if (r.data.yeni && (!r.data.profil.ad || r.data.profil.ad === 'Oyuncu')) { setSekme('yeni'); setAd(''); return; }
-      bitir();
-    } else if (sekme === 'yeni') {
-      const a = ad.trim();
-      if (a.length < 2) { setHata('Adın en az 2 harf olsun.'); setBekle(false); return; }
-      const h = await profilGuncelle({ ad: a, renk });
-      setBekle(false);
-      if (h) { setHata(h); return; }
-      bitir();
-    } else {
-      const r = await safeJsonFetch<{ jeton: string; profil: Profil }>('/api/hesap/geri-yukle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anahtar: anahtar.trim() }) });
-      setBekle(false);
-      if (!r.ok || !r.data) { setHata(r.error || 'Anahtar tanınmadı.'); return; }
-      oturumUygula(r.data); masa.kapat(); masa.baglan();
-      bitir();
-    }
+    try {
+      if (adim === 'eposta') await kodIste();
+      else if (adim === 'kod') await kodDogrula();
+      else if (adim === 'profil') await profilKaydet();
+      else await anahtarlaGir();
+    } finally { setBekle(false); }
   };
+
+  const kapali = bekle
+    || (adim === 'eposta' && !/^\S+@\S+\.\S+$/.test(eposta.trim()))
+    || (adim === 'kod' && kod.length !== 6)
+    || (adim === 'anahtar' && !anahtar.trim());
+  const dugme = { eposta: 'Kod gönder', kod: 'Devam et', profil: 'Kaydı tamamla', anahtar: 'Hesabı getir' }[adim];
+  const baslik = { eposta: 'Giriş yap ya da kaydol', kod: 'Kodu gir', profil: 'Profilini tamamla', anahtar: 'Hesap anahtarıyla gir' }[adim];
   const bas = (ad.trim() || '?').slice(0, 1).toLocaleUpperCase('tr-TR');
 
   return (
     <main className="gr">
-      <section className="gr-kahraman">
-        <div className="gr-taslar" aria-hidden="true"><span>7</span><span>8</span><span>9</span></div>
-        <h1>Masaya hoş geldin</h1>
-        <p>40 oyun, arkadaşlarınla ya da botlarla. Şifre yok; adını yaz, otur.</p>
-      </section>
-      <form className="gr-icerik" onSubmit={gonder}>
-        <div className="a-segment" role="tablist" aria-label="Giriş yolu">
-          <button type="button" role="tab" aria-selected={sekme === 'eposta'} className={sekme === 'eposta' ? 'is-on' : ''} onClick={() => { setSekme('eposta'); setHata(''); }}>E-posta</button>
-          <button type="button" role="tab" aria-selected={sekme === 'yeni'} className={sekme === 'yeni' ? 'is-on' : ''} onClick={() => { setSekme('yeni'); setHata(''); }}>Yeni oyuncu</button>
-          <button type="button" role="tab" aria-selected={sekme === 'tasi'} className={sekme === 'tasi' ? 'is-on' : ''} onClick={() => { setSekme('tasi'); setHata(''); }}>Hesabımı taşı</button>
-        </div>
-        {sekme === 'eposta' ? (
-          kodGitti ? (
+      <div className="gr-kart">
+        <header className="gr-kahraman">
+          <div className="gr-taslar" aria-hidden="true"><span>7</span><span>8</span><span>9</span></div>
+          <h1>Masaya hoş geldin</h1>
+          <p>40 oyun, arkadaşlarınla ya da botlarla.</p>
+        </header>
+        <form className="gr-icerik" onSubmit={gonder} noValidate>
+          <div className="gr-baslik">
+            {(adim === 'kod' || adim === 'anahtar') && (
+              <button type="button" className="gr-geri" aria-label="Geri" onClick={() => git_('eposta')}><ArrowLeft size={20} /></button>
+            )}
+            <h2>{baslik}</h2>
+            {adim !== 'anahtar' && <span className="gr-adim" aria-label={`Adım ${adim === 'eposta' ? 1 : adim === 'kod' ? 2 : 3} / 3`}>{adim === 'eposta' ? 1 : adim === 'kod' ? 2 : 3}/3</span>}
+          </div>
+
+          {adim === 'eposta' && (
+            <>
+              <p className="gr-not">E-postana bir giriş kodu gönderelim. Hesabın yoksa açılır; varsa her cihazda aynı hesapla oynarsın. Şifre yok.</p>
+              <label className="gr-alan"><span className="gr-etiket">E-posta</span>
+                <input className="gr-giris" type="email" value={eposta} placeholder="ornek@mail.com" autoComplete="email" inputMode="email" autoFocus onChange={(e) => setEposta(e.target.value)} /></label>
+            </>
+          )}
+
+          {adim === 'kod' && (
             <>
               <p className="gr-not"><b>{eposta.trim()}</b> adresine 6 haneli bir kod gönderdik. Gelmediyse gereksiz klasörüne bak.</p>
-              <input className="gr-giris is-mono" value={kod} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" aria-label="Giriş kodu" autoFocus onChange={(e) => setKod(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-              <button type="button" className="gr-misafir" onClick={() => { setKodGitti(false); setKod(''); setHata(''); }}>Başka adres kullan ya da yeni kod iste</button>
+              <input className="gr-giris is-mono is-kod" value={kod} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" aria-label="Giriş kodu" autoFocus onChange={(e) => setKod(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+              <button type="button" className="gr-misafir" disabled={bekle} onClick={() => { setHata(''); setBekle(true); void kodIste().finally(() => setBekle(false)); }}>Kodu yeniden gönder</button>
             </>
-          ) : (
+          )}
+
+          {adim === 'profil' && (
             <>
-              <p className="gr-not">E-postanı yaz, sana bir giriş kodu gönderelim. Hesabın yoksa açılır; varsa her cihazda aynı hesapla oynarsın.</p>
-              <label className="gr-alan"><span className="gr-etiket">E-posta</span>
-                <input className="gr-giris" type="email" value={eposta} placeholder="ornek@mail.com" autoComplete="email" inputMode="email" onChange={(e) => setEposta(e.target.value)} /></label>
+              <div className="gr-ikili">
+                <label className="gr-alan"><span className="gr-etiket">Ad</span>
+                  <input className="gr-giris" value={ad} maxLength={20} autoComplete="given-name" autoFocus onChange={(e) => setAd(e.target.value)} /></label>
+                <label className="gr-alan"><span className="gr-etiket">Soyad</span>
+                  <input className="gr-giris" value={soyad} maxLength={30} autoComplete="family-name" onChange={(e) => setSoyad(e.target.value)} /></label>
+              </div>
+              <div className="gr-ikili is-genis">
+                <label className="gr-alan"><span className="gr-etiket">Kullanıcı adı</span>
+                  <span className="gr-kadi">
+                    <span aria-hidden="true">@</span>
+                    <input className="gr-giris" value={kadi} maxLength={20} autoComplete="username" spellCheck={false} placeholder="arzu_23" onChange={(e) => setKadi(kadiTemiz(e.target.value))} />
+                    {kadiDurum?.uygun && <Check size={18} className="gr-kadi-tamam" aria-label="Uygun" />}
+                  </span>
+                  {kadiDurum && !kadiDurum.uygun && <small className="gr-hata">{kadiDurum.mesaj || 'Bu kullanıcı adı alınmış.'}</small>}
+                </label>
+                <label className="gr-alan"><span className="gr-etiket">Yaş</span>
+                  <input className="gr-giris" value={yas} inputMode="numeric" maxLength={3} placeholder="18" onChange={(e) => setYas(e.target.value.replace(/\D/g, '').slice(0, 3))} /></label>
+              </div>
+              <div className="gr-alan"><span className="gr-etiket" id="gr-renk">Rengin</span>
+                <div className="gr-renkler" role="radiogroup" aria-labelledby="gr-renk">
+                  {RENKLER.map(([n, r]) => <button key={r} type="button" role="radio" aria-checked={renk === r} aria-label={n} className="gr-renk" style={{ background: r }} onClick={() => setRenk(r)} />)}
+                  <span className="gr-onizleme-mini" style={{ background: renk }} aria-hidden="true">{bas}</span>
+                </div></div>
+              <small className="gr-dipnot">Masada adın ve kullanıcı adın görünür; soyadın ve yaşın gizli kalır.</small>
             </>
-          )
-        ) : sekme === 'yeni' ? (
-          <>
-            <label className="gr-alan"><span className="gr-etiket">Masadaki adın</span>
-              <input className="gr-giris" value={ad} maxLength={16} placeholder="Örn. Arzu" autoComplete="nickname" onChange={(e) => setAd(e.target.value.slice(0, 16))} /></label>
-            <div className="gr-alan"><span className="gr-etiket" id="gr-renk">Rengin</span>
-              <div className="gr-renkler" role="radiogroup" aria-labelledby="gr-renk">
-                {RENKLER.map(([n, r]) => <button key={r} type="button" role="radio" aria-checked={renk === r} aria-label={n} className="gr-renk" style={{ background: r }} onClick={() => setRenk(r)} />)}
-              </div></div>
-            <div className="gr-onizleme"><span style={{ background: renk }}>{bas}</span><span><b>{ad.trim() || 'Adın burada görünür'}</b><small>Arkadaş kodun girişten sonra verilir</small></span></div>
-          </>
-        ) : (
-          <>
-            <p className="gr-not">Eski cihazında Ayarlar → Hesabı taşı bölümündeki <b>hesap anahtarını</b> buraya yaz. Maçların, arkadaşların ve ayarların gelir.</p>
-            <input className="gr-giris is-mono" value={anahtar} onChange={(e) => setAnahtar(e.target.value)} placeholder="XXXX-XXXX-XXXX" aria-label="Hesap anahtarı" autoComplete="off" spellCheck={false} />
-            <span className="gr-uyari"><TriangleAlert size={18} aria-hidden="true" />Anahtarı kimseyle paylaşma; hesabına erişim verir.</span>
-          </>
-        )}
-        {hata && <span className="gr-hata" role="alert">{hata}</span>}
-        <div className="gr-bosluk" />
-        <button type="submit" className="a-dugme is-ana" disabled={bekle || (sekme === 'tasi' && !anahtar.trim()) || (sekme === 'eposta' && (kodGitti ? kod.length !== 6 : !eposta.includes('@')))}>
-          {sekme === 'eposta' ? (kodGitti ? 'Giriş yap' : <><Mail size={18} aria-hidden="true" /> Kod gönder</>) : sekme === 'yeni' ? 'Masaya otur' : 'Hesabı getir'}</button>
-        <button type="button" className="gr-misafir" onClick={bitir}>Misafir olarak göz at</button>
-      </form>
+          )}
+
+          {adim === 'anahtar' && (
+            <>
+              <p className="gr-not">Eski cihazında Ayarlar → Hesabı taşı bölümündeki <b>hesap anahtarını</b> yaz.</p>
+              <input className="gr-giris is-mono" value={anahtar} onChange={(e) => setAnahtar(e.target.value)} placeholder="XXXX-XXXX-XXXX" aria-label="Hesap anahtarı" autoComplete="off" spellCheck={false} autoFocus />
+              <span className="gr-uyari"><TriangleAlert size={18} aria-hidden="true" />Anahtarı kimseyle paylaşma; hesabına erişim verir.</span>
+            </>
+          )}
+
+          {hata && <span className="gr-hata" role="alert">{hata}</span>}
+
+          <button type="submit" className="a-dugme is-ana" disabled={kapali}>
+            {adim === 'eposta' && <Mail size={18} aria-hidden="true" />}{bekle ? 'Bekle…' : dugme}
+          </button>
+
+          {adim === 'eposta' && (
+            <div className="gr-altlar">
+              <button type="button" className="gr-misafir" onClick={() => git_('anahtar')}>Hesap anahtarım var</button>
+              <button type="button" className="gr-misafir is-soluk" onClick={bitir}>Misafir olarak göz at</button>
+            </div>
+          )}
+        </form>
+      </div>
     </main>
   );
 }
