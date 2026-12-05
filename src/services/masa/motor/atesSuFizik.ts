@@ -17,6 +17,7 @@
  * Bu modül istemcide (oyun döngüsü) ve sınamada çalışır; `adim` verilen dünyayı yerinde günceller (kopyasını `dunyaKopya` verir).
  */
 import type { AtesSuBolum } from './atesSuBolumler';
+import { eklentiKur, eklentiYurut } from './atesSuEklenti';
 import { canavarAdim, canavarBoy, CANAVARLAR, vur, yeniCanavar, type CanavarDurum } from './atesSuCanavar';
 
 export const ADIM = 1 / 60;
@@ -121,6 +122,8 @@ export interface Dunya {
   yanik: number[];
   /** anahtar alındı mı */
   anahtar: boolean[];
+  /** eklenti durumları (atesSuEklenti): ad → düz JSON */
+  ek?: Record<string, unknown>;
   /** ilk ölüm ve nedeni */
   olum: { kim: Kim; neden: Neden } | null;
 }
@@ -182,7 +185,7 @@ export function hazirla(bolum: AtesSuBolum): Hazir {
 const yeniKarakter = (p: { x: number; y: number }): Karakter => ({ x: p.x + (1 - KAR_G) / 2, y: p.y + 1 - KAR_Y, vx: 0, vy: 0, yerde: 0, yon: 1, olu: false, kapida: false });
 
 export function yeniDunya(h: Hazir): Dunya {
-  return {
+  const d: Dunya = {
     t: 0,
     ates: yeniKarakter(h.baslangic.ates),
     su: yeniKarakter(h.baslangic.su),
@@ -207,11 +210,14 @@ export function yeniDunya(h: Hazir): Dunya {
     bag: 1,
     olum: null,
   };
+  eklentiKur(h, d);
+  return d;
 }
 
 export const dunyaKopya = (d: Dunya): Dunya => ({
   ...d, ates: { ...d.ates }, su: { ...d.su }, kutular: d.kutular.map((k) => ({ ...k })), platformlar: d.platformlar.map((p) => ({ ...p })),
   kollar: d.kollar.slice(), elmas: d.elmas.slice(), terazi: d.terazi.slice(), gecit: d.gecit.slice(), sondu: d.sondu.slice(), cubuk: d.cubuk.slice(), halat: d.halat.slice(), bocek: d.bocek.map((b) => ({ ...b })), toplar: d.toplar.map((t) => ({ ...t })), canavar: d.canavar.map((c) => ({ ...c })), yanik: d.yanik.slice(), anahtar: d.anahtar.slice(), olum: d.olum ? { ...d.olum } : null,
+  ...(d.ek ? { ek: structuredClone(d.ek) } : {}),
 });
 
 const kesisir = (a: Kutu, b: Kutu) => a.x < b.x + b.w - E && a.x + a.w > b.x + E && a.y < b.y + b.h - E && a.y + a.h > b.y + E;
@@ -738,6 +744,7 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
   // tek kullanımlık etki sayaçları
   if (d.donusumKare) for (const k of ['ates', 'su'] as Kim[]) if (d.donusumKare[k]! > 0) d.donusumKare[k]!--;
   if (d.pelerinKare && d.pelerinKare > 0) d.pelerinKare--;
+  if (!d.olum) eklentiYurut(h, d, giris, yerel);
   d.t++;
 }
 

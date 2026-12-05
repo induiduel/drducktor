@@ -3,6 +3,7 @@
  * Eşitleme motor/atesSu.ts başındaki açıklamada: kendi karakterin sende, dünya "ev" oyuncusunda, bölüm/ölüm hamleyle sunucuda.
  * Çizimler bu dosyada kodla çizilir (özgün; hazır görsel yok). Renkler yalnız --a-* jetonları (canvas'a okunur).
  */
+import { cizimEklentileri } from './atesSuCizimEklenti';
 import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
 import { balonCiz } from './atesSuBalon';
@@ -35,7 +36,7 @@ const AD: Record<Kim, string> = { ates: 'Kor', su: 'Damla' };
 const NEDEN = { lav: 'lavda buharlaştı', su: 'suda söndü', zehir: 'zehre düştü', diken: 'dikenlere çarptı', bocek: 'bir böceğe yakalandı', canavar: 'bir canavara yakalandı', bag: 've eşi birbirinden çok uzak kaldı; bağları koptu' } as const;
 const ADI = (kim: Kim, neden: keyof typeof NEDEN) => `${AD[kim]} ${NEDEN[neden]}.`;
 
-type Paket = { n: number; b: number; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][] } };
+type Paket = { n: number; b: number; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][]; /** eklenti durumları (atesSuEklenti) */ ek?: Record<string, unknown> } };
 
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
   const g = oda.oyun?.tur === 'atessu' ? (oda.oyun as AtesSuGorunum) : null;
@@ -191,6 +192,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         return [{ ...o, x: uzak ? cx : o.x + (cx - o.x) * 0.6, y: uzak ? cy : o.y + (cy - o.y) * 0.6, yon: (yon < 0 ? -1 : 1) as 1 | -1, olcek, dost: !!dost, can }];
       });
       p.w.ts?.forEach((v, i) => { const t = s.d.kutular[i]; if (t && t.su !== undefined) t.su = v; });
+      if (p.w.ek) s.d.ek = p.w.ek; // eklenti durumları: ev oyuncusunun dünyası geçerli
       if (Math.abs(p.w.t - s.d.t) > 20) s.d.t = p.w.t;
     }
   }), []);
@@ -255,7 +257,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           k: s.d.kutular.map((b) => [b.x, b.y, b.vy].map((v) => Math.round(v * 1000) / 1000)),
           p: s.d.platformlar.map((b) => [Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000]),
           l: s.d.kollar.map((v) => (v ? 1 : 0)), a: s.d.anahtar.map((v) => (v ? 1 : 0)), z: s.d.terazi.map((v) => Math.round(v * 1000) / 1000), t: s.d.t,
-          y: s.d.yanik.map((v) => Math.round(v * 100) / 100), bo: s.d.bocek.map((b) => (b.olu ? 1 : 0)), ts: s.d.kutular.map((b) => b.su ?? 0),
+          y: s.d.yanik.map((v) => Math.round(v * 100) / 100), bo: s.d.bocek.map((b) => (b.olu ? 1 : 0)), ts: s.d.kutular.map((b) => b.su ?? 0), ...(s.d.ek ? { ek: s.d.ek } : {}),
           cn: s.d.canavar.map((c) => [c.n, Math.round(c.x * 1000) / 1000, Math.round(c.y * 1000) / 1000, c.yon, Math.round(c.olcek * 100) / 100, c.dost ? 1 : 0, c.can]),
         };
         masa.akis(p);
@@ -842,6 +844,7 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   });
   // Hikâye figürü (yalnız görünür) ve canavarlar
   const rf = (j: string) => (r as Record<string, string>)[j] || (j.startsWith('--') ? jetonCoz(j) : j);
+  cizimEklentileri(x, 'arka', h, d, rf, zaman);
   const fg = h.bolum.figur;
   if (fg) yerlestir(x, KARAKTER_CIZ[fg.id], fg.x + 0.5, fg.y + 1, 1.9, { t: zaman, renk: rf, ifade: fg.ifade, yon: -1 });
   for (const c of d.canavar) {
@@ -849,6 +852,7 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
     const boy = t.patron ? t.boy[1] : 2.2; // çizici: 100 birim = 2,2 kare (patron: tam boy)
     yerlestir(x, (xx, o) => canavarCiz(xx, c.id, o), c.x + w / 2, c.y + hh, boy * c.olcek, { t: zaman + c.n * 0.37, renk: rf, yon: c.yon, dost: c.dost, vurus: Math.max(0, 1 - c.vurus / 0.5), saldiri: c.uyanik && (t.davranis === 'nobet' || (t.davranis === 'kovala' && c.vy < 0)) });
   }
+  cizimEklentileri(x, 'on', h, d, rf, zaman);
   if (anim?.ef?.length) efektCiz(x, anim.ef, 1, rf);
   // Parçacıklar (toz, kıvılcım, damlacık) karakterlerin arkasında
   for (const p of anim?.parca || []) {
