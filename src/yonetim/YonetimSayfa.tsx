@@ -3,8 +3,8 @@
  * Bölümler: Genel bakış · Canlı · Performans · Etkinlik · Kullanıcılar · Masalar · Mesajlar · Site bayrakları · Site ayarları · Duyuru · Kayıt.
  * İzleme bölümleri (canlı/performans/etkinlik) yalnız SQLite sunucusunda vardır (sunucu/izleme.ts).
  */
-import { useCallback, useEffect, useState } from 'react';
-import { Activity, Ban, Flag, Gauge, LayoutDashboard, Megaphone, MessageSquare, Radio, ScrollText, Search, Settings, Table2, Users } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, Ban, ChevronLeft, ChevronRight, Flag, Gauge, LayoutDashboard, Megaphone, MessageSquare, Radio, ScrollText, Search, Settings, Table2, Users } from 'lucide-react';
 import { yonetim, yonetimEk, type Bayrak, type Kayit, type Ozet, type YKullanici, type YMasa } from '../services/ebeveyn';
 import { zamanYaz } from '../hesap/UstCubuk';
 import { AyarB, CanliB, EtkinlikB, KullaniciAyrintiB, MesajB, PerformansB } from './YonetimEk';
@@ -26,15 +26,21 @@ export default function YonetimSayfa() {
   const [b, setBolum] = useState<Bolum>('ozet');
   const [secili, setSecili] = useState('');
   const setB = (x: Bolum) => { setBolum(x); setSecili(''); };
+  const serit = useRef<HTMLElement>(null);
+  const kaydir = (yon: number) => serit.current?.scrollBy({ left: yon * 300, behavior: 'smooth' });
   useEffect(() => { void yonetim.ben().then((r) => setYetki(!!(r.ok && r.data?.yonetici))); }, []);
   if (yetki === null) return <p className="yn-not">Yetki denetleniyor…</p>;
   if (!yetki) return <div className="a-kart yn-yasak" role="alert"><Ban size={28} aria-hidden="true" /><b>Bu sayfa yalnız yöneticiler için.</b><span>Hesabın yönetici listesinde değil.</span></div>;
   return (
     <div className="yn">
       <header className="yn-bas"><h1>Yönetim</h1><span className="a-rozet">Yönetici</span></header>
-      <nav className="yn-sekmeler" role="tablist" aria-label="Yönetim bölümleri">
+      <div className="yn-serit">
+      <button type="button" className="yn-kaydir" aria-label="Sola kaydır" onClick={() => kaydir(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      <nav ref={serit} className="yn-sekmeler" onWheel={(e) => { if (e.deltaY) e.currentTarget.scrollLeft += e.deltaY; }} role="tablist" aria-label="Yönetim bölümleri">
         {BOLUMLER.map(({ id, ad, Ikon }) => <button key={id} type="button" role="tab" aria-selected={b === id} onClick={() => setB(id)}><Ikon size={18} aria-hidden="true" />{ad}</button>)}
       </nav>
+      <button type="button" className="yn-kaydir" aria-label="Sağa kaydır" onClick={() => kaydir(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+      </div>
       <div className="yn-icerik" role="tabpanel">
         {secili ? <KullaniciAyrintiB kimlik={secili} kapat={() => setSecili('')} />
           : b === 'ozet' ? <OzetB /> : b === 'canli' ? <CanliB sec={setSecili} /> : b === 'perf' ? <PerformansB /> : b === 'etkinlik' ? <EtkinlikB sec={setSecili} />

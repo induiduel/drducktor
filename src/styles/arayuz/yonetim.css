@@ -8,7 +8,9 @@
 .yn-tamam { margin: 0; padding: 10px 14px; border-radius: var(--a-r); background: var(--a-ok-yumusak); color: var(--a-ok); font-weight: 700; font-size: 14px; }
 .yn-yasak { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 420px; margin: 40px auto; text-align: center; color: var(--a-yazi-2); }
 .yn-yasak svg { color: var(--a-hata); }
-.yn-sekmeler { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.yn-serit { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.yn-kaydir { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--a-yuzey); color: var(--a-yazi-2); cursor: pointer; }
+.yn-sekmeler { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .yn-sekmeler button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--a-r-hap); background: var(--a-yuzey); color: var(--a-yazi-2); font: 700 14px var(--a-font); cursor: pointer; }
 .yn-sekmeler button[aria-selected="true"] { background: var(--a-koyu); color: var(--a-koyu-yazi); }
 .yn-icerik { display: flex; flex-direction: column; gap: 12px; }

@@ -320,7 +320,8 @@ export function AyarB() {
             {a.secenek
               ? <select aria-label={a.ad} value={d} onChange={(e) => void kaydet(a, e.target.value)}>{a.secenek.map((s) => <option key={s} value={s}>{s}</option>)}</select>
               : <><input aria-label={a.ad} maxLength={a.uzun} value={d} onChange={(e) => setTaslak((t) => ({ ...t, [a.ad]: e.target.value }))} />
-                <button type="button" className="a-dugme yn-kucuk is-ana" disabled={d === a.deger} onClick={() => void kaydet(a, d)}>Kaydet</button></>}
+                <button type="button" className="a-dugme yn-kucuk is-ana" disabled={d === a.deger} onClick={() => void kaydet(a, d)}>Kaydet</button>
+                {a.deger !== '' && <button type="button" className="a-dugme yn-kucuk yn-tehlike" onClick={() => void kaydet(a, '')}>Kaldır</button>}</>}
           </div>
         );
       })}
