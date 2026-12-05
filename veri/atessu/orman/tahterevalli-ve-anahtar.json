@@ -2,7 +2,9 @@
   "id": "tahterevalli-ve-anahtar",
   "ad": "Tahterevalli ve Anahtar",
   "ipucu": "Damla tahtanın sağ ucuna binsin. Kor taşı sol uca itince Damla yükselir; anahtarı alınca Kor’un geçidi açılır.",
-  "balonlar": [{"x":7,"y":6,"metin":"Tahterevallinin bir ucuna basan öbür ucunu kaldırır. Anahtarı alan kapıyı kalıcı açar."}],
+  "balonlar": [
+    {"x": 7, "y": 6, "metin": "Tahterevallinin bir ucuna basan öbür ucunu kaldırır. Anahtarı alan kapıyı kalıcı açar."}
+  ],
   "harita": [
     "########################",
     "#                      #",
@@ -21,8 +23,11 @@
   ],
   "dugmeler": [],
   "kollar": [],
-  "gecitler": [{"id":"k","x":3,"y":1,"w":1,"h":5}],
+  "gecitler": [
+    {"id": "k", "x": 3, "y": 1, "w": 1, "h": 5}
+  ],
   "platformlar": [],
-  "teraziler": [{"tip":"tahterevalli","a":{"x":9,"y":9.85},"b":{"x":13,"y":9.85},"w":3,"genlik":1.85,"bas":-1}],
-  "anahtarlar": [{"x":21,"y":5,"hedef":"k"}]
+  "teraziler": [{"tip": "tahterevalli", "a": {"x": 9, "y": 9.85}, "b": {"x": 13, "y": 9.85}, "w": 3, "genlik": 1.85, "bas": -1}],
+  "anahtarlar": [{"x": 21, "y": 5, "hedef": "k"}],
+  "zorluk": 6
 }

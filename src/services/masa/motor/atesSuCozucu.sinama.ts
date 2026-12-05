@@ -21,10 +21,12 @@ const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad)
 export const ELLE_COZUM: readonly string[] = [
   'kutu-basamak', 'iki-asansor', 'zehir-golu', 'tahterevalli-ve-anahtar', 'makara-ve-tas',
   'merdiven-sarmasik-ve-testi', 'atesbocegi-patikasi', 'sal-ve-asansor', 'vadi-kapisi',
+  // B1 yeniden tasarımları: geri alınamaz sıra, kol yönü, çöken tahta zamanlaması (elle girdi adımlarıyla)
+  'sandik-nobetci', 'coken-kopru', 'direk-ve-halat',
 ];
 
 /** CI'da çözücüyle yeniden çözülen bölümler (çabuk bulunanlar; çözücünün bozulmadığını gösterir) */
-const COZUCU_SINAMA = ['asili-tuzaklar', 'boru-sal-ve-bocek', 'direk-ve-halat', 'ayna-kuyusu', 'sandik-nobetci', 'coken-kopru',
+const COZUCU_SINAMA = ['asili-tuzaklar', 'boru-sal-ve-bocek',
   'donuk-kugu', 'magma-ordegi', 'yarik-vadi', 'yaylar-ve-ruzgar', 'konduktor-golem', 'isinlayici', 'catlak-magara', 'kol-takasi', 'yay-basamaklari'];
 
 dene('çözücü bölüm listesi tutarlı', () => {
@@ -60,6 +62,14 @@ for (const id of COZUCU_SINAMA) dene(`çözücü buluyor: ${id}`, () => {
   assert.ok(s, `${id}: çözücü bulamadı`);
   assert.ok(s.betik.every((a) => a[0] === 'girdi' || a[0] === 'bekle'));
   assert.ok(oynat(b, s.betik).bitti);
+});
+
+dene('çözücü elmas kipi: bulunan çözüm bütün elmasları toplayıp kapıya varır (ayna-kuyusu)', () => {
+  const b = BOLUMLER.find((x) => x.id === 'ayna-kuyusu')!;
+  const s = coz(b, { dugum: 1500, sureMs: 60000, elmas: true });
+  assert.ok(s, 'elmaslı çözüm bulunamadı');
+  const r = oynat(b, s.betik);
+  assert.ok(r.bitti && r.d.elmas.every(Boolean));
 });
 
 dene('çözücü bütçe dolunca null döner', () => {

@@ -1,5 +1,6 @@
 // Ateş ve Su bölümünü arayıcı çözücüyle çözer ve çözümü bölüm JSON'unun `cozum` alanına yazar.
 //   node scripts/atessu-coz.mjs <bolum-id> [--sure 30] [--dugum 50000] [--yazma]
+// --elmas: bütün elmasları da toplayan çözüm arar (ödül erişilebilirliği).
 // --yazma: yalnız çözer ve betiği yazdırır (dosyaya dokunmaz). Bulunamazsa çıkış kodu 1.
 import { register } from 'tsx/esm/api';
 import { readdirSync, readFileSync, writeFileSync } from 'fs';
@@ -17,7 +18,7 @@ const b = id && bolumBul(id);
 if (!b) { console.error('Kullanım: node scripts/atessu-coz.mjs <bolum-id> [--sure sn] [--dugum n] [--yazma]'); process.exit(2); }
 
 const bas = Date.now();
-const s = coz(b, { sureMs: sec('--sure', 30) * 1000, dugum: sec('--dugum', 50000) });
+const s = coz(b, { sureMs: sec('--sure', 30) * 1000, dugum: sec('--dugum', 50000), elmas: arg.includes('--elmas') });
 if (!s) { console.error(`${id}: çözüm bulunamadı (${((Date.now() - bas) / 1000).toFixed(1)} sn); elle çözüm gerekli`); process.exit(1); }
 console.log(`${id}: çözüldü — ${s.hamle} hamle, ${s.kare} kare, ${s.dugum} düğüm, ${((Date.now() - bas) / 1000).toFixed(1)} sn`);
 if (arg.includes('--yazma')) { console.log(JSON.stringify(s.betik)); process.exit(0); }

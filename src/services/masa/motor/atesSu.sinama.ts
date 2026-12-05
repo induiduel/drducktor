@@ -136,7 +136,7 @@ dene('atış: ateş topu böceği yakar, su topu yavaşlatır ve testiyi dolduru
 });
 
 BOLUMLER.forEach((b, i) => dene(`bölüm ${i + 1} (${b.ad}) betikle bitiyor`, () => {
-  const r = oynat(b, COZUMLER[i] ?? b.cozum!);
+  const r = oynat(b, b.cozum ?? COZUMLER[i]); // JSON çözümü önce: yeniden tasarlanan bölümlerin eski betiği geçersiz
   assert.equal(r.d.olum, null, JSON.stringify(r.d.olum));
   assert.ok(r.bitti, `${b.ad}: iki kapıya ulaşılamadı (ateş ${r.d.ates.x.toFixed(2)},${r.d.ates.y.toFixed(2)} su ${r.d.su.x.toFixed(2)},${r.d.su.y.toFixed(2)})`);
 }));
@@ -309,7 +309,7 @@ dene('harita: duraklar geçerli bölümlere bakar, her bölüm bir durakta, kura
 dene('harita çözülebilir: her durak öncülleriyle ulaşılır, elmas eşiği öncüllerin betikle toplanan elmasıyla aşılır', () => {
   const elmas = new Map<string, number>();
   const topla = (bolum: string) => {
-    if (!elmas.has(bolum)) { const b = bolumBul(bolum)!; const i = BOLUMLER.indexOf(b); const r = oynat(b, COZUMLER[i] ?? b.cozum!); assert.ok(r.bitti, b.ad); elmas.set(bolum, r.d.elmas.filter(Boolean).length); }
+    if (!elmas.has(bolum)) { const b = bolumBul(bolum)!; const i = BOLUMLER.indexOf(b); const r = oynat(b, b.cozum ?? COZUMLER[i]); assert.ok(r.bitti, b.ad); elmas.set(bolum, r.d.elmas.filter(Boolean).length); }
     return elmas.get(bolum)!;
   };
   const ata = (id: string, s = new Set<string>()): Set<string> => {

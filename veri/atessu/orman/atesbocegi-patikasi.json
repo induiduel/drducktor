@@ -4,8 +4,8 @@
   "tema": "orman",
   "ipucu": "Zikzak yoldan yukarı tırmanın. Her basamakta havuzlar var: kendi sıvınızda yürüyün, öbürünün sıvısından ve zehirden atlayın.",
   "balonlar": [
-    {"x":3,"y":10,"metin":"Yol yukarı kıvrılıyor! Sağdaki basamaktan başlayıp zikzak çıkalım."},
-    {"x":16,"y":2,"metin":"Az kaldı! Kapılar burada.","yaricap":3}
+    {"x": 3, "y": 10, "metin": "Yol yukarı kıvrılıyor! Sağdaki basamaktan başlayıp zikzak çıkalım."},
+    {"x": 16, "y": 2, "metin": "Az kaldı! Kapılar burada.", "yaricap": 3}
   ],
   "harita": [
     "########################",
@@ -26,5 +26,6 @@
   "dugmeler": [],
   "kollar": [],
   "gecitler": [],
-  "platformlar": []
+  "platformlar": [],
+  "zorluk": 5
 }

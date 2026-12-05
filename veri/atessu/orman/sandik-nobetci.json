@@ -1,27 +1,60 @@
 {
   "id": "sandik-nobetci",
   "ad": "Sandık Nöbetçi",
-  "tema": "orman",
-  "ipucu": "Geçidin düğmesinde beklemek yerine sandığı düğmeye itin: sandık nöbet tutar, geçit açık kalır. Soldaki basamaklardan elmaslara çıkın.",
-  "balonlar": [{"x":6,"y":10,"metin":"Biri düğmede beklemek zorunda değil… şu sandık bizim yerimize nöbet tutabilir!"}],
+  "ipucu": "Ağır taş yalnız düğmede nöbet tutar; Damla geçide taş düğmedeyken geçmeli. Sonra Kor taşı sol duvara itip basamak yapsın. Taşı önce duvara iterseniz geri çekemezsiniz!",
   "harita": [
     "########################",
-    "#            #         #",
-    "#            #         #",
-    "#            #         #",
-    "#            #         #",
-    "#            #         #",
-    "#            #         #",
-    "#    r b     #         #",
-    "#   ####               #",
-    "#                r b   #",
-    "#       ##             #",
-    "#as     k          A S #",
-    "#####ZZ#######WW#LL#####",
+    "#                      #",
+    "# A                    #",
+    "#######                #",
+    "#                 S    #",
+    "#      r ##      ###  b#",
+    "#                      #",
+    "#    ##              ###",
+    "#                      #",
+    "####               ##  #",
+    "####         r         #",
+    "####    T  as        ###",
+    "################WWWW####",
     "########################"
   ],
-  "dugmeler": [{"x":11,"y":11,"hedef":"g"}],
+  "dugmeler": [
+    {"x": 13, "y": 11, "hedef": "g", "agir": true}
+  ],
   "kollar": [],
-  "gecitler": [{"id":"g","x":13,"y":8,"w":1,"h":4}],
-  "platformlar": []
+  "gecitler": [
+    {"id": "g", "x": 16, "y": 7, "w": 1, "h": 5}
+  ],
+  "platformlar": [],
+  "tema": "orman",
+  "balonlar": [
+    {"x": 10, "y": 10, "metin": "Bu ağır düğmeye ancak taş basar. Duvara itilen taş geri çekilmez: önce hangisi?"}
+  ],
+  "zorluk": 7,
+  "cozum": [
+    ["bekle", 10],
+    ["su", "git", 15.5],
+    ["ates", "atla", -1, 45],
+    ["ates", "git", 12.7],
+    ["bekle", 30],
+    ["ates", "atla", 1, 8],
+    ["ates", "atla", -1, 12],
+    ["su", "git", 20.5],
+    ["su", "atla", 1, 30],
+    ["su", "atla", -1, 30],
+    ["su", "atla", 1, 30],
+    ["su", "atla", 0, 20],
+    ["su", "atla", -1, 40],
+    ["su", "git", 18.5],
+    ["ates", "atla", 1, 40],
+    ["ates", "git", 5.6],
+    ["ates", "atla", -1, 15],
+    ["ates", "atla", -1, 25],
+    ["ates", "atla", 1, 25],
+    ["ates", "git", 6.3],
+    ["ates", "atla", 1, 30],
+    ["ates", "git", 9.3],
+    ["ates", "atla", -1, 45],
+    ["ates", "git", 2.5]
+  ]
 }

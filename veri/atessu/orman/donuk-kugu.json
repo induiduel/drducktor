@@ -3,7 +3,9 @@
   "ad": "Donuk Kuğu",
   "tema": "orman",
   "ipucu": "Dr. Ducktor'un buz kuğusu sizi kovalıyor! Lav gölünün öbür yanında kalın: kuğu peşinizden lava düşer, kapılar ancak o zaman açılır.",
-  "balonlar": [{"x":3,"y":10,"metin":"Kuğu ateşten korkar! Lav gölünün bu yanında bekle, peşimizden gelsin."}],
+  "balonlar": [
+    {"x": 3, "y": 10, "metin": "Kuğu ateşten korkar! Lav gölünün bu yanında bekle, peşimizden gelsin."}
+  ],
   "harita": [
     "########################",
     "#                      #",
@@ -23,6 +25,38 @@
   "dugmeler": [],
   "kollar": [],
   "platformlar": [],
-  "gecitler": [{"id":"patron","x":18,"y":8,"w":1,"h":4}],
-  "canavarlar": [{"id":"donukKugu","x":15,"y":11,"yon":-1}]
+  "gecitler": [
+    {"id": "patron", "x": 18, "y": 8, "w": 1, "h": 4}
+  ],
+  "canavarlar": [{"id": "donukKugu", "x": 15, "y": 11, "yon": -1}],
+  "zorluk": 2,
+  "cozum": [
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 3],
+    ["bekle", 20],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 22],
+    ["bekle", 8],
+    ["girdi", 6, 0, 22],
+    ["girdi", 2, 0, 18],
+    ["bekle", 5],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 2, 0, 45],
+    ["bekle", 8],
+    ["girdi", 0, 1, 8],
+    ["bekle", 8],
+    ["girdi", 0, 6, 22],
+    ["girdi", 0, 2, 18],
+    ["bekle", 5],
+    ["girdi", 0, 2, 45],
+    ["bekle", 8],
+    ["girdi", 0, 2, 16]
+  ]
 }

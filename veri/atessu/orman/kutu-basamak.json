@@ -3,9 +3,9 @@
   "ad": "Kutu Basamak",
   "ipucu": "Kutuyu yüksek duvarın dibine it, üstüne çıkıp atla. Yukarıdaki kolu sağa iterek kapı önündeki geçidi aç.",
   "balonlar": [
-    {"x":5,"y":10,"metin":"Kutuyu itmek için ona doğru yürü. Duvarın dibine götür, basamak olsun."},
-    {"x":14,"y":7,"metin":"Kolu sağa itmek kalıcıdır: geçit açık kalır."},
-    {"x":17,"y":5,"metin":"Parlayan Sıçrama Özü'ne değ: havadayken bir kez daha zıplarsın."}
+    {"x": 5, "y": 10, "metin": "Kutuyu itmek için ona doğru yürü. Duvarın dibine götür, basamak olsun."},
+    {"x": 14, "y": 7, "metin": "Kolu sağa itmek kalıcıdır: geçit açık kalır."},
+    {"x": 17, "y": 5, "metin": "Parlayan Sıçrama Özü'ne değ: havadayken bir kez daha zıplarsın."}
   ],
   "harita": [
     "########################",
@@ -24,8 +24,13 @@
     "########################"
   ],
   "dugmeler": [],
-  "kollar": [{"x":15,"y":8,"hedef":"k"}],
-  "gecitler": [{"id":"k","x":7,"y":1,"w":1,"h":4}],
+  "kollar": [
+    {"x": 15, "y": 8, "hedef": "k"}
+  ],
+  "gecitler": [
+    {"id": "k", "x": 7, "y": 1, "w": 1, "h": 4}
+  ],
   "platformlar": [],
-  "ozler": [{"x":17,"y":3}]
+  "ozler": [{"x": 17, "y": 3}],
+  "zorluk": 3
 }

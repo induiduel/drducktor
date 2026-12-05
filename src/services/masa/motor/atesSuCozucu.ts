@@ -20,6 +20,8 @@ export interface CozucuAyar {
   sureMs?: number;
   /** kapı uzaklığının hamle sayısına göre ağırlığı (vars. 3) */
   agirlik?: number;
+  /** true: bütün elmaslar da toplanmadan çözüm sayılmaz (ödül erişilebilirliği; arama önce elmaslara yönelir) */
+  elmas?: boolean;
 }
 
 export interface CozucuSonuc {
@@ -98,11 +100,18 @@ export function durumOzet(d: Dunya): string {
 }
 
 /** iki karakterin kapılarına toplam uzaklığı (kare; kapıdaysa 0) */
-function kapiUzak(h: Hazir, d: Dunya): number {
+function kapiUzak(h: Hazir, d: Dunya, elmas = false): number {
   let t = 0;
   for (const kim of ['ates', 'su'] as Kim[]) {
     const c = d[kim];
     if (c.kapida) continue;
+    // elmas kipinde: kalan elmas varsa en yakınına uzaklık + kalan elmas başına ceza
+    const kalan = elmas ? h.elmaslar.filter((e, i) => e.renk === kim && !d.elmas[i]) : [];
+    if (kalan.length) {
+      const cx = c.x + KAR_G / 2, cy = c.y + KAR_Y / 2;
+      t += 6 * kalan.length + Math.min(...kalan.map((e) => Math.abs(cx - e.x - 0.5) + Math.abs(cy - e.y - 0.5)));
+      continue;
+    }
     const p = h.kapilar[kim];
     t += Math.abs(c.x + KAR_G / 2 - (p.x + 0.5)) + Math.abs(c.y + KAR_Y - (p.y + 1));
   }
@@ -139,13 +148,15 @@ class Yigin {
 
 /** Bölümü arayarak çözer; bulunan çözümü (oynat ile doğrulanmış) betik olarak döndürür, bulamazsa null */
 export function coz(b: AtesSuBolum, ayar: CozucuAyar = {}): CozucuSonuc | null {
-  const sinir = ayar.dugum ?? 4000, sureMs = ayar.sureMs ?? 4000, W = ayar.agirlik ?? 3;
+  const sinir = ayar.dugum ?? 4000, sureMs = ayar.sureMs ?? 4000, W = ayar.agirlik ?? 3, E = !!ayar.elmas;
+  const ozet = (d: Dunya) => (E ? durumOzet(d) + '|' + d.elmas.map(Number).join('') : durumOzet(d));
+  const tamam = (d: Dunya) => ikisiKapida(d) && (!E || d.elmas.every(Boolean));
   const bas = Date.now();
   const h = hazirla(b), d0 = yeniDunya(h);
   const hamleler = makrolar(b);
-  const gorulen = new Set<string>([durumOzet(d0)]);
+  const gorulen = new Set<string>([ozet(d0)]);
   const yigin = new Yigin();
-  yigin.ekle({ d: d0, ata: null, kayit: [], derinlik: 0, puan: W * kapiUzak(h, d0) });
+  yigin.ekle({ d: d0, ata: null, kayit: [], derinlik: 0, puan: W * kapiUzak(h, d0, E) });
   let acilan = 0;
   while (yigin.boy && acilan < sinir && Date.now() - bas < sureMs) {
     const u = yigin.al()!;
@@ -156,14 +167,15 @@ export function coz(b: AtesSuBolum, ayar: CozucuAyar = {}): CozucuSonuc | null {
       if (d.olum) continue;
       const cocuk: Dugum = { d, ata: u, kayit, derinlik: u.derinlik + 1, puan: 0 };
       if (ikisiKapida(d)) {
+        if (!tamam(d)) continue;
         const sonuc = sonucYap(b, cocuk, acilan);
         if (sonuc) return sonuc;
         continue;
       }
-      const oz = durumOzet(d);
+      const oz = ozet(d);
       if (gorulen.has(oz)) continue;
       gorulen.add(oz);
-      cocuk.puan = cocuk.derinlik + W * kapiUzak(h, d);
+      cocuk.puan = cocuk.derinlik + W * kapiUzak(h, d, E);
       yigin.ekle(cocuk);
     }
   }
