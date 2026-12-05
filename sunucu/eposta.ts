@@ -58,8 +58,8 @@ const sayacArtir = (k: string, PENCERE_ = PENCERE) => {
 const sayacSil = (k: string) => { db.prepare('delete from eposta_sinir where eposta = ?').run(k); };
 setInterval(() => {
   const z = Date.now();
-  db.prepare("delete from eposta_sinir where pencere < ? and eposta not like 'hg:%'").run(z - PENCERE);
-  db.prepare("delete from eposta_sinir where pencere < ? and eposta like 'hg:%'").run(z - GUN);
+  db.prepare("delete from eposta_sinir where pencere < ? and eposta not like 'hg:%' and eposta not like 'sg:%'").run(z - PENCERE);
+  db.prepare("delete from eposta_sinir where pencere < ? and (eposta like 'hg:%' or eposta like 'sg:%')").run(z - GUN);
   db.prepare('delete from eposta_kod where son < ?').run(z);
 }, 10 * 60_000).unref();
 
@@ -209,10 +209,11 @@ export function epostaYollari(app: express.Express) {
     if (!hizSinir('sg-ip:' + ipAnahtar(req.ip), 30, 3_600_000)) return res.status(429).json({ error: 'Çok fazla deneme; biraz sonra yeniden dene.' });
     if (!EPOSTA_RE.test(eposta) || !sifre) return res.status(400).json({ error: 'E-posta ya da şifre yanlış.' });
     const hataAnahtari = 's:' + eposta + '|' + ipAnahtar(req.ip);
-    if (sayacOku(hataAnahtari) >= SAATLIK_HATA || sayacOku('hg:' + eposta, GUN) >= GUNLUK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış deneme; kodla gir ya da bir saat sonra yeniden dene.' });
+    if (sayacOku(hataAnahtari) >= SAATLIK_HATA || sayacOku('sg:' + eposta, GUN) >= GUNLUK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış deneme; kodla gir ya da bir saat sonra yeniden dene.' });
     const h = db.prepare('select * from hesap where giris_eposta = ?').get(eposta) as unknown as Hesap | undefined;
     if (!h || !sifreDogru(sifre, h.sifre_ozet)) {
-      sayacArtir(hataAnahtari); sayacArtir('hg:' + eposta, GUN);
+      /* Ayrı sayaç (sg:): şifre denemeleri kod girişini kilitleyemez, sahibi her zaman kodla girer */
+      sayacArtir(hataAnahtari); sayacArtir('sg:' + eposta, GUN);
       return res.status(400).json({ error: 'E-posta ya da şifre yanlış.' });
     }
     sayacSil(hataAnahtari);
