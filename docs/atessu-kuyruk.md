@@ -16,7 +16,8 @@ Kurallar
 | 1 | Barınak: dost canavarlar + Vak'ın mektupları koleksiyonu | 0 | ✅ 3fa477a (iş 0'daki Barınak bileşeni bunu karşılıyor) |
 | 2 | Ödül/sandık açılışında açılır bildirim (toast) ve ara hikâyeler | 0 | ✅ ecf6f9c |
 |   | ↳ Not: ödül motorda `sonOdul` alanından okunur (ilerleme farkı yerine); toast sağ üstte 4.5 sn; sahneler `ilk-sandik`, `ilk-parca`. Önizlemede elle denenmedi. | | |
-| 2b | Oyun içi ana menü ve ara menü (öncelikli, 2'den hemen sonra): şimdiki açılış/ayar ekranı kalkar, masa açılınca doğrudan oyunun kendi görsel diliyle bir ana menü gelir; ayarlar ve oyun kipi (tek/iki kişi, can kipi vb.) orada seçilir; ardından harita bu kipe göre gösterilir; "Devam et" düğmesi son kalınan durağa götürür ya da haritadan bölüm seçilir; oyun içi duraklatma/ara menüsü de aynı tasarımda | 0 | ⬜ |
+| 2b | Oyun içi ana menü ve ara menü (öncelikli, 2'den hemen sonra): şimdiki açılış/ayar ekranı kalkar, masa açılınca doğrudan oyunun kendi görsel diliyle bir ana menü gelir; ayarlar ve oyun kipi (tek/iki kişi, can kipi vb.) orada seçilir; ardından harita bu kipe göre gösterilir; "Devam et" düğmesi son kalınan durağa götürür ya da haritadan bölüm seçilir; oyun içi duraklatma/ara menüsü de aynı tasarımda | 0 | ✅ 3ec7ae2 |
+|   | ↳ Not: tek kişi seçeneği "yakında" (devre dışı), kişi sayısı platformda kalır; can kipi ana menüye taşındı. Önizleme yapılamadı (sunucu sınırı dolu) — menü görsel olarak elle denetlenmeli. | | |
 | 3 | Bölüm biçimi v2: `veri/atessu/<bolge>/<id>.json`, kimlikli kayıt, `bolumBul(id)`, eski kayıt uyumu | 0 | ⬜ |
 | 4 | Bölüm düzenleyici (`/atessu/duzenle`, yalnız geliştirici kipi): boyama, nesne, balon, oyna, JSON dışa aktar, çözüm kaydı | 3 | ⬜ |
 | 5 | Kalıcı ilerleme: Supabase `atessu_ilerleme` göçü + istemci birleştirme | 3 | ⬜ |
