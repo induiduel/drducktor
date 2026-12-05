@@ -45,7 +45,8 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 | 9 | Bölge 1–4 için 140 yan bölüm | 8 | ✅ 140 yan bölüm `veri/atessu/yan/` (orman/kuru/mağara; `node scripts/atessu-yan-uret.mjs`), haritada "Yan bölümler" paneli, ilk bitirişte 5×zorluk para |
 | 10 | Dükkân + teçhizat etkileri (fizik ayarına bağlı) | 3 | ✅ 8b8c642 (+981e7d6 güvenlik düzeltmesi iş 5 için) |
 |   | ↳ Not: hamle `{t:'satinAl'}`; teçhizat bölgeye varınca satılır, iki oyuncu da alabilir; etkiler `hazirla(…,{techizat})` ile, seçenek yoksa çözümler değişmez. `atesSuHarita.ts` kısmı e3f7b0e içine karıştı. Dükkân ekranı tarayıcıda denenmedi. | | |
-| 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ⏸ ertelendi: bölüm verisi 35 KB (+140 yan ≈ 300 KB); Diyar IV eklenince yapılacak |
+| 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ✅ d835a30 |
+|   | ↳ Not: hafif dizin `atesSuVeri/dizin.ts` (`node scripts/atessu-dizin.mjs` üretir); istemcide `BOLUMLER`/`YAN_BOLUMLER` boş — arayüz `bolumBul`/`bolumBilgi` kullanmalı; sunucu/edge/sınama `tum.ts` ile hepsini görür. Kalıcı sıra `veri/atessu-sira.json`. |  | |
 | 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | ⬜ |
 | 13 | Diyar V–VI | 12 | ⬜ |
 | 14 | Diyar VII–VIII | 13 | ⬜ |
