@@ -6,11 +6,20 @@ import assert from 'node:assert/strict';
 import { MasaCekirdek, type Oda } from '../cekirdek';
 import { kayitTemizle } from './atesSuIlerleme';
 import { DURAKLAR, TECHIZAT } from './atesSuHarita';
+import { MOTORLAR } from '../motorlar';
+import type { AtesSuDurum } from './atesSu';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
 const kayit = (para: number) => kayitTemizle({ ilerleme: { durak: DURAKLAR[0].id, bitti: [], para, can: 3, techizat: [], parca: 0 }, sonuclar: {} });
 const ucuz = Object.values(TECHIZAT).sort((a, b) => a.fiyat - b.fiyat)[0];
+// Motordan bağımsız sınama hamlesi: masada para harcayıp teçhizat alır (`{ t: 'harca' }`); öbür hamleler motora gider
+const motor = MOTORLAR.atessu, asil = motor.uygula.bind(motor);
+motor.uygula = (durum, oyuncu, h, r) => {
+  if ((h as { t?: string })?.t !== 'harca') return asil(durum, oyuncu, h, r);
+  const d = durum as AtesSuDurum, il = d.ilerleme!;
+  return { durum: { ...d, ilerleme: { ...il, para: il.para - ucuz.fiyat, techizat: [...il.techizat, ucuz.id] } }, olaylar: [] };
+};
 
 class Sinama extends MasaCekirdek {
   kayitlar: Record<string, unknown> = {};
@@ -46,7 +55,7 @@ dene('çekirdek: iki hesap, farklı paralar, biri harcıyor → her hesap yalnı
   const oda = s.oda();
   s.basla(oda);
   assert.ok(oda.kalici, 'yüklendi bayrağı');
-  assert.notEqual(s.oyna(oda, { t: 'satinAl', techizat: ucuz.id }), false);
+  assert.notEqual(s.oyna(oda, { t: 'harca' }), false);
   const a = kayitTemizle(s.kayitlar.uA)!, b = kayitTemizle(s.kayitlar.uB)!;
   assert.equal(a.ilerleme.para, 200 - ucuz.fiyat);
   assert.equal(b.ilerleme.para, 0, 'B, A\'nın parasını almaz');
@@ -61,7 +70,7 @@ dene('çekirdek: kayıtlar yüklenemeyen elde kalıcı yazım yok', () => {
   const uyari = console.warn; console.warn = () => {};
   try { s.basla(oda); } finally { console.warn = uyari; }
   assert.equal(oda.kalici, undefined);
-  s.oyna(oda, { t: 'satinAl', techizat: ucuz.id });
+  s.oyna(oda, { t: 'harca' });
   s.oyna(oda, { t: 'canKipi', acik: true });
   assert.deepEqual(s.yazilan, []);
   assert.equal(kayitTemizle(s.kayitlar.uA)!.ilerleme.para, 200);
@@ -73,7 +82,7 @@ dene('çekirdek: el başında yüklenmemiş (sonradan oturan) hesaba yazılmaz',
   const oda = s.oda();
   s.basla(oda);
   oda.oyuncular.push({ id: 'c', uid: 'uC', ad: 'C', bot: false });
-  s.oyna(oda, { t: 'satinAl', techizat: ucuz.id });
+  s.oyna(oda, { t: 'harca' });
   assert.ok(!s.yazilan.includes('uC'));
 });
 
