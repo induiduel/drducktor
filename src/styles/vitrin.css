@@ -212,42 +212,6 @@
 .vt-yakinda .ts-tema small, .vt-yakinda .vt-ayar-not { color: var(--yazi-2); }
 .vt-yakinda .vt-panel-baslik { margin-top: 18px; }
 
-/* ---------- kategori tanıtım şeridi (yatay kaydırmalı) ---------- */
-.vt-katserit-oklar { margin-left: auto; display: flex; gap: 4px; }
-.vt-katserit-oklar .vt-ikon:disabled { opacity: .3; cursor: default; }
-.vt-katserit-kap { position: relative; margin: 0 -16px; }
-.vt-katserit-kap::before, .vt-katserit-kap::after { content: ""; position: absolute; top: 0; bottom: 8px; width: 28px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
-.vt-katserit-kap::before { left: 0; background: linear-gradient(90deg, var(--zemin), transparent); }
-.vt-katserit-kap::after { right: 0; background: linear-gradient(270deg, var(--zemin), transparent); }
-.vt-katserit-kap.is-sol::before, .vt-katserit-kap.is-sag::after { opacity: 1; }
-.vt-katserit-ic { display: flex; gap: 12px; padding: 4px 16px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
-.vt-katserit-ic::-webkit-scrollbar { display: none; }
-.vt-katkart { position: relative; flex: none; width: min(300px, 78vw); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border: 0; border-radius: 22px; color: #fff; text-align: left; cursor: pointer; overflow: hidden; scroll-snap-align: start; isolation: isolate;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--k) 88%, #000 0%), color-mix(in srgb, var(--k) 45%, #0d1a14) 85%); box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .12); transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
-.vt-katkart::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 60% at 100% 0%, rgba(255, 255, 255, .22), transparent 70%); }
-.vt-katkart-ust { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.vt-katkart-ust em { padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .28); font-size: .72rem; font-weight: 800; font-style: normal; }
-.vt-katkart b { font-size: 1.3rem; font-weight: 900; letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
-.vt-katkart small { min-height: 2.6em; color: rgba(255, 255, 255, .9); font-size: .86rem; line-height: 1.35; }
-.vt-katkart-resimler { display: flex; gap: 6px; margin-top: 4px; }
-.vt-katkart-resimler span { display: grid; place-items: center; width: 72px; height: 50px; border-radius: 12px; background: rgba(0, 0, 0, .25); }
-.vt-katkart-resimler svg { width: 64px; height: auto; max-width: none; }
-@media (hover: hover) { .vt-katkart:hover { transform: translateY(-4px) rotate(-.5deg); } }
-.vt-katkart:active { transform: scale(.98); }
-.vt-katkart:focus-visible { outline: 3px solid var(--vurgu); outline-offset: 3px; }
-
-/* ---------- "Ne oynasak?" ---------- */
-.vt-hizli { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.vt-hizli-kart { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 92px; padding: 12px 14px; border: 1px solid var(--cizgi); border-radius: 18px; background: var(--zemin-2); color: var(--yazi); text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
-.vt-hizli-kart svg { color: var(--k); }
-.vt-hizli-kart b { font-size: .98rem; }
-.vt-hizli-kart small { color: var(--yazi-2); font-size: .78rem; }
-.vt-hizli-kart:hover { border-color: color-mix(in srgb, var(--k) 70%, transparent); }
-.vt-hizli-kart.is-on { background: color-mix(in srgb, var(--k) 22%, var(--zemin-2)); border-color: var(--k); box-shadow: inset 0 0 0 1px var(--k); }
-.vt-secim-not { margin: -10px 0 0; color: var(--yazi-2); font-size: .88rem; }
-.vt-secim-not .mk-baglanti { color: var(--vurgu); min-height: 0; }
-@media (max-width: 640px) { .vt-hizli { grid-template-columns: 1fr 1fr; } .vt-katserit-kap { margin: 0 -12px; } .vt-katserit-ic { padding: 4px 12px 10px; } }
-@media (prefers-reduced-motion: reduce) { .vt-katkart, .vt-hizli-kart { transition: none; } }
 
 /* Bulmacalar şeridi (ana sayfa): sitenin teması */
 .vt-bulmaca { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 22px; color: var(--yazi);
