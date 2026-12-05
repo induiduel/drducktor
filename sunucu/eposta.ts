@@ -5,7 +5,9 @@
  * - POST /api/hesap/eposta/dogrula  { eposta, kod }  → e-posta bir hesaba bağlıysa o hesaba girer;
  *   değilse e-postayı şu anki oturumun hesabına bağlar (oturum yoksa yeni hesap açar).
  * - POST /api/hesap/eposta/kaldir                    → hesaptan e-postayı çıkarır
- * - POST /api/hesap/sifre          { sifre }         → oturumdaki hesaba şifre koyar (kodla girdikten sonra)
+ * - POST /api/hesap/sifre          { sifre, eskiSifre? } → oturumdaki hesaba şifre koyar. Hesapta şifre varsa ya son
+ *   10 dakikada e-posta koduyla girilmiş olmalı (şifremi unuttum) ya da eski şifre doğru verilmeli
+ *   (ele geçirilmiş bir oturum şifreyi değiştirip hesaba el koyamasın).
  * - POST /api/hesap/eposta/giris   { eposta, sifre } → e-posta + şifreyle giriş (kod beklemeden)
  *
  * Gönderim Resend HTTP API'siyle (RESEND_API_KEY, EPOSTA_GONDEREN; gizli/.env).
@@ -110,6 +112,10 @@ async function gonder(eposta: string, kod: string): Promise<boolean> {
   } catch (e) { console.error('✉️  Resend ulaşılamadı', e); return false; }
 }
 
+/** Son e-posta kodu doğrulaması (hesap → zaman). Şifre bu süre içinde eski şifre sorulmadan konabilir. */
+const KOD_IZNI = 10 * 60_000;
+const kodlaGiris = new Map<string, number>();
+
 export function epostaYollari(app: express.Express) {
   const sinir = new Map<string, { n: number; z: number }>();
   const hizSinir = (k: string, n: number, ms: number) => {
@@ -167,6 +173,8 @@ export function epostaYollari(app: express.Express) {
       yeni = true;
     }
     gorundu(h.uid);
+    if (kodlaGiris.size > 20000) for (const [u, z] of kodlaGiris) if (Date.now() - z > KOD_IZNI) kodlaGiris.delete(u);
+    kodlaGiris.set(h.uid, Date.now());
     const jeton = jetonUret(h.uid, h.ad);
     cerezYazDis(req, res, jeton);
     res.json({ jeton, profil: profilGorunum(h), yeni });
@@ -179,6 +187,18 @@ export function epostaYollari(app: express.Express) {
     if (!h.giris_eposta) return res.status(400).json({ error: 'Önce e-postanı doğrula.' });
     const sifre = String(req.body?.sifre ?? '');
     if (sifre.length < SIFRE_EN_AZ || sifre.length > 128) return res.status(400).json({ error: `Şifre ${SIFRE_EN_AZ}–128 karakter olsun.` });
+    // Şifre varken değiştirmek: yeni kod doğrulaması ya da eski şifre gerekir
+    const kodlaYeni = Date.now() - (kodlaGiris.get(uid) || 0) < KOD_IZNI;
+    if (h.sifre_ozet && !kodlaYeni) {
+      const hataAnahtari = 'sd:' + uid;
+      if (!hizSinir('sd-ip:' + ipAnahtar(req.ip), 30, 3_600_000) || sayacOku(hataAnahtari) >= SAATLIK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış deneme; e-posta koduyla gir ya da bir saat sonra yeniden dene.' });
+      if (!sifreDogru(String(req.body?.eskiSifre ?? '').slice(0, 128), h.sifre_ozet)) {
+        sayacArtir(hataAnahtari);
+        return res.status(403).json({ error: 'Şifreni değiştirmek için eski şifreni gir ya da e-posta koduyla yeniden gir.' });
+      }
+      sayacSil(hataAnahtari);
+    }
+    kodlaGiris.delete(uid); // izin tek kullanımlık
     db.prepare('update hesap set sifre_ozet = ? where uid = ?').run(sifreOzetle(sifre), uid);
     res.json({ profil: profilGorunum(hesapAl(uid)!) });
   });
