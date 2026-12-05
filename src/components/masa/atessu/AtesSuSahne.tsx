@@ -1,0 +1,292 @@
+/**
+ * Ateş ve Su — ara sahne oynatıcı: karakterler sahnede canlı durur (nefes, göz kırpma), konuşan zıplar ve ağzı oynar,
+ * yazı daktilo gibi akar; sahneye girer/çıkar, titrer, yaklaşır. Rehber adımlarında altta ipucu kartı belirir.
+ * Tıkla / Boşluk / Enter: yazıyı bitir ya da sonraki adım. Esc ya da "Geç": sahneyi kapat.
+ * Sahne verisi: services/masa/motor/atesSuSahneler.ts. Çizimler burada (ortak çizici sözleşmesi: atesSuCizOrtak.ts).
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FastForward, Lightbulb } from 'lucide-react';
+import { KARAKTER_AD, type Arka, type Ifade, type Sahne, type SahneKarakter } from '../../../services/masa/motor/atesSuSahneler';
+import { elips, golge, hale, kirp, yerlestir, yol, type CizOpt } from './atesSuCizOrtak';
+import '../../../styles/masa/atessu-sahne.css';
+
+const EN = 960, BOY = 420, ZEMIN = 350, KAR_BOY = 120;
+const HARF_SN = 38; // daktilo hızı (harf/sn)
+
+/* ------------------------------------------------------------ karakter çizimleri (yerel birim: ayak ortası 0,0; yukarı negatif) ------------------------------------------------------------ */
+
+type KarCiz = (x: CanvasRenderingContext2D, o: CizOpt & { konus: number; ifade: Ifade }) => void;
+
+function gozler(x: CanvasRenderingContext2D, cx: number, cy: number, ara: number, r: number, ifade: Ifade, t: number, tohum: number) {
+  const kapali = kirp(t, tohum);
+  for (const s of [-1, 1]) {
+    const gx = cx + s * ara;
+    if (kapali || ifade === 'kahkaha' || ifade === 'mutlu') {
+      x.strokeStyle = '#1b1b2a'; x.lineWidth = 3; x.lineCap = 'round';
+      x.beginPath(); x.arc(gx, cy + (kapali ? 0 : 2), r * 0.8, Math.PI * 1.1, Math.PI * 1.9); x.stroke();
+      continue;
+    }
+    const buyuk = ifade === 'saskin' || ifade === 'korku' ? 1.25 : 1;
+    elips(x, gx, cy, r * buyuk, r * 1.15 * buyuk, '#fff');
+    elips(x, gx + 1, cy + 1, r * 0.55, r * 0.65, '#1b1b2a');
+    elips(x, gx + 2, cy - 2, r * 0.2, r * 0.2, '#fff');
+    if (ifade === 'kizgin' || ifade === 'uzgun') {
+      x.strokeStyle = '#1b1b2a'; x.lineWidth = 3;
+      const ic = ifade === 'kizgin' ? 1 : -1;
+      x.beginPath(); x.moveTo(gx - r * 1.1 * s * -1, cy - r * 1.6 + ic * -3); x.lineTo(gx + r * 1.1 * s * -1, cy - r * 1.6 + ic * 3); x.stroke();
+    }
+  }
+}
+
+function agiz(x: CanvasRenderingContext2D, cx: number, cy: number, w: number, ifade: Ifade, konus: number) {
+  x.fillStyle = '#5a1a1a'; x.strokeStyle = '#1b1b2a'; x.lineWidth = 2.5;
+  const ac = konus > 0 ? 2 + konus * 7 : ifade === 'saskin' || ifade === 'korku' ? 5 : ifade === 'kahkaha' ? 7 : 0;
+  if (ac > 0) { elips(x, cx, cy, w * (ifade === 'saskin' ? 0.45 : 0.7), ac, '#5a1a1a', '#1b1b2a', 2); return; }
+  x.beginPath();
+  if (ifade === 'uzgun' || ifade === 'kizgin') x.arc(cx, cy + 6, w * 0.6, Math.PI * 1.2, Math.PI * 1.8);
+  else x.arc(cx, cy - 3, w * 0.6, Math.PI * 0.2, Math.PI * 0.8);
+  x.stroke();
+}
+
+const korCiz: KarCiz = (x, o) => {
+  const t = o.t, tit = Math.sin(t * 9) * 3;
+  golge(x, 30);
+  hale(x, 0, -45, 70, '#ff8a3d', 0.35);
+  yol(x, `M -32 -5 Q -42 -45 -18 -70 Q -16 -50 -4 -48 Q -10 -80 8 -100 Q ${12 + tit} -72 22 -64 Q 26 -78 34 -82 Q 44 -40 32 -5 Z`, '#ff6a2b', '#c9431a', 3);
+  yol(x, 'M -18 -8 Q -24 -36 -6 -50 Q 0 -34 12 -36 Q 22 -26 18 -8 Z', '#ffc04a');
+  gozler(x, 0, -42, 11, 6, o.ifade, t, 1);
+  agiz(x, 0, -24, 12, o.ifade, o.konus);
+};
+
+const damlaCiz: KarCiz = (x, o) => {
+  const t = o.t, s = 1 + Math.sin(t * 2.4) * 0.03;
+  golge(x, 30);
+  x.save(); x.scale(1 / s, s);
+  yol(x, 'M 0 -104 C 18 -74 38 -54 38 -30 C 38 -8 20 2 0 2 C -20 2 -38 -8 -38 -30 C -38 -54 -18 -74 0 -104 Z', '#3fa7ff', '#1d6fc0', 3);
+  yol(x, 'M -22 -40 C -24 -56 -14 -70 -6 -78', undefined, 'rgba(255,255,255,.7)', 5);
+  x.restore();
+  gozler(x, 0, -38, 11, 6, o.ifade, t, 2);
+  agiz(x, 0, -20, 12, o.ifade, o.konus);
+};
+
+const ducktorCiz: KarCiz = (x, o) => {
+  const t = o.t, kah = o.ifade === 'kahkaha' ? Math.sin(t * 18) * 3 : 0;
+  golge(x, 34);
+  yol(x, 'M -30 0 L -26 -60 Q 0 -70 26 -60 L 30 0 Z', '#f3f3f6', '#9a9aae', 3); // önlük
+  yol(x, 'M -12 0 L -10 -12 M 12 0 L 10 -12', undefined, '#f2a93b', 6);
+  x.save(); x.translate(0, kah);
+  elips(x, 0, -84, 26, 24, '#f7d54a', '#b8961e', 3); // baş
+  yol(x, `M 18 -86 Q ${40 + o.konus * 4} -${82 - o.konus * 3} 44 -78 Q 34 -70 18 -76 Z`, '#f2a93b', '#b8721e', 2.5); // gaga
+  if (o.konus > 0 || o.ifade === 'kahkaha') yol(x, 'M 20 -76 Q 36 -72 40 -74 Q 32 -64 20 -70 Z', '#c85a1e');
+  elips(x, 4, -90, 8, 8, 'rgba(255,255,255,.8)', '#333', 2); elips(x, -14, -90, 8, 8, 'rgba(255,255,255,.8)', '#333', 2); // gözlük
+  yol(x, 'M -6 -90 L -4 -90', undefined, '#333', 2);
+  const kapali = kirp(t, 3);
+  if (!kapali) { elips(x, 5, -89, 2.6, 3, '#1b1b2a'); elips(x, -13, -89, 2.6, 3, '#1b1b2a'); }
+  if (o.ifade === 'kizgin') yol(x, 'M -22 -102 L -6 -98 M 0 -98 L 14 -102', undefined, '#1b1b2a', 3);
+  yol(x, 'M -8 -108 Q -2 -118 4 -108', undefined, '#b8961e', 3); // tüy perçemi
+  x.restore();
+  yol(x, `M -26 -56 Q -44 -${40 + Math.sin(t * 3) * 6} -36 -26`, undefined, '#f3f3f6', 9); // kanat-kol
+  elips(x, -36, -26, 6, 6, '#7c4dff'); hale(x, -36, -26, 16, '#b388ff', 0.6); // iksir şişesi
+};
+
+const vakCiz: KarCiz = (x, o) => {
+  golge(x, 20);
+  const tit = o.ifade === 'korku' ? Math.sin(o.t * 30) * 1.5 : 0;
+  x.save(); x.translate(tit, 0);
+  elips(x, 0, -28, 22, 24, '#ffe066', '#c9a227', 3);
+  elips(x, 0, -62, 18, 17, '#ffe066', '#c9a227', 3);
+  yol(x, `M 14 -62 L ${28 + o.konus * 3} -58 L 14 -54 Z`, '#f2a93b', '#b8721e', 2);
+  gozler(x, 2, -66, 7, 4, o.ifade, o.t, 4);
+  yol(x, 'M -4 -78 Q 0 -88 4 -78', undefined, '#c9a227', 3);
+  x.restore();
+};
+
+const liliCiz: KarCiz = (x, o) => {
+  golge(x, 34);
+  elips(x, 0, -30, 36, 30, '#5fb760', '#2f7a33', 3);
+  elips(x, 0, -24, 22, 18, '#c9e9a6');
+  for (const s of [-1, 1]) { elips(x, s * 16, -62, 12, 12, '#5fb760', '#2f7a33', 3); }
+  gozler(x, 0, -63, 16, 6, o.ifade, o.t, 5);
+  agiz(x, 0, -42, 20, o.ifade, o.konus);
+  yol(x, 'M -30 -72 Q 0 -96 30 -72 L 22 -70 Q 0 -86 -22 -70 Z', '#7c4dff', '#4a2ab8', 2); // kâhin şalı
+  hale(x, 0, -88, 20, '#d1b3ff', 0.4 + Math.sin(o.t * 2) * 0.2);
+};
+
+const isiltiCiz: KarCiz = (x, o) => {
+  const t = o.t, uc = -50 + Math.sin(t * 3) * 8;
+  hale(x, 0, uc, 50, '#fff59d', 0.7 + Math.sin(t * 6) * 0.2);
+  const kanat = Math.abs(Math.sin(t * 22)) * 10 + 4;
+  elips(x, -8, uc - 10, 9, kanat, 'rgba(220,240,255,.8)', undefined, 0, -0.5);
+  elips(x, 8, uc - 10, 9, kanat, 'rgba(220,240,255,.8)', undefined, 0, 0.5);
+  elips(x, 0, uc, 10, 12, '#5d4037');
+  elips(x, 0, uc + 10, 9, 8, '#fff176');
+  gozler(x, 0, uc - 3, 4, 2.6, o.ifade, t, 6);
+};
+
+const kuzgunCiz: KarCiz = (x, o) => {
+  golge(x, 26);
+  hale(x, 0, -50, 70, '#7c4dff', 0.25 + Math.sin(o.t * 2) * 0.1);
+  yol(x, 'M -26 -10 Q -34 -56 -8 -74 Q 14 -86 24 -66 Q 36 -40 22 -10 Z', '#1f1a2e', '#000', 3);
+  yol(x, `M 18 -70 L ${40 + o.konus * 4} -64 L 18 -60 Z`, '#3a3350');
+  elips(x, 8, -70, 4, 4, '#b388ff');
+  yol(x, `M -24 -40 Q -60 -${60 + Math.sin(o.t * 4) * 12} -70 -30`, undefined, '#1f1a2e', 10);
+};
+
+const CIZ: Record<SahneKarakter, KarCiz> = { kor: korCiz, damla: damlaCiz, ducktor: ducktorCiz, vak: vakCiz, lili: liliCiz, isilti: isiltiCiz, kuzgun: kuzgunCiz };
+
+/* ------------------------------------------------------------ arka planlar ------------------------------------------------------------ */
+
+const ARKA: Record<Arka, [string, string, string]> = {
+  gece: ['#141433', '#2b2560', '#1c1a2e'],
+  lab: ['#1a1030', '#3c2266', '#2a2238'],
+  orman: ['#10301f', '#2f6b3d', '#2a4a22'],
+  vadi: ['#e0a36a', '#f6d8a0', '#9b6a3c'],
+  magara: ['#141821', '#2e3b4e', '#22262e'],
+  kapi: ['#200e2e', '#5a2a6e', '#2e1838'],
+};
+
+function arkaCiz(x: CanvasRenderingContext2D, arka: Arka, t: number) {
+  const [ust, alt, zemin] = ARKA[arka];
+  const g = x.createLinearGradient(0, 0, 0, ZEMIN); g.addColorStop(0, ust); g.addColorStop(1, alt);
+  x.fillStyle = g; x.fillRect(0, 0, EN, BOY);
+  x.fillStyle = zemin; x.fillRect(0, ZEMIN, EN, BOY - ZEMIN);
+  // canlı ayrıntılar: yıldız/toz/yaprak/kabarcık
+  for (let i = 0; i < 26; i++) {
+    const px = (i * 137.5 + t * (arka === 'orman' ? 12 : 6) * (i % 3 + 1)) % EN, py = (i * 61) % (ZEMIN - 30) + 10;
+    x.globalAlpha = 0.35 + 0.3 * Math.sin(t * 2 + i);
+    x.fillStyle = arka === 'orman' ? '#c6ff8a' : arka === 'vadi' ? '#fff3d0' : arka === 'lab' || arka === 'kapi' ? '#c9a6ff' : '#ffffff';
+    x.beginPath(); x.arc(px, py + Math.sin(t + i) * 6, arka === 'vadi' ? 1.5 : 2.2, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  if (arka === 'lab') for (let i = 0; i < 3; i++) { // kaynayan kazanlar
+    const kx = 140 + i * 340;
+    elips(x, kx, ZEMIN - 30, 54, 36, '#2a2a36', '#111', 3);
+    for (let b = 0; b < 4; b++) elips(x, kx - 30 + b * 20, ZEMIN - 62 - ((t * 40 + b * 13) % 40), 6, 6, '#9cff7a');
+  }
+  if (arka === 'kapi') { yol(x, `M ${EN / 2 - 70} ${ZEMIN} L ${EN / 2 - 70} 140 Q ${EN / 2} 80 ${EN / 2 + 70} 140 L ${EN / 2 + 70} ${ZEMIN} Z`, '#3a1f4d', '#c9a6ff', 4); hale(x, EN / 2, 200, 120, '#b388ff', 0.4 + Math.sin(t * 2) * 0.15); }
+  if (arka === 'orman') for (let i = 0; i < 6; i++) yol(x, `M ${i * 180 + 20} ${ZEMIN} L ${i * 180 + 60} ${120 + (i % 2) * 40} L ${i * 180 + 100} ${ZEMIN} Z`, 'rgba(10,40,20,.6)');
+}
+
+/* ------------------------------------------------------------ oynatıcı ------------------------------------------------------------ */
+
+interface Oyuncu { kim: SahneKarakter; x: number; hedefX: number; yon: 1 | -1; gorunur: number; hedefGorunur: number; zipla: number; titre: number; ifade: Ifade }
+
+const renkCoz = (j: string) => getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888';
+
+export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat: () => void }) {
+  const tuval = useRef<HTMLCanvasElement>(null);
+  const [adim, setAdim] = useState(0);
+  const [harf, setHarf] = useState(0);
+  const a = sahne.adimlar[Math.min(adim, sahne.adimlar.length - 1)];
+  const durum = useRef<{ oy: Oyuncu[]; sars: number; basla: number; konusan: SahneKarakter; yaziBitti: boolean }>(null!);
+  if (!durum.current) durum.current = {
+    oy: sahne.oyuncular.map((o) => ({ kim: o.kim, x: o.x, hedefX: o.x, yon: o.yon ?? 1, gorunur: o.gizli ? 0 : 1, hedefGorunur: o.gizli ? 0 : 1, zipla: 0, titre: 0, ifade: 'normal' })),
+    sars: 0, basla: performance.now(), konusan: a.kim, yaziBitti: false,
+  };
+
+  // adım başlarken: hareket ve ifade uygula
+  useEffect(() => {
+    const d = durum.current, o = d.oy.find((p) => p.kim === a.kim);
+    d.konusan = a.kim; d.basla = performance.now(); d.yaziBitti = false; setHarf(0);
+    if (a.sars) d.sars = 1;
+    if (!o) return;
+    o.ifade = a.ifade || 'normal';
+    const kenar = o.x < 0.5 ? -0.15 : 1.15;
+    switch (a.hareket) {
+      case 'gir': if (o.gorunur < 0.5) o.x = kenar; o.hedefGorunur = 1; break;
+      case 'cik': o.hedefX = kenar; o.yon = kenar < 0 ? -1 : 1; break;
+      case 'zipla': o.zipla = 1; break;
+      case 'titre': o.titre = 1; break;
+      case 'yaklas': o.hedefX = o.x + (0.5 - o.x) * 0.35; break;
+      case 'uzaklas': o.hedefX = o.x - (0.5 - o.x) * 0.35; break;
+      case 'don': o.yon = o.yon === 1 ? -1 : 1; break;
+    }
+    if (o.gorunur < 0.5) o.hedefGorunur = 1; // konuşan her zaman görünür
+  }, [adim, a]);
+
+  // daktilo
+  useEffect(() => {
+    if (harf >= a.metin.length) { durum.current.yaziBitti = true; return; }
+    const id = setTimeout(() => setHarf((h) => Math.min(a.metin.length, h + 1)), 1000 / HARF_SN);
+    return () => clearTimeout(id);
+  }, [harf, a.metin]);
+
+  const ileri = useCallback(() => {
+    if (harf < a.metin.length) { setHarf(a.metin.length); return; }
+    if (adim + 1 >= sahne.adimlar.length) { onKapat(); return; }
+    setAdim(adim + 1);
+  }, [harf, a.metin.length, adim, sahne.adimlar.length, onKapat]);
+
+  useEffect(() => {
+    const tus = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); onKapat(); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ileri(); }
+    };
+    window.addEventListener('keydown', tus);
+    return () => window.removeEventListener('keydown', tus);
+  }, [ileri, onKapat]);
+
+  // çizim döngüsü
+  useEffect(() => {
+    let raf = 0, son = performance.now();
+    const azHareket = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const tur = (simdi: number) => {
+      raf = requestAnimationFrame(tur);
+      const c = tuval.current; if (!c) return;
+      const x = c.getContext('2d'); if (!x) return;
+      const dt = Math.min(0.05, (simdi - son) / 1000); son = simdi;
+      const t = simdi / 1000, d = durum.current;
+      x.save();
+      if (d.sars > 0 && !azHareket) { x.translate((Math.random() - 0.5) * 14 * d.sars, (Math.random() - 0.5) * 10 * d.sars); d.sars = Math.max(0, d.sars - dt * 2); }
+      arkaCiz(x, sahne.arka, azHareket ? 0 : t);
+      for (const o of d.oy) {
+        o.x += (o.hedefX - o.x) * Math.min(1, dt * 4);
+        o.gorunur += (o.hedefGorunur - o.gorunur) * Math.min(1, dt * 5);
+        o.zipla = Math.max(0, o.zipla - dt * 1.6); o.titre = Math.max(0, o.titre - dt * 1.5);
+        if (o.gorunur < 0.02) continue;
+        const konusuyor = o.kim === d.konusan && !d.yaziBitti;
+        const hop = Math.sin(o.zipla * Math.PI) * 70 + (konusuyor ? Math.abs(Math.sin(t * 7)) * 6 : 0);
+        const nefes = Math.sin(t * 2 + o.x * 10) * 2;
+        const cx = o.x * EN + (o.titre > 0 ? Math.sin(t * 60) * 6 * o.titre : 0);
+        const cy = ZEMIN - hop - (o.kim === 'isilti' ? 30 : 0) + nefes;
+        x.save(); x.globalAlpha = Math.min(1, o.gorunur);
+        if (o.kim === d.konusan) hale(x, cx, cy - KAR_BOY * 0.5, KAR_BOY * 0.9, '#ffffff', 0.12);
+        else x.globalAlpha *= 0.85;
+        yerlestir(x, (cc, oo) => CIZ[o.kim](cc, { ...oo, konus: konusuyor ? Math.abs(Math.sin(t * 16)) : 0, ifade: o.ifade }), cx, cy, o.kim === 'vak' ? KAR_BOY * 0.75 : KAR_BOY, { t, renk: renkCoz, yon: o.yon });
+        x.restore();
+      }
+      x.restore();
+    };
+    raf = requestAnimationFrame(tur);
+    return () => cancelAnimationFrame(raf);
+  }, [sahne.arka]);
+
+  const konusan = durum.current.oy.find((o) => o.kim === a.kim);
+  const balonX = Math.max(18, Math.min(82, (konusan?.hedefX ?? 0.5) * 100));
+
+  return (
+    <div className="ass-sahne" role="dialog" aria-label={`Ara sahne: ${sahne.baslik}`} onClick={ileri}>
+      <div className="ass-kutu">
+        <div className="ass-baslik">{sahne.baslik}<span>{adim + 1}/{sahne.adimlar.length}</span></div>
+        <div className="ass-sahne-alan">
+          <canvas ref={tuval} width={EN} height={BOY} className="ass-tuval" aria-hidden="true" />
+          <div className={`ass-balon is-${a.kim}`} style={{ left: `${balonX}%` }} key={adim}>
+            <strong>{KARAKTER_AD[a.kim]}</strong>
+            <p aria-hidden="true">{a.metin.slice(0, harf)}<span className="ass-imlec" aria-hidden="true">{harf < a.metin.length ? '▌' : ''}</span></p>
+            <span className="ass-gizli" aria-live="polite">{a.metin}</span>
+          </div>
+        </div>
+        {a.rehber && harf >= a.metin.length && (
+          <div className="ass-rehber"><Lightbulb size={18} aria-hidden="true" /> {a.rehber}</div>
+        )}
+        <div className="ass-alt">
+          <span className="ass-ipucu">Devam: tıkla ya da Boşluk</span>
+          <button type="button" className="ass-gec" onClick={(e) => { e.stopPropagation(); onKapat(); }}><FastForward size={16} /> Geç</button>
+          <button type="button" className="as-dugme is-birincil" onClick={(e) => { e.stopPropagation(); ileri(); }}>
+            {harf < a.metin.length ? 'Hızlı' : adim + 1 >= sahne.adimlar.length ? 'Yola çıkalım' : 'İleri'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

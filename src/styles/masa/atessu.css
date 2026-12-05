@@ -58,3 +58,40 @@
   .as-kok.is-tam .as-tus, .as-kok:fullscreen .as-tus { pointer-events: auto; opacity: .88; }
   .as-kok.is-tam .as-kume.is-tek, .as-kok:fullscreen .as-kume.is-tek { width: 100%; }
 }
+
+/* Gizli kol (joystick): görünmez dokunma bölgesi; dokunulan yerde taban ve top belirir */
+.as-kume.is-kol { flex: 1; align-items: flex-end; }
+.as-kol { position: relative; flex: 1; min-width: 120px; height: 120px; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 20px;
+  border: 1.5px dashed color-mix(in srgb, var(--a-cizgi) 70%, transparent); }
+.as-kol.is-ates { border-color: color-mix(in srgb, var(--a-kor) 45%, transparent); }
+.as-kol.is-su { border-color: color-mix(in srgb, var(--a-damla) 45%, transparent); }
+.as-kol-ipucu { position: absolute; inset: 0; display: grid; place-items: center; font-size: .78rem; color: var(--a-yazi-2, var(--a-yazi)); opacity: .7; pointer-events: none; text-align: center; padding: 6px; }
+.as-kol-taban { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; pointer-events: none;
+  background: color-mix(in srgb, var(--a-yuzey) 25%, transparent); border: 2px solid color-mix(in srgb, var(--a-yazi) 30%, transparent); backdrop-filter: blur(4px); display: grid; place-items: center; }
+.as-kol-top { width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--a-yuzey) 70%, transparent); border: 2px solid var(--a-yazi); box-shadow: 0 4px 12px rgb(0 0 0 / .25); }
+.as-kol.is-ates .as-kol-top { border-color: var(--a-kor); }
+.as-kol.is-su .as-kol-top { border-color: var(--a-damla); }
+
+/* Tam ekran (telefon ve tablet): sahne ekranı doldurur, tuşlar oyunun üstünde yarı saydam cam gibi yüzer */
+.as-kok.is-tam .as-tus, .as-kok:fullscreen .as-tus { background: color-mix(in srgb, var(--a-yuzey) 22%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / .2); border-width: 2px; opacity: 1; }
+.as-kok.is-tam .as-tus:active, .as-kok:fullscreen .as-tus:active { background: color-mix(in srgb, var(--a-yuzey) 45%, transparent); transform: scale(.94); }
+.as-kok.is-tam .as-tuslar, .as-kok:fullscreen .as-tuslar { position: absolute; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); pointer-events: none; justify-content: space-between; z-index: 2; }
+.as-kok.is-tam .as-tus, .as-kok.is-tam .as-kol, .as-kok:fullscreen .as-tus, .as-kok:fullscreen .as-kol { pointer-events: auto; }
+.as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { width: min(100%, calc((100dvh - 64px) * 24 / 14)); }
+.as-kok.is-tam .as-eylem, .as-kok:fullscreen .as-eylem { display: none; }
+.as-kok.is-tam .as-tuslar.is-kol, .as-kok:fullscreen .as-tuslar.is-kol { top: 64px; align-items: stretch; }
+.as-kok.is-tam .as-tuslar.is-kol .as-kume, .as-kok:fullscreen .as-tuslar.is-kol .as-kume { align-items: flex-end; }
+.as-kok.is-tam .as-kol, .as-kok:fullscreen .as-kol { height: 100%; border-color: transparent; }
+.as-kok.is-tam .as-kol-ipucu, .as-kok:fullscreen .as-kol-ipucu { align-items: end; padding-bottom: 18px; opacity: .45; }
+
+/* Gerçek tam ekran: tuval tüm ekranı kaplar; üst bilgi, eylemler ve tuşlar oyunun üstünde yarı saydam yüzer */
+.as-kok.is-tam, .as-kok:fullscreen { padding: 0; gap: 0; background: var(--a-magara); }
+.as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { position: absolute; inset: 0; width: 100% !important; max-width: none; height: 100%; border-radius: 0; border: 0; }
+.as-kok.is-tam .as-tuval, .as-kok:fullscreen .as-tuval { width: 100%; height: 100%; aspect-ratio: auto; }
+.as-kok.is-tam .as-ust, .as-kok:fullscreen .as-ust { position: absolute; z-index: 3; top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+  padding: 6px 10px; border-radius: 14px; background: color-mix(in srgb, var(--a-yuzey) 55%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.as-kok.is-tam .as-eylem, .as-kok:fullscreen .as-eylem { display: flex; position: absolute; z-index: 3; top: 70px; right: max(8px, env(safe-area-inset-right)); padding: 4px; border-radius: 12px;
+  background: color-mix(in srgb, var(--a-yuzey) 45%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transform: scale(.85); transform-origin: top right; }
+.as-kok.is-tam .as-duyuru, .as-kok:fullscreen .as-duyuru { z-index: 3; }
+.as-kok.is-tam .as-tuslar.is-kol, .as-kok:fullscreen .as-tuslar.is-kol { top: 120px; }

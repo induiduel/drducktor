@@ -2,13 +2,14 @@
  * Ateş ve Su betik oynatıcı (sınama ve bölüm doğrulama için). Betik adımları:
  *   [kim, 'git', x]           kim, merkezi x olana dek yürür (gerekirse engelde zıplar değil: düz yürür)
  *   [kim, 'atla', yon, kare]  kim zıplar ve `kare` adım boyunca yon (-1/0/1) tutar, sonra yere inmeyi bekler
+ *   [kim, 'tirman', yon, kare] kim merdivende yukarı (-1) ya da aşağı (1) tutar · [kim, 'at'] bir top atar
  *   ['bekle', kare]           ikisi de durur
  * Adımlar sırayla oynar; öbür karakter o sırada durur (ya da `tut` ile bir girdi basılı kalır).
  */
-import { adim, hazirla, ikisiKapida, KAR_G, SAG, SOL, YUKARI, yeniDunya, type Dunya, type Hazir, type Kim } from './atesSuFizik';
+import { adim, ASAGI, AT, hazirla, ikisiKapida, KAR_G, SAG, SOL, YUKARI, yeniDunya, type Dunya, type Hazir, type Kim } from './atesSuFizik';
 import type { AtesSuBolum } from './atesSuBolumler';
 
-export type BetikAdim = [Kim, 'git', number] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number];
+export type BetikAdim = [Kim, 'git', number] | [Kim, 'tirman', -1 | 1, number] | [Kim, 'at'] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number];
 
 export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazir; d: Dunya; bitti: boolean } {
   const h = hazirla(b), d = yeniDunya(h);
@@ -19,7 +20,9 @@ export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazi
     if (a[0] === 'bekle') { for (let i = 0; i < a[1]; i++) yap({ ates: 0, su: 0 }); continue; }
     const kim = a[0];
     const g = (bit: number) => (kim === 'ates' ? { ates: bit, su: 0 } : { ates: 0, su: bit });
-    if (a[1] === 'git') {
+    if (a[1] === 'tirman') { for (let i = 0; i < a[3]; i++) yap(g(a[2] < 0 ? YUKARI : ASAGI)); for (let i = 0; i < 30; i++) yap(g(0)); }
+    else if (a[1] === 'at') { yap(g(AT)); for (let i = 0; i < 40; i++) yap(g(0)); }
+    else if (a[1] === 'git') {
       for (let i = 0; i < 1200 && Math.abs(merkez(kim) - a[2]) > 0.06 && !d.olum; i++) {
         const fark = a[2] - merkez(kim);
         if (Math.abs(fark) <= 0.06) break;

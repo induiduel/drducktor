@@ -1,0 +1,23 @@
+/* Ateş ve Su — Macera Defteri (AtesSuDefter.tsx). Yalnız --a-* jetonları. */
+.asd { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--a-koyu) 62%, transparent); }
+.asd-kart { width: min(1180px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto auto 1fr; overflow: hidden;
+  background: var(--a-yuzey); color: var(--a-yazi); border: 1px solid var(--a-cizgi); border-radius: var(--a-r-kart); box-shadow: 0 24px 60px rgba(0,0,0,.3); font-family: var(--a-font); }
+.asd-ust { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--a-cizgi-yumusak); }
+.asd-ust h2 { margin: 0; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; }
+.asd-ust .ash-kapat { margin-left: auto; }
+.asd-sekmeler, .asd-araclar { display: flex; flex-wrap: wrap; gap: 6px; }
+.asd-araclar { align-items: center; padding: 8px 16px 0; font-size: .85rem; font-weight: 700; }
+.asd-sekmeler button, .asd-araclar button { min-height: 36px; padding: 0 14px; border-radius: var(--a-r-hap); border: 1px solid var(--a-cizgi); background: var(--a-alan); color: var(--a-yazi); font: 700 .85rem var(--a-font); cursor: pointer; }
+.asd-sekmeler button.is-secili, .asd-araclar button.is-secili { background: var(--a-vurgu); border-color: var(--a-vurgu); color: var(--a-vurgu-yazi, #fff); }
+.asd-govde { display: grid; grid-template-columns: 1fr 320px; min-height: 0; }
+.asd-izgara { list-style: none; margin: 0; padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; overflow: auto; align-content: start; }
+.asd-oge { width: 100%; display: grid; gap: 4px; padding: 6px; border-radius: var(--a-r); border: 1px solid var(--a-cizgi-yumusak); background: var(--a-alan); color: var(--a-yazi); cursor: pointer; }
+.asd-oge.is-secili { border-color: var(--a-vurgu); box-shadow: 0 0 0 2px color-mix(in srgb, var(--a-vurgu) 40%, transparent); }
+.asd-oge:focus-visible { outline: 2px solid var(--a-vurgu); outline-offset: 2px; }
+.asd-tuval { width: 100%; aspect-ratio: 1; display: block; border-radius: calc(var(--a-r) - 2px); background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--a-isik) 14%, transparent), transparent 70%); }
+.asd-ad { font-weight: 700; font-size: .8rem; text-align: center; }
+.asd-bilgi { padding: 12px 16px; border-left: 1px solid var(--a-cizgi-yumusak); overflow: auto; }
+.asd-bilgi .asd-tuval { max-width: 260px; margin: 0 auto; }
+.asd-bilgi h3 { margin: 8px 0 2px; }
+.asd-bilgi p { margin: 6px 0; line-height: 1.45; font-size: .9rem; }
+@media (max-width: 760px) { .asd-govde { grid-template-columns: 1fr; } .asd-bilgi { border-left: 0; border-top: 1px solid var(--a-cizgi-yumusak); order: -1; } .asd-bilgi .asd-tuval { max-width: 160px; } }

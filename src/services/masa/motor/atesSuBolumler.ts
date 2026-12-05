@@ -2,7 +2,9 @@
  * Ateş ve Su bölümleri (özgün; 24×14 kare). Harf anlamları:
  *   #  duvar · boşluk hava · L lav · W su · Z zehir (sıvı yüzeyi karenin 0,3 altında)
  *   a/s  Kor (ateş) ve Damla (su) başlangıcı · A/S  Kor'un ve Damla'nın kapısı · r/b  Kor'un (kırmızı) ve Damla'nın (mavi) elması
- *   k  itilebilir kutu · T  ağır taş (yavaş itilir, terazide 2 sayılır)
+ *   Y  yay (fırlatır) · F  rüzgâr (yukarı iter) · O  ışınlayıcı (iki tane, birbirine) · ^  diken
+ *   k  itilebilir kutu · T  ağır taş (yavaş itilir, terazide 2 sayılır) · U  testi (Damla su topuyla doldurur, doldukça ağırlaşır)
+ *   H  merdiven (yukarı/aşağı ile tırmanılır; tepesi üstten basılabilir)
  * Nesneler: düğme ve kol bir `hedef`i etkin yapar; geçit (gecitler) hedef etkinken açılır (`ters`: etkinken kapanır);
  * dus: üstüne basılınca düşen tahta · diken: alt yüzü dikenli (değen biter; çoğu zaman oto ile inip kalkan ezici).
  * platform hedef etkinken (dx, dy) kadar kayar, `oto` verilirse kendi kendine gidip gelir (bir yön `oto` sn).
@@ -12,7 +14,8 @@ export interface AtesSuBolum {
   ad: string;
   ipucu: string;
   harita: string[];
-  dugmeler: { x: number; y: number; hedef: string }[];
+  /** agir: yalnız ağırlık ≥ 2 (dolu testi, taş) basabilir */
+  dugmeler: { x: number; y: number; hedef: string; agir?: boolean }[];
   kollar: { x: number; y: number; hedef: string; acik?: boolean }[];
   gecitler: { id: string; x: number; y: number; w: number; h: number; ters?: boolean }[];
   platformlar: { x: number; y: number; w: number; h: number; dx: number; dy: number; hedef?: string; oto?: number; dus?: boolean; diken?: boolean }[];
@@ -20,12 +23,30 @@ export interface AtesSuBolum {
   teraziler?: { tip: 'tahterevalli' | 'makara'; a: { x: number; y: number }; b: { x: number; y: number }; w: number; genlik: number; bas?: number }[];
   /** Anahtar: dokunan alır; hedef kalıcı etkin olur */
   anahtarlar?: { x: number; y: number; hedef: string }[];
+  /** su borusu: hedef etkin olunca alandaki lavı söndürür (lav kalıcı taşa döner). x,y boru ağzı */
+  borular?: { x: number; y: number; hedef: string; alan: { x: number; y: number; w: number } }[];
+  /** dik çubuk: yon'a doğru itilince devrilir, boy uzunluğunda köprü olur. x,y taban karesi */
+  cubuklar?: { x: number; y: number; boy: number; yon: 1 | -1 }[];
+  /** halat: iki vida (aynı satır); birine dokunulunca aralarına halat köprü gerilir */
+  halatlar?: { a: { x: number; y: number }; b: { x: number; y: number } }[];
+  /** böcek: y satırındaki zeminde min–max arasında dolaşır; değen biter, üstüne zıplayan ezer */
+  bocekler?: { x: number; y: number; min: number; max: number }[];
+  /** sarmaşık: katı perde; Kor'un ateş topu yakar */
+  sarmasiklar?: { x: number; y: number; w: number; h: number }[];
+  /** eğitim konuşma balonları: bir karakter (x, y) karesine `yaricap` (vars. 2.5) kare yaklaşınca görünür */
+  balonlar?: { x: number; y: number; metin: string; yaricap?: number }[];
+  /** şans yoncası (bölümde en çok bir; ikisinden biri alır): bitirişte motor yonca verir, sandığı bir kat iyileştirir */
+  yonca?: { x: number; y: number };
+  /** çevre teması (yoksa sıraya göre) */
+  tema?: 'orman' | 'kuru' | 'magara';
 }
 
 export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'Kıvılcım ile Damla',
+    yonca: { x: 21, y: 5 },
     ipucu: 'Kor lavdan, Damla sudan geçer. Öbürünün havuzunun üstünden atla; yeşil zehre ikiniz de girmeyin.',
+    balonlar: [{ x: 3, y: 10, metin: 'Merhaba! Ben Kor, bu da Damla. Birlikte kapılarımıza varmalıyız.' }, { x: 5, y: 10, metin: 'Turuncu lav bana dokunmaz ama Damla\'yı söndürür. Damla üstünden atlasın!' }, { x: 11, y: 10, metin: 'Mavi su Damla\'nın evi; Kor ise suya girerse söner.' }, { x: 17, y: 10, metin: 'Yeşil zehir ikimizi de bitirir. İkimiz de atlayalım!' }, { x: 9, y: 8, metin: 'Kırmızı elmasları Kor, mavileri Damla toplar.' }, { x: 3, y: 2, metin: 'Kapılar burada! Kor kırmızı kapıya, Damla mavi kapıya girsin.', yaricap: 3 }],
     harita: [
       '########################',
       '#                      #',
@@ -47,6 +68,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'Nöbetçi Düğmeler',
     ipucu: 'Biriniz düğmede beklerken öbürü geçidi geçer; sonra yer değiştirin.',
+    balonlar: [{ x: 8, y: 10, metin: 'Düğmeye basılı durunca geçit açılır. Biriniz burada beklesin.' }, { x: 13, y: 10, metin: 'Geçide vardın! Şimdi öbürüne düğmeyi tut, yer değiştirin.' }],
     harita: [
       '########################',
       '#                      #',
@@ -71,6 +93,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'Kutu Basamak',
     ipucu: 'Kutuyu yüksek duvarın dibine it, üstüne çıkıp atla. Yukarıdaki kolu sağa iterek kapı önündeki geçidi aç.',
+    balonlar: [{ x: 5, y: 10, metin: 'Kutuyu itmek için ona doğru yürü. Duvarın dibine götür, basamak olsun.' }, { x: 14, y: 7, metin: 'Kolu sağa itmek kalıcıdır: geçit açık kalır.' }],
     harita: [
       '########################',
       '#                      #',
@@ -95,6 +118,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'İki Asansör',
     ipucu: 'Alttaki düğme sol asansörü, üstteki düğme sağ asansörü kaldırır. Biri basar, öbürü biner.',
+    balonlar: [{ x: 4, y: 10, metin: 'Düğme bir asansörü yürütür. Biri basarken öbürü binsin.' }],
     harita: [
       '########################',
       '#                      #',
@@ -146,6 +170,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'Tahterevalli ve Anahtar',
     ipucu: 'Damla tahtanın sağ ucuna binsin. Kor taşı sol uca itince Damla yükselir; anahtarı alınca Kor’un geçidi açılır.',
+    balonlar: [{ x: 7, y: 6, metin: 'Tahterevallinin bir ucuna basan öbür ucunu kaldırır. Anahtarı alan kapıyı kalıcı açar.' }],
     harita: [
       '########################',
       '#                      #',
@@ -171,6 +196,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'Makara ve Taş',
     ipucu: 'Kor sağdaki kefeye binsin; Damla taşı soldaki kefeye itsin. Kor yükselip anahtarı alınca Damla’ya köprü kalkar.',
+    balonlar: [{ x: 6, y: 10, metin: 'Ağır taş makarada iki kişi sayılır. Taşı tablaya it, öbür tabla yükselsin.' }],
     harita: [
       '########################',
       '#                      #',
@@ -195,6 +221,7 @@ export const BOLUMLER: AtesSuBolum[] = [
   {
     ad: 'Asılı Tuzaklar',
     ipucu: 'Tahtalar üstünde durunca düşer: oyalanmadan atla. Dikenli ezici kalkınca altından geç.',
+    balonlar: [{ x: 3, y: 10, metin: 'Dikenli ezici iner kalkar: kalkınca altından koş! Sarı tahtalar basınca düşer.' }],
     harita: [
       '########################',
       '#                      #',
@@ -218,5 +245,157 @@ export const BOLUMLER: AtesSuBolum[] = [
       { x: 13.5, y: 11, w: 2, h: 0.3, dx: 0, dy: 0, dus: true },
       { x: 17.6, y: 4, w: 1.8, h: 0.6, dx: 0, dy: 6.4, oto: 1.5, diken: true },
     ],
+  },
+  {
+    ad: 'Yaylar ve Rüzgâr',
+    tema: 'orman',
+    ipucu: 'Yaya basan havaya fırlar, rüzgâr sütunu yukarı taşır. Rüzgârın tepesinde sola dönüp kapılara yürüyün.',
+    balonlar: [{ x: 3, y: 10, metin: 'Yay seni yukarı fırlatır; rüzgâr akımı havada tutar.' }],
+    harita: [
+      '########################',
+      '#                      #',
+      '#                      #',
+      '#  A S          b r    #',
+      '##########    #######  #',
+      '#                      #',
+      '#                      #',
+      '#       r     b        #',
+      '#                      #',
+      '#                      #',
+      '#                      #',
+      '#as     Y  F   Y       #',
+      '########################',
+      '########################',
+    ],
+    dugmeler: [], kollar: [], gecitler: [], platformlar: [],
+  },
+  {
+    ad: 'Işınlayıcı',
+    tema: 'kuru',
+    ipucu: 'Dikenlerin üstünden atlayın; sağdaki ışınlayıcı sizi duvarın öbür yanına, kapıların yanına taşır.',
+    balonlar: [{ x: 12, y: 10, metin: 'İki ışınlayıcı birbirine bağlıdır: birine gir, öbüründen çık.' }],
+    harita: [
+      '########################',
+      '#           #          #',
+      '#           #          #',
+      '#  A S     O#          #',
+      '#############          #',
+      '#############          #',
+      '#############          #',
+      '#############          #',
+      '#############          #',
+      '#############          #',
+      '#############  r   b   #',
+      '#############sa ^   ^ O#',
+      '########################',
+      '########################',
+    ],
+    dugmeler: [], kollar: [], gecitler: [], platformlar: [],
+  },
+  {
+    ad: 'Rüzgâr Mağarası',
+    tema: 'magara',
+    ipucu: 'Rüzgârın üstündeki geçidi düğme açar: biriniz aşağıda basarken öbürü yükselsin, sonra yukarıdaki düğmeyle yer değiştirin. Dikenlere dikkat!',
+    harita: [
+      '########################',
+      '#                      #',
+      '#                      #',
+      '#  A S                 #',
+      '##########    ##########',
+      '#                      #',
+      '#                      #',
+      '#   b    r             #',
+      '#                ##### #',
+      '#                      #',
+      '#                  Y   #',
+      '#as   ^    F    ^      #',
+      '########################',
+      '########################',
+    ],
+    dugmeler: [{ x: 3, y: 11, hedef: 'g' }, { x: 8, y: 3, hedef: 'g' }],
+    kollar: [],
+    gecitler: [{ id: 'g', x: 10, y: 5, w: 4, h: 1 }],
+    platformlar: [],
+  },
+  {
+    ad: 'Boru, Sal ve Böcek',
+    tema: 'orman',
+    ipucu: 'Düğme boruyu açar: su lavı söndürür, lav taşa döner. Sandığı suya itin, yüzen sandık Kor’a basamak olur. Böceğin üstüne zıplarsan ezilir!',
+    balonlar: [{ x: 3, y: 10, metin: 'Böceklere yandan değme! Üstlerine zıplarsan ezilirler. Düğme borudan su akıtır, lav taşa döner.' }],
+    harita: [
+      '################################',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#               r              #',
+      '#         b             rb     #',
+      '#as            k            A S#',
+      '########LLLLLL####WWW###########',
+      '################################',
+    ],
+    dugmeler: [{ x: 5, y: 11, hedef: 'p' }], kollar: [], gecitler: [], platformlar: [],
+    borular: [{ x: 10, y: 8, hedef: 'p', alan: { x: 8, y: 12, w: 6 } }],
+    bocekler: [{ x: 24, y: 11, min: 23, max: 27 }],
+  },
+  {
+    ad: 'Direk ve Halat',
+    tema: 'kuru',
+    ipucu: 'Dik direği sağa it: devrilip köprü olur. Vidaya dokununca halat öbür vidaya gerilir. Sarı ışınlayıcı uzak çıkıntıdaki elmaslara götürür.',
+    balonlar: [{ x: 3, y: 10, metin: 'Dik direği it, devrilip köprü olsun. Vidaya dokununca halat gerilir.' }],
+    harita: [
+      '################################',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#                         Qrb  #',
+      '#                       ###### #',
+      '#                              #',
+      '#                              #',
+      '#                              #',
+      '#     Q                        #',
+      '#    ###        rb             #',
+      '#as                         A S#',
+      '##########ZZZZ######ZZZZ########',
+      '################################',
+    ],
+    dugmeler: [], kollar: [], gecitler: [], platformlar: [],
+    cubuklar: [{ x: 9, y: 11, boy: 5, yon: 1 }],
+    halatlar: [{ a: { x: 19, y: 11 }, b: { x: 24, y: 11 } }],
+  },
+  {
+    ad: 'Merdiven, Sarmaşık ve Testi',
+    tema: 'orman',
+    ipucu: 'Merdivende yukarı/aşağı tut. Kor ateş topuyla böceği ve sarmaşığı yakar; Damla su topuyla testiyi doldurur. Dolu testi ağır düğmeye basar.',
+    balonlar: [
+      { x: 3, y: 10, metin: 'Atış tuşuyla ben ateş topu atarım: böcekler yanar! Damla su topu atar: böcekleri yavaşlatır.' },
+      { x: 12, y: 10, metin: 'Merdivene geldin! Yukarı tutarak tırman, aşağı tutarak in.' },
+      { x: 13, y: 7, metin: 'Sarmaşık yolu kapatıyor. Kor, ateş topuyla yak onu!' },
+      { x: 16, y: 7, metin: 'Bu ağır düğme yalnız dolu testiyle basılır. Damla, testiye üç su topu at, sonra düğmeye it.' },
+    ],
+    harita: [
+      '########################',
+      '#                      #',
+      '#                      #',
+      '#                      #',
+      '#                      #',
+      '#                      #',
+      '#                      #',
+      '#            rb  U   AS#',
+      '#       ####H###########',
+      '#           H          #',
+      '#           H          #',
+      '#as         H          #',
+      '########################',
+      '########################',
+    ],
+    dugmeler: [{ x: 18, y: 7, hedef: 'g', agir: true }], kollar: [],
+    gecitler: [{ id: 'g', x: 19, y: 5, w: 1, h: 3 }], platformlar: [],
+    sarmasiklar: [{ x: 15.2, y: 5, w: 0.6, h: 3 }],
+    bocekler: [{ x: 7, y: 11, min: 5, max: 11 }],
   },
 ];

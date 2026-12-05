@@ -1,0 +1,101 @@
+/* Ateş ve Su — hikâye haritası katmanı (AtesSuHarita.tsx). Yalnız --a-* jetonları; iki temada da çalışır. */
+.ash { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--a-koyu) 62%, transparent); }
+.ash-kart { position: relative; width: min(1180px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr;
+  background: var(--a-yuzey); color: var(--a-yazi); border: 1px solid var(--a-cizgi); border-radius: var(--a-r-kart); box-shadow: 0 24px 60px rgba(0,0,0,.3); font-family: var(--a-font); }
+.ash-ust { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--a-cizgi-yumusak); }
+.ash-ust h2 { margin: 0; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; }
+.ash-hud { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.ash-hud span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--a-r-hap); background: var(--a-alan); font-weight: 700; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.ash-hud span svg { color: var(--a-vurgu); }
+.ash-hud .is-can svg { color: var(--a-hata); }
+.ash-hud .is-parca svg { color: var(--a-mekanizma); }
+.ash-kapat { width: var(--a-hedef); height: var(--a-hedef); display: grid; place-items: center; border-radius: var(--a-r-hap); border: 1px solid var(--a-cizgi); background: var(--a-alan); color: var(--a-yazi); cursor: pointer; }
+
+.ash-sahne { padding: 12px; min-width: 0; }
+.ash-svg { width: 100%; height: auto; display: block; border-radius: var(--a-r); }
+.ash-deniz { fill: var(--a-su); opacity: .35; }
+.ash-dalga { fill: none; stroke: var(--a-kar); stroke-width: 1.2; opacity: .35; }
+.ash-bolge-zemin { stroke: var(--a-kurukok); stroke-width: 3; stroke-opacity: .35; }
+.ash-bolge.is-orman .ash-bolge-zemin { fill: var(--a-yosun); }
+.ash-bolge.is-kuru .ash-bolge-zemin { fill: var(--a-kaya-2); }
+.ash-bolge.is-magara .ash-bolge-zemin { fill: var(--a-metal-2); }
+.ash-agac circle { fill: var(--a-yaprak); } .ash-agac rect { fill: var(--a-kurukok); }
+.ash-kaktus { fill: none; stroke: var(--a-yaprak-2); stroke-width: 4; stroke-linecap: round; }
+.ash-dag { fill: var(--a-magara-2); }
+.ash-dag + .ash-dag, .ash-dag { stroke: none; }
+.ash-bolge-ad { font: 800 20px var(--a-font); fill: var(--a-kar); paint-order: stroke; stroke: var(--a-koyu); stroke-width: 4px; stroke-linejoin: round; letter-spacing: .02em; }
+.ash-lab rect { fill: var(--a-magara); } .ash-duman { fill: var(--a-zehir); opacity: .8; }
+.ash-sis-ic { stop-color: var(--a-metal); stop-opacity: 1; } .ash-sis-dis { stop-color: var(--a-metal); stop-opacity: 0; }
+.ash-sis { pointer-events: none; transition: opacity .6s ease; }
+
+.ash-yol { fill: none; stroke: var(--a-ahsap-2); stroke-width: 6; stroke-dasharray: 2 12; stroke-linecap: round; opacity: .7; }
+.ash-yol.is-gidilen { stroke: var(--a-isik); opacity: 1; stroke-dasharray: none; stroke-width: 5; }
+.ash-yol.is-yan { stroke-width: 4; stroke-dasharray: 1 9; }
+
+.ash-durak { cursor: pointer; outline: none; }
+.ash-durak-zemin { fill: var(--a-kar); stroke: var(--a-koyu); stroke-width: 3; transition: transform var(--a-sure); }
+.ash-durak.is-hikaye .ash-durak-zemin { fill: var(--a-kor); }
+.ash-durak.is-egitim .ash-durak-zemin { fill: var(--a-damla); }
+.ash-durak.is-yan .ash-durak-zemin { fill: var(--a-mekanizma); }
+.ash-durak.is-kilitli .ash-durak-zemin { fill: var(--a-metal); }
+.ash-ic { fill: none; stroke: var(--a-kar); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ash-durak.is-kilitli .ash-ic { stroke: var(--a-metal-2); }
+.ash-tik { fill: none; stroke: var(--a-ok); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ash-durak:hover .ash-durak-zemin, .ash-durak.is-secili .ash-durak-zemin { stroke: var(--a-isik); stroke-width: 5; }
+.ash-durak:focus-visible .ash-durak-zemin { stroke: var(--a-vurgu); stroke-width: 6; }
+.ash-nabiz { fill: var(--a-isik); opacity: .35; animation: ash-nabiz 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ash-nabiz { 50% { transform: scale(1.25); opacity: .1; } }
+.ash-ikili .is-kor { fill: var(--a-kor); stroke: var(--a-koyu); stroke-width: 1.5; }
+.ash-ikili .is-damla { fill: var(--a-damla); stroke: var(--a-koyu); stroke-width: 1.5; }
+
+.ash-bilgi { padding: 16px; border-left: 1px solid var(--a-cizgi-yumusak); display: flex; flex-direction: column; gap: 8px; }
+.ash-bilgi h3 { margin: 0; font-size: 1.2rem; }
+.ash-bilgi p { margin: 0; line-height: 1.45; }
+.ash-etiket { font-size: .78rem; font-weight: 700; color: var(--a-yazi-3); text-transform: uppercase; letter-spacing: .04em; }
+.ash-giris { color: var(--a-yazi-2); font-size: .92rem; }
+.ash-odul { font-weight: 700; color: var(--a-uyari); }
+.ash-rekor { color: var(--a-yazi-2); font-size: .88rem; }
+.ash-kilit { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--a-r-kucuk); background: var(--a-alan); color: var(--a-yazi-2); font-size: .88rem; }
+.ash-eylem { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.ash-not { color: var(--a-yazi-3); font-size: .88rem; }
+.ash-can { display: flex; align-items: center; gap: 8px; min-height: var(--a-hedef); font-size: .9rem; color: var(--a-yazi-2); cursor: pointer; }
+.ash-can input { width: 20px; height: 20px; accent-color: var(--a-vurgu); }
+.ash-techizat { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ash-techizat li { padding: 4px 10px; border-radius: var(--a-r-hap); background: var(--a-mor-yumusak); color: var(--a-mor); font-size: .82rem; font-weight: 700; }
+.ash-baglanti { align-self: flex-start; min-height: var(--a-hedef); padding: 0; border: 0; background: none; color: var(--a-vurgu); font-weight: 700; cursor: pointer; text-decoration: underline; }
+.ash .as-dugme.is-birincil { background: var(--a-vurgu); color: var(--a-vurgu-ustune); border-color: var(--a-vurgu-golge); font-weight: 700; }
+.ash .as-dugme.is-birincil:disabled { opacity: .5; cursor: not-allowed; }
+
+.ash-hikaye { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--a-koyu) 55%, transparent); border-radius: inherit; }
+.ash-hikaye-kart { max-width: 460px; padding: 20px; border-radius: var(--a-r-kart); background: var(--a-yuzey); border: 1px solid var(--a-cizgi); text-align: center; display: grid; gap: 10px; justify-items: center; }
+.ash-hikaye-kart h3 { margin: 0; }
+.ash-hikaye-kart p { margin: 0; line-height: 1.55; color: var(--a-yazi-2); }
+.ash-prof { width: 150px; height: 170px; display: block; margin: 0 auto; }
+.ash-golge { fill: var(--a-koyu); opacity: .2; }
+.ash-onluk { fill: var(--a-kar); stroke: var(--a-metal-2); stroke-width: 2; }
+.ash-yuz { fill: var(--a-kedi); }
+.ash-sac { fill: var(--a-metal); }
+.ash-gozluk { fill: var(--a-zehir); stroke: var(--a-koyu); stroke-width: 1.5; }
+.ash-agiz { fill: none; stroke: var(--a-koyu); stroke-width: 2; stroke-linecap: round; }
+.ash-tup { stroke: var(--a-zehir); stroke-width: 4; stroke-linecap: round; }
+
+@media (max-width: 820px) {
+  .ash { padding: 0; }
+  .ash-kart { grid-template-columns: 1fr; max-height: 100dvh; border-radius: 0; height: 100dvh; }
+  .ash-bilgi { border-left: 0; border-top: 1px solid var(--a-cizgi-yumusak); }
+  .ash-ust h2 { font-size: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ash-nabiz { animation: none; } }
+
+/* simya tezgâhı */
+.ash-tezgah h3 { margin: 0 0 6px; font-size: .95rem; }
+.ash-tezgah ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ash-tezgah li { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 6px 8px; border-radius: 10px; background: var(--a-mor-yumusak); }
+.ash-tezgah li small { display: block; font-size: .75rem; opacity: .8; }
+.ash-tezgah .ash-tezgah-girdi { font-weight: 700; }
+.ash-tezgah button { flex: none; padding: 4px 10px; border: 0; border-radius: var(--a-r-hap); background: var(--a-mor); color: #fff; font-weight: 700; cursor: pointer; }
+.ash-tezgah button:disabled { opacity: .4; cursor: not-allowed; }
+.as-kok.is-tam .as-eylem .as-harita-ac, .as-kok:fullscreen .as-eylem .as-harita-ac { display: none; } /* tam ekranda üst çubuktaki Harita düğmesi kullanılır */
+/* kilitli duraklar sisli: bulanık ve soluk */
+.ash-durak.is-kilitli { filter: blur(1.6px) grayscale(.6); opacity: .55; }
+.ash-durak.is-kilitli:hover, .ash-durak.is-kilitli.is-secili, .ash-durak.is-kilitli:focus-visible { filter: grayscale(.4); opacity: .85; }

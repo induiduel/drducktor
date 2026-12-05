@@ -8,7 +8,12 @@
  *   - Anahtar: dokunan alır, hedefi kalıcı etkin olur (kilitli geçit açılır, köprü kalkar).
  *   - Tahterevalli ve makara: iki ucu bağlı iki tabla; ağır gelen taraf iner, öbürü kalkar (karakter 1, kutu 1, taş 2); eşitse durur.
  *   - Taş (T): kutudan ağır, yavaş itilir.
+ *   - Yay (Y) üstüne düşeni yüksek fırlatır; rüzgâr (F) üstündeki sütunda yukarı iter (süzülme); ışınlayıcı (O, çift) öbürüne taşır;
+ *     diken (^) değeni bitirir.
  *   - Düşen tahta: üstünde ~0,6 sn durulunca düşer, dünyanın altına inince yerine döner. Dikenli ezici: alt yüzüne değen biter.
+ *   - Merdiven (H): üstünde yukarı/aşağı tutan tırmanır (yerçekimi yok); merdivenin tepesi üstten basılabilir zemindir (aşağı ile inilir).
+ *   - Atış (AT): Kor ateş topu atar — sarmaşığı yakar, böceği öldürür; Damla su topu atar — böceği yavaşlatır, testiye su doldurur.
+ *     Testi (U) itilebilir bir kutudur; doldukça ağırlaşır (terazide boşken 0,5, doluyken 2 sayılır).
  * Bu modül istemcide (oyun döngüsü) ve sınamada çalışır; `adim` verilen dünyayı yerinde günceller (kopyasını `dunyaKopya` verir).
  */
 import type { AtesSuBolum } from './atesSuBolumler';
@@ -27,16 +32,31 @@ const KOYOTE = 6;
 const KENAR = 0.3;
 const TAVAN_KAYMA = 0.25;
 const PLATFORM_HIZ = 2.5;
+export const YAY = 18.5;
+const RUZGAR_BOY = 8;
+const RUZGAR_IT = 75;
+const RUZGAR_SINIR = -6.5;
 const E = 1e-6;
 
 /** Girdi bitleri */
-export const SOL = 1, SAG = 2, YUKARI = 4;
+export const SOL = 1, SAG = 2, YUKARI = 4, ASAGI = 8, AT = 16;
+/** Bütün girdi bitleri */
+export const GIRDI_MASKE = 31;
+const TIRMAN_HIZ = 3.6;
+export const TOP_HIZ = 9;
+export const TOP_R = 0.16;
+const TOP_OMUR = 80;
+const ATIS_ARA = 22;
+const YAVAS_SURE = 240;
+const YANMA_HIZ = 1 / 45;
 
 export type Kim = 'ates' | 'su';
-export type Neden = 'lav' | 'su' | 'zehir' | 'diken';
+export type Neden = 'lav' | 'su' | 'zehir' | 'diken' | 'bocek';
 export interface Kutu { x: number; y: number; w: number; h: number }
-export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean }
-export interface KutuDurum { x: number; y: number; vy: number; agir?: boolean }
+export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean; /** ışınlayıcı bekleme (kare) */ isin?: number; /** merdivende tırmanıyor mu */ tirman?: boolean; /** atış bekleme (kare) */ atis?: number }
+export interface KutuDurum { x: number; y: number; vy: number; agir?: boolean; /** testi: içindeki su 0 … 1 (yoksa sandık/taş) */ su?: number }
+/** Uçan ateş ya da su topu (merkez) */
+export interface Top { x: number; y: number; vx: number; kim: Kim; om: number }
 export interface Dunya {
   t: number;
   ates: Karakter;
@@ -48,8 +68,24 @@ export interface Dunya {
   kollar: boolean[];
   /** elmas dizini → alındı mı */
   elmas: boolean[];
+  /** şans yoncası alındı mı (bölümde yoksa hep false) */
+  yonca: boolean;
   /** tahterevalli/makara konumu: -1 (A yukarıda) … 1 (A aşağıda) */
   terazi: number[];
+  /** geçit açıklığı: 0 kapalı … 1 açık (parmaklık zamanla kalkar/iner) */
+  gecit: number[];
+  /** boru söndürdü mü (lav taşa döndü) */
+  sondu: boolean[];
+  /** devrilen çubuk: 0 dik … 1 yatık (köprü) */
+  cubuk: number[];
+  /** halat bağlandı mı (köprü) */
+  halat: boolean[];
+  /** böcekler: konum, yön, ezildi mi */
+  bocek: { x: number; yon: 1 | -1; olu?: boolean; /** yavaşlama (kare) */ yavas?: number }[];
+  /** uçan toplar */
+  toplar: Top[];
+  /** sarmaşık yanması: 0 sağlam … 1 yandı (aradayken yanıyor, hâlâ katı) */
+  yanik: number[];
   /** anahtar alındı mı */
   anahtar: boolean[];
   /** ilk ölüm ve nedeni */
@@ -64,7 +100,15 @@ export interface Hazir {
   elmaslar: { x: number; y: number; renk: Kim }[];
   kapilar: Record<Kim, { x: number; y: number }>;
   baslangic: Record<Kim, { x: number; y: number }>;
-  kutuBas: { x: number; y: number; agir?: boolean }[];
+  kutuBas: { x: number; y: number; agir?: boolean; testi?: boolean }[];
+  /** merdiven kareleri: "i,j" */
+  merdiven: Set<string>;
+  yaylar: { x: number; y: number }[];
+  /** rüzgâr: kaynak kare ve sütunun üst ucu (y0) */
+  fanlar: { x: number; y: number; y0: number }[];
+  /** ışınlayıcılar: aynı harf (O ya da Q) çift olur */
+  portallar: { x: number; y: number; g: string }[];
+  dikenler: { x: number; y: number }[];
 }
 
 /** Bölüm haritasını çözümler (harf → hücre, nesneler) */
@@ -74,6 +118,8 @@ export function hazirla(bolum: AtesSuBolum): Hazir {
   const elmaslar: Hazir['elmaslar'] = [];
   const kapilar = {} as Hazir['kapilar'], baslangic = {} as Hazir['baslangic'];
   const kutuBas: Hazir['kutuBas'] = [];
+  const merdiven = new Set<string>();
+  const yaylar: Hazir['yaylar'] = [], fanlar: Hazir['fanlar'] = [], portallar: Hazir['portallar'] = [], dikenler: Hazir['dikenler'] = [];
   bolum.harita.forEach((satir, j) => {
     const s: Hucre[] = [];
     for (let i = 0; i < g; i++) {
@@ -87,10 +133,17 @@ export function hazirla(bolum: AtesSuBolum): Hazir {
       if (c === 'S') kapilar.su = { x: i, y: j };
       if (c === 'k') kutuBas.push({ x: i, y: j });
       if (c === 'T') kutuBas.push({ x: i, y: j, agir: true });
+      if (c === 'U') kutuBas.push({ x: i, y: j, testi: true });
+      if (c === 'H') merdiven.add(`${i},${j}`);
+      if (c === 'Y') yaylar.push({ x: i, y: j });
+      if (c === 'F') fanlar.push({ x: i, y: j, y0: j });
+      if (c === 'O' || c === 'Q') portallar.push({ x: i, y: j, g: c });
+      if (c === '^') dikenler.push({ x: i, y: j });
     }
     hucre.push(s);
   });
-  return { bolum, g, y, hucre, elmaslar, kapilar, baslangic, kutuBas };
+  for (const f of fanlar) { let u = f.y; while (u > 0 && hucre[u - 1][f.x] !== '#' && f.y - u < RUZGAR_BOY) u--; f.y0 = u; }
+  return { bolum, g, y, hucre, elmaslar, kapilar, baslangic, kutuBas, merdiven, yaylar, fanlar, portallar, dikenler };
 }
 
 const yeniKarakter = (p: { x: number; y: number }): Karakter => ({ x: p.x + (1 - KAR_G) / 2, y: p.y + 1 - KAR_Y, vx: 0, vy: 0, yerde: 0, yon: 1, olu: false, kapida: false });
@@ -100,19 +153,27 @@ export function yeniDunya(h: Hazir): Dunya {
     t: 0,
     ates: yeniKarakter(h.baslangic.ates),
     su: yeniKarakter(h.baslangic.su),
-    kutular: h.kutuBas.map((k) => ({ x: k.x + (1 - KUTU) / 2, y: k.y + 1 - KUTU, vy: 0, ...(k.agir ? { agir: true } : {}) })),
+    kutular: h.kutuBas.map((k) => ({ x: k.x + (1 - KUTU) / 2, y: k.y + 1 - KUTU, vy: 0, ...(k.agir ? { agir: true } : {}), ...(k.testi ? { su: 0 } : {}) })),
     terazi: (h.bolum.teraziler || []).map((t) => t.bas ?? 0),
     anahtar: (h.bolum.anahtarlar || []).map(() => false),
+    gecit: h.bolum.gecitler.map((g) => (g.ters ? 1 : 0)),
+    sondu: (h.bolum.borular || []).map(() => false),
+    cubuk: (h.bolum.cubuklar || []).map(() => 0),
+    halat: (h.bolum.halatlar || []).map(() => false),
+    bocek: (h.bolum.bocekler || []).map((b) => ({ x: b.x, yon: 1 as const })),
+    toplar: [],
+    yanik: (h.bolum.sarmasiklar || []).map(() => 0),
     platformlar: h.bolum.platformlar.map((p) => ({ x: p.x, y: p.y })),
     kollar: h.bolum.kollar.map((k) => !!k.acik),
     elmas: h.elmaslar.map(() => false),
+    yonca: false,
     olum: null,
   };
 }
 
 export const dunyaKopya = (d: Dunya): Dunya => ({
   ...d, ates: { ...d.ates }, su: { ...d.su }, kutular: d.kutular.map((k) => ({ ...k })), platformlar: d.platformlar.map((p) => ({ ...p })),
-  kollar: d.kollar.slice(), elmas: d.elmas.slice(), terazi: d.terazi.slice(), anahtar: d.anahtar.slice(), olum: d.olum ? { ...d.olum } : null,
+  kollar: d.kollar.slice(), elmas: d.elmas.slice(), terazi: d.terazi.slice(), gecit: d.gecit.slice(), sondu: d.sondu.slice(), cubuk: d.cubuk.slice(), halat: d.halat.slice(), bocek: d.bocek.map((b) => ({ ...b })), toplar: d.toplar.map((t) => ({ ...t })), yanik: d.yanik.slice(), anahtar: d.anahtar.slice(), olum: d.olum ? { ...d.olum } : null,
 });
 
 const kesisir = (a: Kutu, b: Kutu) => a.x < b.x + b.w - E && a.x + a.w > b.x + E && a.y < b.y + b.h - E && a.y + a.h > b.y + E;
@@ -122,10 +183,12 @@ const kutuKutu = (k: KutuDurum): Kutu => ({ x: k.x, y: k.y, w: KUTU, h: KUTU });
 /** Hedef etkin mi: üstüne basılan düğme ya da etkin kol */
 export function etkinler(h: Hazir, d: Dunya): Set<string> {
   const s = new Set<string>();
-  const govdeler = [karKutu(d.ates), karKutu(d.su), ...d.kutular.map(kutuKutu)];
+  const govdeler = [{ r: karKutu(d.ates), a: 1 }, { r: karKutu(d.su), a: 1 }, ...d.kutular.map((k) => ({ r: kutuKutu(k), a: kutuAgirlik(k) }))];
   for (const b of h.bolum.dugmeler) {
     const alan = { x: b.x + 0.1, y: b.y + 0.75, w: 0.8, h: 0.25 };
-    if (govdeler.some((g) => kesisir(g, alan))) s.add(b.hedef);
+    // ağır düğme: üstündeki toplam ağırlık en az 2 olmalı (dolu testi ya da taş)
+    const yuk = govdeler.reduce((n, g) => n + (kesisir(g.r, alan) ? g.a : 0), 0);
+    if (yuk >= (b.agir ? 2 : 0.5)) s.add(b.hedef);
   }
   h.bolum.kollar.forEach((k, i) => { if (d.kollar[i]) s.add(k.hedef); });
   (h.bolum.anahtarlar || []).forEach((k, i) => { if (d.anahtar[i]) s.add(k.hedef); });
@@ -139,6 +202,32 @@ export function tablalar(h: Hazir, d: Dunya, i: number): [Kutu, Kutu] {
   return [{ x: t.a.x, y: t.a.y + o * t.genlik, w: t.w, h: TABLA_H }, { x: t.b.x, y: t.b.y - o * t.genlik, w: t.w, h: TABLA_H }];
 }
 
+const YUZME = 0.42;
+/** Boru bu lav karesini söndürdü mü */
+export function sonduMu(h: Hazir, d: Dunya, i: number, j: number): boolean {
+  return (h.bolum.borular || []).some((b, n) => d.sondu[n] && j === b.alan.y && i >= b.alan.x && i < b.alan.x + b.alan.w);
+}
+/** Devrilen çubuğun gövdesi (dik ya da yatık); devrilirken katı değil */
+export function cubukKutu(h: Hazir, d: Dunya, n: number): Kutu | null {
+  const c = (h.bolum.cubuklar || [])[n], o = d.cubuk[n];
+  if (o <= 0) return { x: c.x + 0.35, y: c.y + 1 - c.boy, w: 0.3, h: c.boy };
+  if (o >= 1) return { x: c.yon > 0 ? c.x + 0.5 : c.x + 0.5 - c.boy, y: c.y + 0.7, w: c.boy, h: 0.3 };
+  return null;
+}
+/** Halat köprüsü: iki vida arasında, vidanın 0,7 altında */
+export function halatKutu(h: Hazir, n: number): Kutu {
+  const t = (h.bolum.halatlar || [])[n];
+  return { x: Math.min(t.a.x, t.b.x) + 0.5, y: t.a.y + 0.7, w: Math.abs(t.b.x - t.a.x), h: 0.2 };
+}
+function ekKatilar(h: Hazir, d: Dunya): Kutu[] {
+  const l: Kutu[] = [];
+  (h.bolum.cubuklar || []).forEach((_, n) => { const k = cubukKutu(h, d, n); if (k) l.push(k); });
+  (h.bolum.halatlar || []).forEach((_, n) => { if (d.halat[n]) l.push(halatKutu(h, n)); });
+  (h.bolum.sarmasiklar || []).forEach((s, n) => { if ((d.yanik[n] ?? 0) < 1) l.push({ x: s.x, y: s.y, w: s.w, h: s.h }); });
+  return l;
+}
+export const BOCEK_G = 0.6, BOCEK_Y = 0.4;
+
 /** Bir kutunun çakıştığı katılar (kendisi hariç) */
 function katilar(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haricKutu: number, kutularDahil: boolean): Kutu[] {
   const l: Kutu[] = [];
@@ -151,9 +240,14 @@ function katilar(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haricKutu: num
   for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
     const c = h.hucre[j][i];
     if (c === '#') l.push({ x: i, y: j, w: 1, h: 1 });
-    else if (c !== ' ') l.push({ x: i, y: j + SIVI_DERIN, w: 1, h: 1 - SIVI_DERIN });
+    else if (c !== ' ') {
+      if (sonduMu(h, d, i, j)) l.push({ x: i, y: j + 0.3, w: 1, h: 0.7 });
+      else if (haricKutu >= 0 && !agirMi(d.kutular[haricKutu])) l.push({ x: i, y: j + YUZME, w: 1, h: 1 - YUZME }); // sandık yüzer
+      else l.push({ x: i, y: j + SIVI_DERIN, w: 1, h: 1 - SIVI_DERIN });
+    }
   }
-  for (const k of h.bolum.gecitler) if (!etkin.has(k.id) !== !!k.ters) l.push(k);
+  l.push(...ekKatilar(h, d));
+  h.bolum.gecitler.forEach((k, i) => { const kalan = k.h * (1 - (d.gecit[i] ?? 0)); if (kalan > 0.02) l.push({ x: k.x, y: k.y, w: k.w, h: kalan }); });
   h.bolum.platformlar.forEach((p, i) => { if (d.platformlar[i].vy === undefined) l.push({ x: d.platformlar[i].x, y: d.platformlar[i].y, w: p.w, h: p.h }); });
   (h.bolum.teraziler || []).forEach((_, i) => l.push(...tablalar(h, d, i)));
   if (kutularDahil) d.kutular.forEach((k, i) => { if (i !== haricKutu) l.push(kutuKutu(k)); });
@@ -230,15 +324,24 @@ function tasiyiciYurut(h: Hazir, d: Dunya, once: Kutu, mx: number, my: number, e
   }
 }
 
-const TERAZI_HIZ = 1.6;
+/** Terazi hızı (kare/sn, tepe değeri) ve uçlardaki en düşük oran: ortada hızlanır, uçlara yaklaşınca yumuşakça yavaşlayıp oturur.
+ *  Hız yalnız konuma bağlıdır (durum tutmaz) → belirlenimci; ağır olan iner, eşitlikte yerinde kalır. */
+/** Terazide sayılan ağırlık: taş 2, sandık 1, testi boşken 0,5 doluyken 2 */
+export const kutuAgirlik = (k: KutuDurum) => (k.su !== undefined ? 0.5 + 1.5 * k.su : k.agir ? 2 : 1);
+/** Ağır sayılır mı (yavaş itilir, batar) */
+const agirMi = (k: KutuDurum | undefined) => !!k && (k.agir || (k.su ?? 0) >= 1);
+const TERAZI_HIZ = 2.1;
+const TERAZI_UC = 0.3;
 function terazileriYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
   (h.bolum.teraziler || []).forEach((t, i) => {
     const [a, b] = tablalar(h, d, i);
     const agirlik = (z: Kutu) => [d.ates, d.su].filter((k) => !k.olu && ustunde(karKutu(k), z)).length
-      + d.kutular.reduce((n, k) => n + (ustunde(kutuKutu(k), z) ? (k.agir ? 2 : 1) : 0), 0);
+      + d.kutular.reduce((n, k) => n + (ustunde(kutuKutu(k), z) ? kutuAgirlik(k) : 0), 0);
     const yon = Math.sign(agirlik(a) - agirlik(b));
     if (!yon) return;
-    const o = Math.max(-1, Math.min(1, d.terazi[i] + (yon * TERAZI_HIZ * ADIM) / t.genlik));
+    const u = d.terazi[i], egri = 1 - u * u; // 1 ortada, 0 uçlarda
+    const hiz = TERAZI_HIZ * (TERAZI_UC + (1 - TERAZI_UC) * egri * (2 - egri));
+    const o = Math.max(-1, Math.min(1, u + (yon * hiz * ADIM) / t.genlik));
     const dy = (o - d.terazi[i]) * t.genlik;
     if (!dy) return;
     d.terazi[i] = o;
@@ -250,10 +353,24 @@ function terazileriYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
 function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Set<string>) {
   if (k.olu) return;
   const yon = (giris & SAG ? 1 : 0) - (giris & SOL ? 1 : 0);
-  k.vx = yon * HIZ;
   if (yon) k.yon = yon as 1 | -1;
-  if (giris & YUKARI && k.yerde > 0 && k.vy >= 0) { k.vy = -ZIPLA; k.yerde = 0; }
-  k.vy = Math.min(DUSME_SINIR, k.vy + YERCEKIMI * ADIM);
+  // Merdiven: üstündeyken yukarı/aşağı tutan tırmanır; tepedeyken aşağı tutan iner
+  const merd = merdivende(h, k), tepede = merdivenAltta(h, k);
+  if (!merd && !(tepede && giris & ASAGI)) k.tirman = false;
+  else if ((merd && giris & YUKARI) || ((merd || tepede) && giris & ASAGI)) k.tirman = true;
+  if (k.tirman) {
+    k.vx = yon * HIZ * 0.6;
+    k.vy = giris & YUKARI ? -TIRMAN_HIZ : giris & ASAGI ? TIRMAN_HIZ : 0;
+    k.yerde = 0;
+  } else {
+    k.vx = yon * HIZ;
+    if (giris & YUKARI && k.yerde > 0 && k.vy >= 0) { k.vy = -ZIPLA; k.yerde = 0; }
+    k.vy = Math.min(DUSME_SINIR, k.vy + YERCEKIMI * ADIM);
+  }
+  for (const f of h.fanlar) {
+    const ox = k.x + KAR_G / 2;
+    if (ox > f.x + 0.05 && ox < f.x + 0.95 && k.y + KAR_Y > f.y0 && k.y < f.y + 1) { k.vy = Math.max(RUZGAR_SINIR, k.vy - RUZGAR_IT * ADIM); k.yerde = 0; }
+  }
 
   const r = karKutu(k);
   const dx = k.vx * ADIM;
@@ -266,7 +383,7 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
       const ki = d.kutular.findIndex((b) => kesisir(kutuKutu(b), { ...on, x: dx > 0 ? on.x : on.x }));
       if (ki >= 0 && k.yerde > 0) {
         const kr = kutuKutu(d.kutular[ki]);
-        const yavas = d.kutular[ki].agir ? 0.35 : 0.7;
+        const yavas = agirMi(d.kutular[ki]) ? 0.35 : 0.7;
         tasi(h, d, kr, (x0 + dx - r.x) * yavas, 0, etkin, ki, true);
         d.kutular[ki].x = kr.x;
         r.x = x0; tasi(h, d, r, dx * yavas, 0, etkin, -1, true);
@@ -280,7 +397,15 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
     }
   }
   const oncekiVy = k.vy;
+  const altOnce = r.y + r.h;
   let gidilen = tasi(h, d, r, 0, k.vy * ADIM, etkin, -1, true);
+  // Merdiven tepesi üstten basılabilir zemin (tırmanmıyorken)
+  if (!k.tirman && oncekiVy >= 0 && !(giris & ASAGI)) {
+    const ci = Math.floor(r.x + r.w / 2);
+    for (let j = Math.floor(altOnce + E); j <= Math.floor(r.y + r.h - E); j++) {
+      if (merdivenTepe(h, ci, j) && altOnce <= j + E && r.y + r.h > j) { r.y = j - r.h; gidilen = r.y - (altOnce - r.h); break; }
+    }
+  }
   if (oncekiVy < 0 && Math.abs(gidilen - k.vy * ADIM) > E) {
     // Tavan köşesi: başın ucu sürttüyse yana kaydırıp zıplamayı sürdür
     for (const kay of [TAVAN_KAYMA, -TAVAN_KAYMA]) {
@@ -294,8 +419,86 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
   if (Math.abs(gidilen - k.vy * ADIM) > E) {
     if (oncekiVy > 0) k.yerde = KOYOTE;
     k.vy = 0;
-  } else if (k.yerde > 0) k.yerde--;
+  } else if (k.tirman) k.yerde = 0;
+  else if (k.yerde > 0) k.yerde--;
+  if (k.tirman && k.vy === 0 && oncekiVy > 0) k.tirman = false; // merdivenin dibine indi
   k.x = r.x; k.y = r.y;
+  // Yay: inerken ayak yay yüzeyine değerse fırlat
+  for (const y of h.yaylar) {
+    const ox = k.x + KAR_G / 2, alt = k.y + KAR_Y;
+    if (oncekiVy >= 0 && ox > y.x + 0.05 && ox < y.x + 0.95 && alt > y.y + 0.55 && alt <= y.y + 1.001) { k.vy = -YAY; k.yerde = 0; }
+  }
+  // Işınlayıcı: çiftin öbürüne geç (bekleme dolunca yeniden çalışır)
+  const portalAlan = (p: { x: number; y: number }) => ({ x: p.x + 0.3, y: p.y + 0.2, w: 0.4, h: 0.7 });
+  if (k.isin) { if (!h.portallar.some((p) => kesisir(karKutu(k), portalAlan(p)))) k.isin--; } // varış ışınlayıcısından inene dek bekler
+  else {
+    h.portallar.forEach((p) => {
+      if (k.isin || !kesisir(karKutu(k), portalAlan(p))) return;
+      const q = h.portallar.find((o) => o !== p && o.g === p.g);
+      if (!q) return;
+      k.x = q.x + (1 - KAR_G) / 2; k.y = q.y + 1 - KAR_Y; k.isin = 20;
+    });
+  }
+}
+
+const mKey = (i: number, j: number) => `${i},${j}`;
+/** Karakterin gövdesi (orta sütunu) bir merdiven karesiyle örtüşüyor mu */
+export function merdivende(h: Hazir, k: Karakter): boolean {
+  if (!h.merdiven.size) return false;
+  const ci = Math.floor(k.x + KAR_G / 2);
+  for (let j = Math.floor(k.y); j <= Math.floor(k.y + KAR_Y - E); j++) if (h.merdiven.has(mKey(ci, j))) return true;
+  return false;
+}
+/** Ayağının hemen altında merdiven var mı (tepede duruyor) */
+const merdivenAltta = (h: Hazir, k: Karakter) => h.merdiven.size > 0 && h.merdiven.has(mKey(Math.floor(k.x + KAR_G / 2), Math.floor(k.y + KAR_Y + 0.05)));
+/** (i, j) merdivenin en üst karesi mi */
+export const merdivenTepe = (h: Hazir, i: number, j: number) => h.merdiven.has(mKey(i, j)) && !h.merdiven.has(mKey(i, j - 1));
+
+/** Atış: bekleme dolduysa karakterin baktığı yöne top çıkar */
+function atisYap(d: Dunya, kim: Kim, giris: number) {
+  const k = d[kim];
+  if (k.atis) k.atis--;
+  if (k.olu || !(giris & AT) || k.atis) return;
+  k.atis = ATIS_ARA;
+  d.toplar.push({ x: k.x + KAR_G / 2 + k.yon * 0.4, y: k.y + KAR_Y * 0.45, vx: k.yon * TOP_HIZ, kim, om: TOP_OMUR });
+}
+
+/** Topları yürütür; çarptığı şeye etkisini uygular */
+function toplariYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
+  const kalan: Top[] = [];
+  for (const t of d.toplar) {
+    t.x += t.vx * ADIM; t.om--;
+    const r: Kutu = { x: t.x - TOP_R, y: t.y - TOP_R, w: TOP_R * 2, h: TOP_R * 2 };
+    let bitti = t.om <= 0 || t.x < -1 || t.x > h.g + 1;
+    // sarmaşık
+    if (!bitti) (h.bolum.sarmasiklar || []).forEach((s, n) => {
+      if (bitti || d.yanik[n] >= 1 || !kesisir(r, s)) return;
+      bitti = true;
+      if (t.kim === 'ates' && !d.yanik[n]) d.yanik[n] = YANMA_HIZ;
+    });
+    // böcek
+    if (!bitti) d.bocek.forEach((b, n) => {
+      if (bitti || b.olu || !kesisir(r, { x: b.x, y: bocekY(h, n), w: BOCEK_G, h: BOCEK_Y })) return;
+      bitti = true;
+      if (t.kim === 'ates') b.olu = true; else b.yavas = YAVAS_SURE;
+    });
+    // kutu / testi
+    if (!bitti) for (const b of d.kutular) {
+      if (!kesisir(r, kutuKutu(b))) continue;
+      bitti = true;
+      if (t.kim === 'su' && b.su !== undefined) b.su = b.su + 1 / 3 > 0.99 ? 1 : b.su + 1 / 3; // üç topta dolar
+      break;
+    }
+    // ters sıvı topu söndürür: ateş topu suda, su topu lavda biter
+    if (!bitti) {
+      const c = h.hucre[Math.floor(t.y)]?.[Math.floor(t.x)];
+      if ((c === 'W' && t.kim === 'ates') || (c === 'L' && t.kim === 'su')) bitti = true;
+    }
+    if (!bitti && katilar(h, d, r, etkin, -1, false).length) bitti = true;
+    if (!bitti) kalan.push(t);
+  }
+  d.toplar = kalan;
+  d.yanik.forEach((v, n) => { if (v > 0 && v < 1) d.yanik[n] = Math.min(1, v + YANMA_HIZ); });
 }
 
 function kutuYurut(h: Hazir, d: Dunya, i: number, etkin: Set<string>) {
@@ -308,13 +511,14 @@ function kutuYurut(h: Hazir, d: Dunya, i: number, etkin: Set<string>) {
 }
 
 /** Karakterin altındaki sıvıyla temas: ölüm nedeni ya da null */
-export function siviTemas(h: Hazir, kim: Kim, k: Karakter): Neden | null {
+export function siviTemas(h: Hazir, kim: Kim, k: Karakter, d?: Dunya): Neden | null {
   const alt = k.y + KAR_Y;
   const j = Math.floor(alt - SIVI_DERIN + 0.02);
   if (j < 0 || j >= h.y || Math.abs(alt - (j + SIVI_DERIN)) > 0.06) return null;
   for (let i = Math.floor(k.x); i <= Math.floor(k.x + KAR_G - E); i++) {
     const c = h.hucre[j]?.[i];
     if (!c || c === '#' || c === ' ') continue;
+    if (d && sonduMu(h, d, i, j)) continue;
     const ortak = Math.min(k.x + KAR_G, i + 1) - Math.max(k.x, i);
     if (ortak < 0.2) continue;
     if (c === 'Z') return 'zehir';
@@ -324,19 +528,68 @@ export function siviTemas(h: Hazir, kim: Kim, k: Karakter): Neden | null {
   return null;
 }
 
+/** Böcek zemini: başlangıç satırının altı */
+export const bocekY = (h: Hazir, n: number) => (h.bolum.bocekler || [])[n].y + 1 - BOCEK_Y;
+/** Böcekler aralığında gidip gelir; duvara ya da kenara gelince döner */
+function boceklerYurut(h: Hazir, d: Dunya) {
+  (h.bolum.bocekler || []).forEach((t, n) => {
+    const b = d.bocek[n];
+    if (b.olu) return;
+    if (b.yavas) b.yavas--;
+    b.x += b.yon * (b.yavas ? 0.5 : 1.4) * ADIM;
+    if (b.x < t.min) { b.x = t.min; b.yon = 1; }
+    if (b.x + BOCEK_G > t.max) { b.x = t.max - BOCEK_G; b.yon = -1; }
+  });
+}
+
+const GECIT_HIZ = 1 / 40;
+/** Geçitler hedefe doğru zamanla açılır/kapanır; inen parmaklık altındaki gövdeye değerse orada bekler */
+function gecitleriYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
+  const govdeler = [karKutu(d.ates), karKutu(d.su), ...d.kutular.map(kutuKutu)];
+  h.bolum.gecitler.forEach((g, i) => {
+    const hedef = etkin.has(g.id) !== !!g.ters ? 1 : 0, o = d.gecit[i] ?? 0;
+    if (hedef > o) d.gecit[i] = Math.min(1, o + GECIT_HIZ);
+    else if (hedef < o) {
+      const yeni = Math.max(0, o - GECIT_HIZ);
+      const r = { x: g.x, y: g.y, w: g.w, h: g.h * (1 - yeni) };
+      if (!govdeler.some((b) => kesisir(b, r))) d.gecit[i] = yeni;
+    }
+  });
+}
+
 /** Tek adım: girdiler (her karakter için bit) uygulanır. `yerel` verilirse ölüm/elmas yalnız o karakterler için denetlenir. */
 export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[] = ['ates', 'su']) {
   if (d.olum) return;
   let etkin = etkinler(h, d);
+  gecitleriYurut(h, d, etkin);
+  (h.bolum.borular || []).forEach((b, n) => { if (etkin.has(b.hedef)) d.sondu[n] = true; });
+  d.cubuk.forEach((o, n) => { if (o > 0 && o < 1) d.cubuk[n] = Math.min(1, o + 1 / 36); });
+  boceklerYurut(h, d);
   platformlariYurut(h, d, etkin);
   terazileriYurut(h, d, etkin);
   for (let i = 0; i < d.kutular.length; i++) kutuYurut(h, d, i, etkin);
   karakterYurut(h, d, d.ates, giris.ates, etkin);
   karakterYurut(h, d, d.su, giris.su, etkin);
+  atisYap(d, 'ates', giris.ates); atisYap(d, 'su', giris.su);
+  toplariYurut(h, d, etkin);
   // Kollar: üstünden geçen karakterin yönüne yatar
   h.bolum.kollar.forEach((kol, i) => {
     const alan = { x: kol.x + 0.2, y: kol.y, w: 0.6, h: 1 };
     for (const k of [d.ates, d.su]) if (kesisir(karKutu(k), alan) && Math.abs(k.vx) > 0.5) d.kollar[i] = k.vx > 0;
+  });
+  // Çubuk: devrileceği yöne doğru iten karakter devirir
+  (h.bolum.cubuklar || []).forEach((c, n) => {
+    if (d.cubuk[n] > 0) return;
+    const g = cubukKutu(h, d, n)!;
+    for (const k of [d.ates, d.su]) {
+      const yan = c.yon > 0 ? { x: g.x - 0.06, y: g.y, w: 0.08, h: g.h } : { x: g.x + g.w - 0.02, y: g.y, w: 0.08, h: g.h };
+      if (!k.olu && kesisir(karKutu(k), yan) && Math.sign(k.vx) === c.yon) d.cubuk[n] = 1 / 36;
+    }
+  });
+  // Halat: vidaya dokunan halatı öbür vidaya bağlar
+  (h.bolum.halatlar || []).forEach((t, n) => {
+    if (d.halat[n]) return;
+    if ([d.ates, d.su].some((k) => !k.olu && [t.a, t.b].some((v) => kesisir(karKutu(k), { x: v.x + 0.1, y: v.y, w: 0.8, h: 1 })))) d.halat[n] = true;
   });
   (h.bolum.anahtarlar || []).forEach((a, i) => {
     if (d.anahtar[i]) return;
@@ -351,12 +604,23 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
       if (d.elmas[i] || e.renk !== kim) return;
       if (kesisir(karKutu(k), { x: e.x + 0.25, y: e.y + 0.25, w: 0.5, h: 0.5 })) d.elmas[i] = true;
     });
-    const n = siviTemas(h, kim, k);
+    const yo = h.bolum.yonca;
+    if (yo && !d.yonca && !k.olu && kesisir(karKutu(k), { x: yo.x + 0.2, y: yo.y + 0.2, w: 0.6, h: 0.6 })) d.yonca = true;
+    const n = siviTemas(h, kim, k, d);
     if (n && !d.olum) { k.olu = true; d.olum = { kim, neden: n }; }
     for (const [i, p] of h.bolum.platformlar.entries()) {
       if (!p.diken || d.olum) continue;
       const q = d.platformlar[i];
       if (kesisir(karKutu(k), { x: q.x + 0.05, y: q.y + p.h - 0.02, w: p.w - 0.1, h: 0.25 })) { k.olu = true; d.olum = { kim, neden: 'diken' }; }
+    }
+    for (const dk of h.dikenler) if (!d.olum && kesisir(karKutu(k), { x: dk.x + 0.1, y: dk.y + 0.65, w: 0.8, h: 0.35 })) { k.olu = true; d.olum = { kim, neden: 'diken' }; }
+    for (const b of d.bocek) {
+      if (b.olu || d.olum) continue;
+      const by = bocekY(h, d.bocek.indexOf(b));
+      const kutu = { x: b.x, y: by, w: BOCEK_G, h: BOCEK_Y };
+      if (!kesisir(karKutu(k), kutu)) continue;
+      if (k.vy > 0 && k.y + KAR_Y < by + 0.25) { b.olu = true; k.vy = -ZIPLA * 0.6; } // üstüne zıplayan ezer
+      else { k.olu = true; d.olum = { kim, neden: 'bocek' }; }
     }
     if (k.y > h.y + 1 && !d.olum) { k.olu = true; d.olum = { kim, neden: 'zehir' }; }
   }

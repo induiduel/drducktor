@@ -492,7 +492,7 @@ export const TANITIM: Record<OyunTur, Tanitim> = {
   },
   atessu: {
     amac: 'Kor ile Damla’yı birlikte kendi kapılarına ulaştırmak.',
-    ag: { t: 'puan', p: [['Kor', 5], ['Damla', 5]], alt: '8 bölüm, birlikte kazanılır' },
+    ag: { t: 'puan', p: [['Kor', 5], ['Damla', 5]], alt: '13 bölüm, birlikte kazanılır' },
     kurulum: ['2 kişi: masa koduyla iki cihazda gerçek zamanlı, ya da bot koltuğuyla aynı cihazda.', 'Kor ateş, Damla su karakteri; telefonda dokunmatik tuşlar, bilgisayarda oklar ve WASD.'],
     adim: [
       ['Sıvılar', 'Kor lavdan geçer ama suda söner; Damla sudan geçer ama lavda buharlaşır. Yeşil zehir ikinizi de bitirir.'],

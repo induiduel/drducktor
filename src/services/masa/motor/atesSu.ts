@@ -13,6 +13,26 @@
  */
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
 import { BOLUMLER } from './atesSuBolumler';
+import { CAN_YERINE_PARA, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet } from './atesSuSimya';
+import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
+
+/** Hikâye haritası ilerlemesi (eski kayıtlarda yok: `ilerlemeAl` varsayılanla tamamlar) */
+export interface AtesSuIlerleme {
+  durak: string;
+  bitti: string[];
+  para: number;
+  can: number;
+  /** isteğe bağlı can kipi: açıkken ölüm can götürür, can bitince bölge başına dönülür */
+  canKipi: boolean;
+  techizat: string[];
+  parca: number;
+  /** simya malzemeleri (eski kayıtlarda yok) */
+  envanter?: Envanter;
+  /** tezgâhta yapılmış, saklanan iksirler (eski kayıtlarda yok) */
+  iksirler?: Record<string, number>;
+  /** yoncası alınmış bölümler (her bölümün yoncası bir kez sayılır) */
+  yoncalar?: number[];
+}
 
 export interface AtesSuDurum {
   tur: 'atessu';
@@ -26,7 +46,15 @@ export interface AtesSuDurum {
   sonOlum: AtesSuGorunum['sonOlum'];
   sonuclar: ({ elmas: number; sure: number } | null)[];
   sonuc: ElSonuc | null;
+  ilerleme?: AtesSuIlerleme;
 }
+
+export const ilerlemeAl = (d: AtesSuDurum): AtesSuIlerleme =>
+  d.ilerleme ? { ...d.ilerleme, envanter: d.ilerleme.envanter || {}, iksirler: d.ilerleme.iksirler || {}, yoncalar: d.ilerleme.yoncalar || [] } : { durak: bolumDuragi(d.bolum)?.id || ILK_DURAK, bitti: DURAKLAR.filter((k) => d.sonuclar[k.bolum]).map((k) => k.id), para: 0, can: CAN_BAS, canKipi: false, techizat: [], parca: 0, envanter: {}, iksirler: {}, yoncalar: [] };
+export const toplamElmas = (d: AtesSuDurum) => d.sonuclar.reduce((t, s) => t + (s?.elmas || 0), 0);
+/** Eski `acik` alanı (bölüm seçici): açık durakların en büyük bölümü */
+const acikBolum = (d: AtesSuDurum, il: AtesSuIlerleme) =>
+  DURAKLAR.filter((k) => durakAcikMi(k, { bitti: il.bitti, elmas: toplamElmas(d) })).reduce((m, k) => Math.max(m, k.bolum), 0);
 
 const sayi = (v: unknown, a: number, b: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 1000) / 1000)) : 0);
 const tamsayi = (v: unknown) => (Number.isInteger(v) ? (v as number) : -1);
@@ -47,11 +75,12 @@ export const atesSuMotor: Motor = {
       tur: 'atessu', elNo, oyuncular: [oyuncular[0].id, oyuncular[1].id], botlar: oyuncular.filter((o) => o.bot).map((o) => o.id),
       bolum: 0, acik: 0, deneme: 0, olum: 0, sonOlum: null, sonuclar: BOLUMLER.map(() => null), sonuc: null,
     };
+    d.ilerleme = ilerlemeAl(d);
     return d;
   },
 
-  uygula(durum, oyuncu, hamle) {
-    const d = durum as AtesSuDurum, h = hamle as { t?: string; bolum?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
+  uygula(durum, oyuncu, hamle, rastgele = Math.random) {
+    const d = durum as AtesSuDurum, h = hamle as { t?: string; tarif?: unknown; yonca?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
     if (!d.oyuncular.includes(oyuncu)) return { hata: 'Bu masada oyuncu değilsin.' };
     if (d.sonuc) return { hata: 'Oyun bitti.' };
     const olaylar: Olay[] = [];
@@ -64,24 +93,89 @@ export const atesSuMotor: Motor = {
         const yeni = { elmas: Math.max(0, Math.min(elmasSay, tamsayi(h.elmas))), sure: sayi(h.sure, 3, 36000) };
         const eski = sonuclar[d.bolum];
         sonuclar[d.bolum] = !eski || yeni.elmas > eski.elmas || (yeni.elmas === eski.elmas && yeni.sure < eski.sure) ? yeni : eski;
-        const sonraki = d.bolum + 1;
-        const y: AtesSuDurum = { ...d, sonuclar, bolum: Math.min(sonraki, BOLUMLER.length - 1), acik: Math.max(d.acik, Math.min(sonraki, BOLUMLER.length - 1)), deneme: d.deneme + 1, sonOlum: null };
+        const il = ilerlemeAl(d);
+        const durak = durakBul(il.durak)?.bolum === d.bolum ? durakBul(il.durak)! : bolumDuragi(d.bolum);
+        const yeniIl: AtesSuIlerleme = { ...il, bitti: il.bitti.slice(), techizat: il.techizat.slice() };
+        // yonca: yalnız bölümde yonca varsa kabul; her bölümün yoncası bir kez envantere girer
+        const yonca = h.yonca === true && !!BOLUMLER[d.bolum].yonca;
+        if (yonca && !(il.yoncalar || []).includes(d.bolum)) {
+          yeniIl.yoncalar = [...(il.yoncalar || []), d.bolum];
+          yeniIl.envanter = envantereEkle(yeniIl.envanter || {}, { yonca: 1 });
+          olaylar.push({ t: 'yonca', bolum: d.bolum } as unknown as Olay);
+        }
+        if (durak && !yeniIl.bitti.includes(durak.id)) {
+          yeniIl.bitti.push(durak.id); // ödül yalnız ilk bitirişte
+          const o = durak.odul || {};
+          yeniIl.para += o.para || 0;
+          yeniIl.parca += o.parca || 0;
+          if (o.can) yeniIl.can = Math.min(CAN_EN_COK, yeniIl.can + o.can);
+          if (o.techizat && TECHIZAT[o.techizat] && !yeniIl.techizat.includes(o.techizat)) yeniIl.techizat.push(o.techizat);
+          let ganimet: Ganimet | undefined;
+          if (o.sandik) { // sandık sunucuda açılır: gidilen bölgelerin malzemeleri çıkar
+            const bi = BOLGELER.findIndex((b) => b.id === durakBolgesi(durak.id)?.id);
+            ganimet = sandikAc(yonca ? sandikIyilestir(o.sandik) : o.sandik, BOLGELER.slice(0, bi + 1).map((b) => b.id), rastgele);
+            yeniIl.para += ganimet.para;
+            if (ganimet.can) yeniIl.can = Math.min(CAN_EN_COK, yeniIl.can + ganimet.can);
+            yeniIl.envanter = envantereEkle(yeniIl.envanter || {}, ganimet.malzeme);
+          }
+          olaylar.push({ t: 'odul', durak: durak.id, odul: o, ganimet } as unknown as Olay);
+        }
+        // sıradaki: açık ve bitmemiş ilk ana yol (eğitim/hikâye) durağı; yan durak bitince de ana yola dönülür
+        const hedef = DURAKLAR.find((k) => k.tur !== 'yan' && !yeniIl.bitti.includes(k.id) && durakAcikMi(k, { bitti: yeniIl.bitti, elmas: toplamElmas({ ...d, sonuclar }) }));
+        if (hedef) yeniIl.durak = hedef.id;
+        const y: AtesSuDurum = { ...d, sonuclar, ilerleme: yeniIl, bolum: hedef ? hedef.bolum : d.bolum, deneme: d.deneme + 1, sonOlum: null };
+        y.acik = Math.max(d.acik, acikBolum(y, yeniIl));
         olaylar.push({ t: 'bolum', bolum: d.bolum } as unknown as Olay);
-        if (sonraki >= BOLUMLER.length && sonuclar.every(Boolean)) { y.sonuc = sonuclandir(y); olaylar.push({ t: 'elBitti' }); }
+        if (yeniIl.bitti.includes(SON_DURAK)) { y.sonuc = sonuclandir(y); olaylar.push({ t: 'elBitti' }); }
         return { durum: y, olaylar };
       }
       case 'oldu': {
         if (tamsayi(h.bolum) !== d.bolum || tamsayi(h.deneme) !== d.deneme) return { durum: d, olaylar };
-        const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' ? h.neden : 'zehir';
+        const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' || h.neden === 'bocek' ? h.neden : 'zehir';
         olaylar.push({ t: 'oldu', o: oyuncu } as unknown as Olay);
-        return { durum: { ...d, deneme: d.deneme + 1, olum: d.olum + 1, sonOlum: { kim, neden } }, olaylar };
+        const y: AtesSuDurum = { ...d, deneme: d.deneme + 1, olum: d.olum + 1, sonOlum: { kim, neden } };
+        const il = ilerlemeAl(d);
+        if (il.canKipi) {
+          if (il.can > 1) y.ilerleme = { ...il, can: il.can - 1 };
+          else { // can bitti: canlar dolar, bölgenin başına dönülür
+            const bas = bolgeBasi(il.durak);
+            y.ilerleme = { ...il, can: CAN_BAS, durak: bas.id };
+            y.bolum = bas.bolum;
+            olaylar.push({ t: 'canBitti', durak: bas.id } as unknown as Olay);
+          }
+        }
+        return { durum: y, olaylar };
       }
       case 'bastan':
         return { durum: { ...d, deneme: d.deneme + 1, sonOlum: null }, olaylar };
       case 'sec': {
-        const b = tamsayi(h.bolum);
-        if (b < 0 || b > d.acik) return { hata: 'Bu bölüm henüz açılmadı.' };
-        return { durum: { ...d, bolum: b, deneme: d.deneme + 1, sonOlum: null }, olaylar };
+        const il = ilerlemeAl(d);
+        const durak = typeof h.durak === 'string' ? durakBul(h.durak) : bolumDuragi(tamsayi(h.bolum));
+        if (!durak) return { hata: 'Böyle bir durak yok.' };
+        if (!durakAcikMi(durak, { bitti: il.bitti, elmas: toplamElmas(d) })) return { hata: 'Bu bölüm henüz açılmadı.' };
+        return { durum: { ...d, bolum: durak.bolum, ilerleme: { ...il, durak: durak.id }, deneme: d.deneme + 1, sonOlum: null }, olaylar };
+      }
+      case 'iksir': { // simya tezgâhı: harita ekranında, bölüm dışında
+        const il = ilerlemeAl(d);
+        const tarif = typeof h.tarif === 'string' && Object.hasOwn(TARIFLER, h.tarif) ? TARIFLER[h.tarif] : null;
+        if (!tarif) return { hata: 'Böyle bir tarif yok.' };
+        const env = il.envanter || {}, iks = { ...(il.iksirler || {}) };
+        if (!yapilabilir(tarif, env)) return { hata: 'Malzeme yetmiyor.' };
+        const y: AtesSuIlerleme = { ...il, envanter: envanterdenDus(env, tarif.girdi), iksirler: iks };
+        if ('can' in tarif.cikti) {
+          if (!il.canKipi) y.para += CAN_YERINE_PARA; // can kipi kapalıyken can iksiri paraya döner
+          else if (il.can >= CAN_EN_COK) return { hata: 'Canlar zaten dolu.' };
+          else y.can = Math.min(CAN_EN_COK, il.can + tarif.cikti.can);
+        } else {
+          if ((iks[tarif.cikti.iksir] || 0) >= IKSIR_EN_COK) return { hata: 'Bu iksirden yeterince var.' };
+          iks[tarif.cikti.iksir] = (iks[tarif.cikti.iksir] || 0) + 1;
+        }
+        olaylar.push({ t: 'iksir', tarif: tarif.id } as unknown as Olay);
+        return { durum: { ...d, ilerleme: y }, olaylar };
+      }
+      case 'canKipi': {
+        const il = ilerlemeAl(d);
+        return { durum: { ...d, ilerleme: { ...il, canKipi: !!h.acik, can: il.canKipi === !!h.acik ? il.can : CAN_BAS } }, olaylar };
       }
     }
     return { hata: 'Geçersiz hamle.' };
@@ -95,6 +189,7 @@ export const atesSuMotor: Motor = {
       kim: bakan === d.oyuncular[0] ? 'ates' : bakan === d.oyuncular[1] ? 'su' : null,
       sira: '', yerel: d.botlar.length > 0, ev, bolum: d.bolum, acik: d.acik, deneme: d.deneme, olum: d.olum, sonOlum: d.sonOlum,
       sonuclar: d.sonuclar, bitti: !!d.sonuc,
+      harita: (({ envanter, iksirler, yoncalar, ...il }) => ({ ...il, yoncalar: yoncalar || [], envanter: envanter || {}, iksirler: iksirler || {}, elmas: toplamElmas(d) }))(ilerlemeAl(d)),
     };
     return g;
   },
@@ -111,7 +206,7 @@ export const atesSuMotor: Motor = {
     const p = (v || {}) as Record<string, unknown>;
     const dizi = (x: unknown, n: number) => (Array.isArray(x) ? x.slice(0, n).map((y) => sayi(y, -50, 50)) : undefined);
     const ilet: Record<string, unknown> = {
-      n: tamsayi(p.n), b: tamsayi(p.b), k: dizi(p.k, 4), g: tamsayi(p.g) & 7, e: tamsayi(p.e) & 0xffff, kp: p.kp ? 1 : 0,
+      n: tamsayi(p.n), b: tamsayi(p.b), k: dizi(p.k, 4), g: tamsayi(p.g) & 7, e: tamsayi(p.e) & 0xffff, kp: p.kp ? 1 : 0, yo: p.yo ? 1 : 0,
     };
     if (p.w && typeof p.w === 'object') {
       const w = p.w as Record<string, unknown>;

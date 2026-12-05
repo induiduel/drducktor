@@ -1,0 +1,24 @@
+/* Ateş ve Su — ara sahne oynatıcı (AtesSuSahne.tsx) */
+.ass-sahne { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: color-mix(in srgb, var(--a-koyu, #111) 70%, transparent); cursor: pointer; animation: ass-gir .3s ease-out; }
+.ass-kutu { width: min(980px, 100%); display: grid; gap: 8px; padding: 12px; border-radius: var(--a-r-kart, 18px); background: var(--a-yuzey, #fff); border: 1px solid var(--a-cizgi, #ddd); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.ass-baslik { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; font-size: 1.05rem; }
+.ass-baslik span { font-size: .8rem; font-weight: 600; color: var(--a-yazi-2, #666); }
+.ass-sahne-alan { position: relative; border-radius: 12px; overflow: hidden; }
+.ass-tuval { display: block; width: 100%; height: auto; aspect-ratio: 960 / 420; }
+.ass-balon { position: absolute; top: 10px; transform: translateX(-50%); max-width: min(380px, 70%); padding: 10px 14px; border-radius: 16px; background: #fff; color: #1b1b2a; border: 3px solid #1b1b2a; box-shadow: 0 6px 0 rgba(0,0,0,.2); animation: ass-balon .25s cubic-bezier(.3,1.6,.6,1); }
+.ass-balon::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 18px; height: 18px; background: #fff; border-right: 3px solid #1b1b2a; border-bottom: 3px solid #1b1b2a; transform: translateX(-50%) rotate(45deg); }
+.ass-balon strong { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.ass-balon p { margin: 2px 0 0; font-size: 1rem; line-height: 1.45; min-height: 1.45em; }
+.ass-balon.is-kor strong { color: #d4471b; } .ass-balon.is-damla strong { color: #1d6fc0; } .ass-balon.is-ducktor strong { color: #7c4dff; }
+.ass-balon.is-vak strong { color: #a8801a; } .ass-balon.is-lili strong { color: #2f7a33; } .ass-balon.is-isilti strong { color: #b38f00; } .ass-balon.is-kuzgun strong { color: #4a2ab8; }
+.ass-imlec { animation: ass-kirp .8s steps(1) infinite; }
+.ass-rehber { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #fff8d6; color: #5a4500; font-weight: 600; border: 2px dashed #e0b800; animation: ass-gir .3s ease-out; }
+.ass-alt { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.ass-ipucu { margin-right: auto; font-size: .8rem; color: var(--a-yazi-2, #666); }
+.ass-gec { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 0; background: transparent; color: var(--a-yazi-2, #666); font-weight: 700; cursor: pointer; }
+.ass-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes ass-gir { from { opacity: 0; } }
+@keyframes ass-balon { from { opacity: 0; transform: translateX(-50%) scale(.85) translateY(8px); } }
+@keyframes ass-kirp { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ass-sahne, .ass-balon, .ass-rehber, .ass-imlec { animation: none; } }
+@media (max-width: 560px) { .ass-balon { max-width: 86%; top: 4px; padding: 6px 10px; } .ass-balon p { font-size: .9rem; } .ass-ipucu { display: none; } }

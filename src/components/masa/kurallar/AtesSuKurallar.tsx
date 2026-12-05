@@ -5,7 +5,7 @@ import { Akis, Kunye } from './gorsel';
 export function AtesSuKurallar() {
   return (
     <article className="mk-kural" role="tabpanel">
-      <Kunye tur="atessu" malzeme="8 bölüm, 2 karakter (Kor ve Damla), elmaslar, düğme, kol, kutu, taş, asansör, tahterevalli, makara, anahtar, tuzaklar" amac="ikinizi birlikte kendi kapınıza ulaştırmak" />
+      <Kunye tur="atessu" malzeme="14 bölüm, 2 karakter (Kor ve Damla), elmaslar, düğme, kol, kutu, taş, asansör, tahterevalli, makara, anahtar, tuzaklar, yay, rüzgâr, ışınlayıcı, diken, su borusu, yüzen sandık, devrilen direk, halat köprü, böcekler, merdiven, sarmaşık, testi, ateş ve su topları" amac="ikinizi birlikte kendi kapınıza ulaştırmak" />
       <p className="mk-kural-giris">Gerçek zamanlı oynanır: sıra yok, ikiniz aynı anda koşar ve zıplarsınız. Birlikte kazanır, birlikte baştan başlarsınız.</p>
       <Akis adimlar={[
         { ikon: <Flame size={18} />, ad: 'Kor', metin: 'Lavdan geçer, suda söner.' },
@@ -24,13 +24,21 @@ export function AtesSuKurallar() {
         <li><b>Tahterevalli ve makara</b>: iki kefe birbirine bağlı; ağır gelen iner, öbürü kalkar. Eşitse yerinde kalır.</li>
         <li><b>Anahtar</b>: dokunan alır; kilitli geçit açılır ya da köprü kalkar.</li>
         <li><b>Asılı tahta</b>: üstünde durunca titrer ve düşer, sonra yerine döner. <b>Dikenli ezici</b>: altında kalan biter.</li>
+        <li><b>Yay</b>: üstüne basan havaya fırlar. <b>Rüzgâr</b>: sütunu boyunca yukarı taşır; tepede yana süzül.</li>
+        <li><b>Işınlayıcı</b>: girene eşindeki ışınlayıcıya geçirir. <b>Diken</b>: değen biter; üstünden atla.</li>
+        <li><b>Su borusu</b>: düğmesine basınca akan su lavı söndürür; lav kalıcı taşa döner. <b>Sandık</b> suda yüzer, üstüne basılır.</li>
+        <li><b>Dik direk</b>: itince devrilir, köprü olur. <b>Halat vidası</b>: dokununca halat öbür vidaya gerilir. Sarı ve mor <b>ışınlayıcılar</b> çift çift çalışır.</li>
+        <li><b>Böcek</b>: değen biter; üstüne zıplarsan ezilir.</li>
+        <li><b>Merdiven</b>: yukarı tutarak tırman, aşağı tutarak in; tepesinde durulabilir.</li>
+        <li><b>Atış</b>: Kor <b>ateş topu</b> atar — sarmaşığı yakar, böceği yok eder. Damla <b>su topu</b> atar — böceği yavaşlatır, testiyi doldurur.</li>
+        <li><b>Testi</b>: kutu gibi itilir; üç su topuyla dolar ve ağırlaşır. <b>Ağır düğme</b> yalnız dolu testi ya da taşla basılır.</li>
         <li>Sıvıların içine yarıya kadar girilir; yanlış sıvıya giren biter.</li>
       </ul>
       <h3><Keyboard size={16} aria-hidden="true" /> Kontroller</h3>
       <ul>
-        <li>Bilgisayarda Kor <b>W A D</b>, Damla <b>oklar</b>. İki cihazda oynarken ikisi de kendi karakterini yönetir.</li>
-        <li>Telefonda ekrandaki sol, sağ ve <MoveUp size={14} aria-hidden="true" /> zıpla tuşları.</li>
-        <li><b>Aynı cihazda iki kişi</b>: masaya bot ekle; bot koltuğundaki karakteri yanındaki kişi yönetir.</li>
+        <li>Bilgisayarda Kor <b>W A S D</b> (atış <b>E</b>), Damla <b>oklar</b> (atış <b>Enter</b>). İki cihazda oynarken ikisi de kendi karakterini yönetir.</li>
+        <li>Telefonda ekrandaki sol, sağ ve <MoveUp size={14} aria-hidden="true" /> zıpla/tırman, aşağı (merdivenden in) ve atış tuşları.</li>
+        <li><b>Aynı ekranda iki kişi</b> (tablet ya da bilgisayar): kurulumda “Aynı ekranda iki kişi”yi seç. Bilgisayarda Kor W A D, Damla oklar; tablette her kişinin kendi yanında tuş kümesi.</li>
       </ul>
     </article>
   );

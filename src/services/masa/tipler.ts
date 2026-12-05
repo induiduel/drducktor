@@ -517,10 +517,15 @@ export const XOX_HEDEF: Record<XoxBoyut, number> = { 3: 3, 4: 4, 5: 4, 6: 5 };
 
 /** Ateş ve Su: bölüm geçişi ve ölüm hamleyle; konum/girdi akışla (`akis`) eşitlenir. Kurallar motor/atesSu.ts. */
 export type AtesSuHamle =
-  | { t: 'gec'; bolum: number; elmas: number; sure: number }
-  | { t: 'oldu'; bolum: number; deneme: number; kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' }
+  | { t: 'gec'; bolum: number; elmas: number; sure: number; /** şans yoncası alındı mı */ yonca?: boolean }
+  | { t: 'oldu'; bolum: number; deneme: number; kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' }
   | { t: 'bastan' }
-  | { t: 'sec'; bolum: number };
+  | { t: 'sec'; bolum: number }
+  | { t: 'sec'; durak: string }
+  /** isteğe bağlı can kipi (motor/atesSuHarita.ts) */
+  | { t: 'canKipi'; acik: boolean }
+  /** simya tezgâhı: tarif kimliği (motor/atesSuSimya.ts TARIFLER) */
+  | { t: 'iksir'; tarif: string };
 export interface AtesSuGorunum {
   tur: 'atessu';
   elNo: number;
@@ -538,9 +543,11 @@ export interface AtesSuGorunum {
   acik: number;
   deneme: number;
   olum: number;
-  sonOlum: { kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' } | null;
+  sonOlum: { kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' } | null;
   sonuclar: ({ elmas: number; sure: number } | null)[];
   bitti: boolean;
+  /** hikâye haritası: bulunulan durak, bitenler, toplam elmas, para, can (kip kapalıysa yok sayılır), teçhizat, harita parçası, simya envanteri */
+  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: number[] };
 }
 
 /* ------------------------------------------------------------------ yılbaşı: ağaç süsleme, hediye avı ------------------------------------------------------------------ */
