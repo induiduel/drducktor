@@ -40,6 +40,10 @@ export interface Durak {
   /** açılma: toplam elmas en az bu kadar olmalı */
   elmas?: number;
   odul?: DurakOdul;
+  /** hikâyenin asıl sonu (Ducktor'un itirafı, `SAHNELER.son`): bu durak bitince son sahne oynar; oyun sürebilir */
+  hikayeSonu?: true;
+  /** oyunun (şimdilik oynanabilir içeriğin) sonu: bu durak bitince el sonuçlanır. Tam olarak bir durakta durur */
+  oyunSonu?: true;
 }
 
 export interface Bolge {
@@ -148,7 +152,7 @@ export const BOLGELER: Bolge[] = [
       { id: 'm5', tur: 'hikaye', bolum: 'catlak-magara', ad: 'Çatlak Mağara', x: 790, y: 150, onceki: ['m3'], odul: { para: 25, sandik: 'gumus' } },
       { id: 'm6', tur: 'hikaye', bolum: 'ayna-kuyusu', ad: 'Ayna Kuyusu', x: 800, y: 230, onceki: ['m5'], odul: { parca: 1, para: 25, sandik: 'gumus' } },
       { id: 'mp', tur: 'hikaye', bolum: 'konduktor-golem', ad: 'Kondüktör Golem', x: 900, y: 250, onceki: ['m6'], odul: { para: 50, sandik: 'altin' } },
-      { id: 'm4', tur: 'hikaye', bolum: 'direk-ve-halat', ad: 'Laboratuvar Kapısı', x: 860, y: 100, onceki: ['mp'], odul: { para: 50, sandik: 'altin' } },
+      { id: 'm4', tur: 'hikaye', bolum: 'direk-ve-halat', ad: 'Laboratuvar Kapısı', x: 860, y: 100, onceki: ['mp'], odul: { para: 50, sandik: 'altin' }, hikayeSonu: true },
     ],
   },
   // Diyar IV — Derinlerin Krallığı (docs/atessu-hikaye.md, bölge 31–40). Diyar I'in 4–10. bölgeleri ile Diyar II–III henüz oyunda yok:
@@ -172,7 +176,7 @@ export const BOLGELER: Bolge[] = [
       { id: 'c1', tur: 'egitim', bolum: 'hava-kabarcigi', ad: 'Hava Kabarcığı', x: 800, y: 440, onceki: ['k4'], odul: { para: 15 } },
       { id: 'c2', tur: 'egitim', bolum: 'kabarciktan-kabarciga', ad: 'Kabarcıktan Kabarcığa', x: 725, y: 435, onceki: ['c1'], odul: { para: 20, sandik: 'tahta' } },
       { id: 'c3', tur: 'hikaye', bolum: 'ates-mercani', ad: 'Ateş Mercanı', x: 765, y: 495, onceki: ['c2'], odul: { para: 20 } },
-      { id: 'c4', tur: 'hikaye', bolum: 'mercan-kapisi', ad: 'Mercan Kapısı', x: 705, y: 535, onceki: ['c3'], odul: { para: 35, sandik: 'altin' } },
+      { id: 'c4', tur: 'hikaye', bolum: 'mercan-kapisi', ad: 'Mercan Kapısı', x: 705, y: 535, onceki: ['c3'], odul: { para: 35, sandik: 'altin' }, oyunSonu: true },
     ],
   },
 ];
@@ -180,8 +184,15 @@ export const BOLGELER: Bolge[] = [
 /** Bütün duraklar, harita sırasıyla */
 export const DURAKLAR: Durak[] = BOLGELER.flatMap((b) => b.duraklar);
 const DIZIN = new Map(DURAKLAR.map((d) => [d.id, d]));
-/** Hikâyenin son durağı: bitince oyun biter */
-export const SON_DURAK = DURAKLAR.filter((d) => d.tur !== 'yan').at(-1)!.id;
+const tekIsaret = (k: 'hikayeSonu' | 'oyunSonu'): string => {
+  const l = DURAKLAR.filter((d) => d[k]);
+  if (l.length !== 1) throw new Error(`Ateş ve Su haritası: tam bir durakta \`${k}\` olmalı (${l.length})`);
+  return l[0].id;
+};
+/** Oyunun son durağı (açık `oyunSonu` işareti; en son eklenen durak değil): bitince el sonuçlanır */
+export const SON_DURAK = tekIsaret('oyunSonu');
+/** Hikâyenin asıl sonu (açık `hikayeSonu` işareti): bitince son sahne (Ducktor'un itirafı) oynar */
+export const HIKAYE_SONU_DURAK = tekIsaret('hikayeSonu');
 export const ILK_DURAK = DURAKLAR[0].id;
 
 export const durakBul = (id: string): Durak | undefined => DIZIN.get(id);

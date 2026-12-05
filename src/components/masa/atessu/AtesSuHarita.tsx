@@ -15,7 +15,7 @@ import { Coins, Gem, Heart, Lock, Trophy, Map as HaritaSimge, Puzzle, Store, X }
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import {
-  BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, dukkandaMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, kilitNedeni, SON_DURAK, TECHIZAT, TECHIZAT_SIRASI, type Bolge, type Durak, type DurakOdul,
+  BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, dukkandaMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, HIKAYE_SONU_DURAK, kilitNedeni, TECHIZAT, TECHIZAT_SIRASI, type Bolge, type Durak, type DurakOdul,
 } from '../../../services/masa/motor/atesSuHarita';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
 import { bolumBilgi, YAN_IDLER } from '../../../services/masa/motor/atesSuBolumler';
@@ -147,7 +147,7 @@ function BolgeCiz({ b }: { b: Bolge }) {
 function DurakSimge({ d }: { d: Durak }) {
   if (d.tur === 'egitim') return <path d="M-7,-3 L0,-8 L7,-3 L0,2 Z M-4,0 v4 q4,3 8,0 v-4" className="ash-ic" />; // kep
   if (d.tur === 'yan') return <path d="M-8,-2 h16 v8 h-16 Z M-8,-2 q8,-9 16,0 M0,1 v3" className="ash-ic" />; // sandık
-  if (d.id === SON_DURAK) return <path d="M-6,7 v-9 l-2,0 l8,-7 l8,7 l-2,0 v9 Z M-2,7 v-5 h4 v5" className="ash-ic" />; // laboratuvar
+  if (d.hikayeSonu) return <path d="M-6,7 v-9 l-2,0 l8,-7 l8,7 l-2,0 v9 Z M-2,7 v-5 h4 v5" className="ash-ic" />; // laboratuvar
   return <path d="M-3,8 v-16 M-3,-8 l10,4 l-10,4" className="ash-ic" />; // bayrak
 }
 
@@ -292,7 +292,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
               </ul>
             </section>
           )}
-          <button type="button" className="ash-baglanti" onClick={() => setHikaye(SAHNELER[g.bitti ? 'son' : 'onsoz'])}>Hikâyeyi oku</button>
+          <button type="button" className="ash-baglanti" onClick={() => setHikaye(SAHNELER[g.bitti || h.bitti.includes(HIKAYE_SONU_DURAK) ? 'son' : 'onsoz'])}>Hikâyeyi oku</button>
           <button type="button" className="ash-baglanti" onClick={() => setDefter(true)}>Macera Defteri</button>
           <button type="button" className="ash-baglanti" onClick={() => setBarinak(true)}>Barınak ve mektuplar</button>
         </aside>
@@ -319,6 +319,8 @@ function siradakiSahne(g: AtesSuGorunum): Sahne | null {
     // patron yenildi: arenası bitmişse sonuç sahnesi (bölge çıkışından önce)
     for (const d of b.duraklar) if (h.bitti.includes(d.id)) aday.push(yenikSahnesi(d.id));
     if (bitti) aday.push(bolgeSahnesi(b.id, 'cikis'));
+    // son sahne asıl hikâye sırasında: hikâye sonu durağı bitince, sonraki bölgelerin sahnelerinden önce
+    if (b.duraklar.some((d) => d.id === HIKAYE_SONU_DURAK) && h.bitti.includes(HIKAYE_SONU_DURAK)) aday.push(SAHNELER.son);
   }
   aday.push(durakSahnesi(h.durak));
   // ödül anları (masada kaçırıldıysa haritada gösterilir)
@@ -326,7 +328,6 @@ function siradakiSahne(g: AtesSuGorunum): Sahne | null {
   if (h.parca > 0) aday.push(SAHNELER['ilk-parca']);
   if (h.envanter.yonca || h.yoncalar?.length) aday.push(SAHNELER['ilk-yonca']);
   if (Object.keys(h.envanter).some((m) => m !== 'yonca') || Object.keys(h.iksirler).length) aday.push(SAHNELER['ilk-tezgah']);
-  if (g.bitti) aday.push(SAHNELER.son);
   return aday.find((s): s is Sahne => !!s && !gor.includes(s.id)) || null;
 }
 

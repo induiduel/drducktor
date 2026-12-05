@@ -7,7 +7,7 @@ import { readdirSync } from 'node:fs';
 import type { AtesSuGorunum, Motor } from '../tipler';
 import { atesSuMotor, durumAl, type AtesSuDurum } from './atesSu';
 import { BOLUMLER, bolumBilgi, bolumBul } from './atesSuBolumler';
-import { CAN_BAS, DURAKLAR, TECHIZAT } from './atesSuHarita';
+import { CAN_BAS, DURAKLAR, HIKAYE_SONU_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 import { MALZEMELER, sandikAc } from './atesSuSimya';
 import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
 import { BOLGELER } from './atesSuHarita';
@@ -212,6 +212,24 @@ dene('motor: akış süzgeci ve bot ortak (aynı cihaz) görünümü', () => {
   assert.equal(JSON.stringify((r as { ilet: unknown }).ilet).includes('zz'), false);
   assert.ok('hata' in motor.akis!(d, 'yabanci', { n: 0 }));
   assert.equal(motor.botHamle(d, 'd', Math.random), null);
+});
+
+dene('oyun sonu açık işaretle: hikâye sonu (son sahne) m4\'te, el yalnız `oyunSonu` durağı bitince sonuçlanır', () => {
+  assert.equal(HIKAYE_SONU_DURAK, 'm4', 'son sahne (Ducktor\'un itirafı) Laboratuvar Kapısı\'na bağlı');
+  assert.equal(DURAKLAR.filter((k) => k.hikayeSonu).length, 1);
+  assert.equal(DURAKLAR.filter((k) => k.oyunSonu).length, 1);
+  assert.notEqual(DURAKLAR.find((k) => k.id === SON_DURAK)?.tur, 'yan');
+  let d = yeni();
+  const gecilen: string[] = [];
+  for (let i = 0; i < DURAKLAR.length && !d.sonuc; i++) {
+    const once = d.ilerleme?.bitti.length ?? 0;
+    d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 2, sure: 30 }, Math.random));
+    if ((d.ilerleme?.bitti.length ?? 0) > once) gecilen.push(d.ilerleme!.bitti.at(-1)!);
+    if (gecilen.at(-1) === HIKAYE_SONU_DURAK) assert.equal(d.sonuc, null, 'hikâye sonu oyunu bitirmez: Diyar IV sürer');
+  }
+  assert.ok(gecilen.includes(HIKAYE_SONU_DURAK));
+  assert.equal(gecilen.at(-1), SON_DURAK, 'el oyun sonu durağında sonuçlandı');
+  assert.ok(d.sonuc);
 });
 
 console.log(`${say} sınama geçti`);
