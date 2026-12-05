@@ -41,15 +41,15 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 | 6 | Bölge 1–2'yi 10'ar hikâye bölümüne tamamla | 4 | ✅ orman: Çapraz Kollar (o11) eklendi → 10; vadi zaten 10 |
 | 7 | Arayıcı çözücü (sınırlı BFS) + CI'da her bölümün çözülebilirliği | 3 | ✅ a055c04 + 031d990 — `node scripts/atessu-coz.mjs <id>`; sınama her bölümü çözer |
 |   | ↳ Not: çözücü 9 bölümü çözemiyor (`ELLE_COZUM`: kutu-basamak, iki-asansor, zehir-golu, tahterevalli-ve-anahtar, makara-ve-tas, merdiven-sarmasik-ve-testi, atesbocegi-patikasi, sal-ve-asansor, vadi-kapisi); bunlar kayıtlı çözümle doğrulanıyor. Yeni bölüm çözümünü JSON `cozum` alanıyla getirmeli. | | |
-| 8 | Yan bölüm üreteci (tohum + parça kütüphanesi + zorluk puanı) | 7 | ⬜ |
-| 9 | Bölge 1–4 için 140 yan bölüm | 8 | ⬜ |
+| 8 | Yan bölüm üreteci (tohum + parça kütüphanesi + zorluk puanı) | 7 | ✅ `atesSuUretec.ts` (tohum, parça kütüphanesi, zorluk = çözüm hamlesi + çeşitlilik); her aday çözücüden geçer |
+| 9 | Bölge 1–4 için 140 yan bölüm | 8 | ✅ 140 yan bölüm `veri/atessu/yan/` (orman/kuru/mağara; `node scripts/atessu-yan-uret.mjs`), haritada "Yan bölümler" paneli, ilk bitirişte 5×zorluk para |
 | 10 | Dükkân + teçhizat etkileri (fizik ayarına bağlı) | 3 | ✅ 8b8c642 (+981e7d6 güvenlik düzeltmesi iş 5 için) |
 |   | ↳ Not: hamle `{t:'satinAl'}`; teçhizat bölgeye varınca satılır, iki oyuncu da alabilir; etkiler `hazirla(…,{techizat})` ile, seçenek yoksa çözümler değişmez. `atesSuHarita.ts` kısmı e3f7b0e içine karıştı. Dükkân ekranı tarayıcıda denenmedi. | | |
-| 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ⬜ |
+| 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ⏸ ertelendi: bölüm verisi 35 KB (+140 yan ≈ 300 KB); Diyar IV eklenince yapılacak |
 | 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | ⬜ |
 | 13 | Diyar V–VI | 12 | ⬜ |
 | 14 | Diyar VII–VIII | 13 | ⬜ |
 | 15 | Diyar IX–X ve ana son | 14 | ⬜ |
 | 16 | Sonrası Diyar (101–110), Yıldız Özü | 15 | ⬜ |
-| 17 | Başarımlar + haftalık "günün yan bölümü" | 9 | ⬜ |
+| 17 | Başarımlar + haftalık "günün yan bölümü" | 9 | 🔄 günün yan bölümü var (günlük, panelde vurgulu); başarımlar bekliyor |
 | 18 | Ek öneriler: tek kişilik kip, yıldız sistemi, erişilebilirlik (sesli balon, renk körü desen), haritada yürüyüş, paylaşılan ilerleme, bölüm oyu | 9 | ⬜ |

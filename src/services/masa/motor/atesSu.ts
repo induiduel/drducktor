@@ -12,7 +12,7 @@
  * Fizik: atesSuFizik.ts (kendi sabit adımlı AABB fiziğimiz), bölümler: atesSuBolumler.ts.
  */
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
-import { BOLUMLER, bolumBul, bolumSira, eskiBolumId } from './atesSuBolumler';
+import { BOLUMLER, bolumBul, bolumSira, eskiBolumId, yanMi } from './atesSuBolumler';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet, type SandikTuru } from './atesSuSimya';
 import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, dukkandaMi, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 
@@ -92,6 +92,17 @@ const sayi = (v: unknown, a: number, b: number) => (typeof v === 'number' && Num
 const tamsayi = (v: unknown) => (Number.isInteger(v) ? (v as number) : -1);
 /** hamledeki bölüm (kimlik; eski istemciden gelen sayısal indis de çevrilir) */
 const bolumAl = (v: unknown) => eskiBolumId(v);
+/** yan bölüm teması → açılması için bitmiş olması gereken bölge */
+const YAN_BOLGE: Record<string, string> = { orman: 'orman', kuru: 'vadi', magara: 'magara' };
+/** yan bölüm açık mı: temasının bölgesinden en az bir durak bitmiş olmalı */
+export const yanAcikMi = (id: string, bitti: string[]): boolean => {
+  const b = bolumBul(id);
+  if (!b || !yanMi(id)) return false;
+  const bolge = BOLGELER.find((k) => k.id === YAN_BOLGE[b.tema || 'orman']);
+  return !!bolge && bolge.duraklar.some((k) => bitti.includes(k.id));
+};
+/** yan bölümün ilk bitiriş parası */
+export const yanPara = (zorluk = 3) => 5 * zorluk;
 
 function sonuclandir(d: AtesSuDurum): ElSonuc {
   const elmas = toplamElmas(d);
@@ -137,7 +148,12 @@ export const atesSuMotor: Motor = {
           yeniIl.envanter = envantereEkle(yeniIl.envanter || {}, { yonca: 1 });
           olaylar.push({ t: 'yonca', bolum: d.bolum } as unknown as Olay);
         }
-        if (durak && !yeniIl.bitti.includes(durak.id)) {
+        if (yanMi(d.bolum) && !eski) {
+          const para = yanPara(bolum.zorluk);
+          yeniIl.para += para;
+          yeniIl.sonOdul = { durak: d.bolum, para, can: 0, parca: 0, malzeme: {} };
+        }
+        if (durak && !yanMi(d.bolum) && !yeniIl.bitti.includes(durak.id)) {
           yeniIl.bitti.push(durak.id); // ödül yalnız ilk bitirişte
           const o = durak.odul || {};
           yeniIl.para += o.para || 0;
@@ -195,6 +211,12 @@ export const atesSuMotor: Motor = {
         if (!durak) return { hata: 'Böyle bir durak yok.' };
         if (!durakAcikMi(durak, { bitti: il.bitti, elmas: toplamElmas(d) })) return { hata: 'Bu bölüm henüz açılmadı.' };
         return { durum: { ...d, bolum: durak.bolum, ilerleme: { ...il, durak: durak.id, hazir: durak.bolum === d.bolum ? il.hazir : [] }, deneme: d.deneme + 1, sonOlum: null }, olaylar };
+      }
+      case 'yan': {
+        const il = ilerlemeAl(d), id = typeof h.bolum === 'string' ? h.bolum : '';
+        if (!yanMi(id)) return { hata: 'Böyle bir yan bölüm yok.' };
+        if (!yanAcikMi(id, il.bitti)) return { hata: 'Bu yan bölüm henüz açılmadı.' };
+        return { durum: { ...d, bolum: id, ilerleme: { ...il, hazir: [] }, deneme: d.deneme + 1, sonOlum: null }, olaylar };
       }
       case 'iksir': { // simya tezgâhı: harita ekranında, bölüm dışında
         const il = ilerlemeAl(d);

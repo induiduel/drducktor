@@ -60,7 +60,7 @@ export default function AtesSuMenu(o: Ozellik) {
           {tur === 'ana'
             ? <h2><span className="is-kor">Ateş</span> <i>ve</i> <span className="is-damla">Su</span></h2>
             : <h2>Duraklatıldı</h2>}
-          <p>{tur === 'ana' ? 'Profesörün İzinde' : `Bölüm ${bolumSira(g.bolum) + 1} · ${bolumBul(g.bolum)?.ad || ''}`}</p>
+          <p>{tur === 'ana' ? 'Profesörün İzinde' : `${bolumSira(g.bolum) < 0 ? 'Yan bölüm' : `Bölüm ${bolumSira(g.bolum) + 1}`} · ${bolumBul(g.bolum)?.ad || ''}`}</p>
         </header>
 
         {ayar ? (

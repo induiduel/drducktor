@@ -360,7 +360,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
             </span>
           </div>
           <div className="as-levha" aria-live="polite">
-            <span className="as-levha-no">Bölüm {bolumSira(g.bolum) + 1}<i>/{BOLUMLER.length}</i></span>
+            <span className="as-levha-no">{bolumSira(g.bolum) < 0 ? <>Yan bölüm<i> · zorluk {bolumBul(g.bolum)?.zorluk ?? '?'}/10</i></> : <>Bölüm {bolumSira(g.bolum) + 1}<i>/{BOLUMLER.length}</i></>}</span>
             <b className="as-levha-ad">{bolum.ad}</b>
             <span className="as-levha-alt" title="Toplam elmas · deneme">◆ {elmasSay}/{toplam}<span aria-hidden="true"> · </span>↻ {g.olum}</span>
           </div>

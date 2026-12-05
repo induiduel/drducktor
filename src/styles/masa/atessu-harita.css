@@ -107,3 +107,8 @@
 .ash-pusula { fill: none; stroke: var(--a-isik); stroke-width: 3; stroke-dasharray: 4 6; animation: ash-pusula 6s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes ash-pusula { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ash-pusula { animation: none; } }
+
+/* yan bölümler paneli */
+.ash-yan h3 small { margin-left: auto; font-weight: 500; opacity: .7; }
+.ash-yan li.is-gunun { outline: 2px solid var(--as-altin, #e8b93c); outline-offset: 2px; border-radius: 8px; }
+.ash-yan li em { font-style: normal; color: var(--as-altin, #e8b93c); font-size: .85em; }

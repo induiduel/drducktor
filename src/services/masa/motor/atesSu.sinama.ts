@@ -283,6 +283,25 @@ dene('motor/harita: sonOdul ilk bitirişi (sandık içeriği dâhil) özetler, y
   assert.deepEqual(g().sonOdul, y);
 });
 
+dene('motor/yan bölüm: bölgesinde durak bitmeden kilitli; açılınca oynanır, ilk bitiriş parası bir kez, ana yol bozulmaz', () => {
+  let d = yeni();
+  const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
+  const yan = 'yan-orman-3';
+  assert.ok(bolumBul(yan), 'üretilmiş yan bölüm var');
+  assert.ok('hata' in motor.uygula(d, 'k', { t: 'yan', bolum: yan }, Math.random), 'kilitli');
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, Math.random));
+  const durak = g().durak, para = g().para;
+  d = ok(motor.uygula(d, 'k', { t: 'yan', bolum: yan }, Math.random));
+  assert.equal(d.bolum, yan);
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: yan, elmas: 1, sure: 30 }, Math.random));
+  assert.equal(g().para, para + 5 * (bolumBul(yan)!.zorluk || 3));
+  assert.equal(g().durak, durak, 'ana yola dönülür');
+  d = ok(motor.uygula(d, 'k', { t: 'yan', bolum: yan }, Math.random));
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: yan, elmas: 2, sure: 30 }, Math.random));
+  assert.equal(g().para, para + 5 * (bolumBul(yan)!.zorluk || 3), 'para bir kez');
+  assert.ok('hata' in motor.uygula(d, 'k', { t: 'yan', bolum: 'kutu-basamak' }, Math.random), 'hikâye bölümü yan değildir');
+});
+
 dene('motor/harita: yan durak elmasla açılır, ödül bir kez verilir, ana yola dönülür', () => {
   let d = yeni();
   const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
@@ -544,7 +563,7 @@ dene('bölüm kayıtları: kimlikler tekil, dosya adıyla aynı, bolumBul buluyo
   assert.equal(new Set(BOLUMLER.map((b) => b.id)).size, BOLUMLER.length);
   for (const b of BOLUMLER) { assert.match(b.id, /^[a-z0-9-]+$/); assert.equal(bolumBul(b.id), b); }
   assert.equal(bolumBul('yok'), undefined);
-  const dosyalar = readdirSync('veri/atessu').flatMap((bolge) => readdirSync(`veri/atessu/${bolge}`).map((f) => ({ bolge, id: f.replace(/\.json$/, '') })));
+  const dosyalar = readdirSync('veri/atessu').filter((g) => g !== 'yan').flatMap((bolge) => readdirSync(`veri/atessu/${bolge}`).map((f) => ({ bolge, id: f.replace(/\.json$/, '') })));
   assert.equal(dosyalar.length, BOLUMLER.length, 'her JSON dosyası BOLUMLER kaydında');
   for (const { bolge, id } of dosyalar) {
     assert.ok(bolumBul(id), `kayıtsız dosya: ${bolge}/${id}.json`);

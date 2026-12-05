@@ -522,6 +522,7 @@ export type AtesSuHamle =
   | { t: 'bastan' }
   | { t: 'sec'; bolum: string }
   | { t: 'sec'; durak: string }
+  | { t: 'yan'; bolum: string }
   /** isteğe bağlı can kipi (motor/atesSuHarita.ts) */
   | { t: 'canKipi'; acik: boolean }
   /** simya tezgâhı: tarif kimliği (motor/atesSuSimya.ts TARIFLER) */

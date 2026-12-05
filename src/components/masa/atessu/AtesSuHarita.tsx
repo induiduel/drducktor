@@ -18,11 +18,42 @@ import {
   BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, dukkandaMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, kilitNedeni, SON_DURAK, TECHIZAT, TECHIZAT_SIRASI, type Bolge, type Durak, type DurakOdul,
 } from '../../../services/masa/motor/atesSuHarita';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
+import { YAN_BOLUMLER } from '../../../services/masa/motor/atesSuBolumler';
+import { yanAcikMi, yanPara } from '../../../services/masa/motor/atesSu';
 import '../../../styles/masa/atessu-harita.css';
 import '../../../styles/masa/atessu-tema.css';
 
 const PARCA_TOPLAM = DURAKLAR.reduce((t, d) => t + (d.odul?.parca || 0), 0);
 const ANA = DURAKLAR.filter((d) => d.tur !== 'yan');
+/** günün yan bölümü: açık yan bölümlerden güne göre (UTC gün sayısı) seçilir; herkes aynı günü aynı bölümle görür */
+export const gununYani = (aciklar: string[], gun = Math.floor(Date.now() / 86400000)) => (aciklar.length ? aciklar[gun % aciklar.length] : null);
+
+function YanBolumler({ bitti, sonuclar, kurucu, onGit }: { bitti: string[]; sonuclar: AtesSuGorunum['sonuclar']; kurucu: boolean; onGit: () => void }) {
+  const [hepsi, setHepsi] = useState(false);
+  const aciklar = useMemo(() => YAN_BOLUMLER.filter((b) => yanAcikMi(b.id, bitti)), [bitti]);
+  if (!aciklar.length) return null;
+  const gunun = gununYani(aciklar.map((b) => b.id));
+  const sirali = [...aciklar].sort((a, b) => (a.id === gunun ? -1 : b.id === gunun ? 1 : (sonuclar[a.id] ? 1 : 0) - (sonuclar[b.id] ? 1 : 0) || (a.zorluk || 0) - (b.zorluk || 0)));
+  const liste = hepsi ? sirali : sirali.slice(0, 6);
+  const biten = aciklar.filter((b) => sonuclar[b.id]).length;
+  return (
+    <section className="ash-tezgah ash-yan" aria-label="Yan bölümler">
+      <h3><Puzzle size={15} aria-hidden="true" /> Yan bölümler <small>{biten}/{aciklar.length}</small></h3>
+      <ul>
+        {liste.map((b) => (
+          <li key={b.id} className={b.id === gunun ? 'is-gunun' : ''}>
+            <div>
+              <strong>{b.ad}{b.id === gunun && <em> · Günün bölümü</em>}</strong>
+              <small aria-label={`zorluk ${b.zorluk} / 10`}>{'●'.repeat(Math.ceil((b.zorluk || 1) / 2))}{'○'.repeat(5 - Math.ceil((b.zorluk || 1) / 2))} · {sonuclar[b.id] ? `en iyi ${sonuclar[b.id]!.elmas} elmas` : `${yanPara(b.zorluk)} para`}</small>
+            </div>
+            {kurucu && <button type="button" onClick={() => { masa.hamle({ t: 'yan', bolum: b.id }); onGit(); }}>Oyna</button>}
+          </li>
+        ))}
+      </ul>
+      {aciklar.length > 6 && <button type="button" className="ash-baglanti" onClick={() => setHepsi(!hepsi)}>{hepsi ? 'Daha az göster' : `Tümünü göster (${aciklar.length})`}</button>}
+    </section>
+  );
+}
 
 /** Noktalardan yumuşak (Catmull-Rom → Bezier) yol */
 function yumusakYol(n: { x: number; y: number }[]): string {
@@ -172,6 +203,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
           {h.techizat.length > 0 && (
             <ul className="ash-techizat" aria-label="Teçhizat">{h.techizat.map((t) => <li key={t} title={TECHIZAT[t]?.aciklama}>{TECHIZAT[t]?.ad || t}</li>)}</ul>
           )}
+          <YanBolumler bitti={h.bitti} sonuclar={g.sonuclar} kurucu={kurucu} onGit={() => { onGit?.(); onKapat(); }} />
           {dukkan.length > 0 && (
             <section className="ash-tezgah ash-dukkan" aria-label="Teçhizat dükkânı">
               <h3><Store size={15} aria-hidden="true" /> Gezgin dükkânı</h3>

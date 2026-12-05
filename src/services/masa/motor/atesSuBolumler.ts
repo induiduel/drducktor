@@ -52,9 +52,13 @@ export interface AtesSuBolum {
   tema?: 'orman' | 'kuru' | 'magara';
   /** kayıtlı çözüm (atesSuOyna betiği; düzenleyici kaydeder, sınama oynar) */
   cozum?: BetikAdim[];
+  /** yan bölüm zorluğu (1–10, üreteç) */
+  zorluk?: number;
 }
 
 import type { BetikAdim } from './atesSuOyna';
+import { YAN_BOLUMLER } from './atesSuYanBolumler';
+export { YAN_BOLUMLER };
 import kivilcimIleDamla from '../../../../veri/atessu/orman/kivilcim-ile-damla.json';
 import nobetciDugmeler from '../../../../veri/atessu/orman/nobetci-dugmeler.json';
 import kutuBasamak from '../../../../veri/atessu/orman/kutu-basamak.json';
@@ -125,7 +129,9 @@ export const BOLUMLER: readonly AtesSuBolum[] = ([
   caprazKollar,
 ] as unknown[]) as AtesSuBolum[];
 
-const DIZIN = new Map(BOLUMLER.map((b) => [b.id, b]));
+const DIZIN = new Map<string, AtesSuBolum>([...BOLUMLER, ...YAN_BOLUMLER].map((b) => [b.id, b]));
+/** yan bölüm mü (üreteçle üretilmiş; haritada durak değil, Yan bölümler panelinden açılır) */
+export const yanMi = (id: string): boolean => id.startsWith('yan-') && DIZIN.has(id);
 export const bolumBul = (id: string): AtesSuBolum | undefined => DIZIN.get(id);
 /** bölümün kalıcı sırası (0'dan; ekranda "Bölüm n") — bulunamazsa -1 */
 export const bolumSira = (id: string): number => BOLUMLER.findIndex((b) => b.id === id);
