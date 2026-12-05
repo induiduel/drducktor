@@ -43,7 +43,7 @@ Kural: her bölgenin ilk 1–2 hikâye durağı **eğitim** (balonlu), yeni düz
 3. **Otomatik çözülebilirlik**: `atesSuOyna.ts` betik koşucusu her bölümün kayıtlı çözümünü CI'da oynar (bugün `atesSu.sinama.ts` bunu 13 bölüm için yapıyor). Düzenleyici çözüm kaydedebilsin (oynanan girdileri betiğe çevirerek).
 4. **Arayıcı çözücü**: iki karakterin konum/düğme durumu üstünde sınırlı BFS (kare ızgarası + makro hamle: "git x", "atla"). Yan bölümleri üretmek için yeterli; çözüm bulunamayan bölüm reddedilir.
 5. **Yan bölüm üreteci**: tohum + bölge şablonu (parça kütüphanesi: "lav atlama", "düğme nöbeti", "kutu basamak"...) → parçaları yan yana dizip çözücüden geçir → zorluk puanı (adım sayısı, hassas zıplama sayısı). 700 yan bölüm böyle üretilir, elle elenir.
-6. **Sayfalı yükleme**: `BOLGELER` bölge başına ayrı modül (`import()`); haritada yalnız görünen bölge ve komşusu yüklenir.
+6. **Sayfalı yükleme** (bitti): `node scripts/atessu-dizin.mjs` hafif dizini (`atesSuVeri/dizin.ts`) ve bölge parçalarını (`atesSuVeri/p/<bolge>.ts`, `yan-<bolge>.ts`) üretir; hikâye sırası `veri/atessu-sira.json` (yalnız sona ekle). İstemci gövdeleri `import()` ile bölge bölge yükler (`atesSuYukle.ts`; haritada görünen bölge + komşuları, oyunda bölümün bölgesi); sunucu/edge/sınamalar `atesSuVeri/tum.ts` ile hepsini eşzamanlı görür (Vite bunu `bos.ts` yapar).
 
 ## Ekonomi
 - **Elmas**: bölüm başına en iyi skor (tekrar oynamak yükseltir); toplamı yan bölümleri açar. Eşik: bölge içindeki ana durakların elmasının ≈%70'i.

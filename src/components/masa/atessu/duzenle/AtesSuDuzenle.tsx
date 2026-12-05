@@ -5,7 +5,8 @@
  * Taslak tarayıcıda (localStorage) saklanır; dosyaya yazmak için "İndir" ile `veri/atessu/<bolge>/<id>.json` yerine konur.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BOLUMLER, type AtesSuBolum } from '../../../../services/masa/motor/atesSuBolumler';
+import { ANA_IDLER, bolumBilgi, type AtesSuBolum } from '../../../../services/masa/motor/atesSuBolumler';
+import { bolumYukle } from '../../../../services/masa/motor/atesSuYukle';
 import {
   bolumDogrula, bolumJson, bolumOku, bosBolum, boyutla, HARFLER, kareBoya, katmanBul, KATMANLAR, nesneAlan, nesneBul, nesneEkle, nesneler, nesneSil, nesneYaz, type Secim,
 } from '../../../../services/masa/motor/atesSuDuzenle';
@@ -145,10 +146,10 @@ export default function AtesSuDuzenle() {
     <div className="asdz">
       <header className="asdz-ust">
         <b>Ateş ve Su · bölüm düzenleyici</b>
-        <select aria-label="Bölüm aç" value="" onChange={(e) => { const v = e.target.value; if (!v) return; degis(v === '+' ? bosBolum() : structuredClone(BOLUMLER.find((x) => x.id === v)!)); setSecim(null); }}>
+        <select aria-label="Bölüm aç" value="" onChange={(e) => { const v = e.target.value; if (!v) return; if (v === '+') { degis(bosBolum()); setSecim(null); return; } bolumYukle(v).then((x) => { if (x) { degis(structuredClone(x)); setSecim(null); } }, () => setMesaj('Bölüm yüklenemedi.')); }}>
           <option value="">Bölüm aç…</option>
           <option value="+">+ Yeni boş bölüm</option>
-          {BOLUMLER.map((x) => <option key={x.id} value={x.id}>{x.ad} ({x.id})</option>)}
+          {ANA_IDLER.map((id) => <option key={id} value={id}>{bolumBilgi(id)?.ad} ({id})</option>)}
         </select>
         <button type="button" onClick={geriAl} disabled={!gecmis.current.length}>Geri al</button>
         <button type="button" onClick={yinele} disabled={!ileri.current.length}>Yinele</button>

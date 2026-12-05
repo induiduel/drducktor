@@ -4,7 +4,7 @@
  * Yalnız görünümden türetilir; sunucuda ek durum yok.
  */
 import { DURAKLAR } from '../../../services/masa/motor/atesSuHarita';
-import { bolumBul } from '../../../services/masa/motor/atesSuBolumler';
+import { bolumBilgi } from '../../../services/masa/motor/atesSuBolumler';
 import { CANAVARLAR } from '../../../services/masa/motor/atesSuCanavar';
 
 export const MEKTUPLAR: { esik: number; baslik: string; metin: string }[] = [
@@ -19,7 +19,7 @@ export const MEKTUPLAR: { esik: number; baslik: string; metin: string }[] = [
 ];
 
 export default function AtesSuBarinak({ bitti, onKapat }: { bitti: string[]; onKapat: () => void }) {
-  const canavarlar = [...new Set(DURAKLAR.filter((d) => bitti.includes(d.id)).flatMap((d) => (bolumBul(d.bolum)?.canavarlar || []).map((c) => c.id)))]
+  const canavarlar = [...new Set(DURAKLAR.filter((d) => bitti.includes(d.id)).flatMap((d) => bolumBilgi(d.bolum)?.canavarlar || []))]
     .map((id) => CANAVARLAR[id]).filter(Boolean);
   const mektup = MEKTUPLAR.filter((m) => bitti.length >= m.esik);
   const sonraki = MEKTUPLAR.find((m) => bitti.length < m.esik);

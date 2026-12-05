@@ -14,7 +14,7 @@
  *   - durak: daha çok durak bitirmiş olanınki (eşitse `b`); geçici alanlar (hazır iksirler, son ödül) kaydedilmez.
  */
 import { durumAl, ilerlemeAl, type AtesSuDurum, type AtesSuIlerleme, type AtesSuSonuc } from './atesSu';
-import { BOLUMLER, bolumBul, bolumSira } from './atesSuBolumler';
+import { ANA_IDLER, bolumSira, bolumVar } from './atesSuBolumler';
 import { CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, ILK_DURAK, TECHIZAT } from './atesSuHarita';
 
 /** Hesapta saklanan biçim (atessu_ilerleme.ilerleme jsonb) */
@@ -44,7 +44,7 @@ export function kayitTemizle(v: unknown): AtesSuKayit | null {
   const sonuclar: Record<string, AtesSuSonuc> = {};
   if (k.sonuclar && typeof k.sonuclar === 'object') for (const [id, s] of Object.entries(k.sonuclar)) {
     const x = s as { elmas?: unknown; sure?: unknown } | null;
-    if (bolumBul(id) && x && typeof x === 'object') sonuclar[id] = { elmas: sayi(x.elmas, 999), sure: typeof x.sure === 'number' && Number.isFinite(x.sure) ? Math.max(0, x.sure) : 36000 };
+    if (bolumVar(id) && x && typeof x === 'object') sonuclar[id] = { elmas: sayi(x.elmas, 999), sure: typeof x.sure === 'number' && Number.isFinite(x.sure) ? Math.max(0, x.sure) : 36000 };
   }
   const durak = typeof il.durak === 'string' && durakBul(il.durak) ? il.durak : ILK_DURAK;
   return {
@@ -52,7 +52,7 @@ export function kayitTemizle(v: unknown): AtesSuKayit | null {
     ilerleme: {
       durak, bitti: dizgeler(il.bitti, (x) => !!durakBul(x)), para: sayi(il.para), can: Math.max(1, sayi(il.can, CAN_EN_COK)) || CAN_BAS, canKipi: il.canKipi === true,
       techizat: dizgeler(il.techizat, (x) => !!TECHIZAT[x]), parca: sayi(il.parca), envanter: sayilar(il.envanter), iksirler: sayilar(il.iksirler),
-      yoncalar: dizgeler(il.yoncalar, (x) => !!bolumBul(x)), hazir: [], ...(il.altinSandik === true ? { altinSandik: true } : {}),
+      yoncalar: dizgeler(il.yoncalar, (x) => bolumVar(x)), hazir: [], ...(il.altinSandik === true ? { altinSandik: true } : {}),
     },
   };
 }
@@ -97,7 +97,7 @@ export function kayitUygula(durum: unknown, kayitlar: unknown[]): unknown {
   const k = temiz.reduce((m, x) => ilerlemeBirlestir(m, x));
   const d = durumAl(durum as AtesSuDurum);
   const durak = durakBul(k.ilerleme.durak);
-  const bolum = durak?.bolum && bolumBul(durak.bolum) ? durak.bolum : BOLUMLER[0].id;
+  const bolum = durak?.bolum && bolumVar(durak.bolum) ? durak.bolum : ANA_IDLER[0];
   const elmas = Object.values(k.sonuclar).reduce((t, s) => t + s.elmas, 0);
   const acik = DURAKLAR.filter((x) => durakAcikMi(x, { bitti: k.ilerleme.bitti, elmas })).reduce((m, x) => Math.max(m, bolumSira(x.bolum)), 0);
   return { ...d, bolum, sonuclar: k.sonuclar, ilerleme: { ...k.ilerleme, hazir: [] }, acik: Math.max(d.acik, acik) } satisfies AtesSuDurum;

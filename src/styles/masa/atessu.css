@@ -15,6 +15,8 @@
   font-weight: 700; font-size: .9rem; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
 .as-duyuru.is-hata { background: var(--a-hata-yumusak); color: var(--a-hata); }
 .as-duyuru.is-ok { background: var(--a-ok-yumusak); color: var(--a-ok); }
+.as-duyuru.as-yukleniyor { top: 45%; background: rgb(0 0 0 / .62); color: #fff; }
+.as-duyuru.as-yukleniyor button { margin-left: 6px; font: inherit; font-weight: 700; padding: 2px 10px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
 .as-ipucu { margin: 0; text-align: center; font-size: .85rem; color: var(--a-yazi-2); }
 .as-klavye { margin: 0; text-align: center; font-size: .8rem; color: var(--a-yazi-3); }
 .as-eylem { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

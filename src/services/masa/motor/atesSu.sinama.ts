@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import type { AtesSuGorunum, Motor } from '../tipler';
 import { atesSuMotor, durumAl, type AtesSuDurum } from './atesSu';
-import { BOLUMLER, bolumBul } from './atesSuBolumler';
+import { BOLUMLER, bolumBilgi, bolumBul } from './atesSuBolumler';
 import { CAN_BAS, DURAKLAR, TECHIZAT } from './atesSuHarita';
 import { MALZEMELER, sandikAc } from './atesSuSimya';
 import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
@@ -445,9 +445,9 @@ dene('yonca: dokunan alır; motor yalnız yoncalı bölümde, bir kez verir; san
   // o3 tahta sandık yonca ile gümüşe çıkar: gümüş en az 15 para
   const para = g().para;
   const d2 = ok(motor.uygula(structuredClone(d), 'k', { t: 'gec', bolum: B(2), elmas: 0, sure: 30 }, () => 0));
-  const d3 = { ...d }; (BOLUMLER[2] as { yonca?: { x: number; y: number } }).yonca = { x: 1, y: 1 };
+  const d3 = { ...d }; (bolumBilgi(B(2)) as { yonca?: boolean }).yonca = true; // motor dizine bakar (gövde istemcide yüklü olmayabilir)
   const d4 = ok(motor.uygula(d3, 'k', { t: 'gec', bolum: B(2), elmas: 0, sure: 30, yonca: true }, () => 0));
-  delete (BOLUMLER[2] as { yonca?: unknown }).yonca;
+  delete (bolumBilgi(B(2)) as { yonca?: unknown }).yonca;
   assert.equal((motor.gorunum(d2, 'k') as AtesSuGorunum).harita.para - para, 10 + 5, 'tahta: durak 10 + en az 5');
   assert.equal((motor.gorunum(d4, 'k') as AtesSuGorunum).harita.para - para, 10 + 15, 'gümüş: durak 10 + en az 15');
 });

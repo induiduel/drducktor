@@ -9,7 +9,7 @@ import AtesSuSahne from './AtesSuSahne';
 import { gorulenler, sahneGoruldu } from './atesSuGorulen';
 import { SAHNELER, type Sahne } from '../../../services/masa/motor/atesSuSahneler';
 import { durakBul, TECHIZAT } from '../../../services/masa/motor/atesSuHarita';
-import { bolumBul } from '../../../services/masa/motor/atesSuBolumler';
+import { bolumBilgi } from '../../../services/masa/motor/atesSuBolumler';
 import { MALZEMELER, SANDIK_ADI } from '../../../services/masa/motor/atesSuSimya';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import '../../../styles/masa/atessu-odul.css';
@@ -62,7 +62,7 @@ export default function AtesSuOdul({ g, sahneBekle }: { g: AtesSuGorunum; sahneB
 
   const sahne = sahneBekle ? null : sira[0];
   const sahneKapat = () => { if (sahne) sahneGoruldu(sahne.id); setSira((q) => q.slice(1)); };
-  const durakAd = son ? (durakBul(son.durak)?.ad ?? bolumBul(son.durak)?.ad) : '';
+  const durakAd = son ? (durakBul(son.durak)?.ad ?? bolumBilgi(son.durak)?.ad) : '';
 
   return (
     <>

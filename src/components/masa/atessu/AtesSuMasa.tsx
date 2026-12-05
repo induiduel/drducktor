@@ -23,7 +23,9 @@ import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/moto
 import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
-import { BOLUMLER, bolumBul, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
+import { ANA_IDLER, bolumBilgi, bolumSira, type AtesSuBolum } from '../../../services/masa/motor/atesSuBolumler';
+import { bolgeYukle } from '../../../services/masa/motor/atesSuYukle';
+import { useBolum } from './useBolum';
 import {
   ADIM, adim, hazirla, sonduMu, halatKutu, bocekY, BOCEK_G, BOCEK_Y, ikisiKapida, KAR_G, KAR_Y, KUTU, SAG, SIVI_DERIN, SOL, YUKARI, ASAGI, AT, GIRDI_MASKE, TOP_R, etkinler, yeniDunya,
   type Dunya, type Hazir, type Kim,
@@ -61,6 +63,12 @@ function tusBit(k: string): { kim: Kim | null; bit: number } {
   return x ? { kim: x[0], bit: x[1] } : { kim: null, bit: 0 };
 }
 
+/** Sayfalı yükleme: bölüm gövdesi gelene dek çizilen boş oda (fizik bu sırada durur) */
+const YER_TUTUCU: AtesSuBolum = {
+  id: '', ad: '', ipucu: '', dugmeler: [], kollar: [], gecitler: [], platformlar: [],
+  harita: ['#'.repeat(24), ...Array.from({ length: 11 }, () => '#' + ' '.repeat(22) + '#'), '#  a A' + ' '.repeat(12) + 'S s  #', '#'.repeat(24)],
+};
+
 function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const ben = oda.ben;
   const benimler: Kim[] = useMemo(() => (g.yerel && g.kim ? ['ates', 'su'] : g.kim ? [g.kim] : []), [g.yerel, g.kim]);
@@ -68,8 +76,12 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   // Masa açılınca önce ana menü; ara menü (Esc / ⏸) ve harita açıkken bu cihazda fizik durur (hamle akışı aynı)
   const [ekran, setEkran] = useState<MenuEkran | null>('ana');
   const [haritaAcik, setHaritaAcik] = useState(false);
-  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik;
-  const bolum = bolumBul(g.bolum) ?? BOLUMLER[0];
+  // Sayfalı yükleme: bölümün bölge parçası gelene dek yer tutucu çizilir, fizik durur; bölge ve komşuları arka planda yüklenir
+  const { bolum: yuklu, hata: yukHata, yeniden: yukYeniden } = useBolum(g.bolum);
+  const bolum = yuklu ?? YER_TUTUCU;
+  const bilgi = bolumBilgi(g.bolum);
+  useEffect(() => { if (bilgi) bolgeYukle(bilgi.parca.replace(/^yan-/, ''), true).catch(() => undefined); }, [bilgi]);
+  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik && !!yuklu;
   const tuval = useRef<HTMLCanvasElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
   const [elmasSay, setElmasSay] = useState(0);
@@ -114,7 +126,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   canli.current = { g, benimler, evMi, oynuyor };
 
   const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>>; tec: string }>(null!);
-  const anahtar = `${g.bolum}:${g.deneme}`;
+  const anahtar = `${g.bolum}:${g.deneme}:${yuklu ? 1 : 0}`;
   // Teçhizat fizik ayarıdır (görünümden: iki istemcide aynı). Bölüm ortasında değişirse (dükkân) dünya korunur, ayar yenilenir.
   const tecAnahtar = (g.harita?.techizat || []).join(',');
   if (!st.current || st.current.anahtar !== anahtar) {
@@ -366,8 +378,8 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
             </span>
           </div>
           <div className="as-levha" aria-live="polite">
-            <span className="as-levha-no">{bolumSira(g.bolum) < 0 ? <>Yan bölüm<i> · zorluk {bolumBul(g.bolum)?.zorluk ?? '?'}/10</i></> : <>Bölüm {bolumSira(g.bolum) + 1}<i>/{BOLUMLER.length}</i></>}</span>
-            <b className="as-levha-ad">{bolum.ad}</b>
+            <span className="as-levha-no">{bolumSira(g.bolum) < 0 ? <>Yan bölüm<i> · zorluk {bilgi?.zorluk ?? '?'}/10</i></> : <>Bölüm {bolumSira(g.bolum) + 1}<i>/{ANA_IDLER.length}</i></>}</span>
+            <b className="as-levha-ad">{bilgi?.ad ?? bolum.ad}</b>
             <span className="as-levha-alt" title="Toplam elmas · deneme">◆ {elmasSay}/{toplam}<span aria-hidden="true"> · </span>↻ {g.olum}</span>
           </div>
           <div className="as-hud-dugmeler">
@@ -379,8 +391,13 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           </div>
         </div>
         <canvas ref={tuval} className="as-tuval" role="img" aria-label={`${bolum.ad}: ${bolum.ipucu}`} />
+        {!yuklu && (
+          <p className="as-duyuru as-yukleniyor" role="status">
+            {yukHata ? <>Bölüm yüklenemedi. <button type="button" onClick={yukYeniden}>Yeniden dene</button></> : 'Bölüm yükleniyor…'}
+          </p>
+        )}
         {olum && <p className="as-duyuru is-hata" role="status">{olum} Bölüm baştan.</p>}
-        {g.bitti && <p className="as-duyuru is-ok" role="status">{BOLUMLER.length} bölümün hepsi bitti. Birlikte kazandınız!</p>}
+        {g.bitti && <p className="as-duyuru is-ok" role="status">{ANA_IDLER.length} bölümün hepsi bitti. Birlikte kazandınız!</p>}
       </div>
       <p className="as-ipucu">{bolum.ipucu}</p>
       {dokunmatik && benimler.length > 0 && oynuyor && (
@@ -567,7 +584,7 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
   x.lineJoin = 'round';
   // Çevre: saklanan durağan katman (gök, silüetler, dokulu kayalar, süsler) + canlı katman
-  const tema = temaBul(h, BOLUMLER.indexOf(h.bolum));
+  const tema = temaBul(h, bolumSira(h.bolum.id));
   duraganCiz(x, h, r, tema, Math.min(160, Math.ceil(temel * 1.25)));
   canliCiz(x, h, r, tema, zaman * 1000);
   const etkin = etkinler(h, d);

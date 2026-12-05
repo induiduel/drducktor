@@ -12,7 +12,7 @@
  * Fizik: atesSuFizik.ts (kendi sabit adımlı AABB fiziğimiz), bölümler: atesSuBolumler.ts.
  */
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
-import { BOLUMLER, bolumBul, bolumSira, eskiBolumId, yanMi } from './atesSuBolumler';
+import { ANA_IDLER, bolumBilgi, bolumSira, eskiBolumId, yanMi } from './atesSuBolumler';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet, type SandikTuru } from './atesSuSimya';
 import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, dukkandaMi, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 
@@ -74,7 +74,7 @@ export function durumAl(d: AtesSuDurum): AtesSuDurum {
   const sonuclar: Record<string, AtesSuSonuc> = {};
   if (Array.isArray(v.sonuclar)) (v.sonuclar as (AtesSuSonuc | null)[]).forEach((s, i) => { const id = eskiBolumId(i); if (s && id) sonuclar[id] = s; });
   else Object.assign(sonuclar, v.sonuclar);
-  const y: AtesSuDurum = { ...d, bolum: eskiBolumId(v.bolum) ?? BOLUMLER[0].id, sonuclar };
+  const y: AtesSuDurum = { ...d, bolum: eskiBolumId(v.bolum) ?? ANA_IDLER[0], sonuclar };
   if (d.ilerleme && eskiYonca) y.ilerleme = { ...d.ilerleme, yoncalar: [...new Set(yon!.map(eskiBolumId).filter((x): x is string => !!x))] };
   return y;
 }
@@ -96,7 +96,7 @@ const bolumAl = (v: unknown) => eskiBolumId(v);
 const YAN_BOLGE: Record<string, string> = { orman: 'orman', kuru: 'vadi', magara: 'magara' };
 /** yan bölüm açık mı: temasının bölgesinden en az bir durak bitmiş olmalı */
 export const yanAcikMi = (id: string, bitti: string[]): boolean => {
-  const b = bolumBul(id);
+  const b = bolumBilgi(id);
   if (!b || !yanMi(id)) return false;
   const bolge = BOLGELER.find((k) => k.id === YAN_BOLGE[b.tema || 'orman']);
   return !!bolge && bolge.duraklar.some((k) => bitti.includes(k.id));
@@ -108,7 +108,7 @@ function sonuclandir(d: AtesSuDurum): ElSonuc {
   const elmas = toplamElmas(d);
   return {
     neden: 'bitti', kazananlar: [...d.oyuncular],
-    satirlar: d.oyuncular.map((id) => ({ id, puan: elmas, kalan: 0, kazandi: true, cezalar: [], dokum: `${BOLUMLER.length} bölüm · ${elmas} elmas · ${d.olum} deneme` })),
+    satirlar: d.oyuncular.map((id) => ({ id, puan: elmas, kalan: 0, kazandi: true, cezalar: [], dokum: `${ANA_IDLER.length} bölüm · ${elmas} elmas · ${d.olum} deneme` })),
   };
 }
 
@@ -118,7 +118,7 @@ export const atesSuMotor: Motor = {
   elBaslat({ oyuncular, elNo }) {
     const d: AtesSuDurum = {
       tur: 'atessu', elNo, oyuncular: [oyuncular[0].id, oyuncular[1].id], botlar: oyuncular.filter((o) => o.bot).map((o) => o.id),
-      bolum: BOLUMLER[0].id, acik: 0, deneme: 0, olum: 0, sonOlum: null, sonuclar: {}, sonuc: null,
+      bolum: ANA_IDLER[0], acik: 0, deneme: 0, olum: 0, sonOlum: null, sonuclar: {}, sonuc: null,
     };
     d.ilerleme = ilerlemeAl(d);
     return d;
@@ -132,9 +132,9 @@ export const atesSuMotor: Motor = {
     switch (h?.t) {
       case 'gec': {
         if (bolumAl(h.bolum) !== d.bolum) return { durum: d, olaylar }; // eski/yinelenen bildirim: yok say
-        const sonuclar = { ...d.sonuclar }, bolum = bolumBul(d.bolum)!;
+        const sonuclar = { ...d.sonuclar }, bolum = bolumBilgi(d.bolum)!; // hafif dizin: istemcide gövde yüklü olmasa da
         // istemci bildirimi: elmas bölümdeki gerçek elmas sayısıyla, süre makul bir alt sınırla sınırlanır
-        const elmasSay = bolum.harita.reduce((n, satir) => n + (satir.match(/[rb]/g)?.length ?? 0), 0);
+        const elmasSay = bolum.elmas;
         const yeni = { elmas: Math.max(0, Math.min(elmasSay, tamsayi(h.elmas))), sure: sayi(h.sure, 3, 36000) };
         const eski = sonuclar[d.bolum];
         sonuclar[d.bolum] = !eski || yeni.elmas > eski.elmas || (yeni.elmas === eski.elmas && yeni.sure < eski.sure) ? yeni : eski;

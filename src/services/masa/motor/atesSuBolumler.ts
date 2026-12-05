@@ -10,8 +10,8 @@
  * platform hedef etkinken (dx, dy) kadar kayar, `oto` verilirse kendi kendine gidip gelir (bir yön `oto` sn).
  * Her bölüm atesSu.sinama.ts'te betikli bir çözümle baştan sona oynanır.
  *
- * Biçim v2: her bölüm `veri/atessu/<bolge>/<id>.json` dosyasıdır; burada derleme zamanında içe aktarılır
- * (düz JSON importu: Vite, tsx ve esbuild/edge paketi üçü de destekler; import.meta.glob yalnız Vite'ta çalışırdı).
+ * Biçim v2: her bölüm `veri/atessu/<bolge>/<id>.json` dosyasıdır. Sayfalı yükleme: `node scripts/atessu-dizin.mjs` hafif dizini (atesSuVeri/dizin.ts)
+ * ve bölge parçalarını (atesSuVeri/p/*.ts) üretir; istemci gövdeleri bölge bölge `import()` eder (atesSuYukle.ts), sunucu/sınama hepsini eşzamanlı görür.
  */
 export interface AtesSuBolum {
   /** kalıcı kimlik (dosya adı); kayıtlar ve duraklar buna bakar */
@@ -57,84 +57,36 @@ export interface AtesSuBolum {
 }
 
 import type { BetikAdim } from './atesSuOyna';
-import { YAN_BOLUMLER } from './atesSuYanBolumler';
-export { YAN_BOLUMLER };
-import kivilcimIleDamla from '../../../../veri/atessu/orman/kivilcim-ile-damla.json';
-import nobetciDugmeler from '../../../../veri/atessu/orman/nobetci-dugmeler.json';
-import kutuBasamak from '../../../../veri/atessu/orman/kutu-basamak.json';
-import ikiAsansor from '../../../../veri/atessu/orman/iki-asansor.json';
-import zehirGolu from '../../../../veri/atessu/orman/zehir-golu.json';
-import tahterevalliVeAnahtar from '../../../../veri/atessu/orman/tahterevalli-ve-anahtar.json';
-import makaraVeTas from '../../../../veri/atessu/vadi/makara-ve-tas.json';
-import asiliTuzaklar from '../../../../veri/atessu/vadi/asili-tuzaklar.json';
-import yaylarVeRuzgar from '../../../../veri/atessu/vadi/yaylar-ve-ruzgar.json';
-import isinlayici from '../../../../veri/atessu/magara/isinlayici.json';
-import ruzgarMagarasi from '../../../../veri/atessu/magara/ruzgar-magarasi.json';
-import boruSalVeBocek from '../../../../veri/atessu/magara/boru-sal-ve-bocek.json';
-import direkVeHalat from '../../../../veri/atessu/magara/direk-ve-halat.json';
-import merdivenSarmasikVeTesti from '../../../../veri/atessu/orman/merdiven-sarmasik-ve-testi.json';
-import catlakMagara from '../../../../veri/atessu/magara/catlak-magara.json';
-import yarikVadi from '../../../../veri/atessu/vadi/yarik-vadi.json';
-import aynaKuyusu from '../../../../veri/atessu/magara/ayna-kuyusu.json';
-import atesbocegiPatikasi from '../../../../veri/atessu/orman/atesbocegi-patikasi.json';
-import sandikNobetci from '../../../../veri/atessu/orman/sandik-nobetci.json';
-import salVeAsansor from '../../../../veri/atessu/orman/sal-ve-asansor.json';
-import yayBasamaklari from '../../../../veri/atessu/vadi/yay-basamaklari.json';
-import kolTakasi from '../../../../veri/atessu/vadi/kol-takasi.json';
-import cokenKopru from '../../../../veri/atessu/vadi/coken-kopru.json';
-import ruzgarBacasi from '../../../../veri/atessu/vadi/ruzgar-bacasi.json';
-import bocekYuvasi from '../../../../veri/atessu/vadi/bocek-yuvasi.json';
-import aynaVadisi from '../../../../veri/atessu/vadi/ayna-vadisi.json';
-import vadiKapisi from '../../../../veri/atessu/vadi/vadi-kapisi.json';
-import donukKugu from '../../../../veri/atessu/orman/donuk-kugu.json';
-import magmaOrdegi from '../../../../veri/atessu/vadi/magma-ordegi.json';
-import konduktorGolem from '../../../../veri/atessu/magara/konduktor-golem.json';
-import caprazKollar from '../../../../veri/atessu/orman/capraz-kollar.json';
+import { ANA_IDLER, DIZIN, YAN_IDLER, type BolumBilgi } from './atesSuVeri/dizin';
+// Sunucu, edge ve sınamalarda bütün gövdeler; istemci paketinde boş (vite.config.ts bunu ./atesSuVeri/bos.ts yapar) —
+// istemci gövdeleri bölge bölge `atesSuYukle.ts` ile yükler. Bu yüzden arayüz BOLUMLER/YAN_BOLUMLER'e değil dizine bakar.
+import { TUM } from './atesSuVeri/tum';
+export { ANA_IDLER, YAN_IDLER, type BolumBilgi };
+
+/** yüklenmiş bölüm gövdeleri (kimlik → bölüm) */
+const GOVDE = new Map<string, AtesSuBolum>();
+/** yüklenen parçanın bölümlerini kaydeder (istemci yükleyicisi çağırır) */
+export const bolumKaydet = (bolumler: readonly AtesSuBolum[]) => { for (const b of bolumler) if (DIZIN[b.id]) GOVDE.set(b.id, b); };
+bolumKaydet(TUM);
 
 /**
- * Bütün bölümler. SIRA KALICIDIR: eski (v1) kayıtlarda bölüm bu dizideki indisle tutuluyordu; `eskiBolumId` bu sırayla çevirir.
- * Yeni bölüm yalnız sona eklenir.
+ * Bütün hikâye bölümleri, KALICI sırayla (veri/atessu-sira.json; eski v1 kayıtları indisle tutuyordu, `eskiBolumId` bu sırayla çevirir).
+ * Yalnız sunucu/edge/sınama içindir: istemcide boştur (sayfalı yükleme) — arayüz `ANA_IDLER`, `bolumBilgi`, `bolumBul` kullanır.
  */
-export const BOLUMLER: readonly AtesSuBolum[] = ([
-  kivilcimIleDamla,
-  nobetciDugmeler,
-  kutuBasamak,
-  ikiAsansor,
-  zehirGolu,
-  tahterevalliVeAnahtar,
-  makaraVeTas,
-  asiliTuzaklar,
-  yaylarVeRuzgar,
-  isinlayici,
-  ruzgarMagarasi,
-  boruSalVeBocek,
-  direkVeHalat,
-  merdivenSarmasikVeTesti,
-  catlakMagara,
-  yarikVadi,
-  aynaKuyusu,
-  atesbocegiPatikasi,
-  sandikNobetci,
-  salVeAsansor,
-  yayBasamaklari,
-  kolTakasi,
-  cokenKopru,
-  ruzgarBacasi,
-  bocekYuvasi,
-  aynaVadisi,
-  vadiKapisi,
-  donukKugu,
-  magmaOrdegi,
-  konduktorGolem,
-  caprazKollar,
-] as unknown[]) as AtesSuBolum[];
+export const BOLUMLER: readonly AtesSuBolum[] = ANA_IDLER.map((id) => GOVDE.get(id)!).filter(Boolean);
+/** üreteçle üretilmiş yan bölümler (zorluk 1–10); BOLUMLER gibi yalnız sunucu/sınama */
+export const YAN_BOLUMLER: readonly AtesSuBolum[] = YAN_IDLER.map((id) => GOVDE.get(id)!).filter(Boolean);
 
-const DIZIN = new Map<string, AtesSuBolum>([...BOLUMLER, ...YAN_BOLUMLER].map((b) => [b.id, b]));
+/** hafif dizin bilgisi (ad, parça, elmas, tema, zorluk…): gövde yüklenmemişken de eşzamanlı */
+export const bolumBilgi = (id: string): BolumBilgi | undefined => (Object.prototype.hasOwnProperty.call(DIZIN, id) ? DIZIN[id] : undefined);
+/** böyle bir bölüm var mı (gövde yüklü olmasa da) */
+export const bolumVar = (id: string): boolean => !!bolumBilgi(id);
 /** yan bölüm mü (üreteçle üretilmiş; haritada durak değil, Yan bölümler panelinden açılır) */
-export const yanMi = (id: string): boolean => id.startsWith('yan-') && DIZIN.has(id);
-export const bolumBul = (id: string): AtesSuBolum | undefined => DIZIN.get(id);
+export const yanMi = (id: string): boolean => id.startsWith('yan-') && bolumVar(id);
+/** bölüm gövdesi; istemcide parçası henüz yüklenmediyse undefined (bkz. atesSuYukle.ts) */
+export const bolumBul = (id: string): AtesSuBolum | undefined => GOVDE.get(id);
 /** bölümün kalıcı sırası (0'dan; ekranda "Bölüm n") — bulunamazsa -1 */
-export const bolumSira = (id: string): number => BOLUMLER.findIndex((b) => b.id === id);
+export const bolumSira = (id: string): number => ANA_IDLER.indexOf(id);
 /** v1 kaydındaki sayısal bölüm indisini kimliğe çevirir (zaten kimlikse olduğu gibi döner) */
 export const eskiBolumId = (b: unknown): string | undefined =>
-  typeof b === 'string' ? (DIZIN.has(b) ? b : undefined) : Number.isInteger(b) ? BOLUMLER[b as number]?.id : undefined;
+  typeof b === 'string' ? (bolumVar(b) ? b : undefined) : Number.isInteger(b) ? ANA_IDLER[b as number] : undefined;

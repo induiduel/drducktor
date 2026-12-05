@@ -18,7 +18,8 @@ import {
   BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, dukkandaMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, kilitNedeni, SON_DURAK, TECHIZAT, TECHIZAT_SIRASI, type Bolge, type Durak, type DurakOdul,
 } from '../../../services/masa/motor/atesSuHarita';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
-import { YAN_BOLUMLER } from '../../../services/masa/motor/atesSuBolumler';
+import { bolumBilgi, YAN_IDLER } from '../../../services/masa/motor/atesSuBolumler';
+import { bolgeYukle } from '../../../services/masa/motor/atesSuYukle';
 import { yanAcikMi, yanPara } from '../../../services/masa/motor/atesSu';
 import { basarimlar } from '../../../services/masa/motor/atesSuBasarim';
 import '../../../styles/masa/atessu-harita.css';
@@ -31,7 +32,7 @@ export const gununYani = (aciklar: string[], gun = Math.floor(Date.now() / 86400
 
 function YanBolumler({ bitti, sonuclar, kurucu, onGit }: { bitti: string[]; sonuclar: AtesSuGorunum['sonuclar']; kurucu: boolean; onGit: () => void }) {
   const [hepsi, setHepsi] = useState(false);
-  const aciklar = useMemo(() => YAN_BOLUMLER.filter((b) => yanAcikMi(b.id, bitti)), [bitti]);
+  const aciklar = useMemo(() => YAN_IDLER.filter((id) => yanAcikMi(id, bitti)).map((id) => ({ id, ...bolumBilgi(id)! })), [bitti]);
   if (!aciklar.length) return null;
   const gunun = gununYani(aciklar.map((b) => b.id));
   const sirali = [...aciklar].sort((a, b) => (a.id === gunun ? -1 : b.id === gunun ? 1 : (sonuclar[a.id] ? 1 : 0) - (sonuclar[b.id] ? 1 : 0) || (a.zorluk || 0) - (b.zorluk || 0)));
@@ -160,6 +161,8 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
   const sec = DURAKLAR.find((d) => d.id === secili) || DURAKLAR[0];
   const secAcik = durakAcikMi(sec, il);
   const bolge = durakBolgesi(sec.id);
+  // Sayfalı yükleme: görünen (seçili durağın) bölgesi ve komşuları arka planda yüklenir; oyun açılınca bölüm hazır olur
+  useEffect(() => { if (bolge) bolgeYukle(bolge.id, true).catch(() => undefined); }, [bolge]);
   const sis = Math.max(0, 1 - h.parca / Math.max(1, PARCA_TOPLAM));
   // Paslı Pusula: sıradaki durak (bulunulan, bitmemiş) parlar
   const pusula = h.techizat.includes('pusula') && !h.bitti.includes(h.durak) ? h.durak : null;

@@ -3,7 +3,7 @@
  * türetilir; böylece eski kayıtlar ve hesaplar arası ilerleme ek göç gerektirmez.
  */
 import { BOLGELER, DURAKLAR } from './atesSuHarita';
-import { bolumBul, yanMi } from './atesSuBolumler';
+import { bolumBilgi, yanMi } from './atesSuBolumler';
 
 export interface BasarimGirdi {
   bitti: string[];
@@ -16,10 +16,7 @@ export interface BasarimGirdi {
 export interface Basarim { id: string; ad: string; aciklama: string; /** [şu an, hedef] */ ilerleme: [number, number]; acik: boolean }
 
 /** bölümdeki toplam elmas (haritadaki r ve b kareleri) */
-export const bolumElmasi = (id: string): number => {
-  const b = bolumBul(id);
-  return b ? b.harita.join('').replace(/[^rb]/g, '').length : 0;
-};
+export const bolumElmasi = (id: string): number => bolumBilgi(id)?.elmas ?? 0;
 const PARCA_TOPLAM = DURAKLAR.reduce((t, d) => t + (d.odul?.parca || 0), 0);
 
 export function basarimlar(g: BasarimGirdi): Basarim[] {

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, User, Users, Home } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
-import { bolumBul, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
+import { bolumBilgi, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
 import { CAN_BAS, DURAKLAR, durakBolgesi, ILK_DURAK } from '../../../services/masa/motor/atesSuHarita';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { yerlestir } from './atesSuCizOrtak';
@@ -60,7 +60,7 @@ export default function AtesSuMenu(o: Ozellik) {
           {tur === 'ana'
             ? <h2><span className="is-kor">Ateş</span> <i>ve</i> <span className="is-damla">Su</span></h2>
             : <h2>Duraklatıldı</h2>}
-          <p>{tur === 'ana' ? 'Profesörün İzinde' : `${bolumSira(g.bolum) < 0 ? 'Yan bölüm' : `Bölüm ${bolumSira(g.bolum) + 1}`} · ${bolumBul(g.bolum)?.ad || ''}`}</p>
+          <p>{tur === 'ana' ? 'Profesörün İzinde' : `${bolumSira(g.bolum) < 0 ? 'Yan bölüm' : `Bölüm ${bolumSira(g.bolum) + 1}`} · ${bolumBilgi(g.bolum)?.ad || ''}`}</p>
         </header>
 
         {ayar ? (
