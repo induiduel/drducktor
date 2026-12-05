@@ -11,7 +11,7 @@ import { ayarKaydet, profilGuncelle, useProfil } from './depo';
 import { ARAYUZLER, useArayuz } from '../temalar/arayuz';
 import { useMevsim } from '../temalar/mevsim';
 import { adr, bagTikla } from '../vitrin/yol';
-import { AileBaglantilari } from '../ebeveyn/AileBaglantilari';
+import { AileBaglantilari, YonetimBaglantisi } from '../ebeveyn/AileBaglantilari';
 
 const RENKLER = ['#e8b04a', '#e4572e', '#d62839', '#ff8fab', '#9b5de5', '#5cc8f2', '#2a9d8f', '#7fb069', '#f4a261', '#8a5a34'];
 
@@ -21,6 +21,7 @@ export default function AyarlarSayfa() {
   return (
     <div className="hs">
       <header className="hs-bas"><h1>Ayarlar</h1><p>Hesabına kaydedilir; başka cihazda da aynı ayarlarla oynarsın. <a href={adr('/profil')} onClick={bagTikla}>Kullanıcı adı, gizlilik ve profil →</a></p></header>
+      <YonetimBaglantisi />
       <ProfilAyar profil={profil} />
       <GorunumAyar />
       <AileBaglantilari />
