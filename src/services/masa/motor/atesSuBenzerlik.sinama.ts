@@ -11,8 +11,8 @@ export const KOPYA_BEKLEYEN: readonly string[] = [
   'bag-cubugu', 'buz-kopru', 'dalganin-tahti', 'demirci-golem', 'donan-su', 'gelgit-cicegi', 'girdap-vatozu',
   'gumus-yol', 'hava-kabarcigi', 'inci-kapilar', 'inci-salonu', 'kabarciktan-kabarciga', 'kaya-kartali',
   'kaya-yagmuru', 'kemik-ejdercik', 'kopekbaligi-gecidi', 'kukurt-kurbagasi', 'kul-yagmuru', 'kutup-suyu',
-  'magma-baligi', 'mercan-kapisi', 'murekkep-baligi', 'nobetci-kaya', 'obsidyen-ocagi', 'ors-ezici',
-  'pasli-pusula', 'tek-tek', 'ters-akinti', 'ters-akinti-lav', 'yosun-ipi', 'yosun-tarlasi', 'yosun-yilani',
+  'magma-baligi', 'murekkep-baligi', 'nobetci-kaya', 'obsidyen-ocagi', 'ors-ezici', 'pasli-pusula', 'tek-tek',
+  'ters-akinti', 'ters-akinti-lav', 'yosun-ipi', 'yosun-tarlasi', 'yosun-yilani',
 ];
 
 const yuksek = new Set<string>();
