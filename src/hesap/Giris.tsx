@@ -1,12 +1,12 @@
 /**
- * Giriş ve kayıt: e-posta → 6 haneli kod → (yeni ya da eksik hesapta) profil: ad, soyad, kullanıcı adı, yaş, renk.
- * Şifre yok. Bilgiler sunucuya yazılır (/api/hesap: ad·renk, /api/profil: soyad·kullanıcı adı·doğum yılı).
+ * Giriş ve kayıt: e-posta → 6 haneli kod → şifre belirle (bir kez; sonra kod beklemeden e-posta + şifreyle girilir)
+ * → (yeni ya da eksik hesapta) profil: ad, soyad, kullanıcı adı, yaş, renk. Şifre unutulursa kodla girilip yenisi konur. Bilgiler sunucuya yazılır (/api/hesap: ad·renk, /api/profil: soyad·kullanıcı adı·doğum yılı).
  * Eski yol: hesap anahtarıyla taşıma (küçük bağlantı).
  */
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Mail, TriangleAlert } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
-import { oturumUygula, type Profil } from '../services/auth';
+import { oturumUygula, profilOku, type Profil } from '../services/auth';
 import { masa } from '../services/masa/istemci';
 import { kadiTemiz, KADI_EN_AZ } from '../services/hesap/profilKurallari';
 import { profilGuncelle, useProfil } from './depo';
@@ -20,8 +20,10 @@ const RENKLER: [string, string][] = [['Mavi', '#1A5FB4'], ['Kırmızı', '#BE303
 const bitir = () => { girisTamam(); git('/'); };
 const JSON_POST = { method: 'POST', headers: { 'Content-Type': 'application/json' } } as const;
 const BU_YIL = new Date().getFullYear();
+const ADIM_NO: Record<string, number> = { eposta: 1, sifre: 0, kod: 2, sifreBelir: 3, profil: 4, anahtar: 0 };
 
-type Adim = 'eposta' | 'kod' | 'profil' | 'anahtar';
+type Adim = 'eposta' | 'sifre' | 'kod' | 'sifreBelir' | 'profil' | 'anahtar';
+const SIFRE_EN_AZ = 8;
 
 export default function Giris() {
   const profil = useProfil();
@@ -29,6 +31,9 @@ export default function Giris() {
   const [eposta, setEposta] = useState(profil?.eposta || '');
   const [kod, setKod] = useState('');
   const [anahtar, setAnahtar] = useState('');
+  const [sifre, setSifre] = useState('');
+  const [sifre2, setSifre2] = useState('');
+  const [sifirla, setSifirla] = useState(false);
   const [ad, setAd] = useState('');
   const [soyad, setSoyad] = useState('');
   const [kadi, setKadi] = useState('');
@@ -62,6 +67,28 @@ export default function Giris() {
     const r = await safeJsonFetch<{ jeton: string; profil: Profil; yeni: boolean }>('/api/hesap/eposta/dogrula', { ...JSON_POST, body: JSON.stringify({ eposta: eposta.trim(), kod }) });
     if (!r.ok || !r.data) { setHata(r.error || 'Kod doğrulanamadı.'); return; }
     oturumUygula(r.data); masa.kapat(); masa.baglan();
+    if (!r.data.profil.sifreVar || sifirla) { setSifre(''); setSifre2(''); git_('sifreBelir'); return; }
+    await devam();
+  };
+
+  const sifreyleGir = async () => {
+    const r = await safeJsonFetch<{ jeton: string; profil: Profil }>('/api/hesap/eposta/giris', { ...JSON_POST, body: JSON.stringify({ eposta: eposta.trim(), sifre }) });
+    if (!r.ok || !r.data) { setHata(r.error || 'E-posta ya da şifre yanlış.'); return; }
+    oturumUygula(r.data); masa.kapat(); masa.baglan();
+    await devam();
+  };
+
+  const sifreKaydet = async () => {
+    if (sifre.length < SIFRE_EN_AZ) return setHata(`Şifre en az ${SIFRE_EN_AZ} karakter olsun.`);
+    if (sifre !== sifre2) return setHata('Şifreler aynı değil.');
+    const r = await safeJsonFetch<{ profil: Profil }>('/api/hesap/sifre', { ...JSON_POST, body: JSON.stringify({ sifre }) });
+    if (!r.ok || !r.data) return setHata(r.error || 'Şifre kaydedilemedi.');
+    oturumUygula(r.data); setSifirla(false);
+    await devam();
+  };
+
+  /** Girişten sonra: profil eksikse profil adımı, değilse bitir */
+  const devam = async () => {
     /* Eksik bilgi varsa profil adımına geç; mevcut değerlerle doldur */
     const p = await profilAl();
     const ek = p.ok ? p.data?.profil : undefined;
@@ -71,7 +98,7 @@ export default function Giris() {
     setSoyad(ek?.soyad || '');
     setKadi(ek?.kullaniciAdi || '');
     setYas(ek?.dogumYili ? String(BU_YIL - ek.dogumYili) : '');
-    const r0 = RENKLER.find(([, x]) => x.toLowerCase() === r.data!.profil.renk?.toLowerCase());
+    const r0 = RENKLER.find(([, x]) => x.toLowerCase() === profilOku()?.renk?.toLowerCase());
     if (r0) setRenk(r0[1]);
     git_('profil');
   };
@@ -101,7 +128,9 @@ export default function Giris() {
     e.preventDefault(); setHata(''); setBekle(true);
     try {
       if (adim === 'eposta') await kodIste();
+      else if (adim === 'sifre') await sifreyleGir();
       else if (adim === 'kod') await kodDogrula();
+      else if (adim === 'sifreBelir') await sifreKaydet();
       else if (adim === 'profil') await profilKaydet();
       else await anahtarlaGir();
     } finally { setBekle(false); }
@@ -109,10 +138,12 @@ export default function Giris() {
 
   const kapali = bekle
     || (adim === 'eposta' && !/^\S+@\S+\.\S+$/.test(eposta.trim()))
+    || (adim === 'sifre' && !sifre)
+    || (adim === 'sifreBelir' && (!sifre || !sifre2))
     || (adim === 'kod' && kod.length !== 6)
     || (adim === 'anahtar' && !anahtar.trim());
-  const dugme = { eposta: 'Kod gönder', kod: 'Devam et', profil: 'Kaydı tamamla', anahtar: 'Hesabı getir' }[adim];
-  const baslik = { eposta: 'Giriş yap ya da kaydol', kod: 'Kodu gir', profil: 'Profilini tamamla', anahtar: 'Hesap anahtarıyla gir' }[adim];
+  const dugme = { eposta: 'Kod gönder', sifre: 'Giriş yap', kod: 'Devam et', sifreBelir: 'Şifreyi kaydet', profil: 'Kaydı tamamla', anahtar: 'Hesabı getir' }[adim];
+  const baslik = { eposta: 'Giriş yap ya da kaydol', sifre: 'Şifrenle gir', kod: 'Kodu gir', sifreBelir: sifirla ? 'Yeni şifre belirle' : 'Şifre belirle', profil: 'Profilini tamamla', anahtar: 'Hesap anahtarıyla gir' }[adim];
   const bas = (ad.trim() || '?').slice(0, 1).toLocaleUpperCase('tr-TR');
 
   return (
@@ -125,16 +156,16 @@ export default function Giris() {
         </header>
         <form className="gr-icerik" onSubmit={gonder} noValidate>
           <div className="gr-baslik">
-            {(adim === 'kod' || adim === 'anahtar') && (
+            {(adim === 'kod' || adim === 'sifre' || adim === 'anahtar') && (
               <button type="button" className="gr-geri" aria-label="Geri" onClick={() => git_('eposta')}><ArrowLeft size={20} /></button>
             )}
             <h2>{baslik}</h2>
-            {adim !== 'anahtar' && <span className="gr-adim" aria-label={`Adım ${adim === 'eposta' ? 1 : adim === 'kod' ? 2 : 3} / 3`}>{adim === 'eposta' ? 1 : adim === 'kod' ? 2 : 3}/3</span>}
+            {ADIM_NO[adim] > 0 && <span className="gr-adim" aria-label={`Adım ${ADIM_NO[adim]} / 4`}>{ADIM_NO[adim]}/4</span>}
           </div>
 
           {adim === 'eposta' && (
             <>
-              <p className="gr-not">E-postana bir giriş kodu gönderelim. Hesabın yoksa açılır; varsa her cihazda aynı hesapla oynarsın. Şifre yok.</p>
+              <p className="gr-not">E-postana bir giriş kodu gönderelim. Hesabın yoksa açılır; varsa her cihazda aynı hesapla oynarsın. Şifre belirlediysen kod beklemeden şifrenle gir.</p>
               <label className="gr-alan"><span className="gr-etiket">E-posta</span>
                 <input className="gr-giris" type="email" value={eposta} placeholder="ornek@mail.com" autoComplete="email" inputMode="email" autoFocus onChange={(e) => setEposta(e.target.value)} /></label>
             </>
@@ -145,6 +176,27 @@ export default function Giris() {
               <p className="gr-not"><b>{eposta.trim()}</b> adresine 6 haneli bir kod gönderdik. Gelmediyse gereksiz klasörüne bak.</p>
               <input className="gr-giris is-mono is-kod" value={kod} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" aria-label="Giriş kodu" autoFocus onChange={(e) => setKod(e.target.value.replace(/\D/g, '').slice(0, 6))} />
               <button type="button" className="gr-misafir" disabled={bekle} onClick={() => { setHata(''); setBekle(true); void kodIste().finally(() => setBekle(false)); }}>Kodu yeniden gönder</button>
+            </>
+          )}
+
+          {adim === 'sifre' && (
+            <>
+              <p className="gr-not"><b>{eposta.trim()}</b> hesabının şifresini yaz.</p>
+              <input className="gr-giris" type="password" value={sifre} autoComplete="current-password" aria-label="Şifre" autoFocus onChange={(e) => setSifre(e.target.value)} />
+              <input type="email" value={eposta} autoComplete="username" readOnly hidden />
+              <button type="button" className="gr-misafir" disabled={bekle} onClick={() => { setHata(''); setSifirla(true); setBekle(true); void kodIste().finally(() => setBekle(false)); }}>Şifremi unuttum, kod gönder</button>
+            </>
+          )}
+
+          {adim === 'sifreBelir' && (
+            <>
+              <p className="gr-not">Bir dahaki sefere kod beklemeden <b>{eposta.trim()}</b> ve bu şifreyle girersin. En az {SIFRE_EN_AZ} karakter.</p>
+              <input type="email" value={eposta} autoComplete="username" readOnly hidden />
+              <label className="gr-alan"><span className="gr-etiket">Şifre</span>
+                <input className="gr-giris" type="password" value={sifre} autoComplete="new-password" autoFocus onChange={(e) => setSifre(e.target.value)} /></label>
+              <label className="gr-alan"><span className="gr-etiket">Şifre (tekrar)</span>
+                <input className="gr-giris" type="password" value={sifre2} autoComplete="new-password" onChange={(e) => setSifre2(e.target.value)} /></label>
+              {!sifirla && <button type="button" className="gr-misafir is-soluk" disabled={bekle} onClick={() => { setHata(''); setBekle(true); void devam().finally(() => setBekle(false)); }}>Şimdilik geç</button>}
             </>
           )}
 
@@ -193,6 +245,7 @@ export default function Giris() {
 
           {adim === 'eposta' && (
             <div className="gr-altlar">
+              <button type="button" className="gr-misafir" disabled={!/^\S+@\S+\.\S+$/.test(eposta.trim())} onClick={() => { setSifre(''); setSifirla(false); git_('sifre'); }}>Şifremle gir</button>
               <button type="button" className="gr-misafir" onClick={() => git_('anahtar')}>Hesap anahtarım var</button>
               <button type="button" className="gr-misafir is-soluk" onClick={bitir}>Misafir olarak göz at</button>
             </div>

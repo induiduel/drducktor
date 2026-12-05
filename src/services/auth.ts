@@ -8,7 +8,7 @@ const JETON_KEY = 'oyun_jeton';
 const AD_KEY = 'medsoru_masa_ad';
 
 export interface Profil {
-  kimlik: string; ad: string; renk: string; arkadasKodu: string; istekAcik: boolean; anahtarVar: boolean; eposta?: string | null; olusturma: number;
+  kimlik: string; ad: string; renk: string; arkadasKodu: string; istekAcik: boolean; anahtarVar: boolean; eposta?: string | null; sifreVar?: boolean; olusturma: number;
   ayarlar: Record<string, unknown>;
 }
 export interface Kullanici { uid: string; displayName: string; getIdToken: () => Promise<string> }

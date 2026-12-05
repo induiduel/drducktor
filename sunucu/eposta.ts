@@ -5,6 +5,8 @@
  * - POST /api/hesap/eposta/dogrula  { eposta, kod }  → e-posta bir hesaba bağlıysa o hesaba girer;
  *   değilse e-postayı şu anki oturumun hesabına bağlar (oturum yoksa yeni hesap açar).
  * - POST /api/hesap/eposta/kaldir                    → hesaptan e-postayı çıkarır
+ * - POST /api/hesap/sifre          { sifre }         → oturumdaki hesaba şifre koyar (kodla girdikten sonra)
+ * - POST /api/hesap/eposta/giris   { eposta, sifre } → e-posta + şifreyle giriş (kod beklemeden)
  *
  * Gönderim Resend HTTP API'siyle (RESEND_API_KEY, EPOSTA_GONDEREN; gizli/.env).
  * Anahtar yoksa (yerel geliştirme) kod sunucu günlüğüne yazılır.
@@ -15,6 +17,7 @@ import { jetonUret, yeniUid } from '../src/services/kimlikDogrulama';
 import { db, hesapAl, istekUid, gorundu, hesapKurDis, profilGorunum, cerezYazDis, type Hesap } from './hesap';
 
 try { db.exec('alter table hesap add column giris_eposta text'); } catch { /* sütun zaten var */ }
+try { db.exec('alter table hesap add column sifre_ozet text'); } catch { /* sütun zaten var */ }
 db.exec(`
   create unique index if not exists hesap_giris_eposta on hesap(giris_eposta) where giris_eposta is not null;
   create table if not exists eposta_kod (
@@ -73,6 +76,19 @@ const EPOSTA_RE = /^[^\s@<>()[\],;:"]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 export const epostaTemiz = (s: unknown) => String(s ?? '').trim().toLowerCase().slice(0, 254);
 const kodOzet = (eposta: string, kod: string) => crypto.createHash('sha256').update(`eposta:${eposta}:${kod}`).digest('hex');
+
+export const SIFRE_EN_AZ = 8;
+/** scrypt, adres başına rastgele tuz: "tuz:özet" (hex) */
+const sifreOzetle = (sifre: string) => {
+  const tuz = crypto.randomBytes(16);
+  return tuz.toString('hex') + ':' + crypto.scryptSync(sifre, tuz, 64).toString('hex');
+};
+const sifreDogru = (sifre: string, kayit: string | null | undefined) => {
+  const [t, o] = String(kayit || '').split(':');
+  if (!t || !o) { crypto.scryptSync(sifre, 'bos', 64); return false; } /* süre farkıyla hesap varlığı sızmasın */
+  const b = Buffer.from(o, 'hex'), y = crypto.scryptSync(sifre, Buffer.from(t, 'hex'), 64);
+  return b.length === y.length && crypto.timingSafeEqual(b, y);
+};
 
 async function gonder(eposta: string, kod: string): Promise<boolean> {
   const anahtar = process.env.RESEND_API_KEY;
@@ -156,10 +172,40 @@ export function epostaYollari(app: express.Express) {
     res.json({ jeton, profil: profilGorunum(h), yeni });
   });
 
+  app.post('/api/hesap/sifre', (req, res) => {
+    const uid = istekUid(req);
+    if (!uid) return res.status(401).json({ error: 'Oturum yok.' });
+    const h = hesapAl(uid)!;
+    if (!h.giris_eposta) return res.status(400).json({ error: 'Önce e-postanı doğrula.' });
+    const sifre = String(req.body?.sifre ?? '');
+    if (sifre.length < SIFRE_EN_AZ || sifre.length > 128) return res.status(400).json({ error: `Şifre ${SIFRE_EN_AZ}–128 karakter olsun.` });
+    db.prepare('update hesap set sifre_ozet = ? where uid = ?').run(sifreOzetle(sifre), uid);
+    res.json({ profil: profilGorunum(hesapAl(uid)!) });
+  });
+
+  app.post('/api/hesap/eposta/giris', (req, res) => {
+    const eposta = epostaTemiz(req.body?.eposta);
+    const sifre = String(req.body?.sifre ?? '').slice(0, 128);
+    if (!hizSinir('sg-ip:' + ipAnahtar(req.ip), 30, 3_600_000)) return res.status(429).json({ error: 'Çok fazla deneme; biraz sonra yeniden dene.' });
+    if (!EPOSTA_RE.test(eposta) || !sifre) return res.status(400).json({ error: 'E-posta ya da şifre yanlış.' });
+    const hataAnahtari = 's:' + eposta + '|' + ipAnahtar(req.ip);
+    if (sayacOku(hataAnahtari) >= SAATLIK_HATA || sayacOku('hg:' + eposta, GUN) >= GUNLUK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış deneme; kodla gir ya da bir saat sonra yeniden dene.' });
+    const h = db.prepare('select * from hesap where giris_eposta = ?').get(eposta) as unknown as Hesap | undefined;
+    if (!h || !sifreDogru(sifre, h.sifre_ozet)) {
+      sayacArtir(hataAnahtari); sayacArtir('hg:' + eposta, GUN);
+      return res.status(400).json({ error: 'E-posta ya da şifre yanlış.' });
+    }
+    sayacSil(hataAnahtari);
+    gorundu(h.uid);
+    const jeton = jetonUret(h.uid, h.ad);
+    cerezYazDis(req, res, jeton);
+    res.json({ jeton, profil: profilGorunum(h) });
+  });
+
   app.post('/api/hesap/eposta/kaldir', (req, res) => {
     const uid = istekUid(req);
     if (!uid) return res.status(401).json({ error: 'Oturum yok.' });
-    db.prepare('update hesap set giris_eposta = null where uid = ?').run(uid);
+    db.prepare('update hesap set giris_eposta = null, sifre_ozet = null where uid = ?').run(uid);
     res.json({ profil: profilGorunum(hesapAl(uid)!) });
   });
 }
