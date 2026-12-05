@@ -1,6 +1,6 @@
 /**
  * Yönetim paneli (SQLite) — edge/yonetimPg.ts ile aynı sözleşme.
- * Yönetici: genel kimliği YONETICI_KIMLIKLERI (virgüllü, gizli/.env) içinde olan hesap.
+ * Yönetici: genel kimliği YONETICI_KIMLIKLERI ya da doğrulanmış giriş e-postası YONETICI_EPOSTALARI (virgüllü, gizli/.env) içinde olan hesap.
  * Site bayrakları: site_bayrak tablosu KAPALI_BAYRAKLAR ortam değişkenini ezer.
  * Ayrıca sohbet/arkadaş yollarına koruma katmanı (engelli hesap, kapalı sohbet bayrağı, ebeveyn ayarı) — hesapYollari'ndan ÖNCE kurulmalı.
  */
@@ -24,7 +24,15 @@ export const BAYRAKLAR: { ad: string; aciklama: string }[] = [
 ];
 const GUN_MS = 86_400_000;
 const liste = (s: string | undefined) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
-export const yoneticiMi = (kimlik: string) => liste(process.env.YONETICI_KIMLIKLERI).includes(kimlik);
+/** Yönetici: kimliği YONETICI_KIMLIKLERI'nde ya da DOĞRULANMIŞ giriş e-postası (giris_eposta) YONETICI_EPOSTALARI'nda olan hesap.
+ *  Profildeki serbest eposta alanı sayılmaz (doğrulanmamıştır). */
+export const yoneticiMi = (kimlik: string) => {
+  if (liste(process.env.YONETICI_KIMLIKLERI).includes(kimlik)) return true;
+  const epostalar = liste(process.env.YONETICI_EPOSTALARI).map((e) => e.toLowerCase());
+  if (!epostalar.length) return false;
+  const r = db.prepare('select giris_eposta from hesap where kimlik = ?').get(kimlik) as { giris_eposta?: string | null } | undefined;
+  return !!r?.giris_eposta && epostalar.includes(r.giris_eposta.toLowerCase());
+};
 export const engelliMi = (uid: string) => !!db.prepare('select 1 from hesap_engel where uid = ?').get(uid);
 
 export function bayrakDurum() {

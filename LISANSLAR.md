@@ -129,3 +129,6 @@ Wikimedia Commons'tan alınmış, 320 px kare WebP'ye küçültülmüş fotoğra
 | telefon.webp | [File:Telefon BW 2012-02-18 13-44-32.JPG](https://commons.wikimedia.org/wiki/File:Telefon_BW_2012-02-18_13-44-32.JPG) | Berthold Werner | CC BY-SA 3.0 |
 | traktor.webp | [File:Field-Marshall tractor, Cophill Farm vintage rally 2012.jpg](https://commons.wikimedia.org/wiki/File:Field-Marshall_tractor,_Cophill_Farm_vintage_rally_2012.jpg) | Andy Dingley | CC BY-SA 3.0 |
 | karincayuvasi.webp | [File:Ant mound, Capriana forest 01.jpg](https://commons.wikimedia.org/wiki/File:Ant_mound,_Capriana_forest_01.jpg) | Iurieph | CC0 |
+
+## Yazı tipleri (public/fontlar)
+Plus Jakarta Sans ve JetBrains Mono — SIL Open Font License 1.1. Google Fonts'tan indirilip yalnız latin ve latin-ext alt kümeleriyle kendi sunucumuzdan sunulur.

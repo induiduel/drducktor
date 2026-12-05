@@ -1,0 +1,35 @@
+{
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+drducktor.com, www.drducktor.com {
+	root * /srv/arzuturk/dist
+
+	# API ve WebSocket: Node
+	handle /api/* {
+		reverse_proxy 127.0.0.1:5180
+	}
+
+	# Durağan dosyalar: doğrudan diskten, önceden sıkıştırılmış (.br/.gz) varsa o
+	@degismez path /assets/* /fontlar/*.woff2
+	header @degismez Cache-Control "public, max-age=31536000, immutable"
+	@medya path /ses/* /minik/* /lottie/* /ikon/* /sozluk-* /fontlar/*.css
+	header @medya Cache-Control "public, max-age=86400"
+	@kabuk path / /index.html /sw.js /manifest.webmanifest
+	header @kabuk Cache-Control "no-cache"
+	header ?Cache-Control "no-cache"
+
+	handle {
+		encode zstd gzip
+		try_files {path} /index.html
+		file_server {
+			precompressed br gzip
+		}
+	}
+}
+
+:80 {
+	reverse_proxy 127.0.0.1:5180
+}
