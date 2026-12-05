@@ -36,6 +36,7 @@ import {
   type Dunya, type Hazir, type Kim,
 } from '../../../services/masa/motor/atesSuFizik';
 import { efekt as sesCal, muzikCal, muzikDur, titret } from './atesSuSes';
+import { cozunurluk, cozunurlukAyarla, cozunurlukSifirla } from './atesSuCozunurluk';
 import '../../../styles/masa/atessu.css';
 import '../../../styles/masa/atessu-tema.css';
 import '../../../styles/masa/atessu-hud.css';
@@ -268,7 +269,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   // Döngü: sabit adım + çizim + yayın
   useEffect(() => {
     let onceki: Konumlar | null = null;
-    let raf = 0, son = performance.now(), birikim = 0, sonYayin = 0, sonElmas = -1, sonYonca = false, sonCiz = performance.now();
+    let raf = 0, son = performance.now(), birikim = 0, sonYayin = 0, sonElmas = -1, sonYonca = false, sonCiz = performance.now(), gizliydi = false;
     const anim = { a: yeniAnim(), anahtar: '' };
     const renk = renkOku();
     const gozlem = new MutationObserver(() => { jetonBellek.clear(); Object.assign(renk, renkOku()); });
@@ -333,7 +334,8 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         };
         masa.akis(p);
       }
-      if (!document.hidden) cozunurlukAyarla(simdi - sonCiz);
+      if (document.hidden) gizliydi = true;
+      else if (gizliydi) { gizliydi = false; cozunurlukSifirla(); } else cozunurlukAyarla(simdi - sonCiz);
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
       animYurut(anim.a, s.d, dtG, s.h);
@@ -587,18 +589,6 @@ const jetonCoz = (j: string) => {
   return v;
 };
 const EFEKT_EN_COK = 300;
-/** Uyarlanır çözünürlük: kare süresi uzarsa tuval çözünürlüğü düşer (en az %55), toparlanınca yavaşça geri çıkar.
- * Büyük adımlarla değişir ki tuval her karede yeniden boyutlanmasın. */
-const cozunurluk = { k: 1, ort: 16.7, sayac: 0 };
-function cozunurlukAyarla(kareMs: number) {
-  const c = cozunurluk;
-  c.ort += (Math.min(100, kareMs) - c.ort) * 0.05;
-  if (++c.sayac < 45) return; // ~0.75 sn'de bir karar
-  c.sayac = 0;
-  if (c.ort > 24 && c.k > 0.55) c.k = Math.max(0.55, c.k - 0.15);
-  else if (c.ort < 17.5 && c.k < 1) c.k = Math.min(1, c.k + 0.05);
-}
-
 function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
   if (!c) return;
   const gen = c.clientWidth || 1, yukE = c.clientHeight || 1, dpr = Math.max(0.75, Math.min(2, window.devicePixelRatio || 1) * cozunurluk.k);
