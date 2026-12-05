@@ -4,7 +4,7 @@
  * Menü yalnız istemci katmanıdır: bölüm seçimi (`sec`) ve can kipi (`canKipi`) yine hamleyle sunucuya gider.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, User, Users, Home } from 'lucide-react';
+import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { bolumBilgi, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
@@ -28,6 +28,7 @@ interface Ozellik {
   onDevam: () => void;
   onHarita: () => void;
   onAnaMenu: () => void;
+  onBastan: () => void;
 }
 
 export default function AtesSuMenu(o: Ozellik) {
@@ -49,7 +50,7 @@ export default function AtesSuMenu(o: Ozellik) {
 
   const durak = DURAKLAR.find((d) => d.id === h.durak);
   const bolge = durakBolgesi(h.durak);
-  const yeni = h.durak === ILK_DURAK && h.bitti.length === 0;
+  const yeni = h.durak === ILK_DURAK && h.bitti.length === 0 && !g.olum; // bir kez bile denendiyse "Devam et"
   const kip = g.yerel ? 'ayni' : 'cevrim';
 
   return (
@@ -96,9 +97,11 @@ export default function AtesSuMenu(o: Ozellik) {
         ) : (
           <nav className="asm-govde asm-liste" aria-label="Ara menü">
             <button ref={ilk} type="button" className="asm-dugme is-birincil" onClick={o.onDevam}><Play size={18} /> Devam</button>
+            <button type="button" className="asm-dugme" onClick={o.onBastan}><RotateCcw size={18} /> Bölümü baştan</button>
             <button type="button" className="asm-dugme" onClick={o.onHarita}><HaritaSimge size={18} /> Haritaya dön</button>
             <button type="button" className="asm-dugme" onClick={() => setAyar(true)}><Settings size={18} /> Ayarlar</button>
             <button type="button" className="asm-dugme" onClick={o.onAnaMenu}><Home size={18} /> Ana menü</button>
+            <p className="asm-not">{g.yerel ? 'Kor: W A S D, atış E · Damla: oklar, atış Enter' : 'Yürü: ← → ya da A D · Zıpla: ↑ ya da W · Atış: E ya da Enter'}</p>
           </nav>
         )}
         <p className="asm-kip-alt" aria-hidden="true">{kip === 'ayni' ? 'Aynı ekranda iki kişi' : 'Çevrim içi iki kişi'}{h.canKipi ? ` · ${h.can} can` : ''}</p>
@@ -107,20 +110,15 @@ export default function AtesSuMenu(o: Ozellik) {
   );
 }
 
-/** Oyun kipi: kişi sayısı (masa kurulurken belirlenir; tek kişilik henüz yok) ve can kipi */
+/** Can kipi anahtarı (kişi sayısı masa kurulurken belirlenir; menünün altında yazar) */
 function Kipler({ g, kurucu }: { g: AtesSuGorunum; kurucu: boolean }) {
   const h = g.harita;
   return (
     <div className="asm-kipler">
-      <fieldset className="asm-kip" aria-label="Oyuncu sayısı">
-        <legend>Oyun kipi</legend>
-        <label className="is-secili"><input type="radio" name="asm-kisi" checked readOnly /><Users size={16} aria-hidden="true" /> İki kişi<small>{g.yerel ? 'aynı ekran' : 'çevrim içi'}</small></label>
-        <label className="is-kapali" title="Tek kişilik kip yakında"><input type="radio" name="asm-kisi" disabled /><User size={16} aria-hidden="true" /> Tek kişi<small>yakında</small></label>
-      </fieldset>
-      <label className={`asm-can${kurucu ? '' : ' is-kapali'}`}>
-        <input type="checkbox" checked={h.canKipi} disabled={!kurucu} onChange={(e) => masa.hamle({ t: 'canKipi', acik: e.target.checked })} />
-        <Heart size={16} aria-hidden="true" /> Can kipi<small>{CAN_BAS} can; bitince bölge başına</small>
-      </label>
+      <div className={`asm-satir asm-can${kurucu ? '' : ' is-kapali'}`}>
+        <span><Heart size={16} aria-hidden="true" /> Can kipi<small>{CAN_BAS} can; bitince bölge başına</small></span>
+        <button type="button" className="asm-anahtar" aria-pressed={h.canKipi} disabled={!kurucu} onClick={() => masa.hamle({ t: 'canKipi', acik: !h.canKipi })}>{h.canKipi ? 'Açık' : 'Kapalı'}</button>
+      </div>
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, Pause, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Map as HaritaSimge, Pause, RotateCcw } from 'lucide-react';
 import AtesSuHarita, { siradakiSahne } from './AtesSuHarita';
 import AtesSuSahne from './AtesSuSahne';
 import { sahneGoruldu } from './atesSuGorulen';
@@ -80,9 +80,16 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const [haritaAcik, setHaritaAcik] = useState(false);
   // Ara sahneler oyunda oynar: bölüm başında (önsöz, bölge girişi, durak) ve bitince (kamp, patron, bölge çıkışı, son).
   // Harita ya da menü açıkken beklerler; sahne sürerken fizik durur.
+  // Bölüm başına en çok bir kendiliğinden sahne: ardışık sahne zinciri oyunu bekletmesin; kalanlar sonraki bölümlerde sırayla gelir.
+  const sahneHakki = useRef(false);
   const [hikaye, setHikaye] = useState(() => (g.harita ? siradakiSahne(g) : null));
-  useEffect(() => { if (g.harita) setHikaye((s) => s || siradakiSahne(g)); }, [g]);
-  const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(g.harita ? siradakiSahne(g) : null); };
+  useEffect(() => { sahneHakki.current = true; }, [g.bolum]);
+  useEffect(() => {
+    if (!g.harita || !sahneHakki.current) return;
+    const s = siradakiSahne(g);
+    if (s) { sahneHakki.current = false; setHikaye((o) => o || s); }
+  }, [g]);
+  const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(null); };
   // Sayfalı yükleme: bölümün bölge parçası gelene dek yer tutucu çizilir, fizik durur; bölge ve komşuları arka planda yüklenir
   const { bolum: yuklu, hata: yukHata, yeniden: yukYeniden } = useBolum(g.bolum);
   const bolum = yuklu ?? YER_TUTUCU;
@@ -394,14 +401,14 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
             <span className="as-levha-alt" title="Toplam elmas · deneme">◆ {elmasSay}/{toplam}<span aria-hidden="true"> · </span>↻ {g.olum}</span>
           </div>
           <div className="as-hud-dugmeler">
-            {dokunmatik && benimler.length > 0 && <button type="button" className="as-hud-dugme" onClick={kontrolDegis} aria-pressed={kontrol === 'kol'} title={kontrol === 'kol' ? 'Tuşlara geç' : 'Kola geç'} aria-label={kontrol === 'kol' ? 'Tuşlara geç' : 'Kola geç'}><Gamepad2 size={18} aria-hidden="true" /></button>}
             <button type="button" className="as-hud-dugme" onClick={() => setEkran('ara')} title="Duraklat (Esc)" aria-label="Duraklat"><Pause size={18} aria-hidden="true" /></button>
             <button type="button" className="as-hud-dugme" onClick={() => setHaritaAcik(true)} title="Harita" aria-label="Harita"><HaritaSimge size={18} aria-hidden="true" /></button>
             <button type="button" className="as-hud-dugme" onClick={() => masa.hamle({ t: 'bastan' })} title="Bölümü baştan" aria-label="Bölümü baştan"><RotateCcw size={18} aria-hidden="true" /></button>
-            <button type="button" className="as-hud-dugme" onClick={tamEkran} aria-pressed={tam} title={tam ? 'Tam ekrandan çık' : 'Tam ekran'} aria-label={tam ? 'Tam ekrandan çık' : 'Tam ekran'}>{tam ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
           </div>
         </div>
         <canvas ref={tuval} className="as-tuval" role="img" aria-label={`${bolum.ad}: ${bolum.ipucu}`} />
+        {/* bölüm ipucu: oyun başlayınca tuvalin altında belirir ve kendiliğinden söner (yazı akışı sayfayı itmez) */}
+        {oynuyor && bolum.ipucu && <p className="as-ipucu" key={`${g.bolum}-${g.deneme}`}>{bolum.ipucu}</p>}
         {!yuklu && (
           <p className="as-duyuru as-yukleniyor" role="status">
             {yukHata ? <>Bölüm yüklenemedi. <button type="button" onClick={yukYeniden}>Yeniden dene</button></> : 'Bölüm yükleniyor…'}
@@ -410,27 +417,17 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         {olum && <p className="as-duyuru is-hata" role="status">{olum} Bölüm baştan.</p>}
         {g.bitti && <p className="as-duyuru is-ok" role="status">{ANA_IDLER.length} bölümün hepsi bitti. Birlikte kazandınız!</p>}
       </div>
-      <p className="as-ipucu">{bolum.ipucu}</p>
       {dokunmatik && benimler.length > 0 && oynuyor && (
         <div className={`as-tuslar${benimler.length > 1 ? ' is-iki' : ''}${kontrol === 'kol' ? ' is-kol' : ''}`}>
           {benimler.length > 1 ? (<><Kume kim="ates" /><Kume kim="su" /></>) : <Kume kim={benimler[0]} tek />}
-        </div>
-      )}
-      {benimler.length > 0 && (!dokunmatik || g.yerel) && (
-        <p className="as-klavye">{g.yerel ? 'Aynı ekran — Kor: W A S D, atış E · Damla: ← ↑ ↓ →, atış Enter (tablette iki yandaki tuşlar)' : 'Yürü: ← → ya da A D · Zıpla/tırman: ↑ ya da W · İn: ↓ ya da S · Atış: E ya da Enter'}</p>
-      )}
-      {benimler.length > 0 && oynuyor && (
-        <div className="as-eylem">
-          <button type="button" className="as-dugme" onClick={() => setEkran('ara')}><Pause size={16} /> Menü</button>
-          <button type="button" className="as-dugme" onClick={() => masa.hamle({ t: 'bastan' })}><RotateCcw size={16} /> Bölümü baştan</button>
-          <button type="button" className="as-dugme as-harita-ac" onClick={() => setHaritaAcik(true)}><HaritaSimge size={16} /> Harita</button>
         </div>
       )}
       {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran || !!hikaye} />}
       {hikaye && !ekran && !haritaAcik && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
       {ekran && !haritaAcik && (
         <AtesSuMenu tur={ekran} g={g} kurucu={kurucu} dokunmatik={dokunmatik && benimler.length > 0} kontrol={kontrol} onKontrol={kontrolDegis} tam={tam} onTam={tamEkran}
-          onDevam={() => setEkran(null)} onHarita={() => setHaritaAcik(true)} onAnaMenu={() => setEkran('ana')} />
+          onDevam={() => setEkran(null)} onHarita={() => setHaritaAcik(true)} onAnaMenu={() => setEkran('ana')}
+          onBastan={() => { masa.hamle({ t: 'bastan' }); setEkran(null); }} />
       )}
       {haritaAcik && g.harita && <AtesSuHarita g={g} kurucu={kurucu} onKapat={() => setHaritaAcik(false)} onGit={() => setEkran(null)} />}
     </div>

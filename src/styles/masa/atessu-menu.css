@@ -44,19 +44,18 @@
 .asm-dugme small { grid-column: 2; font-weight: 400; font-size: .8rem; color: var(--a-yazi-2); }
 .asm-dugme:hover { filter: brightness(1.18); }
 .asm-dugme:active { transform: translateY(3px); box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(255,220,160,.18); }
-.asm-dugme:focus-visible, .asm-anahtar:focus-visible, .asm-kip input:focus-visible + svg, .asm-can input:focus-visible { outline: 3px solid var(--a-vurgu); outline-offset: 2px; }
+.asm-dugme:focus-visible, .asm-anahtar:focus-visible { outline: 3px solid var(--a-vurgu); outline-offset: 2px; }
 .asm-dugme.is-birincil { background: linear-gradient(180deg, #f2c160, #c98a26); color: var(--a-vurgu-ustune); }
 .asm-dugme.is-birincil small { color: #4a2c00; }
 
 .asm-kipler { display: flex; flex-direction: column; gap: 8px; }
 .asm-kip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; border: 0; }
 .asm-kip legend { padding: 0 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--a-yazi-3); }
-.asm-kip label, .asm-can { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 6px; padding: 8px 10px; border-radius: 10px;
+.asm-kip label { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 6px; padding: 8px 10px; border-radius: 10px;
   background: #120e18; border: 1px solid var(--a-cizgi-yumusak); font-weight: 700; font-size: .9rem; cursor: pointer; }
-.asm-kip label small, .asm-can small { grid-column: 1 / -1; font-weight: 400; font-size: .75rem; color: var(--a-yazi-3); }
+.asm-kip label small, .asm-can small { display: block; grid-column: 1 / -1; font-weight: 400; font-size: .75rem; color: var(--a-yazi-3); }
 .asm-kip label.is-secili { border-color: var(--a-vurgu); box-shadow: 0 0 12px -4px var(--a-vurgu); }
 .asm-kip label.is-kapali, .asm-can.is-kapali { opacity: .5; cursor: not-allowed; }
-.asm-kip input, .asm-can input { accent-color: var(--a-vurgu); margin: 0; }
 .asm-can svg { color: var(--a-hata, #ff8a6a); }
 
 .asm-satir { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--a-cizgi-yumusak); }
@@ -75,3 +74,6 @@
 }
 /* menü masanın üstüne oturur */
 .as-kok { position: relative; }
+
+.asm-can > span { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; }
+.asm-can.is-kapali { opacity: .55; }
