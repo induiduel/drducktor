@@ -68,7 +68,14 @@ class MasaIstemci {
   private onayli: OdaGorunum | null = null;
   private tahminZaman: any = null;
   /** Dışarıdan sınama için sahte kimlik (yalnız MEDS_MASA_TEST=1 sunucuda geçer): ?masatest=<ad> */
-  private testAd = (() => { try { return new URLSearchParams(window.location.search).get('masatest') || ''; } catch { return ''; } })();
+  private testAd = (() => {
+    // Yönlendirmede (/oyun/x → /masa/KOD) ve yenilemede düşmesin diye sekme oturumunda tutulur (K4 N3)
+    try {
+      const ad = new URLSearchParams(window.location.search).get('masatest');
+      if (ad) { sessionStorage.setItem('masatest', ad); return ad; }
+      return sessionStorage.getItem('masatest') || '';
+    } catch { return ''; }
+  })();
 
   /** Yalnız ?masatest kipinde sınama kancası: yapay gecikme (ms) ve belirli süre bağlanamama */
   private testGecikme = 0;
