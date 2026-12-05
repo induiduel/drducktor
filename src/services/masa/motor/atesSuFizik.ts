@@ -245,6 +245,7 @@ export const dunyaKopya = (d: Dunya): Dunya => ({
   kollar: d.kollar.slice(), elmas: d.elmas.slice(), terazi: d.terazi.slice(), gecit: d.gecit.slice(), sondu: d.sondu.slice(), cubuk: d.cubuk.slice(), halat: d.halat.slice(), bocek: d.bocek.map((b) => ({ ...b })), toplar: d.toplar.map((t) => ({ ...t })), canavar: d.canavar.map((c) => ({ ...c })), yanik: d.yanik.slice(), anahtar: d.anahtar.slice(), olum: d.olum ? { ...d.olum } : null,
   ...(d.ek ? { ek: structuredClone(d.ek) } : {}),
   ...(d.ciftZipla ? { ciftZipla: { ...d.ciftZipla } } : {}), ...(d.korumaKare ? { korumaKare: { ...d.korumaKare } } : {}),
+  ...(d.donusumKare ? { donusumKare: { ...d.donusumKare } } : {}), ...(d.tuket ? { tuket: d.tuket.slice() } : {}), ...(d.etki ? { etki: { ...d.etki } } : {}),
 });
 
 const kesisir = (a: Kutu, b: Kutu) => a.x < b.x + b.w - E && a.x + a.w > b.x + E && a.y < b.y + b.h - E && a.y + a.h > b.y + E;

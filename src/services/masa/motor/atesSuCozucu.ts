@@ -78,8 +78,7 @@ function makrolar(b: AtesSuBolum): Makro[] {
   return out;
 }
 
-/** dünya kopyası (dunyaKopya iç içe tek kullanımlık sayaçları paylaşır; onları da ayır) */
-const kopya = (d: Dunya): Dunya => ({ ...dunyaKopya(d), ...(d.donusumKare ? { donusumKare: { ...d.donusumKare } } : {}) });
+const kopya = dunyaKopya;
 
 const yuvarla = (v: number, adimBoy = 0.5) => Math.round(v / adimBoy);
 

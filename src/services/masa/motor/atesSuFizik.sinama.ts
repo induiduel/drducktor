@@ -69,4 +69,17 @@ dene('Sıçrama Özü: değince hak verir, havada yeni basışla zıplatır, sö
   assert.equal(yeniDunya(h0).ek, undefined, 'özsüz bölümde eklenti yok');
 });
 
+dene('dunyaKopya: tek kullanımlık iksir sayaçları ve tüketim listesi kopyada bağımsız (çözücü/ön kestirim asıl dünyayı bozmaz)', () => {
+  const h = hazirla(BOLUMLER[0]);
+  const d = yeniDunya(h);
+  d.etki = { donusum: true }; d.donusumKare = { ates: 100 }; d.tuket = ['donusum'];
+  const k = dunyaKopya(d);
+  k.donusumKare!.ates = 1; k.tuket!.push('arinma'); k.etki!.pelerin = true;
+  assert.equal(d.donusumKare.ates, 100, 'dönüşüm sayacı paylaşılmamalı');
+  assert.deepEqual(d.tuket, ['donusum'], 'tüketim listesi paylaşılmamalı');
+  assert.equal(d.etki.pelerin, undefined, 'etki paylaşılmamalı');
+  for (let i = 0; i < 5; i++) adim(h, k, { ates: 0, su: 0 });
+  assert.equal(d.donusumKare.ates, 100, 'kopyada adım asıl sayacı azaltmamalı');
+});
+
 console.log(`${say} sınama geçti`);
