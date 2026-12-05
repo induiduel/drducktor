@@ -31,7 +31,7 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
           <ul className="vt-meta">
             <li><Users size={14} aria-hidden="true" /> {oyun.oyuncu}</li>
             {oyun.sure && <li><Clock size={14} aria-hidden="true" /> {oyun.sure}</li>}
-            <li style={{ color: kat.renk }}>{kat.ad}</li>
+            <li className="vt-meta-kat" data-kat={kat.id}>{kat.ad}</li>
           </ul>
         </div>
       </header>

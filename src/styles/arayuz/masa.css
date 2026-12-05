@@ -124,3 +124,42 @@ html:not([data-arayuz="klasik"]) .mk .mk-cubuk { background: var(--a-zemin); box
 html:not([data-arayuz="klasik"]) .mk .mk-cubuk .mk-ikon-dugme, html:not([data-arayuz="klasik"]) .mk .mk-cubuk-dugme:not(.is-skor):not(.is-yazi) { width: 44px; height: 44px; border-radius: 50%; background: var(--a-yuzey); color: var(--a-yazi); }
 html:not([data-arayuz="klasik"]) .mk .mk-cubuk-dugme.is-skor, html:not([data-arayuz="klasik"]) .mk .mk-cubuk-dugme.is-yazi { height: 44px; border-radius: 999px; background: var(--a-yuzey); color: var(--a-yazi); }
 html:not([data-arayuz="klasik"]) .om-kok.om-kok--klasik .om-eylem-hamle .om-dugme.om-dugme--birincil { background: var(--a-vurgu); color: var(--a-vurgu-ustune); box-shadow: 0 3px 0 var(--a-vurgu-golge); }
+
+/* Lobi ve merkez: açık arayüzde keçe açık zemine dönüyor; koyu keçe için yazılmış fildişi yazılar,
+   saydam siyah pano ve keçe renkli rozetler okunmaz kalıyordu. Hepsini --a-* jetonlarına bağla. */
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) :is(.mk-lobi, .mk-merkez) { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) :is(.mk-lobi-bas, .mk-merkez-bas) h1 { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) :is(.mk-lobi-bas, .mk-merkez-bas) .mk-ust-etiket { color: var(--a-yazi-3); opacity: 1; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-lobi-bas .mk-dugme.is-soluk { color: var(--a-yazi-2); border-color: var(--a-cizgi); background: var(--a-yuzey); opacity: 1; }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-kod-pano { background: var(--a-alan); box-shadow: inset 0 0 0 1px var(--a-cizgi-yumusak); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-kod-etiket { color: var(--a-yazi-3); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-kod-pano p { color: var(--a-yazi-2); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) :is(.mk-oyuncu-ad b em, .mk-skor-ad em, .mk-el-oyuncu em, .mk-siralama-ad em) { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-adimlar li { background: var(--a-alan); color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-adimlar li::before { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-lobi-alt { background: var(--a-yuzey); box-shadow: 0 8px 24px rgba(0, 0, 0, .12), inset 0 0 0 1px var(--a-cizgi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-lobi-alt p { color: var(--a-yazi); }
+html:not([data-arayuz="klasik"]) .mk:is([data-tema="klasik"], :not([data-tema])) .mk-lobi-alt p.is-uyari { color: var(--a-uyari); }
+
+/* Açık arayüzde --mk-kece zemin rengidir (neredeyse beyaz). Klasik masada keçe rengini VURGU olarak kullanan ögeler
+   (seçili düğme, ikon, numara, başlık) beyaz üstünde beyaz kalıyordu: bunları arayüz vurgusuna bağla. */
+html:not([data-arayuz="klasik"]) :is(.mk, .mk-kurulum) :is(.mk-dilim button.is-on, .mk-kural-sekmeler button.is-on, .mk-umod-cip.is-on) { background: var(--a-vurgu); border-color: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is(.mk-akis-ikon, .mk-adimlar li::before, .mk-durdu-ikon) { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is(.mk-oyuncu-ad b em, .mk-skor-ad em, .mk-el-oyuncu em, .mk-siralama-ad em) { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+html:not([data-arayuz="klasik"]) :is(.mk-secim button.is-on, .mk-mod.is-on, .mk-ukat-kart.is-on) { border-color: var(--a-vurgu); background: var(--a-vurgu-yumusak); box-shadow: inset 0 0 0 1px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) :is(.mk-tema.is-on, .mk-palet.is-on) { border-color: var(--a-vurgu); box-shadow: inset 0 0 0 1px var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) :is(.mk-kurulum .mk-secim button svg, .mk-mod.is-on .mk-mod-bas svg, .mk-mod .mk-mod-tik, .mk-menu button svg,
+  .mk-kurulum-tanit small, .mk-oyun-metin small, .mk-baglanti, .mk-kural h3, .mk-ukat-grup-bas b, .mk-ukat-secili-bas b, .mk-umod-slogan, .mk-ukural dt, .mk .mk-ukat-kural) { color: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) :is(.mk-zorluk i.is-dolu, .mk-ukat-zor u.is-dolu, .mk-anahtar:checked, .mk-oran i, .mk-ustunluk i) { background: var(--a-vurgu); }
+html:not([data-arayuz="klasik"]) .mk-ukural > div { border-left-color: var(--a-vurgu); }
+
+/* Klasik (koyu yeşil) arayüzde oyun sayfasındaki kurulum formu koyu zemindedir; masa mürekkebi (koyu) okunmuyordu */
+[data-arayuz="klasik"] .vt-kurulum { --mk-murekkep: var(--a-yazi); --mk-murekkep-2: var(--a-yazi-2); --mk-cizgi: var(--a-cizgi-2); color: var(--a-yazi); }
+[data-arayuz="klasik"] .vt-kurulum .mk-dilim { background: rgba(244, 239, 227, .08); }
+[data-arayuz="klasik"] .vt-kurulum .mk-dilim button.is-on { background: var(--a-vurgu); color: var(--a-vurgu-ustune); }
+[data-arayuz="klasik"] .vt-kurulum .mk-secim button { background: var(--a-alan); }
+[data-arayuz="klasik"] .vt-kurulum .mk-secim button.is-on { background: var(--a-vurgu-yumusak); border-color: var(--a-vurgu); box-shadow: inset 0 0 0 1px var(--a-vurgu); }
+[data-arayuz="klasik"] .vt-kurulum .mk-secim button svg { color: var(--a-vurgu); }
+[data-arayuz="klasik"] .vt-kurulum .mk-anahtar:checked { background: var(--a-vurgu); }
+/* açık zeminli iç kartlar (Nasıl oynanır, mod/kategori kartları) koyu mürekkeple kalır */
+[data-arayuz="klasik"] .vt-kurulum :is(.mk-nasil, .mk-mod, .mk-bkat, .mk-kat, .mk-kategori, .mk-paket, .tb-paket, .mk-ukat-kart, .mk-ukat-secili, .mk-ukural, .mk-umod-cip:not(.is-on)) { --mk-murekkep: #1d2b2a; --mk-murekkep-2: #52615f; --mk-cizgi: rgba(29, 43, 42, .14); color: #1d2b2a; }

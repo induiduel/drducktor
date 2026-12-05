@@ -184,3 +184,14 @@
 .bl-arac button, .bl-arac button.is-ipucu:not(:disabled) { box-shadow: inset 0 0 0 1px var(--bl-ince); }
 .bl-sonuc { border-radius: 20px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.6); }
 .bl-takvim-gun.is-bugun { box-shadow: inset 0 0 0 2px var(--vurgu, #e8b04a); }
+
+/* Okunurluk: kategori rengi (--r) her kartta yeniden karışsın; renkli zeminli düğmelerde yazı temanın "vurgu üstü" rengi
+   (açık temada koyu kategori renkleri → beyaz, klasik temada pastel renkler → koyu). `.vt a { color: inherit }` bunu ezmesin. */
+.bl-kart, .bl-gunluk, .bl-bas, .bl-oyun, .bl-seviyeler { --bl-ana-acik: color-mix(in srgb, var(--bl-ana) 18%, var(--bl-kart)); }
+.bl-sayfa .bl-oyna, .bl-sayfa .bl-dugme:not(.is-ince), .bl-sayfa .bl-seviye.is-cozuldu { color: var(--a-vurgu-ustune, #fff); }
+/* Günlük mücadele artık kart zeminli (yukarıdaki geç kural): beyaz düğmeler beyaz zeminde kayboluyordu */
+.bl-sayfa .bl-gunluk .bl-dugme { background: var(--bl-ana); color: var(--a-vurgu-ustune, #fff); }
+.bl-sayfa .bl-gunluk .bl-dugme.is-ince { background: var(--bl-kart); color: var(--bl-yazi); box-shadow: inset 0 0 0 1px var(--bl-ince); }
+.bl-gunluk .bl-zor { background: var(--bl-ana-acik); }
+.bl-cip { color: color-mix(in srgb, var(--bl-ana) 75%, var(--bl-yazi)); }
+.bl-yildiz-say { color: var(--a-uyari, #8C500C); }

@@ -33,15 +33,15 @@
 [data-arayuz="klasik"] {
   --a-zemin: #0f3d2e; --a-yuzey: #16523d; --a-alan: #0f4c4d;
   --a-cizgi: rgba(244,239,227,.14); --a-cizgi-yumusak: rgba(244,239,227,.08); --a-cizgi-2: rgba(244,239,227,.3);
-  --a-yazi: #f4efe3; --a-yazi-2: #d6ccb2; --a-yazi-3: #b5ab92;
-  --a-koyu: #0b2a20; --a-koyu-yazi: #f4efe3; --a-koyu-vurgu: #e0b04a;
-  --a-vurgu: #e0b04a; --a-vurgu-golge: #a87a1c; --a-vurgu-yumusak: rgba(224,176,74,.18); --a-vurgu-ustune: #2a1c00;
-  --a-ok: #6fd39a; --a-ok-yumusak: rgba(111,211,154,.16);
-  --a-uyari: #f0c27a; --a-uyari-yumusak: rgba(240,194,122,.16);
-  --a-hata: #ff8a8f; --a-hata-yumusak: rgba(255,138,143,.16);
-  --a-mor: #d4a8f0; --a-mor-yumusak: rgba(212,168,240,.16);
-  --a-camgobegi: #7fd8cf; --a-camgobegi-yumusak: rgba(127,216,207,.16);
-  --a-sezon: #FF9A8E; --a-sezon-yumusak: rgba(255,154,142,.16); --a-cam: #9ED9B6; --a-cam-yumusak: rgba(158,217,182,.14);
+  --a-yazi: #f4efe3; --a-yazi-2: #d6ccb2; --a-yazi-3: #cfc6ad;
+  --a-koyu: #0b2a20; --a-koyu-yazi: #f4efe3; --a-koyu-vurgu: #f0c869;
+  --a-vurgu: #f0c869; --a-vurgu-golge: #b8892a; --a-vurgu-yumusak: rgba(240,200,105,.12); --a-vurgu-ustune: #2a1c00;
+  --a-ok: #8fe3b3; --a-ok-yumusak: rgba(143,227,179,.12);
+  --a-uyari: #f0c27a; --a-uyari-yumusak: rgba(240,194,122,.12);
+  --a-hata: #ffb3b6; --a-hata-yumusak: rgba(255,179,182,.12);
+  --a-mor: #e2c2f7; --a-mor-yumusak: rgba(226,194,247,.12);
+  --a-camgobegi: #9fe6de; --a-camgobegi-yumusak: rgba(159,230,222,.12);
+  --a-sezon: #FFB8AE; --a-sezon-yumusak: rgba(255,184,174,.12); --a-cam: #9ED9B6; --a-cam-yumusak: rgba(158,217,182,.14);
   --a-isik: #F3C969; --a-kar: #f4efe3; --a-sezon-zemin: #134a37;
   --a-sus-k: #FF8A8F; --a-sus-a: #F3C969; --a-sus-m: #8DB8FF; --a-sus-g: #D6DCE3;
   --a-kedi: #F0A060; --a-fare: #C4C9D0;

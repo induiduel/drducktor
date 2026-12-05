@@ -148,3 +148,6 @@
 .pm-sayaci .is-vale { box-shadow: inset 0 0 0 1px #ffd166; }
 .pm-sayaci .is-son { background: rgba(240, 180, 41, .45); }
 .pm-sayaci .is-bitti { opacity: .35; text-decoration: line-through; }
+/* Rakip yelpazesi: kap yüksekliği kartın kendi yüksekliğine göre (eski hesap kartları adın üstüne taşırıyordu) */
+.pm-koltuk-el { height: calc(var(--pk-w-r, 1) * clamp(30px, 8vw, 44px) * 1.65); }
+.pm-koltuk .pm-ad, .pm-koltuk .pm-sayac { position: relative; z-index: 1; }

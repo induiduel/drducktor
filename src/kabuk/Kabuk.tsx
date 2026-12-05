@@ -20,7 +20,7 @@ const YAN = [
 ] as const;
 type Oge = { href: string; ad: string; Ikon: typeof Home };
 
-const etkinMi = (yol: string, href: string) => (href === '/' ? yol === '/' || yol.startsWith('/oyun/') : yol.startsWith(href) || (href === '/bulmaca' && yol.startsWith('/kelime')) || (href === '/ayarlar' && yol.startsWith('/gecmis')));
+const etkinMi = (yol: string, href: string) => (href === '/' ? yol === '/' || yol.startsWith('/oyun/') : yol.startsWith(href) || (href === '/bulmaca' && yol.startsWith('/kelime')));
 
 function Bag({ o, yol, rozet }: { o: Oge; yol: string; rozet?: number }) {
   return (
