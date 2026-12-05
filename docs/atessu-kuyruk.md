@@ -36,7 +36,8 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 |   | ↳ Not: başka bir oturum çalışma ağacını toplu commit ettiği için iş 3, 71f416f içinde (satranç değişiklikleriyle karışık). Düz JSON importu (tsx/esbuild uyumu); kimlikler ASCII slug; `BOLUMLER` sırası eski indis çevirisi için kalıcı, yeni bölüm sona eklenir. | | |
 | 4 | Bölüm düzenleyici (`/atessu/duzenle`, yalnız geliştirici kipi): boyama, nesne, balon, oyna, JSON dışa aktar, çözüm kaydı | 3 | ✅ fb2309d |
 |   | ↳ Not: yalnız `import.meta.env.DEV`'de lazy yüklenir; çözüm ham girdi adımı `['girdi',ates,su,kare]` olarak bölüm JSON'unda `cozum` alanına yazılır ve sınamada oynatılır. Önizleme localhost:5180'de denendi. | | |
-| 5 | Kalıcı ilerleme: Supabase `atessu_ilerleme` göçü + istemci birleştirme | 3 | ⬜ |
+| 5 | Kalıcı ilerleme: Supabase `atessu_ilerleme` göçü + istemci birleştirme | 3 | ✅ 838eff4 — göç elle uygulanacak |
+|   | ↳ Not: göç `supabase/migrations/20261208000000_atessu_ilerleme.sql` uzaktaki veritabanına ELLE uygulanacak. RLS açık + politika yok (erişim yalnız Edge üzerinden, öbür tablolar gibi); birleştirme sunucuda, hamle sonrası yazılır. | | |
 | 6 | Bölge 1–2'yi 10'ar hikâye bölümüne tamamla | 4 | ⬜ |
 | 7 | Arayıcı çözücü (sınırlı BFS) + CI'da her bölümün çözülebilirliği | 3 | ⬜ |
 | 8 | Yan bölüm üreteci (tohum + parça kütüphanesi + zorluk puanı) | 7 | ⬜ |
