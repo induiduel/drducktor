@@ -257,7 +257,7 @@ export function etkinler(h: Hazir, d: Dunya): Set<string> {
   const s = new Set<string>();
   const govdeler = [{ r: karKutu(d.ates), a: 1 }, { r: karKutu(d.su), a: 1 }, ...d.kutular.map((k) => ({ r: kutuKutu(k), a: kutuAgirlik(k) }))];
   for (const b of h.bolum.dugmeler) {
-    const alan = { x: b.x + 0.1, y: b.y + 0.75, w: 0.8, h: 0.25 };
+    const alan = dugmeAlan(b);
     // ağır düğme: üstündeki toplam ağırlık en az 2 olmalı (dolu testi ya da taş)
     const yuk = govdeler.reduce((n, g) => n + (kesisir(g.r, alan) ? g.a : 0), 0);
     if (yuk >= (b.agir ? 2 : 0.5)) s.add(b.hedef);
@@ -303,8 +303,55 @@ function ekKatilar(h: Hazir, d: Dunya): Kutu[] {
 }
 export const BOCEK_G = 0.6, BOCEK_Y = 0.4;
 
-/** Bir kutunun çakıştığı katılar (kendisi hariç) */
-function katilar(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haricKutu: number, kutularDahil: boolean): Kutu[] {
+/** Düğme ve kol gövdesi (yalnız karakterler için katı; kutular eskisi gibi üstlerine oturur).
+ *  Zemini katı ('#') olanlar alçak bir basamaktır: karakter üstüne çıkar (BASAMAK/KENAR payıyla kendiliğinden), içinden geçemez.
+ *  Düğme basılınca çöker (üst yüzü iner) ama yine katıdır. Tavanı hemen üstte olan (tünel) gövdeler daha alçaktır ki geçiş kapanmasın.
+ *  Su/lav/zehir üstündeki düğme ve kol (havuzda yürüyerek basılan) katı değildir. */
+export const DUGME_UST = 0.78, DUGME_BASIK = 0.9, KOL_UST = 0.76, TUNEL_UST = 0.9, TUNEL_BASIK = 0.96;
+const katiZemin = (h: Hazir, x: number, y: number) => h.hucre[y + 1]?.[x] === '#';
+/** üstü ya da yanlarının üstü tavan: karakterin basamağa çıkacak boşluğu yok, gövde alçak olur */
+const tunel = (h: Hazir, x: number, y: number) => y <= 0 || [x - 1, x, x + 1].some((i) => h.hucre[y - 1]?.[i] === '#');
+/** düğme gövdesinin üst yüzü (karenin tepesinden; çizim de buna bakar) */
+export function dugmeUst(h: Hazir, b: { x: number; y: number }, basik: boolean): number | null {
+  if (!katiZemin(h, b.x, b.y)) return null;
+  return tunel(h, b.x, b.y) ? (basik ? TUNEL_BASIK : TUNEL_UST) : basik ? DUGME_BASIK : DUGME_UST;
+}
+/** kol tabanının üst yüzü (katı değilse null) */
+export const kolUst = (h: Hazir, k: { x: number; y: number }): number | null => (katiZemin(h, k.x, k.y) ? (tunel(h, k.x, k.y) ? TUNEL_UST : KOL_UST) : null);
+/** Düğmenin basılma alanı (üstünde/içinde ağırlık arar) */
+export const dugmeAlan = (b: { x: number; y: number }): Kutu => ({ x: b.x + 0.1, y: b.y + 0.75, w: 0.8, h: 0.25 });
+/** Düğmenin gövdesi (katı değilse null): basik ise çökmüş hâli */
+export function dugmeKutu(h: Hazir, b: { x: number; y: number }, basik: boolean): Kutu | null {
+  const ust = dugmeUst(h, b, basik);
+  return ust === null ? null : { x: b.x + 0.1, y: b.y + ust, w: 0.8, h: 1 - ust };
+}
+/** Kolun taban gövdesi (katı değilse null) */
+export function kolKutu(h: Hazir, k: { x: number; y: number }): Kutu | null {
+  const ust = kolUst(h, k);
+  return ust === null ? null : { x: k.x + 0.18, y: k.y + ust, w: 0.64, h: 1 - ust };
+}
+/** Düğmenin üstündeki ağırlık (karakter 1, kutu kutuAgirlik) */
+function dugmeYuk(d: Dunya, b: { x: number; y: number }): number {
+  const alan = dugmeAlan(b);
+  let n = 0;
+  for (const k of [d.ates, d.su]) if (kesisir(karKutu(k), alan)) n += 1;
+  for (const k of d.kutular) if (kesisir(kutuKutu(k), alan)) n += kutuAgirlik(k);
+  return n;
+}
+export const dugmeBasik = (d: Dunya, b: { x: number; y: number; agir?: boolean }) => dugmeYuk(d, b) >= (b.agir ? 2 : 0.5);
+/** Karakterler için düğme ve kol gövdeleri */
+export function mekanizmaKatilar(h: Hazir, d: Dunya, yakin?: Kutu): Kutu[] {
+  const l: Kutu[] = [];
+  for (const b of h.bolum.dugmeler) {
+    if (yakin && !kesisir(yakin, { x: b.x, y: b.y, w: 1, h: 1 })) continue; // uzaktaki düğmenin ağırlığını hesaplama
+    const k = dugmeKutu(h, b, dugmeBasik(d, b)); if (k) l.push(k);
+  }
+  for (const k of h.bolum.kollar) { const g = kolKutu(h, k); if (g) l.push(g); }
+  return l;
+}
+
+/** Bir kutunun çakıştığı katılar (kendisi hariç). `kar`: karakter (düğme/kol gövdeleri de katı); `yoksay`: o an kayan taşıyıcı */
+function katilar(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haricKutu: number, kutularDahil: boolean, kar = false, yoksay?: Kutu): Kutu[] {
   const l: Kutu[] = [];
   const x0 = Math.max(0, Math.floor(r.x)), x1 = Math.min(h.g - 1, Math.floor(r.x + r.w - E));
   const y0 = Math.max(0, Math.floor(r.y)), y1 = Math.min(h.y - 1, Math.floor(r.y + r.h - E));
@@ -326,27 +373,67 @@ function katilar(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haricKutu: num
   h.bolum.platformlar.forEach((p, i) => { if (d.platformlar[i].vy === undefined) l.push({ x: d.platformlar[i].x, y: d.platformlar[i].y, w: p.w, h: p.h }); });
   (h.bolum.teraziler || []).forEach((_, i) => l.push(...tablalar(h, d, i)));
   if (kutularDahil) d.kutular.forEach((k, i) => { if (i !== haricKutu) l.push(kutuKutu(k)); });
-  return l.filter((s) => kesisir(r, s));
+  if (kar) l.push(...mekanizmaKatilar(h, d, r));
+  return l.filter((s) => kesisir(r, s) && !(yoksay && ayni(s, yoksay)));
 }
+const ayni = (a: Kutu, b: Kutu) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9 && Math.abs(a.w - b.w) < 1e-9 && Math.abs(a.h - b.h) < 1e-9;
 
-/** Kutuyu bir eksende taşır; çakışırsa durur. Döner: gerçekten gidilen yol */
-function tasi(h: Hazir, d: Dunya, r: Kutu, dx: number, dy: number, etkin: Set<string>, haric: number, kutular: boolean): number {
+/** Kutuyu bir eksende taşır; önündeki katıya çarpınca durur. Döner: gerçekten gidilen yol.
+ *  Yalnız yol üstündeki katılar sayılır: başta zaten içinde olunan katı yok sayılır (eskiden hareket yönüne "ışınlıyordu":
+ *  ince tavanın üstüne çıkma, duvarın öbür yanına geçme). İçeride kalan gövdeyi `ayristir` en yakın boş yere çıkarır. */
+function tasi(h: Hazir, d: Dunya, r: Kutu, dx: number, dy: number, etkin: Set<string>, haric: number, kutular: boolean, kar = false, yoksay?: Kutu): number {
+  const bas: Kutu = { ...r };
+  const onunde = (s: Kutu) => !kesisir(bas, s);
   if (dx) {
+    const x0 = r.x;
     r.x += dx;
-    for (const s of katilar(h, d, r, etkin, haric, kutular)) r.x = dx > 0 ? Math.min(r.x, s.x - r.w) : Math.max(r.x, s.x + s.w);
-    return dx;
+    for (const s of katilar(h, d, r, etkin, haric, kutular, kar, yoksay)) if (onunde(s)) r.x = dx > 0 ? Math.max(x0, Math.min(r.x, s.x - r.w)) : Math.min(x0, Math.max(r.x, s.x + s.w));
+    return r.x - x0;
   }
   const y0 = r.y;
   r.y += dy;
-  for (const s of katilar(h, d, r, etkin, haric, kutular)) r.y = dy > 0 ? Math.min(r.y, s.y - r.h) : Math.max(r.y, s.y + s.h);
+  for (const s of katilar(h, d, r, etkin, haric, kutular, kar, yoksay)) if (onunde(s)) r.y = dy > 0 ? Math.max(y0, Math.min(r.y, s.y - r.h)) : Math.min(y0, Math.max(r.y, s.y + s.h));
   return r.y - y0;
+}
+
+/** Ayrıştırma: gövde bir katının içindeyse en yakın boş yere çıkarır (önce tek eksenli en kısa çıkış, sonra yakın tarama).
+ *  Döner: çıkarıldı mı (boş yer bulunamazsa gövde yerinde kalır). Belirlenimci. */
+function ayristir(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haric: number, kar: boolean): boolean {
+  // Karakter ile kutu üst üste gelebilir (itilen kutu karakterin içinden geçer — bulmacalar buna dayanır):
+  // karakter kutunun üstüne sığıyorsa oraya çıkar (eski davranış), sığmıyorsa kutu yok sayılır. Duvar ve öbür katılar her zaman çözülür.
+  const kutularda = !kar;
+  let oynadi = false;
+  if (kar) {
+    const kutu = d.kutular.map(kutuKutu).filter((k) => kesisir(r, k));
+    if (kutu.length) {
+      const ust = Math.min(...kutu.map((k) => k.y)) - r.h;
+      if (ust < r.y && !katilar(h, d, { ...r, y: ust }, etkin, haric, true, kar).length) { r.y = ust; oynadi = true; }
+    }
+  }
+  const ic = katilar(h, d, r, etkin, haric, kutularda, kar);
+  if (!ic.length) return oynadi;
+  const bos = (x: number, y: number) => !katilar(h, d, { ...r, x, y }, etkin, haric, kutularda, kar).length;
+  const aday: [number, number][] = [];
+  for (const s of ic) aday.push([0, s.y - r.h - r.y], [s.x - r.w - r.x, 0], [s.x + s.w - r.x, 0], [0, s.y + s.h - r.y]);
+  // en kısa çıkış; eşitlikte (1e-6 içinde) sıra: yukarı, sol, sağ, aşağı (kararlı sıralama)
+  const boy = (a: [number, number]) => Math.round((Math.abs(a[0]) + Math.abs(a[1])) * 1e6);
+  aday.sort((a, b) => boy(a) - boy(b));
+  for (const [ax, ay] of aday) if (bos(r.x + ax, r.y + ay)) { r.x += ax; r.y += ay; return true; }
+  // iç içe birden çok katı: halka halka yakın tarama (yukarı öncelikli)
+  for (let m = 1; m <= 40; m++) {
+    const a = m * 0.05;
+    for (const [ax, ay] of [[0, -a], [-a, 0], [a, 0], [0, a], [-a, -a], [a, -a], [-a, a], [a, a]] as [number, number][]) {
+      if (bos(r.x + ax, r.y + ay)) { r.x += ax; r.y += ay; return true; }
+    }
+  }
+  return false;
 }
 
 /** Eklentiler için: karakteri katılara çarparak yatay kaydırır (akıntı, eğik güverte…). Döner: gerçekten gidilen yol */
 export function karakterKaydir(h: Hazir, d: Dunya, k: Karakter, dx: number): number {
   if (k.olu || !dx) return 0;
   const r = karKutu(k), x0 = r.x;
-  tasi(h, d, r, dx, 0, etkinler(h, d), -1, true);
+  tasi(h, d, r, dx, 0, etkinler(h, d), -1, true, true);
   k.x = r.x;
   return r.x - x0;
 }
@@ -359,7 +446,12 @@ function platformlariYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
     if (p.dus) {
       if (cur.vy !== undefined) {
         cur.vy = Math.min(DUSME_SINIR, cur.vy + YERCEKIMI * ADIM); cur.y += cur.vy * ADIM;
-        if (cur.y > h.y + 3) { cur.x = p.x; cur.y = p.y; delete cur.vy; cur.sayac = 0; }
+        if (cur.y > h.y + 3) {
+          // yerine döner; orası doluysa (altında karakter/kutu duruyor) boşalana dek aşağıda bekler: kimsenin içine doğmaz
+          const yer: Kutu = { x: p.x, y: p.y, w: p.w, h: p.h };
+          if ([d.ates, d.su].some((k) => !k.olu && kesisir(karKutu(k), yer)) || d.kutular.some((k) => kesisir(kutuKutu(k), yer))) { cur.vy = 0; cur.y = h.y + 3; return; }
+          cur.x = p.x; cur.y = p.y; delete cur.vy; cur.sayac = 0;
+        }
         return;
       }
       const z: Kutu = { x: cur.x, y: cur.y, w: p.w, h: p.h };
@@ -380,32 +472,58 @@ function platformlariYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
     if (!mx && !my) return;
     const once: Kutu = { x: cur.x, y: cur.y, w: p.w, h: p.h };
     cur.x += mx; cur.y += my;
-    tasiyiciYurut(h, d, once, mx, my, etkin);
+    // sıkışmaz: taşıdığı ya da ittiği gövde duvara dayanıyorsa bu adım kımıldamaz (gövdeyi ezmez, duvara gömmez)
+    if (!tasiyiciYurut(h, d, [{ once, mx, my }], etkin)) { cur.x -= mx; cur.y -= my; }
   });
 }
 
-/** Hareketli bir katı (platform, tabla) `once`dan (mx, my) kadar kaydı: üstündekileri taşı, çarptıklarını it */
-function tasiyiciYurut(h: Hazir, d: Dunya, once: Kutu, mx: number, my: number, etkin: Set<string>) {
-  {
-    const binenler: Kutu[] = [];
-    const govde = [d.ates, d.su].map((k) => ({ k, r: karKutu(k) }));
-    for (const g of govde) if (ustunde(g.r, once)) binenler.push(g.r);
-    const kutuR = d.kutular.map((k) => ({ k, r: kutuKutu(k) }));
-    for (const g of kutuR) if (ustunde(g.r, once)) binenler.push(g.r);
+/** Hareketli katılar (platform ya da bir terazinin iki tablası) `once`dan (mx, my) kadar kaydı: üstündekileri taşır, çarptıklarını iter.
+ *  Gövdeler çarpışmalı taşınır (duvara, tavana, katıya girmez). Binen birinin kalkması ya da itilen birinin kaçması engellenirse
+ *  hiçbir gövde kımıldamaz ve false döner: çağıran taşıyıcıyı geri alır (kapı gibi bekler; ezme ve gömme yok). */
+function tasiyiciYurut(h: Hazir, d: Dunya, hareket: { once: Kutu; mx: number; my: number }[], etkin: Set<string>): boolean {
+  const govde = [d.ates, d.su].map((k) => ({ k, r: karKutu(k), kar: true, i: -1 }));
+  const kutuR = d.kutular.map((k, i) => ({ k, r: kutuKutu(k), kar: false, i }));
+  const hepsi = [...govde, ...kutuR];
+  const yedek = hepsi.map((g) => [g.k.x, g.k.y]);
+  let tamam = true;
+  for (const { once, mx, my } of hareket) {
     const sonra: Kutu = { x: once.x + mx, y: once.y + my, w: once.w, h: once.h };
-    for (const g of [...govde, ...kutuR]) {
-      if (binenler.includes(g.r)) {
-        // Binen: platformla birlikte taşınır (kendi katılarına çarparsa durur)
-        if (mx) tasi(h, d, g.r, mx, 0, etkin, -1, false);
-        g.r.y = sonra.y - g.r.h;
+    const binenler = hepsi.filter((g) => !(g.kar && (g.k as Karakter).olu) && ustunde(g.r, once));
+    for (const g of hepsi) {
+      if (g.kar && (g.k as Karakter).olu) continue;
+      const git = (dx: number, dy: number) => {
+        // karakter kutulara da çarpar; kutu karakterlere değil (eskisi gibi)
+        if (dx) tasi(h, d, g.r, dx, 0, etkin, g.i, true, g.kar, sonra);
+        if (dy) { const y0 = g.r.y; tasi(h, d, g.r, 0, dy, etkin, g.i, true, g.kar, sonra); return Math.abs(g.r.y - y0 - dy) < 1e-6; }
+        return true;
+      };
+      if (binenler.includes(g)) {
+        // Binen: taşıyıcıyla birlikte taşınır; yanlara çarparsa kayamaz ama düşmez, kalkarken tavana dayanırsa taşıyıcı durur
+        if (mx) git(mx, 0);
+        const dy = sonra.y - g.r.h - g.r.y;
+        if (!git(0, dy) && dy < 0) tamam = false;
       } else if (kesisir(g.r, sonra)) {
-        if (my < 0 || (!mx && g.r.y + g.r.h / 2 < sonra.y + sonra.h / 2)) g.r.y = sonra.y - g.r.h;
-        else if (my > 0) g.r.y = sonra.y + sonra.h;
-        else g.r.x = mx > 0 ? sonra.x + sonra.w : sonra.x - g.r.w;
+        let ok: boolean;
+        if (my < 0 || (!mx && g.r.y + g.r.h / 2 < sonra.y + sonra.h / 2)) ok = git(0, sonra.y - g.r.h - g.r.y);
+        else if (my > 0) ok = git(0, sonra.y + sonra.h - g.r.y);
+        else { const hx = mx > 0 ? sonra.x + sonra.w - g.r.x : sonra.x - g.r.w - g.r.x; const x0 = g.r.x; git(hx, 0); ok = Math.abs(g.r.x - x0 - hx) < 1e-6; }
+        if (!ok && my) {
+          // dikine itilemiyorsa (altı/üstü dolu) kenardan taşan gövde yana, kısa yoldan dışarı itilir
+          const y0 = g.r.y;
+          for (const hx of [sonra.x - g.r.w - g.r.x, sonra.x + sonra.w - g.r.x].sort((p, q) => Math.abs(p) - Math.abs(q))) {
+            const x0 = g.r.x; g.r.y = y0; git(hx, 0);
+            if (Math.abs(g.r.x - x0 - hx) < 1e-6) { ok = true; break; }
+            g.r.x = x0;
+          }
+        }
+        if (!ok) tamam = false;
       }
       g.k.x = g.r.x; g.k.y = g.r.y;
     }
+    if (!tamam) break;
   }
+  if (!tamam) hepsi.forEach((g, n) => { g.k.x = yedek[n][0]; g.k.y = yedek[n][1]; });
+  return tamam;
 }
 
 /** Terazi hızı (kare/sn, tepe değeri) ve uçlardaki en düşük oran: ortada hızlanır, uçlara yaklaşınca yumuşakça yavaşlayıp oturur.
@@ -428,9 +546,10 @@ function terazileriYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
     const o = Math.max(-1, Math.min(1, u + (yon * hiz * ADIM) / t.genlik));
     const dy = (o - d.terazi[i]) * t.genlik;
     if (!dy) return;
+    const u0 = d.terazi[i];
     d.terazi[i] = o;
-    tasiyiciYurut(h, d, a, 0, dy, etkin);
-    tasiyiciYurut(h, d, b, 0, -dy, etkin);
+    // iki tabla birlikte kayar; biri sıkıştırırsa ikisi de bu adım durur
+    if (!tasiyiciYurut(h, d, [{ once: a, mx: 0, my: dy }, { once: b, mx: 0, my: -dy }], etkin)) d.terazi[i] = u0;
   });
 }
 
@@ -468,10 +587,19 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
   }
 
   const r = karKutu(k);
+  // bir katının içinde kaldıysa (kapanan çubuk, gerilen halat, doğan tahta, eski kayıt…) en yakın boş yere çık
+  if (ayristir(h, d, r, etkin, -1, true)) { k.x = r.x; k.y = r.y; }
   const dx = k.vx * ADIM;
   if (dx) {
     const x0 = r.x;
-    tasi(h, d, r, dx, 0, etkin, -1, true);
+    tasi(h, d, r, dx, 0, etkin, -1, true, true);
+    // Basamak (yerde 0,6) ya da kenar yardımı (havada 0,3): biraz yukarı kalkıp yeniden dene — köşeye takılıp kaymasın
+    const basamakla = (ddx: number) => {
+      const dene = { ...r, x: x0 };
+      const yuk = tasi(h, d, dene, 0, -(k.yerde > 0 ? BASAMAK : KENAR), etkin, -1, true, true);
+      tasi(h, d, dene, ddx, 0, etkin, -1, true, true);
+      if (Math.abs(dene.x - r.x) > E && dene.x !== x0) { tasi(h, d, dene, 0, -yuk, etkin, -1, true, true); r.x = dene.x; r.y = dene.y; }
+    };
     if (Math.abs(r.x - x0 - dx) > E) {
       // Önündeki kutuyu it (yalnız yerdeyken ve kutu tam önündeyse)
       const on: Kutu = { x: dx > 0 ? r.x + r.w : r.x - 0.02, y: r.y + 0.05, w: 0.02, h: r.h - 0.1 };
@@ -481,19 +609,15 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
         const yavas = agirMi(d.kutular[ki]) ? (d.eldiven ? ELDIVEN_IT : 0.35) : 0.7;
         tasi(h, d, kr, (x0 + dx - r.x) * yavas, 0, etkin, ki, true);
         d.kutular[ki].x = kr.x;
-        r.x = x0; tasi(h, d, r, dx * yavas, 0, etkin, -1, true);
-      } else {
-        // Basamak (yerde 0,6) ya da kenar yardımı (havada 0,3): biraz yukarı kalkıp yeniden dene — köşeye takılıp kaymasın
-        const dene = { ...r, x: x0 };
-        const yuk = tasi(h, d, dene, 0, -(k.yerde > 0 ? BASAMAK : KENAR), etkin, -1, true);
-        tasi(h, d, dene, dx, 0, etkin, -1, true);
-        if (Math.abs(dene.x - r.x) > E && dene.x !== x0) { tasi(h, d, dene, 0, -yuk, etkin, -1, true); r.x = dene.x; r.y = dene.y; }
-      }
+        r.x = x0; tasi(h, d, r, dx * yavas, 0, etkin, -1, true, true);
+        // kutuyu iterken alçak bir basamağa (düğme/kol gövdesi) dayandıysa üstüne çıkar
+        if (Math.abs(r.x - x0 - dx * yavas) > E) basamakla(dx * yavas);
+      } else basamakla(dx);
     }
   }
   const oncekiVy = k.vy;
   const altOnce = r.y + r.h;
-  let gidilen = tasi(h, d, r, 0, k.vy * ADIM, etkin, -1, true);
+  let gidilen = tasi(h, d, r, 0, k.vy * ADIM, etkin, -1, true, true);
   // Merdiven tepesi üstten basılabilir zemin (tırmanmıyorken)
   if (!k.tirman && oncekiVy >= 0 && !(giris & ASAGI)) {
     const ci = Math.floor(r.x + r.w / 2);
@@ -505,9 +629,9 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
     // Tavan köşesi: başın ucu sürttüyse yana kaydırıp zıplamayı sürdür
     for (const kay of [TAVAN_KAYMA, -TAVAN_KAYMA]) {
       const dene = { ...r, y: r.y - gidilen };
-      const gx = tasi(h, d, dene, kay, 0, etkin, -1, true);
+      const gx = tasi(h, d, dene, kay, 0, etkin, -1, true, true);
       if (Math.abs(dene.x - r.x - gx) > E) continue;
-      const gy = tasi(h, d, dene, 0, k.vy * ADIM, etkin, -1, true);
+      const gy = tasi(h, d, dene, 0, k.vy * ADIM, etkin, -1, true, true);
       if (Math.abs(gy - k.vy * ADIM) < E) { r.x = dene.x; r.y = dene.y; gidilen = gy; break; }
     }
   }
@@ -608,7 +732,14 @@ function kutuYurut(h: Hazir, d: Dunya, i: number, etkin: Set<string>) {
   const b = d.kutular[i];
   b.vy = Math.min(DUSME_SINIR, b.vy + YERCEKIMI * ADIM);
   const r = kutuKutu(b);
-  const g = tasi(h, d, r, 0, b.vy * ADIM, etkin, i, true);
+  ayristir(h, d, r, etkin, i, false);
+  const bas = { ...r };
+  let g = tasi(h, d, r, 0, b.vy * ADIM, etkin, i, true);
+  // düşen kutu karakterin başına oturur (içinden geçip onu gömmez)
+  if (g > 0) for (const k of [d.ates, d.su]) {
+    const kr = karKutu(k);
+    if (!k.olu && kesisir(r, kr) && !kesisir(bas, kr) && bas.y + bas.h <= kr.y + 1e-6) { r.y = Math.max(bas.y, kr.y - r.h); g = r.y - bas.y; }
+  }
   if (Math.abs(g - b.vy * ADIM) > E) b.vy = 0;
   b.x = r.x; b.y = r.y;
 }

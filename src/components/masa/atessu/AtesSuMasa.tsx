@@ -38,6 +38,7 @@ import { useBolum } from './useBolum';
 import {
   ADIM, adim, hazirla, sonduMu, halatKutu, bocekY, BOCEK_G, BOCEK_Y, ikisiKapida, KAR_G, KAR_Y, KUTU, SAG, SIVI_DERIN, SOL, YUKARI, ASAGI, AT, GIRDI_MASKE, TOP_R, etkinler, yeniDunya,
   type Dunya, type Hazir, type Kim,
+  dugmeUst, kolUst,
 } from '../../../services/masa/motor/atesSuFizik';
 import { efekt as sesCal, muzikCal, muzikDur, titret } from './atesSuSes';
 import { cozunurluk, cozunurlukAyarla, cozunurlukSifirla } from './atesSuCozunurluk';
@@ -125,7 +126,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const ortak = !g.yerel && !!oda.ayar.atessuOrtak;
   const arkadas = ortak ? oda.oyuncular.find((o) => o.id !== ben && !o.bot) : undefined;
   // Son masa özeti (cihazda): başka/yeni masada "kaldığın masaya dön" önerisi için
-  useEffect(() => { if (g.harita && !ortak) sonMasaYaz({ kod: oda.kod, durak: g.harita.durak, bitti: g.harita.bitti.length, zaman: Date.now() }); }, [oda.kod, g.harita, ortak]);
+  useEffect(() => { if (g.harita && !ortak) sonMasaYaz({ kod: oda.kod, durak: g.harita.durak, bitti: g.harita.bitti.length, zaman: Date.now(), ben: masa.oku().ben }); }, [oda.kod, g.harita, ortak]);
   // Cihaz kaydı: her ilerleme değişiminde yazılır (daha geri bir masa daha ileri kaydı ezmez)
   useEffect(() => {
     const h = g.harita;
@@ -680,6 +681,20 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
         for (let k = 0; k < 10; k++) anim.parca.push({ x: b.x + 0.5, y: b.y + 0.75, vx: (Math.random() - 0.5) * 4, vy: -1.5 - Math.random() * 2.5, om: 0.5, omMax: 0.5, r: 0.04, renk: '--a-isik' });
       }
     }
+    // katı düğme (zemini taş): çizim fizik gövdesiyle aynı — alçak basamak, basılınca çöker
+    const u0 = dugmeUst(h, b, false), u1 = dugmeUst(h, b, true);
+    if (u0 !== null && u1 !== null) {
+      const ust = u0 + (u1 - u0) * o, gx = b.x + 0.1, gw = 0.8;
+      x.fillStyle = r['--a-metal-2']; yd(x, gx - 0.04, b.y + 0.94, gw + 0.08, 0.06, 0.03); x.fill();
+      x.save(); x.globalAlpha = 0.25 + 0.6 * o; x.shadowColor = rk; x.shadowBlur = 4 + 14 * o;
+      x.fillStyle = rk; yd(x, gx + 0.06, b.y + 0.92, gw - 0.12, 0.03, 0.015); x.fill(); x.restore();
+      const gr = x.createLinearGradient(0, b.y + ust, 0, b.y + 0.94);
+      gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.3, rk); gr.addColorStop(1, rk);
+      x.fillStyle = gr; yd(x, gx, b.y + ust, gw, Math.max(0.03, 0.94 - ust), 0.04); x.fill();
+      x.fillStyle = '#000'; x.globalAlpha = 0.18; yd(x, gx, b.y + ust + (0.94 - ust) * 0.6, gw, (0.94 - ust) * 0.4, 0.03); x.fill(); x.globalAlpha = 1;
+      if (b.agir) { x.fillStyle = r['--a-metal-2']; x.beginPath(); x.moveTo(b.x + 0.36, b.y + 0.42); x.lineTo(b.x + 0.64, b.y + 0.42); x.lineTo(b.x + 0.72, b.y + 0.62); x.lineTo(b.x + 0.28, b.y + 0.62); x.closePath(); x.fill(); }
+      return;
+    }
     // yuva (gömme), iç ışık
     x.fillStyle = r['--a-metal-2']; yd(x, b.x + 0.04, b.y + 0.8, 0.92, 0.2, 0.06); x.fill();
     x.fillStyle = r['--a-magara']; yd(x, b.x + 0.14, b.y + 0.8, 0.72, 0.08, 0.04); x.fill();
@@ -710,6 +725,16 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   // Kollar: taban kutusu, metal sap, renkli topuz; sağa yatıkken (etkin) ışık yanar
   h.bolum.kollar.forEach((k, i) => {
     const on = d.kollar[i], rk = bagRenk(k.hedef);
+    const ku = kolUst(h, k);
+    if (ku !== null) { // katı taban: çizim fizik gövdesiyle aynı yükseklikte
+      x.save(); x.translate(k.x + 0.5, k.y + ku + 0.04); x.rotate(on ? 0.65 : -0.65);
+      x.fillStyle = r['--a-metal-2']; yd(x, -0.05, -0.62, 0.1, 0.62, 0.04); x.fill();
+      x.fillStyle = rk; x.beginPath(); x.arc(0, -0.66, 0.13, 0, 7); x.fill();
+      x.restore();
+      x.fillStyle = r['--a-metal-2']; yd(x, k.x + 0.18, k.y + ku, 0.64, 1 - ku, 0.06); x.fill();
+      x.fillStyle = on ? rk : r['--a-magara']; x.beginPath(); x.arc(k.x + 0.5, k.y + ku + (1 - ku) / 2, Math.min(0.05, (1 - ku) / 3), 0, 7); x.fill();
+      return;
+    }
     x.save(); x.translate(k.x + 0.5, k.y + 0.84); x.rotate(on ? 0.65 : -0.65);
     x.fillStyle = r['--a-metal-2']; yd(x, -0.05, -0.62, 0.1, 0.62, 0.04); x.fill();
     x.fillStyle = rk; x.beginPath(); x.arc(0, -0.66, 0.13, 0, 7); x.fill();

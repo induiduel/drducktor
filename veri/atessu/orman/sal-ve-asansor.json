@@ -40,5 +40,21 @@
     {"x": 17, "y": 3, "tur": "fener"},
     {"x": 3, "y": 5, "tur": "zincir"},
     {"x": 7, "y": 5, "tur": "zincir"}
+  ],
+  "cozum": [
+    ["bekle",420],
+    ["ates","git",6.3],
+    ["su","git",5],
+    ["bekle",150],
+    ["su","git",18.6],
+    ["ates","git",20.2],
+    ["bekle",130],
+    ["ates","git",14.5],
+    ["bekle",25],
+    ["su","git",20],
+    ["bekle",200],
+    ["su","git",14.5],
+    ["ates","git",2.5],
+    ["su","git",4.5]
   ]
 }
