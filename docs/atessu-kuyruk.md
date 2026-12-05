@@ -39,8 +39,8 @@ Tanımlar `.claude/agents/`: `atessu-hata-ayiklayici`, `atessu-gelistirici` (Diy
 |   | ↳ Not: başka bir oturum çalışma ağacını toplu commit ettiği için iş 3, 71f416f içinde (satranç değişiklikleriyle karışık). Düz JSON importu (tsx/esbuild uyumu); kimlikler ASCII slug; `BOLUMLER` sırası eski indis çevirisi için kalıcı, yeni bölüm sona eklenir. | | |
 | 4 | Bölüm düzenleyici (`/atessu/duzenle`, yalnız geliştirici kipi): boyama, nesne, balon, oyna, JSON dışa aktar, çözüm kaydı | 3 | ✅ fb2309d |
 |   | ↳ Not: yalnız `import.meta.env.DEV`'de lazy yüklenir; çözüm ham girdi adımı `['girdi',ates,su,kare]` olarak bölüm JSON'unda `cozum` alanına yazılır ve sınamada oynatılır. Önizleme localhost:5180'de denendi. | | |
-| 5 | Kalıcı ilerleme: Supabase `atessu_ilerleme` göçü + istemci birleştirme | 3 | ✅ 838eff4 — göç elle uygulanacak |
-|   | ↳ Not: göç `supabase/migrations/20261208000000_atessu_ilerleme.sql` uzaktaki veritabanına ELLE uygulanacak. RLS açık + politika yok (erişim yalnız Edge üzerinden, öbür tablolar gibi); birleştirme sunucuda, hamle sonrası yazılır. | | |
+| 5 | Kalıcı ilerleme: Supabase `atessu_ilerleme` göçü + istemci birleştirme | 3 | ✅ 838eff4 — göç uzaktaki veritabanına uygulandı (2026-12-05) |
+|   | ↳ Not: göç `supabase/migrations/20261208000000_atessu_ilerleme.sql` uzaktaki veritabanına 2026-12-05'te uygulandı. RLS açık + politika yok (erişim yalnız Edge üzerinden, öbür tablolar gibi); birleştirme sunucuda, hamle sonrası yazılır. | | |
 | 6 | Bölge 1–2'yi 10'ar hikâye bölümüne tamamla | 4 | ✅ orman: Çapraz Kollar (o11) eklendi → 10; vadi zaten 10 |
 | 7 | Arayıcı çözücü (sınırlı BFS) + CI'da her bölümün çözülebilirliği | 3 | ✅ a055c04 + 031d990 — `node scripts/atessu-coz.mjs <id>`; sınama her bölümü çözer |
 |   | ↳ Not: çözücü 9 bölümü çözemiyor (`ELLE_COZUM`: kutu-basamak, iki-asansor, zehir-golu, tahterevalli-ve-anahtar, makara-ve-tas, merdiven-sarmasik-ve-testi, atesbocegi-patikasi, sal-ve-asansor, vadi-kapisi); bunlar kayıtlı çözümle doğrulanıyor. Yeni bölüm çözümünü JSON `cozum` alanıyla getirmeli. | | |
