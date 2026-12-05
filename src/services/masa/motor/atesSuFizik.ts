@@ -20,6 +20,11 @@ import type { AtesSuBolum } from './atesSuBolumler';
 import { canavarAdim, canavarBoy, CANAVARLAR, vur, yeniCanavar, type CanavarDurum } from './atesSuCanavar';
 
 export const ADIM = 1 / 60;
+/** ayrı düşme: bu kadar kare yakınken bağ dolar; saniyede dolum oranı */
+export const BAG_YAKIN = 5;
+export const BAG_DOLUM = 0.25;
+/** iksir süreleri (kare, 60/sn) */
+export const DONUSUM_KARE = 600, PELERIN_KARE = 300;
 export const YERCEKIMI = 38;
 export const HIZ = 5.5;
 export const ZIPLA = 13.2;
@@ -38,6 +43,10 @@ const RUZGAR_BOY = 8;
 const RUZGAR_IT = 75;
 const RUZGAR_SINIR = -6.5;
 const E = 1e-6;
+/** Tüy Hafifliği: inişte yerçekimi çarpanı ve en büyük düşüş hızı */
+export const TUY_G = 0.45, TUY_SINIR = 6;
+/** Kaya Eldiveni ile ağır taş itme oranı (eldivensiz 0,35; sandık 0,7) */
+export const ELDIVEN_IT = 0.55;
 
 /** Girdi bitleri */
 export const SOL = 1, SAG = 2, YUKARI = 4, ASAGI = 8, AT = 16;
@@ -52,7 +61,7 @@ const YAVAS_SURE = 240;
 const YANMA_HIZ = 1 / 45;
 
 export type Kim = 'ates' | 'su';
-export type Neden = 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar';
+export type Neden = 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag';
 export interface Kutu { x: number; y: number; w: number; h: number }
 export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean; /** ışınlayıcı bekleme (kare) */ isin?: number; /** merdivende tırmanıyor mu */ tirman?: boolean; /** atış bekleme (kare) */ atis?: number }
 export interface KutuDurum { x: number; y: number; vy: number; agir?: boolean; /** testi: içindeki su 0 … 1 (yoksa sandık/taş) */ su?: number }
@@ -71,6 +80,23 @@ export interface Dunya {
   elmas: boolean[];
   /** şans yoncası alındı mı (bölümde yoksa hep false) */
   yonca: boolean;
+  /** ayrı düşme bölümü: Kor ile Damla'nın bağı 1 (dolu) … 0 (koptu: ikisi de düşer). Bölüm `ayri` değilse hep 1 */
+  bag: number;
+  /** Bağ İksiri içildi: bağ yarı hızda azalır (istemci her karede ayarlar) */
+  bagYavas?: boolean;
+  /** içilmiş bölüm iksirleri (istemci her karede ayarlar): donusum = yasak sıvıya bir kez 10 sn dayanır,
+   *  pelerin = canavar yaklaşınca bir kez 5 sn görünmezlik, arinma = ilk yakalayan canavar dost olur */
+  etki?: { donusum?: boolean; pelerin?: boolean; arinma?: boolean };
+  /** tek kullanımlık etkiler: kalan kare (yoksa başlamadı, 0 = bitti) */
+  donusumKare?: Partial<Record<Kim, number>>;
+  pelerinKare?: number;
+  arinmaBitti?: boolean;
+  /** bu adımlarda tüketilen iksirler (istemci okuyup sunucuya bildirir, sonra boşaltır) */
+  tuket?: string[];
+  /** Tüy Hafifliği içildi: düşüş yavaşlar (zıplama aynı kalır; istemci her karede ayarlar) */
+  tuyHafif?: boolean;
+  /** Kaya Eldiveni teçhizatta: ağır taş daha hızlı itilir (istemci her karede ayarlar) */
+  eldiven?: boolean;
   /** tahterevalli/makara konumu: -1 (A yukarıda) … 1 (A aşağıda) */
   terazi: number[];
   /** geçit açıklığı: 0 kapalı … 1 açık (parmaklık zamanla kalkar/iner) */
@@ -174,6 +200,7 @@ export function yeniDunya(h: Hazir): Dunya {
     kollar: h.bolum.kollar.map((k) => !!k.acik),
     elmas: h.elmaslar.map(() => false),
     yonca: false,
+    bag: 1,
     olum: null,
   };
 }
@@ -199,6 +226,8 @@ export function etkinler(h: Hazir, d: Dunya): Set<string> {
   }
   h.bolum.kollar.forEach((k, i) => { if (d.kollar[i]) s.add(k.hedef); });
   (h.bolum.anahtarlar || []).forEach((k, i) => { if (d.anahtar[i]) s.add(k.hedef); });
+  // patron yenildi: bölümde patron vardı ve hiçbiri (düşman olarak) kalmadı → 'patron' hedefi etkin
+  if ((h.bolum.canavarlar || []).some((c) => CANAVARLAR[c.id]?.patron) && !d.canavar.some((c) => CANAVARLAR[c.id].patron && !c.dost)) s.add('patron');
   return s;
 }
 
@@ -372,7 +401,9 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
   } else {
     k.vx = yon * HIZ;
     if (giris & YUKARI && k.yerde > 0 && k.vy >= 0) { k.vy = -ZIPLA; k.yerde = 0; }
-    k.vy = Math.min(DUSME_SINIR, k.vy + YERCEKIMI * ADIM);
+    // Tüy Hafifliği: inişte yerçekimi ve en büyük düşüş hızı azalır (çıkış aynı: bölüm tasarımı bozulmaz)
+    const tuy = d.tuyHafif && k.vy > 0;
+    k.vy = Math.min(tuy ? TUY_SINIR : DUSME_SINIR, k.vy + YERCEKIMI * (tuy ? TUY_G : 1) * ADIM);
   }
   for (const f of h.fanlar) {
     const ox = k.x + KAR_G / 2;
@@ -390,7 +421,7 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
       const ki = d.kutular.findIndex((b) => kesisir(kutuKutu(b), { ...on, x: dx > 0 ? on.x : on.x }));
       if (ki >= 0 && k.yerde > 0) {
         const kr = kutuKutu(d.kutular[ki]);
-        const yavas = agirMi(d.kutular[ki]) ? 0.35 : 0.7;
+        const yavas = agirMi(d.kutular[ki]) ? (d.eldiven ? ELDIVEN_IT : 0.35) : 0.7;
         tasi(h, d, kr, (x0 + dx - r.x) * yavas, 0, etkin, ki, true);
         d.kutular[ki].x = kr.x;
         r.x = x0; tasi(h, d, r, dx * yavas, 0, etkin, -1, true);
@@ -550,9 +581,15 @@ function tohumRng(t: number) { let s = (Math.floor(t) * 2654435761) % 2147483647
 /** Canavarlar: katı kareler duvar sayılır (sıvı havuzu uçurumdur); hedef en yakın canlı karakter. Zayıf olduğu sıvıya düşen yok olur. */
 function canavarlarYurut(h: Hazir, d: Dunya) {
   if (!d.canavar.length) return;
-  const kati = (i: number, j: number) => i < 0 || j < 0 || i >= h.g || j >= h.y || h.hucre[j][i] === '#';
+  // katı: duvar ve yarıdan çok kapalı geçit (açılan kapak üstündeki canavar düşer)
+  const kapali = h.bolum.gecitler.filter((g, i) => (d.gecit[i] ?? 0) < 0.5);
+  const kati = (i: number, j: number) => i < 0 || j < 0 || i >= h.g || j >= h.y || h.hucre[j][i] === '#' || kapali.some((g) => i >= g.x && i < g.x + g.w && j >= g.y && j < g.y + g.h);
   const r = tohumRng(d.t);
-  const sag = [d.ates, d.su].filter((k) => !k.olu);
+  // Gölge Pelerini: bir canavar ilk kez 3 kare yaklaşınca 5 sn görünmez olunur (canavarlar hedef alamaz, değemez)
+  if (d.etki?.pelerin && d.pelerinKare === undefined && d.canavar.some((c) => !c.dost && [d.ates, d.su].some((k) => !k.olu && Math.hypot(k.x - c.x, k.y - c.y) < 3))) {
+    d.pelerinKare = PELERIN_KARE; (d.tuket ||= []).push('golgePelerini');
+  }
+  const sag = [d.ates, d.su].filter((k) => !k.olu && !(d.pelerinKare && d.pelerinKare > 0));
   d.canavar = d.canavar.flatMap((c0) => {
     const [w, hh] = canavarBoy(c0), cx = c0.x + w / 2, cy = c0.y + hh / 2;
     const yakin = sag.map((k) => ({ k, m: Math.hypot(k.x + KAR_G / 2 - cx, k.y + KAR_Y / 2 - cy) })).sort((a, b) => a.m - b.m)[0];
@@ -613,6 +650,13 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
   karakterYurut(h, d, d.su, giris.su, etkin);
   atisYap(d, 'ates', giris.ates); atisYap(d, 'su', giris.su);
   toplariYurut(h, d, etkin);
+  // Bağ: ayrı düşme bölümünde ikisi uzaktaysa azalır, yakınsa hızla dolar; biterse ikisi de düşer
+  if (h.bolum.ayri && !d.olum) {
+    const u = Math.hypot(d.ates.x - d.su.x, d.ates.y - d.su.y);
+    if (u <= BAG_YAKIN) d.bag = Math.min(1, d.bag + BAG_DOLUM * ADIM);
+    else d.bag = Math.max(0, d.bag - (ADIM / h.bolum.ayri.sure) * (d.bagYavas ? 0.5 : 1));
+    if (d.bag <= 0 && yerel.length) { d.ates.olu = true; d.su.olu = true; d.olum = { kim: yerel[0], neden: 'bag' }; }
+  }
   // Kollar: üstünden geçen karakterin yönüne yatar
   h.bolum.kollar.forEach((kol, i) => {
     const alan = { x: kol.x + 0.2, y: kol.y, w: 0.6, h: 1 };
@@ -647,7 +691,13 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
     });
     const yo = h.bolum.yonca;
     if (yo && !d.yonca && !k.olu && kesisir(karKutu(k), { x: yo.x + 0.2, y: yo.y + 0.2, w: 0.6, h: 0.6 })) d.yonca = true;
-    const n = siviTemas(h, kim, k, d);
+    let n = siviTemas(h, kim, k, d);
+    // Dönüşüm Taşı: yasak sıvıya ilk değişte 10 sn dayanıklılık başlar (zehir hariç)
+    if ((n === 'lav' || n === 'su') && d.etki?.donusum) {
+      const dk = (d.donusumKare ||= {});
+      if (dk[kim] === undefined) { dk[kim] = DONUSUM_KARE; (d.tuket ||= []).push('donusum'); }
+      if (dk[kim]! > 0) n = null;
+    }
     if (n && !d.olum) { k.olu = true; d.olum = { kim, neden: n }; }
     for (const [i, p] of h.bolum.platformlar.entries()) {
       if (!p.diken || d.olum) continue;
@@ -671,10 +721,16 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
         k.vy = -ZIPLA * 0.6;
         d.canavar.splice(i, 1, ...vur(c, kim, tohumRng(d.t + i)).map((y) => ({ ...y, n: c.n })));
         // vuruş işlemediyse (zayıf değil) yine de seker; ezilmeyen canavar dokunulmaz kalır
+      } else if (d.pelerinKare && d.pelerinKare > 0) { /* görünmez: geçer */ }
+      else if (c.vurus > 0.5 && d.etki?.arinma && !d.arinmaBitti) { // Arınma İksiri: yakalayan canavar dost olur
+        d.arinmaBitti = true; d.canavar[i] = { ...c, dost: true }; (d.tuket ||= []).push('arinma');
       } else if (c.vurus > 0.5) { k.olu = true; d.olum = { kim, neden: 'canavar' }; }
     }
     if (k.y > h.y + 1 && !d.olum) { k.olu = true; d.olum = { kim, neden: 'zehir' }; }
   }
+  // tek kullanımlık etki sayaçları
+  if (d.donusumKare) for (const k of ['ates', 'su'] as Kim[]) if (d.donusumKare[k]! > 0) d.donusumKare[k]!--;
+  if (d.pelerinKare && d.pelerinKare > 0) d.pelerinKare--;
   d.t++;
 }
 

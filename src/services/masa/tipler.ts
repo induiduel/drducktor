@@ -518,14 +518,20 @@ export const XOX_HEDEF: Record<XoxBoyut, number> = { 3: 3, 4: 4, 5: 4, 6: 5 };
 /** Ateş ve Su: bölüm geçişi ve ölüm hamleyle; konum/girdi akışla (`akis`) eşitlenir. Kurallar motor/atesSu.ts. */
 export type AtesSuHamle =
   | { t: 'gec'; bolum: number; elmas: number; sure: number; /** şans yoncası alındı mı */ yonca?: boolean }
-  | { t: 'oldu'; bolum: number; deneme: number; kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' }
+  | { t: 'oldu'; bolum: number; deneme: number; kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag' }
   | { t: 'bastan' }
   | { t: 'sec'; bolum: number }
   | { t: 'sec'; durak: string }
   /** isteğe bağlı can kipi (motor/atesSuHarita.ts) */
   | { t: 'canKipi'; acik: boolean }
   /** simya tezgâhı: tarif kimliği (motor/atesSuSimya.ts TARIFLER) */
-  | { t: 'iksir'; tarif: string };
+  | { t: 'iksir'; tarif: string }
+  /** saklı iksiri bu bölüm için iç (tasDeri, sesFisegi) */
+  | { t: 'iksirKullan'; iksir: string }
+  /** Taş Deri bir ölümü emdi */
+  | { t: 'kalkan'; bolum: number; deneme: number }
+  /** tek kullanımlık bölüm iksiri harcandı */
+  | { t: 'tuket'; iksir: string; bolum: number };
 export interface AtesSuGorunum {
   tur: 'atessu';
   elNo: number;
@@ -543,11 +549,11 @@ export interface AtesSuGorunum {
   acik: number;
   deneme: number;
   olum: number;
-  sonOlum: { kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' } | null;
+  sonOlum: { kim: 'ates' | 'su'; neden: 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag' } | null;
   sonuclar: ({ elmas: number; sure: number } | null)[];
   bitti: boolean;
   /** hikâye haritası: bulunulan durak, bitenler, toplam elmas, para, can (kip kapalıysa yok sayılır), teçhizat, harita parçası, simya envanteri */
-  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: number[] };
+  harita: { durak: string; bitti: string[]; elmas: number; para: number; can: number; canKipi: boolean; techizat: string[]; parca: number; envanter: Record<string, number>; iksirler: Record<string, number>; yoncalar: number[]; hazir: string[]; altinSandik: boolean };
 }
 
 /* ------------------------------------------------------------------ yılbaşı: ağaç süsleme, hediye avı ------------------------------------------------------------------ */

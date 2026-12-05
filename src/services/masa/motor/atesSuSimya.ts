@@ -94,14 +94,24 @@ export interface Tarif {
 export const TARIFLER: Record<string, Tarif> = {
   ruhKivilcimi: { id: 'ruhKivilcimi', ad: 'Ruh Kıvılcımı', aciklama: 'Kor\'un özünü tazeler: +1 can.', girdi: { korTozu: 3, ciy: 1 }, cikti: { can: 1 } },
   ruhDamlasi: { id: 'ruhDamlasi', ad: 'Ruh Damlası', aciklama: 'Damla\'nın özünü tazeler: +1 can.', girdi: { ciy: 3, korTozu: 1 }, cikti: { can: 1 } },
-  bagIksiri: { id: 'bagIksiri', ad: 'Bağ İksiri', aciklama: 'Kor ile Damla\'nın bağını güçlendirir: +2 can.', girdi: { korTozu: 1, ciy: 1, yonca: 1 }, cikti: { can: 2 } },
+  bagIksiri: { id: 'bagIksiri', ad: 'Bağ İksiri', aciklama: 'Ayrı düşünce bağ yarı hızda azalır (bir bölüm).', girdi: { korTozu: 1, ciy: 1, yonca: 1 }, cikti: { iksir: 'bagIksiri' } },
   tasDeri: { id: 'tasDeri', ad: 'Taş Deri', aciklama: 'Bir tuzak darbesini emer.', girdi: { catlakToprak: 2, yankiKristali: 1 }, cikti: { iksir: 'tasDeri' } },
-  sesFisegi: { id: 'sesFisegi', ad: 'Yankı Fişeği', aciklama: 'Gizli duvarları bir an gösterir.', girdi: { yankiKristali: 1, korTozu: 2 }, cikti: { iksir: 'sesFisegi' } },
+  tuyHafifligi: { id: 'tuyHafifligi', ad: 'Tüy Hafifliği', aciklama: 'Bir bölüm boyunca ikiniz de tüy gibi yavaş düşersiniz; derin kuyulara korkmadan inin.', girdi: { ciy: 2, catlakToprak: 1, korTozu: 1 }, cikti: { iksir: 'tuyHafifligi' } },
+  arinma: { id: 'arinma', ad: 'Arınma İksiri', aciklama: 'Bölümde sizi ilk yakalayan canavar korkusunu unutur ve dost olur.', girdi: { ciy: 2, yankiKristali: 1, catlakToprak: 1 }, cikti: { iksir: 'arinma' } },
+  golgePelerini: { id: 'golgePelerini', ad: 'Gölge Pelerini', aciklama: 'Bir canavar yaklaşınca 5 sn görünmez olursunuz.', girdi: { yankiKristali: 1, catlakToprak: 1, ciy: 1 }, cikti: { iksir: 'golgePelerini' } },
+  donusum: { id: 'donusum', ad: 'Dönüşüm Taşı', aciklama: 'Yasak sıvıya ilk değişinizde 10 sn dayanırsınız: Kor suya, Damla lava.', girdi: { korTozu: 2, ciy: 2, yankiKristali: 2 }, cikti: { iksir: 'donusum' } },
+  cifteSes: { id: 'cifteSes', ad: 'Çift Ses Fişeği', aciklama: 'Bölüm boyunca bütün elmaslar parlar, yerleri uzaktan görünür.', girdi: { yankiKristali: 2, catlakToprak: 1 }, cikti: { iksir: 'cifteSes' } },
+  altinYonca: { id: 'altinYonca', ad: 'Altın Yonca', aciklama: 'İçince sıradaki sandık kesin altın olur.', girdi: { yonca: 2, korTozu: 1, ciy: 1 }, cikti: { iksir: 'altinYonca' } },
+  sesFisegi: { id: 'sesFisegi', ad: 'Yankı Fişeği', aciklama: 'Işıltı bölüm boyunca durmadan yol gösterir.', girdi: { yankiKristali: 1, korTozu: 2 }, cikti: { iksir: 'sesFisegi' } },
 };
 export const TARIF_SIRASI = Object.keys(TARIFLER);
 /** Can kipi kapalıyken can iksiri yerine verilen para */
 export const CAN_YERINE_PARA = 25;
 export const IKSIR_EN_COK = 9;
+/** Bölümden önce içilebilen (hazırlanan) iksirler */
+export const BOLUM_IKSIRLERI = ['tasDeri', 'sesFisegi', 'bagIksiri', 'tuyHafifligi', 'arinma', 'golgePelerini', 'donusum', 'cifteSes'];
+/** Harita iksirleri: içilince bölüm yerine sıradaki sandığı etkiler */
+export const HARITA_IKSIRLERI = ['altinYonca'];
 
 export const yapilabilir = (t: Tarif, e: Envanter) => Object.entries(t.girdi).every(([id, n]) => (e[id] || 0) >= n);
 
@@ -117,13 +127,15 @@ export interface Iksir { id: string; ad: string; tarif: Envanter; etki: string; 
 export const IKSIRLER: Iksir[] = [
   { id: 'ruhKivilcimi', ad: 'Ruh Kıvılcımı', tarif: { korTozu: 3, ciy: 1 }, etki: 'Kor\'a +1 can', sise: 'kalp', renk: '--a-kor', uretilir: true },
   { id: 'ruhDamlasi', ad: 'Ruh Damlası', tarif: { ciy: 3, korTozu: 1 }, etki: 'Damla\'ya +1 can', sise: 'kalp', renk: '--a-damla', uretilir: true },
-  { id: 'bagIksiri', ad: 'Bağ İksiri', tarif: { korTozu: 1, ciy: 1, yonca: 1 }, etki: 'İkisine +1 can; ayrı düşme süresini uzatır', sise: 'yuvarlak', renk: '--a-cicek', uretilir: true },
+  { id: 'bagIksiri', ad: 'Bağ İksiri', tarif: { korTozu: 1, ciy: 1, yonca: 1 }, etki: 'Ayrı düşme bölümünde bağ yarı hızda azalır', sise: 'yuvarlak', renk: '--a-cicek', uretilir: true },
   { id: 'arinma', ad: 'Arınma İksiri', tarif: { gumusDamla: 1, altinPolen: 1, kulTuzu: 1 }, etki: 'Bir canavarı dost yapar', sise: 'yildiz', renk: '--a-yaprak', uretilir: true },
   { id: 'golgePelerini', ad: 'Gölge Pelerini', tarif: { murekkepOzu: 1, bulutPamugu: 1 }, etki: '5 sn canavarlara görünmez', sise: 'uzun', renk: '--a-magara-2', uretilir: true },
   { id: 'tasDeri', ad: 'Taş Deri', tarif: { catlakToprak: 2, yankiKristali: 1 }, etki: 'Bir tuzak darbesini emer', sise: 'yuvarlak', renk: '--a-kaya', uretilir: true },
-  { id: 'tuyHafifligi', ad: 'Tüy Hafifliği', tarif: { buzTuyu: 1, bulutPamugu: 1 }, etki: 'Bir bölüm boyunca daha yavaş düşüş', sise: 'uzun', renk: '--a-gok', uretilir: true },
+  { id: 'tuyHafifligi', ad: 'Tüy Hafifliği', tarif: { ciy: 2, catlakToprak: 1, korTozu: 1 }, etki: 'Bir bölüm boyunca daha yavaş düşüş', sise: 'uzun', renk: '--a-gok', uretilir: true },
   { id: 'cifteSes', ad: 'Çift Ses Fişeği', tarif: { yankiKristali: 1, buharSisesi: 1 }, etki: 'Gizli duvarları gösterir', sise: 'uzun', renk: '--a-mekanizma', uretilir: true },
   { id: 'donusum', ad: 'Dönüşüm Taşı', tarif: { gokkusagiTasi: 1, ejderKulu: 1, gumusDamla: 1 }, etki: 'Kor suya, Damla ateşe 10 sn dayanır', sise: 'yildiz', renk: '--a-isik', uretilir: true },
   { id: 'altinYonca', ad: 'Altın Yonca', tarif: { yonca: 4, altinPolen: 1 }, etki: 'Sonraki sandık kesin nadir', sise: 'yuvarlak', renk: '--a-isik', uretilir: true },
   { id: 'yasamOzu', ad: 'Yaşam Özü', tarif: {}, etki: 'Hikâyenin kalbi; üretilemez', sise: 'kalp', renk: '--a-kar', uretilir: false },
 ];
+// Defterdeki katalog tezgâhtaki gerçek tariflerle aynı kalsın (tek kaynak: TARIFLER)
+for (const k of IKSIRLER) { const t = TARIFLER[k.id]; if (t) { k.tarif = t.girdi; k.etki = t.aciklama; } }

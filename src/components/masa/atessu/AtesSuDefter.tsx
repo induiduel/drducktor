@@ -14,6 +14,7 @@ import { canavarCiz } from './atesSuCanavarCiz';
 import { ESYA_CIZ, iksirCiz, MALZEME_CIZ, sandikCiz } from './atesSuEsyaCiz';
 import { efektCiz } from './atesSuEfektCiz';
 import '../../../styles/masa/atessu-defter.css';
+import '../../../styles/masa/atessu-tema.css';
 
 type Sekme = 'karakter' | 'canavar' | 'malzeme' | 'iksir' | 'esya';
 const SEKME_AD: Record<Sekme, string> = { karakter: 'Karakterler', canavar: 'Canavarlar', malzeme: 'Malzemeler', iksir: 'İksirler', esya: 'Eşyalar' };

@@ -99,3 +99,4 @@
 /* kilitli duraklar sisli: bulanık ve soluk */
 .ash-durak.is-kilitli { filter: blur(1.6px) grayscale(.6); opacity: .55; }
 .ash-durak.is-kilitli:hover, .ash-durak.is-kilitli.is-secili, .ash-durak.is-kilitli:focus-visible { filter: grayscale(.4); opacity: .85; }
+.ash-tezgah-hazir { flex: none; padding: 4px 10px; border-radius: var(--a-r-hap); background: #fff3c4; color: #6b5200; font-weight: 700; font-size: .8rem; }

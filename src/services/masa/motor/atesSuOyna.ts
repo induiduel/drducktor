@@ -26,7 +26,9 @@ export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazi
       for (let i = 0; i < 1200 && Math.abs(merkez(kim) - a[2]) > 0.06 && !d.olum; i++) {
         const fark = a[2] - merkez(kim);
         if (Math.abs(fark) <= 0.06) break;
+        const once = merkez(kim);
         yap(g(fark > 0 ? SAG : SOL));
+        if (Math.abs(merkez(kim) - once) > 1) break; // ışınlandı: yürüyüş burada biter
       }
       for (let i = 0; i < 20; i++) yap(g(0));
     } else {

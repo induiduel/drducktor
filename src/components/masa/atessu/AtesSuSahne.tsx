@@ -9,6 +9,7 @@ import { FastForward, Lightbulb } from 'lucide-react';
 import { KARAKTER_AD, type Arka, type Ifade, type Sahne, type SahneKarakter } from '../../../services/masa/motor/atesSuSahneler';
 import { elips, golge, hale, kirp, yerlestir, yol, type CizOpt } from './atesSuCizOrtak';
 import '../../../styles/masa/atessu-sahne.css';
+import '../../../styles/masa/atessu-tema.css';
 
 const EN = 960, BOY = 420, ZEMIN = 350, KAR_BOY = 120;
 const HARF_SN = 38; // daktilo hızı (harf/sn)
@@ -70,23 +71,83 @@ const damlaCiz: KarCiz = (x, o) => {
 };
 
 const ducktorCiz: KarCiz = (x, o) => {
-  const t = o.t, kah = o.ifade === 'kahkaha' ? Math.sin(t * 18) * 3 : 0;
+  const t = o.t, f = o.ifade, K = '#1b1b2a';
+  const kah = f === 'kahkaha', kor = f === 'korku';
+  const titX = kor ? Math.sin(t * 40) * 1.2 : 0;
+  const titY = kah ? Math.sin(t * 18) * 2.5 : 0;
+  const nefes = Math.sin(t * 2.2) * 1;
   golge(x, 34);
-  yol(x, 'M -30 0 L -26 -60 Q 0 -70 26 -60 L 30 0 Z', '#f3f3f6', '#9a9aae', 3); // önlük
-  yol(x, 'M -12 0 L -10 -12 M 12 0 L 10 -12', undefined, '#f2a93b', 6);
-  x.save(); x.translate(0, kah);
-  elips(x, 0, -84, 26, 24, '#f7d54a', '#b8961e', 3); // baş
-  yol(x, `M 18 -86 Q ${40 + o.konus * 4} -${82 - o.konus * 3} 44 -78 Q 34 -70 18 -76 Z`, '#f2a93b', '#b8721e', 2.5); // gaga
-  if (o.konus > 0 || o.ifade === 'kahkaha') yol(x, 'M 20 -76 Q 36 -72 40 -74 Q 32 -64 20 -70 Z', '#c85a1e');
-  elips(x, 4, -90, 8, 8, 'rgba(255,255,255,.8)', '#333', 2); elips(x, -14, -90, 8, 8, 'rgba(255,255,255,.8)', '#333', 2); // gözlük
-  yol(x, 'M -6 -90 L -4 -90', undefined, '#333', 2);
-  const kapali = kirp(t, 3);
-  if (!kapali) { elips(x, 5, -89, 2.6, 3, '#1b1b2a'); elips(x, -13, -89, 2.6, 3, '#1b1b2a'); }
-  if (o.ifade === 'kizgin') yol(x, 'M -22 -102 L -6 -98 M 0 -98 L 14 -102', undefined, '#1b1b2a', 3);
-  yol(x, 'M -8 -108 Q -2 -118 4 -108', undefined, '#b8961e', 3); // tüy perçemi
+  // ayaklar ve bacaklar
+  yol(x, 'M -11 -14 L -11 -3 M 11 -14 L 11 -3', undefined, '#e08a1e', 5);
+  yol(x, 'M -20 0 Q -20 -6 -11 -5 Q -2 -5 -2 0 Z', '#f2a93b', K, 2.5);
+  yol(x, 'M 2 0 Q 2 -6 11 -5 Q 22 -5 22 0 Z', '#f2a93b', K, 2.5);
+  // arka kanat (sağ) - önlük kolu
+  yol(x, `M 20 -54 Q 34 ${-36 + nefes} 26 -26 Q 20 -30 18 -40 Z`, '#e9e9f0', K, 2.5);
+  // gövde: önlük
+  x.save(); x.translate(0, nefes * 0.5);
+  yol(x, 'M -26 -12 Q -30 -40 -20 -58 Q 0 -66 20 -58 Q 30 -40 26 -12 Q 0 -6 -26 -12 Z', '#f6f6fa', K, 3);
+  yol(x, 'M -6 -60 L 4 -38 L 14 -60 Z', '#f7d54a', K, 2); // göğüs tüyü (yaka arası)
+  yol(x, 'M -12 -60 L 4 -38 L -2 -60 Z M 20 -58 L 4 -38 L 10 -61 Z', '#ffffff', K, 2); // yakalar
+  yol(x, 'M 4 -38 L 4 -10', undefined, '#c9c9d6', 2);
+  for (const by of [-32, -22]) elips(x, 8, by, 1.8, 1.8, '#9a9aae');
+  yol(x, 'M -20 -30 L -10 -30 L -10 -24 L -20 -24', undefined, '#c9c9d6', 2); // cep
   x.restore();
-  yol(x, `M -26 -56 Q -44 -${40 + Math.sin(t * 3) * 6} -36 -26`, undefined, '#f3f3f6', 9); // kanat-kol
-  elips(x, -36, -26, 6, 6, '#7c4dff'); hale(x, -36, -26, 16, '#b388ff', 0.6); // iksir şişesi
+  // boyun + baş
+  x.save(); x.translate(titX, titY + nefes * 0.6);
+  yol(x, 'M -6 -70 Q 4 -58 14 -70 L 12 -62 Q 4 -56 -4 -62 Z', '#f7d54a', K, 2.5);
+  elips(x, 0, -88, 25, 23, '#f7d54a', K, 3); // baş
+  yol(x, 'M -4 -110 Q -8 -122 2 -120 Q 0 -114 6 -118 Q 8 -112 2 -110', '#f7d54a', K, 2.5); // perçem
+  elips(x, 16, -82, 5, 3, 'rgba(255,120,90,.35)'); // yanak
+  // gözler (yüz merkezi x≈8, sağa dönük)
+  const gy = -92, gL = -1, gR = 15, gr = kor ? 6 : 4.6;
+  const kapali = kirp(t, 3) || kah || f === 'mutlu';
+  for (const gx of [gL, gR]) {
+    if (kapali) {
+      yol(x, kah || f === 'mutlu' ? `M ${gx - 4} ${gy + 1} Q ${gx} ${gy - 4} ${gx + 4} ${gy + 1}` : `M ${gx - 4} ${gy} L ${gx + 4} ${gy}`, undefined, K, 2.5);
+    } else {
+      elips(x, gx, gy, gr, gr * 1.1, '#fff');
+      const pr = kor ? 2.2 : 2.8, px = f === 'uzgun' ? 0 : 1.2, py = f === 'uzgun' ? 1.5 : 0;
+      elips(x, gx + px, gy + py, pr, pr * 1.15, K);
+      elips(x, gx + px + 0.8, gy + py - 1, 0.9, 0.9, '#fff');
+    }
+  }
+  // gözlük
+  for (const gx of [gL, gR]) elips(x, gx, gy, 7.5, 7.5, 'rgba(200,230,255,.18)', '#3a3a4e', 2.2);
+  yol(x, `M ${gL + 7.5} ${gy - 1} Q 7 ${gy - 4} ${gR - 7.5} ${gy - 1}`, undefined, '#3a3a4e', 2.2);
+  yol(x, `M ${gL - 7.5} ${gy - 1} L -22 ${gy - 3}`, undefined, '#3a3a4e', 2);
+  // kaşlar
+  const kb = gy - 11;
+  const kas = (gx: number, s: number) => { // s: -1 sol kaş, 1 sağ kaş; iç uç = yüz merkezine doğru
+    let ic = 0, dis = 0;
+    if (f === 'kizgin') { ic = 4; dis = -2; } else if (f === 'uzgun') { ic = -3; dis = 3; } else if (f === 'saskin' || kor) { ic = -4; dis = -4; } else if (f === 'normal') { ic = 0; dis = -1.5; }
+    const icX = gx - s * 5, disX = gx + s * 6;
+    yol(x, `M ${disX} ${kb + dis} L ${icX} ${kb + ic}`, undefined, K, 3);
+  };
+  kas(gL, -1); kas(gR, 1);
+  // gaga: menteşe (12,-80)
+  const hx = 12, hy = -80;
+  const ac = Math.max(o.konus, kah ? 0.75 + Math.sin(t * 18) * 0.25 : 0, kor || f === 'saskin' ? 0.45 : 0);
+  const aci = ac * 0.55;
+  x.save(); x.translate(hx, hy); x.rotate(aci);
+  // ağız içi (alt gaga ile birlikte döner, üst gagaya kadar uzanır)
+  if (aci > 0.02) yol(x, `M 0 0 L 22 ${-2 - aci * 4} L 22 0 Q 12 4 0 4 Z`, '#7a1f2a');
+  yol(x, 'M -2 0 Q 12 0 22 1 Q 16 7 2 6 Q -3 4 -2 0 Z', '#e08a1e', K, 2.5); // alt gaga
+  if (aci > 0.08) elips(x, 9, 3, 4, 1.6, '#e8657a'); // dil
+  x.restore();
+  yol(x, `M ${hx - 4} ${hy - 4} Q ${hx + 6} ${hy - 11} ${hx + 20} ${hy - 5} Q ${hx + 27} ${hy - 2} ${hx + 24} ${hy + 1} Q ${hx + 10} ${hy + 1} ${hx - 3} ${hy + 1} Q ${hx - 7} ${hy - 1} ${hx - 4} ${hy - 4} Z`, '#f2a93b', K, 2.5); // üst gaga
+  elips(x, hx + 12, hy - 5, 1, 0.7, K); // burun deliği
+  x.restore();
+  // ön kanat (sol) iksir şişesiyle
+  const sal = Math.sin(t * 3) * 0.12;
+  x.save(); x.translate(-20, -54); x.rotate(sal);
+  yol(x, 'M 0 0 Q -16 8 -16 24 Q -10 28 -4 22 Q 2 12 4 4 Z', '#e9e9f0', K, 2.5);
+  x.translate(-12, 28);
+  hale(x, 0, 2, 16, '#b388ff', 0.5 + Math.sin(t * 4) * 0.15);
+  yol(x, 'M -2 -8 L 2 -8 L 2 -3 Q 8 0 7 6 Q 6 11 0 11 Q -6 11 -7 6 Q -8 0 -2 -3 Z', '#7c4dff', K, 2);
+  yol(x, 'M -6 4 Q 0 2 6 4 Q 6 10 0 10 Q -6 10 -6 4 Z', '#b388ff');
+  yol(x, 'M -3 -10 L 3 -10 L 3 -8 L -3 -8 Z', '#a0703a', K, 1.5);
+  elips(x, -3, 2, 1.2, 2, 'rgba(255,255,255,.7)');
+  x.restore();
 };
 
 const vakCiz: KarCiz = (x, o) => {
@@ -164,6 +225,17 @@ function arkaCiz(x: CanvasRenderingContext2D, arka: Arka, t: number) {
     for (let b = 0; b < 4; b++) elips(x, kx - 30 + b * 20, ZEMIN - 62 - ((t * 40 + b * 13) % 40), 6, 6, '#9cff7a');
   }
   if (arka === 'kapi') { yol(x, `M ${EN / 2 - 70} ${ZEMIN} L ${EN / 2 - 70} 140 Q ${EN / 2} 80 ${EN / 2 + 70} 140 L ${EN / 2 + 70} ${ZEMIN} Z`, '#3a1f4d', '#c9a6ff', 4); hale(x, EN / 2, 200, 120, '#b388ff', 0.4 + Math.sin(t * 2) * 0.15); }
+  if (arka === 'gece') { // kamp ateşi: ortada odunlar ve titreyen alev, yıldızlar zaten yukarıda
+    const fx = EN / 2;
+    for (const s2 of [-1, 1]) yol(x, `M ${fx - 34 * s2} ${ZEMIN + 4} L ${fx + 30 * s2} ${ZEMIN - 10}`, undefined, '#6d4426', 10);
+    hale(x, fx, ZEMIN - 30, 160, '#ff9a3d', 0.35 + Math.sin(t * 7) * 0.05);
+    for (let i = 0; i < 3; i++) {
+      const b = 1 - i * 0.28, sal = Math.sin(t * (8 + i * 3)) * 5;
+      yol(x, `M ${fx - 24 * b} ${ZEMIN - 6} Q ${fx - 26 * b + sal} ${ZEMIN - 40 * b} ${fx + sal} ${ZEMIN - 70 * b} Q ${fx + 26 * b + sal} ${ZEMIN - 40 * b} ${fx + 24 * b} ${ZEMIN - 6} Z`, ['#ff6a2b', '#ffa53d', '#ffe27a'][i]);
+    }
+    for (let i = 0; i < 6; i++) { const ky = ZEMIN - 60 - ((t * 50 + i * 23) % 120); x.globalAlpha = Math.max(0, 1 - (ZEMIN - 60 - ky) / 120); elips(x, fx + Math.sin(t * 3 + i) * 20, ky, 2.5, 2.5, '#ffd27a'); }
+    x.globalAlpha = 1;
+  }
   if (arka === 'orman') for (let i = 0; i < 6; i++) yol(x, `M ${i * 180 + 20} ${ZEMIN} L ${i * 180 + 60} ${120 + (i % 2) * 40} L ${i * 180 + 100} ${ZEMIN} Z`, 'rgba(10,40,20,.6)');
 }
 

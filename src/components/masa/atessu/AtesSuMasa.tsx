@@ -6,7 +6,7 @@
 import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
 import { balonCiz } from './atesSuBalon';
-import { rehberCiz } from './atesSuRehber';
+import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
@@ -27,9 +27,11 @@ import {
 } from '../../../services/masa/motor/atesSuFizik';
 import { sesCal, titret } from '../ortak';
 import '../../../styles/masa/atessu.css';
+import '../../../styles/masa/atessu-tema.css';
+import '../../../styles/masa/atessu-hud.css';
 
 const AD: Record<Kim, string> = { ates: 'Kor', su: 'Damla' };
-const NEDEN = { lav: 'lavda buharlaştı', su: 'suda söndü', zehir: 'zehre düştü', diken: 'dikenlere çarptı', bocek: 'bir böceğe yakalandı', canavar: 'bir canavara yakalandı' } as const;
+const NEDEN = { lav: 'lavda buharlaştı', su: 'suda söndü', zehir: 'zehre düştü', diken: 'dikenlere çarptı', bocek: 'bir böceğe yakalandı', canavar: 'bir canavara yakalandı', bag: 've eşi birbirinden çok uzak kaldı; bağları koptu' } as const;
 const ADI = (kim: Kim, neden: keyof typeof NEDEN) => `${AD[kim]} ${NEDEN[neden]}.`;
 
 type Paket = { n: number; b: number; k?: number[]; g: number; e: number; kp: number; yo?: number; w?: { k: number[][]; p: number[][]; l: number[]; a?: number[]; z?: number[]; t: number; y?: number[]; bo?: number[]; ts?: number[]; /** canavarlar: [n, x, y, yon, olcek, dost, can] */ cn?: number[][] } };
@@ -100,11 +102,11 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const canli = useRef({ g, benimler, evMi, oynuyor });
   canli.current = { g, benimler, evMi, oynuyor };
 
-  const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number }>(null!);
+  const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>> }>(null!);
   const anahtar = `${g.bolum}:${g.deneme}`;
   if (!st.current || st.current.anahtar !== anahtar) {
     const h = hazirla(bolum);
-    st.current = { h, d: yeniDunya(h), anahtar, klavye: st.current?.klavye || { ates: 0, su: 0 }, dokun: { ates: 0, su: 0 }, uzak: null, uzakZaman: 0, oldum: false, gectim: false, elmasUzak: 0 };
+    st.current = { h, d: yeniDunya(h), anahtar, klavye: st.current?.klavye || { ates: 0, su: 0 }, dokun: { ates: 0, su: 0 }, uzak: null, uzakZaman: 0, oldum: false, gectim: false, elmasUzak: 0, kalkan: false, guvenli: {} };
   }
 
   useEffect(() => {
@@ -199,6 +201,14 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         if (!bm.length) { giris.ates = 0; giris.su = 0; }
         const onceOlum = s.d.olum;
         adim(s.h, s.d, giris, bm);
+        for (const k of bm) { const c = s.d[k]; if (!c.olu && c.yerde > 0) s.guvenli[k] = { x: c.x, y: c.y }; }
+        // Taş Deri: bölümde bir kez ölümü emer; karakter son güvenli yerinde dirilir
+        if (s.d.olum && !onceOlum && !s.kalkan && gg.harita.hazir?.includes('tasDeri') && bm.includes(s.d.olum.kim) && s.guvenli[s.d.olum.kim]) {
+          const kim = s.d.olum.kim, c = s.d[kim], gv = s.guvenli[kim]!;
+          s.kalkan = true; c.olu = false; c.x = gv.x; c.y = gv.y; c.vx = 0; c.vy = 0; s.d.olum = null;
+          sesCal('isle'); titret(20);
+          masa.hamle({ t: 'kalkan', bolum: gg.bolum, deneme: gg.deneme });
+        }
         if (s.d.olum && !onceOlum && !s.oldum) {
           s.oldum = true;
           sesCal('kaybet'); titret([30, 40, 30]);
@@ -234,6 +244,16 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
       animYurut(anim.a, s.d, dtG, s.h);
+      rehberAyar.surekli = !!gg.harita.hazir?.includes('sesFisegi');
+      s.d.bagYavas = !!gg.harita.hazir?.includes('bagIksiri');
+      { const hz = gg.harita.hazir || []; s.d.etki = { donusum: hz.includes('donusum'), pelerin: hz.includes('golgePelerini'), arinma: hz.includes('arinma') }; }
+      rehberAyar.elmaslar = !!gg.harita.hazir?.includes('cifteSes');
+      if (s.d.tuket?.length) { // tek kullanımlık iksir harcandı: sunucuya bildir (yalnız kendi karakterimiz oynayan cihaz)
+        for (const iksir of s.d.tuket) { if (bm.length) masa.hamle({ t: 'tuket', iksir, bolum: gg.bolum }); sesCal('isle'); }
+        s.d.tuket = [];
+      }
+      s.d.tuyHafif = !!gg.harita.hazir?.includes('tuyHafifligi');
+      s.d.eldiven = !!gg.harita.techizat?.includes('eldiven');
       ciz(tuval.current, s.h, s.d, renk, simdi / 1000, anim.a);
     };
     raf = requestAnimationFrame(tur);
@@ -287,27 +307,40 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
 
   const ad = (id: string) => (id === ben ? 'Sen' : oda.oyuncular.find((o) => o.id === id)?.ad || 'Oyuncu');
   const toplam = st.current.h.elmaslar.length;
+  // renk başına elmas (madalyonlar); elmasSay değişince yeniden hesaplanır
+  const elmasRenk = { ates: 0, su: 0 }, elmasToplam = { ates: 0, su: 0 };
+  st.current.h.elmaslar.forEach((e, i) => { elmasToplam[e.renk]++; if (st.current.d.elmas[i]) elmasRenk[e.renk]++; });
   const kurucu = oda.kurucu === ben || g.yerel;
 
   return (
     <div className={`as-kok${tam ? ' is-tam' : ''}`} data-kat="birlikte" ref={kok}>
-      <header className="as-ust">
-        <div className="as-kim">
-          <span className="as-rozet is-ates"><KorSimge /> {AD.ates}: {ad(g.oyuncular[0])}{g.yerel && g.kim === 'su' ? ' (yanındaki)' : ''}</span>
-          <span className="as-rozet is-su"><DamlaSimge /> {AD.su}: {g.yerel && g.kim === 'ates' ? 'yanındaki kişi' : ad(g.oyuncular[1])}</span>
-        </div>
-        <div className="as-bolum">
-          <b>Bölüm {g.bolum + 1}/{BOLUMLER.length} · {bolum.ad}</b>
-          <span>Elmas {elmasSay}/{toplam} · Deneme {g.olum}</span>
-        </div>
-        {dokunmatik && benimler.length > 0 && <button type="button" className="as-dugme is-kucuk" onClick={kontrolDegis} aria-pressed={kontrol === 'kol'}>
-          <Gamepad2 size={16} aria-hidden="true" /> <span>{kontrol === 'kol' ? 'Tuşlar' : 'Kol'}</span></button>}
-        {tam && <button type="button" className="as-dugme is-kucuk" onClick={() => setHaritaAcik(true)} aria-label="Harita"><HaritaSimge size={16} aria-hidden="true" /> <span>Harita</span></button>}
-        <button type="button" className="as-dugme is-kucuk" onClick={tamEkran} aria-pressed={tam} aria-label={tam ? 'Tam ekrandan çık' : 'Tam ekran'}>
-          {tam ? <Minimize2 size={18} /> : <Maximize2 size={18} />}<span>{tam ? 'Küçült' : 'Tam ekran'}</span>
-        </button>
-      </header>
       <div className="as-sahne" ref={kutu}>
+        {/* Oyun içi gösterge: sahnenin üstüne oturan yarı saydam taş-altın HUD (oyunu kapatmaz; yalnız düğmeler tıklanır) */}
+        <div className="as-hud">
+          <div className="as-hud-ikili">
+            <span className="as-madalyon is-ates" title={`${AD.ates}: ${ad(g.oyuncular[0])}`}>
+              <span className="as-madalyon-amblem"><KorSimge /></span>
+              <span className="as-madalyon-yazi"><b>{AD.ates}</b><small>{ad(g.oyuncular[0])}{g.yerel && g.kim === 'su' ? ' (yanındaki)' : ''}</small></span>
+              <span className="as-madalyon-elmas" aria-label="Kor elmasları">{elmasRenk.ates}/{elmasToplam.ates}</span>
+            </span>
+            <span className="as-madalyon is-su" title={`${AD.su}: ${g.yerel && g.kim === 'ates' ? 'yanındaki kişi' : ad(g.oyuncular[1])}`}>
+              <span className="as-madalyon-amblem"><DamlaSimge /></span>
+              <span className="as-madalyon-yazi"><b>{AD.su}</b><small>{g.yerel && g.kim === 'ates' ? 'yanındaki kişi' : ad(g.oyuncular[1])}</small></span>
+              <span className="as-madalyon-elmas" aria-label="Damla elmasları">{elmasRenk.su}/{elmasToplam.su}</span>
+            </span>
+          </div>
+          <div className="as-levha" aria-live="polite">
+            <span className="as-levha-no">Bölüm {g.bolum + 1}<i>/{BOLUMLER.length}</i></span>
+            <b className="as-levha-ad">{bolum.ad}</b>
+            <span className="as-levha-alt" title="Toplam elmas · deneme">◆ {elmasSay}/{toplam}<span aria-hidden="true"> · </span>↻ {g.olum}</span>
+          </div>
+          <div className="as-hud-dugmeler">
+            {dokunmatik && benimler.length > 0 && <button type="button" className="as-hud-dugme" onClick={kontrolDegis} aria-pressed={kontrol === 'kol'} title={kontrol === 'kol' ? 'Tuşlara geç' : 'Kola geç'} aria-label={kontrol === 'kol' ? 'Tuşlara geç' : 'Kola geç'}><Gamepad2 size={18} aria-hidden="true" /></button>}
+            <button type="button" className="as-hud-dugme" onClick={() => setHaritaAcik(true)} title="Harita" aria-label="Harita"><HaritaSimge size={18} aria-hidden="true" /></button>
+            <button type="button" className="as-hud-dugme" onClick={() => masa.hamle({ t: 'bastan' })} title="Bölümü baştan" aria-label="Bölümü baştan"><RotateCcw size={18} aria-hidden="true" /></button>
+            <button type="button" className="as-hud-dugme" onClick={tamEkran} aria-pressed={tam} title={tam ? 'Tam ekrandan çık' : 'Tam ekran'} aria-label={tam ? 'Tam ekrandan çık' : 'Tam ekran'}>{tam ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
+          </div>
+        </div>
         <canvas ref={tuval} className="as-tuval" role="img" aria-label={`${bolum.ad}: ${bolum.ipucu}`} />
         {olum && <p className="as-duyuru is-hata" role="status">{olum} Bölüm baştan.</p>}
         {g.bitti && <p className="as-duyuru is-ok" role="status">{BOLUMLER.length} bölümün hepsi bitti. Birlikte kazandınız!</p>}
@@ -791,6 +824,8 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   // Konuşan rehber: eğitim balonları ve yol gösteren ateşböceği Işıltı
   balonCiz(x, h, d, r, zaman);
   rehberCiz(x, h, d, zaman);
+  bagCiz(x, h, d, zaman);
+  etkiCiz(x, d, zaman);
   // Şans yoncası (en üst katman: ön plandaki yapraklar örtmesin): dört yaprak, hafifçe döner
   if (h.bolum.yonca && !d.yonca) {
     const cx = h.bolum.yonca.x + 0.5, cy = h.bolum.yonca.y + 0.5 + Math.sin(zaman * 2) * 0.07, aci = Math.sin(zaman * 1.5) * 0.3;

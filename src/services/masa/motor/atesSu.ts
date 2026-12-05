@@ -13,7 +13,7 @@
  */
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
 import { BOLUMLER } from './atesSuBolumler';
-import { CAN_YERINE_PARA, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet } from './atesSuSimya';
+import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet } from './atesSuSimya';
 import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 
 /** Hikâye haritası ilerlemesi (eski kayıtlarda yok: `ilerlemeAl` varsayılanla tamamlar) */
@@ -32,6 +32,10 @@ export interface AtesSuIlerleme {
   iksirler?: Record<string, number>;
   /** yoncası alınmış bölümler (her bölümün yoncası bir kez sayılır) */
   yoncalar?: number[];
+  /** bu bölüm için hazırlanmış (içilmiş) iksirler: 'tasDeri' bir ölümü önler, 'sesFisegi' Işıltı'yı sürekli rehber yapar */
+  hazir?: string[];
+  /** Altın Yonca içildi: sıradaki sandık altın olur */
+  altinSandik?: boolean;
 }
 
 export interface AtesSuDurum {
@@ -50,7 +54,7 @@ export interface AtesSuDurum {
 }
 
 export const ilerlemeAl = (d: AtesSuDurum): AtesSuIlerleme =>
-  d.ilerleme ? { ...d.ilerleme, envanter: d.ilerleme.envanter || {}, iksirler: d.ilerleme.iksirler || {}, yoncalar: d.ilerleme.yoncalar || [] } : { durak: bolumDuragi(d.bolum)?.id || ILK_DURAK, bitti: DURAKLAR.filter((k) => d.sonuclar[k.bolum]).map((k) => k.id), para: 0, can: CAN_BAS, canKipi: false, techizat: [], parca: 0, envanter: {}, iksirler: {}, yoncalar: [] };
+  d.ilerleme ? { ...d.ilerleme, envanter: d.ilerleme.envanter || {}, iksirler: d.ilerleme.iksirler || {}, yoncalar: d.ilerleme.yoncalar || [], hazir: d.ilerleme.hazir || [] } : { durak: bolumDuragi(d.bolum)?.id || ILK_DURAK, bitti: DURAKLAR.filter((k) => d.sonuclar[k.bolum]).map((k) => k.id), para: 0, can: CAN_BAS, canKipi: false, techizat: [], parca: 0, envanter: {}, iksirler: {}, yoncalar: [], hazir: [] };
 export const toplamElmas = (d: AtesSuDurum) => d.sonuclar.reduce((t, s) => t + (s?.elmas || 0), 0);
 /** Eski `acik` alanı (bölüm seçici): açık durakların en büyük bölümü */
 const acikBolum = (d: AtesSuDurum, il: AtesSuIlerleme) =>
@@ -80,7 +84,7 @@ export const atesSuMotor: Motor = {
   },
 
   uygula(durum, oyuncu, hamle, rastgele = Math.random) {
-    const d = durum as AtesSuDurum, h = hamle as { t?: string; tarif?: unknown; yonca?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
+    const d = durum as AtesSuDurum, h = hamle as { t?: string; tarif?: unknown; yonca?: unknown; iksir?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
     if (!d.oyuncular.includes(oyuncu)) return { hata: 'Bu masada oyuncu değilsin.' };
     if (d.sonuc) return { hata: 'Oyun bitti.' };
     const olaylar: Olay[] = [];
@@ -95,7 +99,7 @@ export const atesSuMotor: Motor = {
         sonuclar[d.bolum] = !eski || yeni.elmas > eski.elmas || (yeni.elmas === eski.elmas && yeni.sure < eski.sure) ? yeni : eski;
         const il = ilerlemeAl(d);
         const durak = durakBul(il.durak)?.bolum === d.bolum ? durakBul(il.durak)! : bolumDuragi(d.bolum);
-        const yeniIl: AtesSuIlerleme = { ...il, bitti: il.bitti.slice(), techizat: il.techizat.slice() };
+        const yeniIl: AtesSuIlerleme = { ...il, bitti: il.bitti.slice(), techizat: il.techizat.slice(), hazir: [] }; // bölüm bitti: hazır iksirlerin etkisi biter
         // yonca: yalnız bölümde yonca varsa kabul; her bölümün yoncası bir kez envantere girer
         const yonca = h.yonca === true && !!BOLUMLER[d.bolum].yonca;
         if (yonca && !(il.yoncalar || []).includes(d.bolum)) {
@@ -113,7 +117,8 @@ export const atesSuMotor: Motor = {
           let ganimet: Ganimet | undefined;
           if (o.sandik) { // sandık sunucuda açılır: gidilen bölgelerin malzemeleri çıkar
             const bi = BOLGELER.findIndex((b) => b.id === durakBolgesi(durak.id)?.id);
-            ganimet = sandikAc(yonca ? sandikIyilestir(o.sandik) : o.sandik, BOLGELER.slice(0, bi + 1).map((b) => b.id), rastgele);
+            ganimet = sandikAc(yeniIl.altinSandik ? 'altin' : yonca ? sandikIyilestir(o.sandik) : o.sandik, BOLGELER.slice(0, bi + 1).map((b) => b.id), rastgele);
+            yeniIl.altinSandik = false;
             yeniIl.para += ganimet.para;
             if (ganimet.can) yeniIl.can = Math.min(CAN_EN_COK, yeniIl.can + ganimet.can);
             yeniIl.envanter = envantereEkle(yeniIl.envanter || {}, ganimet.malzeme);
@@ -131,7 +136,7 @@ export const atesSuMotor: Motor = {
       }
       case 'oldu': {
         if (tamsayi(h.bolum) !== d.bolum || tamsayi(h.deneme) !== d.deneme) return { durum: d, olaylar };
-        const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' || h.neden === 'bocek' || h.neden === 'canavar' ? h.neden : 'zehir';
+        const kim = h.kim === 'su' ? 'su' : 'ates', neden = h.neden === 'lav' || h.neden === 'su' || h.neden === 'diken' || h.neden === 'bocek' || h.neden === 'canavar' || h.neden === 'bag' ? h.neden : 'zehir';
         olaylar.push({ t: 'oldu', o: oyuncu } as unknown as Olay);
         const y: AtesSuDurum = { ...d, deneme: d.deneme + 1, olum: d.olum + 1, sonOlum: { kim, neden } };
         const il = ilerlemeAl(d);
@@ -153,7 +158,7 @@ export const atesSuMotor: Motor = {
         const durak = typeof h.durak === 'string' ? durakBul(h.durak) : bolumDuragi(tamsayi(h.bolum));
         if (!durak) return { hata: 'Böyle bir durak yok.' };
         if (!durakAcikMi(durak, { bitti: il.bitti, elmas: toplamElmas(d) })) return { hata: 'Bu bölüm henüz açılmadı.' };
-        return { durum: { ...d, bolum: durak.bolum, ilerleme: { ...il, durak: durak.id }, deneme: d.deneme + 1, sonOlum: null }, olaylar };
+        return { durum: { ...d, bolum: durak.bolum, ilerleme: { ...il, durak: durak.id, hazir: durak.bolum === d.bolum ? il.hazir : [] }, deneme: d.deneme + 1, sonOlum: null }, olaylar };
       }
       case 'iksir': { // simya tezgâhı: harita ekranında, bölüm dışında
         const il = ilerlemeAl(d);
@@ -173,6 +178,29 @@ export const atesSuMotor: Motor = {
         olaylar.push({ t: 'iksir', tarif: tarif.id } as unknown as Olay);
         return { durum: { ...d, ilerleme: y }, olaylar };
       }
+      case 'iksirKullan': { // saklı iksiri bu bölüm için hazırla (içmek)
+        const il = ilerlemeAl(d), id = typeof h.iksir === 'string' ? h.iksir : '';
+        const iks = il.iksirler || {}, hazir = il.hazir || [];
+        if (!(BOLUM_IKSIRLERI.includes(id) || HARITA_IKSIRLERI.includes(id)) || !(iks[id] > 0)) return { hata: 'Bu iksir yok.' };
+        if (hazir.includes(id) || (id === 'altinYonca' && il.altinSandik)) return { hata: 'Bu iksir zaten etkin.' };
+        const yeniIks = { ...iks, [id]: iks[id] - 1 };
+        if (!yeniIks[id]) delete yeniIks[id];
+        olaylar.push({ t: 'iksirKullan', iksir: id } as unknown as Olay);
+        if (id === 'altinYonca') return { durum: { ...d, ilerleme: { ...il, iksirler: yeniIks, altinSandik: true } }, olaylar };
+        return { durum: { ...d, ilerleme: { ...il, iksirler: yeniIks, hazir: [...hazir, id] } }, olaylar };
+      }
+      case 'kalkan': { // Taş Deri bir ölümü emdi (istemci karakteri son güvenli yerde diriltti)
+        const il = ilerlemeAl(d);
+        if (tamsayi(h.bolum) !== d.bolum || !(il.hazir || []).includes('tasDeri')) return { durum: d, olaylar };
+        olaylar.push({ t: 'kalkan', o: oyuncu } as unknown as Olay);
+        return { durum: { ...d, ilerleme: { ...il, hazir: (il.hazir || []).filter((x) => x !== 'tasDeri') } }, olaylar };
+      }
+      case 'tuket': { // tek kullanımlık bölüm iksiri bölümde harcandı (Dönüşüm, Pelerin, Arınma)
+        const il = ilerlemeAl(d), id = typeof h.iksir === 'string' ? h.iksir : '';
+        if (tamsayi(h.bolum) !== d.bolum || !(il.hazir || []).includes(id) || !['donusum', 'golgePelerini', 'arinma'].includes(id)) return { durum: d, olaylar };
+        olaylar.push({ t: 'tuket', iksir: id, o: oyuncu } as unknown as Olay);
+        return { durum: { ...d, ilerleme: { ...il, hazir: (il.hazir || []).filter((x) => x !== id) } }, olaylar };
+      }
       case 'canKipi': {
         const il = ilerlemeAl(d);
         return { durum: { ...d, ilerleme: { ...il, canKipi: !!h.acik, can: il.canKipi === !!h.acik ? il.can : CAN_BAS } }, olaylar };
@@ -189,7 +217,7 @@ export const atesSuMotor: Motor = {
       kim: bakan === d.oyuncular[0] ? 'ates' : bakan === d.oyuncular[1] ? 'su' : null,
       sira: '', yerel: d.botlar.length > 0, ev, bolum: d.bolum, acik: d.acik, deneme: d.deneme, olum: d.olum, sonOlum: d.sonOlum,
       sonuclar: d.sonuclar, bitti: !!d.sonuc,
-      harita: (({ envanter, iksirler, yoncalar, ...il }) => ({ ...il, yoncalar: yoncalar || [], envanter: envanter || {}, iksirler: iksirler || {}, elmas: toplamElmas(d) }))(ilerlemeAl(d)),
+      harita: (({ envanter, iksirler, yoncalar, hazir, altinSandik, ...il }) => ({ ...il, altinSandik: !!altinSandik, yoncalar: yoncalar || [], hazir: hazir || [], envanter: envanter || {}, iksirler: iksirler || {}, elmas: toplamElmas(d) }))(ilerlemeAl(d)),
     };
     return g;
   },

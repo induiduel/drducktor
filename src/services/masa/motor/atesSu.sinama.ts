@@ -8,8 +8,11 @@ import { atesSuMotor, type AtesSuDurum } from './atesSu';
 import { BOLUMLER } from './atesSuBolumler';
 import { CAN_BAS, DURAKLAR, TECHIZAT } from './atesSuHarita';
 import { MALZEMELER, sandikAc } from './atesSuSimya';
+import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
+import { BOLGELER } from './atesSuHarita';
 import { adim, ASAGI, AT, hazirla, SAG, YUKARI, yeniDunya } from './atesSuFizik';
 import { oynat, type BetikAdim } from './atesSuOyna';
+import { CANAVARLAR } from './atesSuCanavar';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
@@ -48,6 +51,40 @@ export const COZUMLER: BetikAdim[][] = [
   [['ates', 'at'], ['ates', 'git', 12.5], ['ates', 'tirman', -1, 80], ['ates', 'git', 13.6], ['ates', 'at'], ['bekle', 60],
     ['su', 'git', 12.5], ['su', 'tirman', -1, 80], ['su', 'git', 14.5], ['su', 'at'], ['su', 'at'], ['su', 'at'], ['su', 'git', 17.75], ['bekle', 60],
     ['ates', 'git', 16.8], ['ates', 'atla', 1, 30], ['ates', 'git', 21.5], ['su', 'git', 16.8], ['su', 'atla', 1, 30], ['su', 'git', 22.5]],
+  // ayrı düşme: önce Damla kolunu çeker, Kor tırmanır, sonra Damla tırmanır
+  [['su', 'git', 17], ['ates', 'git', 6.3], ['ates', 'atla', 1, 30], ['ates', 'git', 8.6], ['ates', 'atla', -1, 30], ['ates', 'git', 5.6], ['ates', 'atla', -1, 40], ['ates', 'git', 2], ['ates', 'atla', 1, 25], ['ates', 'git', 9.5], ['su', 'git', 17.7], ['su', 'atla', -1, 30], ['su', 'git', 15.4], ['su', 'atla', 1, 30], ['su', 'git', 18.4], ['su', 'atla', 1, 40], ['su', 'git', 22], ['su', 'atla', -1, 25], ['su', 'git', 14.5]],
+  // Yarık Vadi: Kor düğmede, Damla tırmanıp üst düğmeye basar, sonra Kor tırmanır
+  [['ates', 'git', 4.2], ['ates', 'atla', 1, 30], ['ates', 'git', 8.5], ['su', 'git', 19.7], ['su', 'atla', -1, 30], ['su', 'git', 13.5], ['su', 'tirman', -1, 150],
+    ['su', 'git', 15.5], ['ates', 'git', 10.5], ['ates', 'tirman', -1, 150], ['ates', 'git', 7.5], ['su', 'git', 16.5]],
+  // Ayna Kuyusu: halkalarla yer değiştirip öbürünün sıvısını atlar
+  [['ates', 'git', 0.5], ['ates', 'git', 14.2], ['ates', 'atla', 1, 30], ['ates', 'git', 19.5], ['ates', 'tirman', -1, 150], ['ates', 'git', 21.5],
+    ['su', 'git', 23.5], ['su', 'git', 9.8], ['su', 'atla', -1, 30], ['su', 'git', 4.5], ['su', 'tirman', -1, 150], ['su', 'git', 2.5]],
+  // Ateşböceği Patikası
+  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 9.8], ['ates', 'atla', 1, 40], ['ates', 'git', 15.6], ['ates', 'atla', 1, 40], ['ates', 'git', 20.5], ['ates', 'atla', 1, 20], ['ates', 'git', 22], ['ates', 'atla', -1, 30], ['ates', 'atla', -1, 40], ['ates', 'git', 14.6], ['ates', 'atla', -1, 30], ['ates', 'git', 10.6], ['ates', 'atla', -1, 40], ['ates', 'git', 4.5], ['ates', 'atla', -1, 30], ['ates', 'git', 1.6], ['ates', 'atla', 1, 30], ['ates', 'git', 6.2], ['ates', 'atla', 1, 40], ['ates', 'git', 10.3], ['ates', 'atla', 1, 35], ['ates', 'git', 16.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 9.8], ['su', 'atla', 1, 40], ['su', 'git', 15.6], ['su', 'atla', 1, 40], ['su', 'git', 20.5], ['su', 'atla', 1, 20], ['su', 'git', 22], ['su', 'atla', -1, 30], ['su', 'atla', -1, 40], ['su', 'git', 14.6], ['su', 'atla', -1, 30], ['su', 'git', 10.6], ['su', 'atla', -1, 40], ['su', 'git', 4.5], ['su', 'atla', -1, 30], ['su', 'git', 1.6], ['su', 'atla', 1, 30], ['su', 'git', 6.2], ['su', 'atla', 1, 40], ['su', 'git', 10.3], ['su', 'atla', 1, 35], ['su', 'git', 18.5]],
+  // Sandık Nöbetçi
+  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 6.8], ['ates', 'git', 11], ['ates', 'git', 10.6], ['ates', 'atla', -1, 25], ['ates', 'git', 8.4], ['ates', 'atla', -1, 30], ['ates', 'git', 4.5], ['ates', 'git', 7.5], ['ates', 'atla', 1, 30], ['ates', 'git', 13.6], ['ates', 'atla', 1, 25], ['ates', 'git', 16.4], ['ates', 'atla', 1, 30], ['ates', 'git', 19.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 10.6], ['su', 'atla', -1, 25], ['su', 'git', 8.4], ['su', 'atla', -1, 30], ['su', 'git', 4.5], ['su', 'git', 7.5], ['su', 'atla', 1, 30], ['su', 'git', 13.6], ['su', 'atla', 1, 25], ['su', 'git', 16.4], ['su', 'atla', 1, 30], ['su', 'git', 21.5]],
+  // Sal ve Asansör
+  [['bekle', 420], ['ates', 'git', 6.3], ['su', 'git', 5.0], ['bekle', 150], ['su', 'git', 18.6], ['ates', 'git', 20.2], ['bekle', 130], ['ates', 'git', 14.5], ['su', 'git', 20.0], ['bekle', 200], ['su', 'git', 14.5], ['ates', 'git', 2.5], ['su', 'git', 4.5]],
+  // Yay Basamakları
+  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 17.3], ['ates', 'atla', 1, 40], ['ates', 'git', 22.4], ['ates', 'git', 19.5], ['bekle', 30], ['ates', 'git', 11.4], ['ates', 'git', 13.5], ['bekle', 30], ['ates', 'git', 16.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 11.8], ['su', 'atla', 1, 35], ['su', 'git', 22.4], ['su', 'git', 19.5], ['bekle', 30], ['su', 'git', 11.4], ['su', 'git', 13.5], ['bekle', 30], ['su', 'git', 18.5]],
+  // Kol Takası
+  [['su', 'git', 4.5], ['ates', 'git', 5.5], ['ates', 'atla', 1, 40], ['ates', 'git', 8.3], ['ates', 'atla', -1, 25], ['ates', 'git', 4.6], ['ates', 'git', 7.5], ['ates', 'atla', 1, 40], ['ates', 'git', 13.2], ['ates', 'atla', 1, 12], ['ates', 'git', 14.9], ['ates', 'atla', 1, 20], ['ates', 'git', 18.5], ['ates', 'git', 16.4], ['ates', 'atla', 1, 8], ['ates', 'git', 21.5], ['su', 'git', 5.5], ['su', 'atla', 1, 40], ['su', 'git', 8.3], ['su', 'atla', -1, 25], ['su', 'git', 4.6], ['su', 'git', 7.5], ['su', 'atla', 1, 40], ['su', 'git', 22.5]],
+  // Çöken Köprü
+  [['ates', 'git', 3.4], ['ates', 'atla', 1, 25], ['ates', 'atla', 1, 32], ['ates', 'atla', 1, 40], ['ates', 'atla', 1, 42], ['ates', 'atla', 1, 40], ['ates', 'git', 19.7], ['ates', 'atla', 1, 20], ['ates', 'git', 21.5], ['su', 'git', 3.4], ['su', 'atla', 1, 25], ['su', 'atla', 1, 32], ['su', 'atla', 1, 40], ['su', 'atla', 1, 42], ['su', 'atla', 1, 40], ['su', 'git', 19.7], ['su', 'atla', 1, 20], ['su', 'git', 22.5]],
+  // Rüzgâr Bacası
+  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 17.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 12.8], ['bekle', 120], ['su', 'git', 15.4], ['su', 'atla', 1, 35], ['su', 'git', 19.5], ['ates', 'git', 12.8], ['bekle', 120], ['ates', 'git', 10.6], ['ates', 'atla', -1, 35], ['ates', 'git', 2.5]],
+  // Böcek Yuvası
+  [['ates', 'at'], ['ates', 'git', 2.6], ['ates', 'atla', 1, 35], ['ates', 'git', 8.5], ['ates', 'tirman', -1, 100], ['ates', 'git', 9.6], ['ates', 'at'], ['bekle', 60], ['ates', 'git', 21.8], ['bekle', 40], ['ates', 'git', 20.5], ['su', 'git', 2.6], ['su', 'atla', 1, 35], ['su', 'git', 8.5], ['su', 'tirman', -1, 100], ['su', 'git', 22.2], ['bekle', 40], ['su', 'git', 21.5]],
+  // Ayna Vadisi
+  [['ates', 'git', 3.2], ['ates', 'atla', 1, 40], ['ates', 'git', 8.3], ['ates', 'atla', 1, 20], ['ates', 'git', 9.7], ['ates', 'atla', -1, 25], ['ates', 'git', 5.6], ['ates', 'atla', -1, 35], ['ates', 'git', 2.6], ['ates', 'atla', -1, 15], ['ates', 'git', 1.5], ['ates', 'atla', 1, 30], ['ates', 'git', 6.5], ['ates', 'atla', 0, 10], ['ates', 'git', 9.5], ['su', 'git', 20.8], ['su', 'atla', -1, 40], ['su', 'git', 15.7], ['su', 'atla', -1, 20], ['su', 'git', 14.3], ['su', 'atla', 1, 25], ['su', 'git', 18.4], ['su', 'atla', 1, 35], ['su', 'git', 21.4], ['su', 'atla', 1, 15], ['su', 'git', 22.5], ['su', 'atla', -1, 30], ['su', 'git', 17.5], ['su', 'atla', 0, 10], ['su', 'git', 14.5]],
+  // Vadi Kapısı
+  [['ates', 'git', 5.6], ['ates', 'atla', 1, 25], ['su', 'git', 4.9], ['su', 'atla', 1, 30], ['bekle', 110], ['ates', 'git', 11.5], ['bekle', 130], ['ates', 'git', 19.0], ['bekle', 115], ['su', 'git', 11.0], ['bekle', 150], ['su', 'git', 18.6], ['ates', 'git', 20.5], ['ates', 'tirman', -1, 130], ['ates', 'git', 16.6], ['ates', 'atla', -1, 35], ['ates', 'git', 3.5], ['su', 'git', 20.5], ['su', 'tirman', -1, 130], ['su', 'git', 12.4], ['su', 'atla', -1, 35], ['su', 'git', 5.5]],
+  // Donuk Kuğu
+  [['bekle', 150], ['ates', 'git', 19.5], ['su', 'git', 8.55], ['su', 'atla', 1, 30], ['su', 'git', 21.5]],
+  // Magma Ördeği
+  [['bekle', 150], ['su', 'git', 4.5], ['ates', 'git', 15.45], ['ates', 'atla', -1, 30], ['ates', 'git', 2.5]],
+  // Kondüktör Golem
+  [['su', 'git', 4.5], ['bekle', 180], ['su', 'git', 7], ['bekle', 60], ['ates', 'git', 19.5], ['su', 'git', 21.5]],
 ];
 
 dene('bölümler: en az 24 geniş, 14 yüksek, birer başlangıç ve kapı, en az bir elması', () => {
@@ -60,12 +97,13 @@ dene('bölümler: en az 24 geniş, 14 yüksek, birer başlangıç ve kapı, en a
     for (const c of 'asAS') assert.equal(t.split(c).length - 1, 1, `${b.ad} ${c}`);
     assert.ok(t.includes('r') && t.includes('b'));
     const hedefler = new Set([...b.dugmeler, ...b.kollar, ...(b.anahtarlar || [])].map((x) => x.hedef));
+    if ((b.canavarlar || []).some((c) => CANAVARLAR[c.id]?.patron)) hedefler.add('patron'); // patron yenilince açılır
     for (const g of b.gecitler) assert.ok(hedefler.has(g.id), `${b.ad} geçit ${g.id}`);
     for (const p of b.platformlar) assert.ok(p.oto || p.dus || hedefler.has(p.hedef || ''), `${b.ad} platform`);
   }
 });
 
-const SON = BOLUMLER.length - 1;
+const SON = BOLUMLER.findIndex((b) => b.ad === 'Merdiven, Sarmaşık ve Testi');
 dene('merdiven: yukarı tırmanır, tepede durur, aşağı ile iner', () => {
   const h = hazirla(BOLUMLER[SON]), d = yeniDunya(h);
   d.ates.x = 12.15;
@@ -156,7 +194,7 @@ dene('motor: geçiş, ölüm, yeniden başlama ve bitiş', () => {
   assert.equal(d.olum, 1);
   assert.equal(ok(motor.uygula(d, 'k', { t: 'gec', bolum: 3, elmas: 0, sure: 10 }, Math.random)).bolum, 0, 'eski geçiş yok sayılır');
   assert.ok('hata' in motor.uygula(d, 'k', { t: 'sec', bolum: 2 }, Math.random));
-  for (let i = 0; i < BOLUMLER.length && !d.sonuc; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: i, elmas: 2, sure: 30 }, Math.random));
+  for (let i = 0; i < BOLUMLER.length && !d.sonuc; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 2, sure: 30 }, Math.random)); // ana yol sırasıyla (bölüm dizini sırası değil)
   assert.ok(motor.sonuc(d));
   assert.deepEqual(motor.sonuc(d)!.kazananlar.sort(), ['d', 'k']);
   assert.ok('hata' in motor.uygula(yeni(), 'x', { t: 'bastan' }, Math.random));
@@ -240,8 +278,12 @@ dene('motor/harita: yan durak elmasla açılır, ödül bir kez verilir, ana yol
   d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 5, elmas: 1, sure: 20 }, Math.random));
   assert.equal(g().para, yanSonra, 'ödül tekrar verilmez');
   d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: 4, elmas: 1, sure: 20 }, Math.random));
-  assert.equal(g().parca, 1);
-  assert.equal(g().durak, 'v1');
+  assert.equal(g().durak, 'o8', 'orman o5\'ten sonra o8 ile sürer');
+  for (let i = 0; i < 3; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 1, sure: 20 }, Math.random));
+  assert.equal(g().parca, 1, 'orman parçası son durakta (o10)');
+  assert.equal(g().durak, 'op', 'orman sonunda patron arenası');
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 1, sure: 20 }, Math.random));
+  assert.equal(g().durak, 'v1', 'patrondan sonra vadi başlar');
 });
 
 dene('motor/harita: can kipi isteğe bağlı; can bitince bölge başına dönülür', () => {
@@ -339,6 +381,106 @@ dene('yonca: dokunan alır; motor yalnız yoncalı bölümde, bir kez verir; san
   assert.equal((motor.gorunum(d4, 'k') as AtesSuGorunum).harita.para - para, 10 + 15, 'gümüş: durak 10 + en az 15');
 });
 
+dene('sahneler: kimlik anahtarla aynı, karakterler tanımlı, durak/bölge sahneleri gerçek yerlere bakar', () => {
+  for (const [k, sh] of Object.entries(SAHNELER)) {
+    assert.equal(sh.id, k);
+    assert.ok(sh.adimlar.length > 0, k);
+    for (const a of sh.adimlar) { assert.ok(KARAKTER_AD[a.kim], `${k}: ${a.kim}`); assert.ok(a.metin.length > 3, k); }
+    for (const o of sh.oyuncular) assert.ok(o.x >= 0 && o.x <= 1, k);
+    if (k.startsWith('durak-')) assert.ok(DURAKLAR.some((d) => d.id === k.slice(6)), k);
+    const m = /^(\w+)-(giris|cikis)$/.exec(k) || /^kamp-(\w+)$/.exec(k);
+    if (m) assert.ok(BOLGELER.some((b) => b.id === m[1]), k);
+  }
+});
+
+dene('motor/iksir içme: saklı iksir bölüm için etkinleşir; Taş Deri bir kez emer; bölüm bitince etki biter', () => {
+  let d = yeni();
+  const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
+  assert.ok('hata' in motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'tasDeri' }, Math.random), 'iksir yok');
+  d.ilerleme!.iksirler = { tasDeri: 2, sesFisegi: 1 };
+  d = ok(motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'tasDeri' }, Math.random));
+  assert.ok('hata' in motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'tasDeri' }, Math.random), 'zaten etkin');
+  d = ok(motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'sesFisegi' }, Math.random));
+  assert.deepEqual(g().hazir, ['tasDeri', 'sesFisegi']);
+  assert.deepEqual(g().iksirler, { tasDeri: 1 });
+  d = ok(motor.uygula(d, 'k', { t: 'kalkan', bolum: 5, deneme: d.deneme }, Math.random));
+  assert.deepEqual(g().hazir, ['tasDeri', 'sesFisegi'], 'yanlış bölüm: yok sayılır');
+  d = ok(motor.uygula(d, 'k', { t: 'kalkan', bolum: d.bolum, deneme: d.deneme }, Math.random));
+  assert.deepEqual(g().hazir, ['sesFisegi']);
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, Math.random));
+  assert.deepEqual(g().hazir, []);
+});
+
+dene('ayrı düşme: uzak kalınca bağ azalır ve biter (ikisi de düşer); yakınlaşınca dolar; Bağ İksiri yavaşlatır', () => {
+  const b = BOLUMLER.find((x) => x.ayri)!;
+  const h = hazirla(b), d = yeniDunya(h);
+  for (let i = 0; i < 60 * 10; i++) adim(h, d, { ates: 0, su: 0 });
+  const on = d.bag;
+  assert.ok(on < 0.8 && on > 0.7, String(on));
+  const y = yeniDunya(h); y.bagYavas = true;
+  for (let i = 0; i < 60 * 10; i++) adim(h, y, { ates: 0, su: 0 });
+  assert.ok(y.bag > on + 0.1, 'iksirle daha yavaş');
+  d.su.x = d.ates.x + 1;
+  for (let i = 0; i < 60; i++) adim(h, d, { ates: 0, su: 0 });
+  assert.ok(d.bag > on, 'yakınken dolar');
+  const z = yeniDunya(h);
+  for (let i = 0; i < 60 * 41 && !z.olum; i++) adim(h, z, { ates: 0, su: 0 });
+  assert.equal(z.olum?.neden, 'bag');
+  assert.ok(z.ates.olu && z.su.olu);
+  const n = hazirla(BOLUMLER[0]), w = yeniDunya(n);
+  for (let i = 0; i < 600; i++) adim(n, w, { ates: 0, su: 0 });
+  assert.equal(w.bag, 1, 'ayrı olmayan bölümde bağ değişmez');
+});
+
+dene('iksir etkileri: Dönüşüm yasak sıvıya bir kez 10 sn dayandırır; Arınma ilk yakalayanı dost yapar; Pelerin canavarı kör eder', () => {
+  // Dönüşüm: Damla lav havuzunda (bölüm 1, x 5-6)
+  const h = hazirla(BOLUMLER[0]);
+  const ol = (donusum: boolean) => {
+    const d = yeniDunya(h); d.etki = { donusum };
+    d.su.x = 5.15; d.su.y = 11.1;
+    let kare = 0; for (; kare < 900 && !d.olum; kare++) adim(h, d, { ates: 0, su: 0 });
+    return { kare, d };
+  };
+  assert.ok(ol(false).kare < 30);
+  const r = ol(true);
+  assert.equal(r.d.olum?.neden, 'lav'); assert.ok(r.kare > 590 && r.kare < 640, String(r.kare));
+  assert.deepEqual(r.d.tuket, ['donusum']);
+  // Arınma ve Pelerin: canavarlı bölüm
+  const i = BOLUMLER.findIndex((b) => b.canavarlar?.length);
+  const hc = hazirla(BOLUMLER[i]);
+  const yakala = (etki: NonNullable<ReturnType<typeof yeniDunya>['etki']>) => {
+    const d = yeniDunya(hc); d.etki = etki;
+    const c = d.canavar[0];
+    for (let k = 0; k < 120 && !d.olum && !d.tuket?.length; k++) { d.ates.x = c.x; d.ates.y = c.y; d.ates.vy = 0; d.canavar.forEach((v) => { v.vurus = 1; }); adim(hc, d, { ates: 0, su: 0 }); }
+    return d;
+  };
+  assert.equal(yakala({}).olum?.neden, 'canavar');
+  const a = yakala({ arinma: true });
+  assert.equal(a.olum, null); assert.ok(a.canavar.some((c) => c.dost)); assert.deepEqual(a.tuket, ['arinma']);
+  const p = yakala({ pelerin: true });
+  assert.equal(p.olum, null); assert.equal(p.pelerinKare! > 250, true); assert.deepEqual(p.tuket, ['golgePelerini']);
+});
+
+dene('motor/iksir: Altın Yonca sıradaki sandığı altın yapar; tuket yalnız etkin iksiri düşer', () => {
+  let d = yeni();
+  const g = () => (motor.gorunum(d, 'k') as AtesSuGorunum).harita;
+  d.ilerleme!.iksirler = { altinYonca: 1, donusum: 1 };
+  d = ok(motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'altinYonca' }, () => 0));
+  assert.equal(g().altinSandik, true);
+  for (let i = 0; i < 2; i++) d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, () => 0));
+  assert.equal(g().altinSandik, true, 'sandıksız durak harcamaz');
+  const para = g().para, can = g().can;
+  d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: d.bolum, elmas: 0, sure: 30 }, () => 0)); // o3: tahta sandık → altın
+  assert.equal(g().altinSandik, false);
+  assert.ok(g().para - para >= 10 + 40, 'altın sandık parası');
+  assert.ok(g().can >= can);
+  d = ok(motor.uygula(d, 'k', { t: 'tuket', iksir: 'donusum', bolum: d.bolum }, () => 0));
+  assert.deepEqual(g().iksirler, { donusum: 1 }, 'etkin değilse düşmez');
+  d = ok(motor.uygula(d, 'k', { t: 'iksirKullan', iksir: 'donusum' }, () => 0));
+  d = ok(motor.uygula(d, 'k', { t: 'tuket', iksir: 'donusum', bolum: d.bolum }, () => 0));
+  assert.deepEqual(g().hazir, []);
+});
+
 dene('motor/harita: ilerlemesi olmayan eski kayıt açılır', () => {
   const d = yeni();
   delete d.ilerleme;
@@ -347,4 +489,23 @@ dene('motor/harita: ilerlemesi olmayan eski kayıt açılır', () => {
   assert.deepEqual(h.bitti, ['o1']);
   assert.deepEqual(h.envanter, {});
   assert.ok(!('hata' in motor.uygula(d, 'k', { t: 'sec', bolum: 1 }, Math.random)));
+});
+
+dene('Tüy Hafifliği yavaş düşürür (zıplama aynı); Kaya Eldiveni ağır taşı daha hızlı iter', () => {
+  const h = hazirla(BOLUMLER[0]);
+  const dus = (tuy: boolean) => { const d = yeniDunya(h); d.tuyHafif = tuy; d.ates.y -= 4; let enCok = 0; for (let i = 0; i < 60; i++) { adim(h, d, { ates: 0, su: 0 }); enCok = Math.max(enCok, d.ates.vy); } return enCok; };
+  assert.ok(dus(true) <= 6.001 && dus(false) > 10, `tüy ${dus(true)} / normal ${dus(false)}`);
+  const zip = (tuy: boolean) => { const d = yeniDunya(h); d.tuyHafif = tuy; adim(h, d, { ates: YUKARI, su: 0 }); return d.ates.vy; };
+  assert.equal(zip(true), zip(false));
+  const tas = BOLUMLER.findIndex((b) => b.harita.some((s) => s.includes('T')));
+  assert.ok(tas >= 0);
+  const itme = (eldiven: boolean) => {
+    const hb = hazirla(BOLUMLER[tas]), d = yeniDunya(hb); d.eldiven = eldiven;
+    const k = d.kutular.find((x) => x.agir)!;
+    d.ates.x = k.x - 0.72; d.ates.y = k.y + 0.9 - 0.9; d.ates.yerde = 6;
+    const x0 = k.x;
+    for (let i = 0; i < 20; i++) adim(hb, d, { ates: SAG, su: 0 });
+    return k.x - x0;
+  };
+  assert.ok(itme(true) > itme(false) && itme(false) > 0, `eldiven ${itme(true)} / yok ${itme(false)}`);
 });

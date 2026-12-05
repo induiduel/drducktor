@@ -79,3 +79,23 @@ Etkiler motor yerine fizik ayarına (`hazirla` seçenekleri) bağlanır; sunucu 
 - **Paylaşılan ilerleme**: iki oyuncu farklı ilerlemedeyse masa, *ikisinin de açtığı* durakları açık sayar.
 - **Bölüm yorum/oy**: üretilmiş yan bölümler için "beğendim" sinyali; düşük puanlılar havuzdan çıkar.
 - **Hile sınırı**: elmas zaten bölümdeki gerçek sayıyla sınırlı; para/can motor içinde hesaplanır, istemci bildirmez.
+
+## İsteklerin yol haritası (Aralık 2026)
+| # | İstek | Durum |
+|---|---|---|
+| 1 | Hikâye: Dr. Ducktor, Kor/Damla, simya, can/ruh, açık uçlu son (`docs/atessu-hikaye.md`) | ✅ |
+| 2 | Envanter + sandıklar (malzeme, can, para) | ✅ |
+| 3 | Simya tezgâhı ve tarifler | ✅ |
+| 4 | Dört yapraklı yonca (şans, sandık iyileştirme, Altın Yonca) | ✅ |
+| 5 | Genişletilmiş hikâye: 11 diyar, 110 bölge (belgede) | ✅ belge · ⏳ oyunda 3 bölge oynanır |
+| 6 | Konuşan, hareketli ara sahneler + Işıltı rehberi | ✅ |
+| 7 | Dr. Ducktor çiziminin düzeltilmesi | ✅ |
+| 8 | Daha çok sahne (bütün duraklar, kamplar, bölge giriş/çıkış) | ✅ |
+| 9 | Ayrı düşme bölümleri (bağ çubuğu) | ✅ Çatlak Mağara, Yarık Vadi, Ayna Kuyusu… |
+| 10 | İksir etkileri (Taş Deri, Bağ, Tüy, Yankı/Çift Ses, Arınma, Gölge Pelerini, Dönüşüm) | ✅ |
+| 11 | Canlıya alma | ✅ main'e gönderildi |
+
+### Sıradakiler (kalan)
+- Diyar IV ve sonrası: belgedeki 110 bölgenin oyuna aktarılması (her bölge 10–50 bölüm).
+- Barınak: dost olan canavarların toplandığı yer; Vak'ın mektupları koleksiyonu.
+- Ödül/sandık açılışında açılır bildirim (toast) ve ara hikâyeler.

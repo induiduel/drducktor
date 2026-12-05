@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AtesSuDefter from './AtesSuDefter';
 import AtesSuSahne from './AtesSuSahne';
-import { bolgeSahnesi, SAHNELER, type Sahne } from '../../../services/masa/motor/atesSuSahneler';
+import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne } from '../../../services/masa/motor/atesSuSahneler';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { Coins, Gem, Heart, Lock, Map as HaritaSimge, Puzzle, X } from 'lucide-react';
@@ -15,8 +15,9 @@ import { masa } from '../../../services/masa/istemci';
 import {
   BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, kilitNedeni, SON_DURAK, TECHIZAT, type Bolge, type Durak, type DurakOdul,
 } from '../../../services/masa/motor/atesSuHarita';
-import { CAN_YERINE_PARA, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
+import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
 import '../../../styles/masa/atessu-harita.css';
+import '../../../styles/masa/atessu-tema.css';
 
 const PARCA_TOPLAM = DURAKLAR.reduce((t, d) => t + (d.odul?.parca || 0), 0);
 const ANA = DURAKLAR.filter((d) => d.tur !== 'yan');
@@ -186,6 +187,9 @@ export default function AtesSuHarita({ g, kurucu, onKapat }: { g: AtesSuGorunum;
                     <li key={id}>
                       <div><strong>{t.ad}</strong>{h.iksirler[id] ? ` ×${h.iksirler[id]}` : ''}<small>{aciklama}</small><small className="ash-tezgah-girdi">{girdi}</small></div>
                       <button type="button" disabled={!var_} onClick={() => masa.hamle({ t: 'iksir', tarif: id })}>Karıştır</button>
+                      {(BOLUM_IKSIRLERI.includes(id) || HARITA_IKSIRLERI.includes(id)) && (h.hazir.includes(id) || (id === 'altinYonca' && h.altinSandik)
+                        ? <span className="ash-tezgah-hazir">Etkin</span>
+                        : h.iksirler[id] > 0 && <button type="button" onClick={() => masa.hamle({ t: 'iksirKullan', iksir: id })}>İç</button>)}
                     </li>
                   );
                 })}
@@ -216,8 +220,14 @@ function siradakiSahne(g: AtesSuGorunum): Sahne | null {
     const bitti = b.duraklar.every((d) => d.tur === 'yan' || h.bitti.includes(d.id));
     const icinde = b.duraklar.some((d) => d.id === h.durak);
     if (bitti || icinde) aday.push(bolgeSahnesi(b.id, 'giris'));
+    // kamp ateşi: bölgenin ana duraklarının yarısı bitince
+    const ana = b.duraklar.filter((d) => d.tur !== 'yan');
+    if (ana.filter((d) => h.bitti.includes(d.id)).length * 2 >= ana.length && ana.length > 1) aday.push(kampSahnesi(b.id));
     if (bitti) aday.push(bolgeSahnesi(b.id, 'cikis'));
   }
+  aday.push(durakSahnesi(h.durak));
+  if (h.envanter.yonca || h.yoncalar?.length) aday.push(SAHNELER['ilk-yonca']);
+  if (Object.keys(h.envanter).some((m) => m !== 'yonca') || Object.keys(h.iksirler).length) aday.push(SAHNELER['ilk-tezgah']);
   if (g.bitti) aday.push(SAHNELER.son);
   return aday.find((s): s is Sahne => !!s && !gor.includes(s.id)) || null;
 }

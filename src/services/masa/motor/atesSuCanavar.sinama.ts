@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { arit, CANAVAR_SIRASI, CANAVARLAR, canavarAdim, degiyorMu, vur, yeniCanavar, type CanavarCevre, type CanavarDurum } from './atesSuCanavar';
 import { efektAdim, YAYICI, EFEKT_SINIR } from './atesSuEfekt';
 import { BOLUMLER, type AtesSuBolum } from './atesSuBolumler';
-import { adim, hazirla, yeniDunya, canavarKutu, KAR_Y } from './atesSuFizik';
+import { adim, hazirla, yeniDunya, canavarKutu, etkinler, KAR_Y } from './atesSuFizik';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
@@ -120,7 +120,7 @@ const odaBolum = (canavarlar: AtesSuBolum['canavarlar']): AtesSuBolum => ({
 const bos = { ates: 0, su: 0 };
 
 dene('dünya: yerleştirilen canavarlar zemine oturur ve hikâye bölümlerinde yaşar', () => {
-  for (const b of BOLUMLER.filter((x) => x.canavarlar?.length)) {
+  for (const b of BOLUMLER.filter((x) => x.canavarlar?.length && !x.canavarlar.some((c) => CANAVARLAR[c.id]?.patron))) {
     const h = hazirla(b), d = yeniDunya(h);
     for (let i = 0; i < 180; i++) adim(h, d, bos, []);
     assert.equal(d.canavar.length, b.canavarlar!.length, `${b.ad}: canavar düşüp kaybolmamalı`);
@@ -144,6 +144,31 @@ dene('dünya: üstüne zıplayan ezer ve seker; dost canavar zarar vermez', () =
   d2.canavar[0] = { ...d2.canavar[0], dost: true };
   for (let i = 0; i < 120; i++) adim(h2, d2, bos);
   assert.equal(d2.olum, null);
+});
+
+const arena = (ad: string) => { const b = BOLUMLER.find((x) => x.ad === ad)!; const h = hazirla(b); return { b, h, d: yeniDunya(h) }; };
+const gecitNo = (b: AtesSuBolum, id: string) => b.gecitler.findIndex((g) => g.id === id);
+
+dene('patron: sıvıya düşen patron yenilir, patron geçidi ancak o zaman açılır', () => {
+  for (const ad of ['Donuk Kuğu', 'Magma Ördeği']) {
+    const { b, h, d } = arena(ad), gi = gecitNo(b, 'patron');
+    assert.ok(!etkinler(h, d).has('patron')); assert.equal(d.gecit[gi], 0, `${ad}: başta kapalı`);
+    for (let i = 0; i < 300 && d.canavar.length; i++) adim(h, d, bos);
+    assert.equal(d.canavar.length, 0, `${ad}: patron sıvıda yok olmalı`);
+    for (let i = 0; i < 60; i++) adim(h, d, bos);
+    assert.ok(etkinler(h, d).has('patron')); assert.equal(d.gecit[gi], 1, `${ad}: geçit açılmalı`); assert.equal(d.olum, null);
+  }
+});
+
+dene('patron: kapalı kapak golemi taşır ve golem yakalar; açık kapaktan zehre düşer', () => {
+  let { h, d } = arena('Kondüktör Golem');
+  for (let i = 0; i < 600 && !d.olum; i++) adim(h, d, bos);
+  assert.equal(d.canavar.length, 1, 'kapak kapalıyken golem çukura düşmez');
+  assert.deepEqual(d.olum?.neden, 'canavar');
+  ({ h, d } = arena('Kondüktör Golem'));
+  d.su.x = 4.15; // Damla düğmede: kapak açılır
+  for (let i = 0; i < 300 && d.canavar.length; i++) adim(h, d, bos);
+  assert.equal(d.canavar.length, 0); assert.equal(d.olum, null);
 });
 
 console.log(`${say} sınama geçti`);
