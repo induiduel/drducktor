@@ -149,6 +149,9 @@ const diyarBasi = (b: Bolge, i: number) => {
   const m = /^(Diyar\s+[IVXLC]+)\s*:\s*(.+)$/.exec(bolgeSahnesi(b.id, 'giris')?.baslik || '');
   return m ? { ad: m[1], alt: m[2] } : null;
 };
+/** bandın zemin rengi (CSS'teki tema zeminleriyle aynı); komşu bantlar arasındaki yumuşak geçiş için */
+const TEMA_ZEMIN: Record<Bolge['tema'], string> = { orman: '#24452a', kuru: '#5b4630', magara: '#2c2440', deniz: '#123a55', lab: '#22332a' };
+const zeminOf = (b?: Bolge) => (b ? SUS[b.id]?.zemin || TEMA_ZEMIN[b.tema] : undefined);
 const DUZEN = yolDuzeni(BOLGELER, diyarBasi);
 const PARCA = yolParcalari(DUZEN.ana);
 const DIYARLAR = DUZEN.bantlar.filter((bt) => bt.diyar);
@@ -294,7 +297,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat: kapatHemen, onGit }: 
                     : { left: `${(x / DUZEN.W) * 100}%`, top: y - bt.ust });
                   return (
                     <section key={bt.b.id} className={`ash-bant is-${bt.b.tema}${kilitliBolge ? ' is-kilitli' : ''}`} aria-label={bt.b.ad}
-                      style={{ ...(yatay ? { width: bt.h } : { height: bt.h }), ...(ozel ? { '--bant-zemin': ozel.zemin } : {}) } as React.CSSProperties}>
+                      style={{ ...(yatay ? { width: bt.h } : { height: bt.h }), ...(ozel ? { '--bant-zemin': ozel.zemin } : {}), '--sonraki-zemin': zeminOf(DUZEN.bantlar[bi + 1]?.b) || zeminOf(bt.b), '--onceki-zemin': zeminOf(DUZEN.bantlar[bi - 1]?.b) || zeminOf(bt.b) } as unknown as React.CSSProperties}>
                       {!yatay && (
                         <svg viewBox={`-620 ${bt.ust} 1640 ${bt.h}`} preserveAspectRatio="none" className="ash-arazi" aria-hidden="true">
                           <Arazi b={bt.b} ust={bt.ust} h={bt.h} n={NOKTA_DIKEY} genis />

@@ -247,3 +247,12 @@
 @keyframes asa-yuz { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
 @keyframes asa-bulut { from { transform: translateX(-260px); } to { transform: translateX(260px); } }
 @media (prefers-reduced-motion: reduce) { .asa * { animation: none !important; } }
+/* Bölgeler arası yumuşak geçiş: bandın iki ucu komşu bandın zeminiyle yarı yarıya karışık renge erir; iki yan aynı renkte buluşur.
+   Dikeyde sonraki bölge yukarıda (column-reverse), yatayda sağda. */
+.ash-bant::before, .ash-bant::after { content: ''; position: absolute; z-index: 0; pointer-events: none; left: 0; right: 0; height: 160px; z-index: 1; }
+.ash-bant::before { top: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bant-zemin) 50%, var(--sonraki-zemin)) 0%, color-mix(in srgb, color-mix(in srgb, var(--bant-zemin) 50%, var(--sonraki-zemin)) 75%, transparent) 35%, transparent); }
+.ash-bant::after { bottom: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--bant-zemin) 50%, var(--onceki-zemin)) 0%, color-mix(in srgb, color-mix(in srgb, var(--bant-zemin) 50%, var(--onceki-zemin)) 75%, transparent) 35%, transparent); }
+.is-yatay .ash-bant::before, .is-yatay .ash-bant::after { top: 0; bottom: 0; height: auto; width: 160px; }
+.is-yatay .ash-bant::before { left: auto; right: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--bant-zemin) 50%, var(--sonraki-zemin)), transparent); }
+.is-yatay .ash-bant::after { left: 0; right: auto; background: linear-gradient(90deg, color-mix(in srgb, var(--bant-zemin) 50%, var(--onceki-zemin)), transparent); }
+.ash-bant > .ash-bant-ic { z-index: 2; }
