@@ -35,3 +35,28 @@ const KIP_ANAHTAR = 'atessu-cevrim';
 export function cevrimIste() { try { sessionStorage.setItem(KIP_ANAHTAR, '1'); } catch { /* yok */ } }
 export const cevrimAl = (): boolean => { try { const v = sessionStorage.getItem(KIP_ANAHTAR) === '1'; sessionStorage.removeItem(KIP_ANAHTAR); return v; } catch { return false; } };
 export function sonMasaSil() { try { localStorage.removeItem(MASA_ANAHTAR); } catch { /* yok */ } }
+
+/**
+ * Arkadaş kayıtları: her arkadaşla ayrı macera (cihazda). Arkadaş masası (`atessuOrtak`) hesabın kişisel ilerlemesine dokunmaz;
+ * kalınan yer burada arkadaşın adıyla saklanır. "Devam" önce aynı masaya oturmayı dener, masa kapanmışsa bu kayıtla yeni masa kurar.
+ */
+export interface ArkadasKayit { anahtar: string; ad: string; kod: string; durak: string; bitti: number; zaman: number; kayit: unknown }
+const ARKADAS_ANAHTAR = 'atessu-arkadaslar';
+export const arkadasAnahtar = (ad: string) => ad.trim().toLocaleLowerCase('tr');
+export const arkadaslar = (): ArkadasKayit[] => {
+  try { const v = JSON.parse(localStorage.getItem(ARKADAS_ANAHTAR) || '[]'); return Array.isArray(v) ? v.sort((a, b) => b.zaman - a.zaman) : []; } catch { return []; }
+};
+export function arkadasYaz(k: ArkadasKayit) {
+  try {
+    const l = arkadaslar().filter((x) => x.anahtar !== k.anahtar && x.kod !== k.kod);
+    localStorage.setItem(ARKADAS_ANAHTAR, JSON.stringify([k, ...l].slice(0, 12)));
+  } catch { /* yok */ }
+}
+export function arkadasSil(anahtar: string) {
+  try { localStorage.setItem(ARKADAS_ANAHTAR, JSON.stringify(arkadaslar().filter((x) => x.anahtar !== anahtar))); } catch { /* yok */ }
+}
+
+/** Açılış menüsünden gelindi: oyunun kendi ana menüsü ikinci kez gösterilmez (tek seferlik) */
+const DOGRUDAN_ANAHTAR = 'atessu-dogrudan';
+export function dogrudanIste() { try { sessionStorage.setItem(DOGRUDAN_ANAHTAR, '1'); } catch { /* yok */ } }
+export const dogrudanAl = (): boolean => { try { const v = sessionStorage.getItem(DOGRUDAN_ANAHTAR) === '1'; sessionStorage.removeItem(DOGRUDAN_ANAHTAR); return v; } catch { return false; } };

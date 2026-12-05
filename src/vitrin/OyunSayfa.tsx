@@ -17,6 +17,9 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
   const kat = KATEGORILER.find((k) => k.id === oyun.kategori)!;
   const benzer = OYUNLAR.filter((o) => o.kategori === oyun.kategori && o.id !== oyun.id).slice(0, 4);
 
+  // Ateş ve Su kendi tam ekran açılış menüsüyle gelir (tanıtım sayfası arada görünüp kaybolmaz)
+  if (oyun.tur === 'atessu') return <AtesSuAcici kur={kur} bekle={bekle} kurallarAc={() => kurallarAc('atessu')} />;
+
   return (
     <article className="vt-sayfa" style={{ '--r': oyun.renk } as React.CSSProperties}>
       <button type="button" className="vt-geri" onClick={() => geri('/')}><ArrowLeft size={18} /> Oyunlar</button>
@@ -33,9 +36,7 @@ export default function OyunSayfa({ oyun, kur, kurallarAc, bekle }: { oyun: Oyun
         </div>
       </header>
 
-      {oyun.tur === 'atessu' ? (
-        <div className="vt-panel"><AtesSuAcici kur={kur} bekle={bekle} /></div>
-      ) : oyun.tur ? (
+      {oyun.tur ? (
         <div className="vt-sayfa-govde">
           <div className="vt-sekmeler is-sayfa" role="tablist" aria-label={`${oyun.ad} sayfası`}>
             <button type="button" role="tab" aria-selected={sekme === 'oyna'} className={sekme === 'oyna' ? 'is-on' : ''} onClick={() => setSekme('oyna')}><Play size={15} /> Oyna</button>

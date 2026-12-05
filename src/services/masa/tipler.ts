@@ -1002,6 +1002,8 @@ export interface OdaAyar {
   /** Harita Savaşı oyun alanı: otomatik (oyuncu sayısına göre), 2 bölge, 4 bölge, bütün Türkiye */
   /** Ateş ve Su misafir kaydı (cihazdan; sunucuda kayitTemizle'den geçer) */
   atessuKayit?: unknown;
+  /** Ateş ve Su arkadaş masası: hesap ilerlemesi yüklenmez/yazılmaz; yalnız `atessuKayit` (o arkadaşla kalınan yer) ya da sıfırdan */
+  atessuOrtak?: boolean;
   haritaAlan?: 'otomatik' | 'bolge2' | 'yarim' | 'tum';
   /** Casus: kelime paketi ve ipucu turu sayısı 1–3 */
   yabanciPaket?: string;

@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Map as HaritaSimge, Pause, RotateCcw } from 'lucide-react';
 import AtesSuHarita, { siradakiSahne } from './AtesSuHarita';
 import AtesSuSahne from './AtesSuSahne';
-import { sahneGoruldu, sonMasaYaz, yerelKayit, yerelKayitYaz } from './atesSuGorulen';
+import { arkadasAnahtar, arkadasYaz, dogrudanAl, sahneGoruldu, sonMasaYaz, yerelKayit, yerelKayitYaz } from './atesSuGorulen';
 import AtesSuMenu, { type MenuEkran } from './AtesSuMenu';
 import AtesSuOdul from './AtesSuOdul';
 import AtesSuYukleme, { useAcilis } from './AtesSuYukleme';
@@ -84,7 +84,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const benimler: Kim[] = useMemo(() => (g.yerel && g.kim ? ['ates', 'su'] : g.kim ? [g.kim] : []), [g.yerel, g.kim]);
   const evMi = g.yerel || g.ev === ben;
   // Masa açılınca önce ana menü; ara menü (Esc / ⏸) ve harita açıkken bu cihazda fizik durur (hamle akışı aynı)
-  const [ekran, setEkran] = useState<MenuEkran | null>('ana');
+  const [ekran, setEkran] = useState<MenuEkran | null>(() => (dogrudanAl() ? null : 'ana'));
   const [haritaAcik, setHaritaAcik] = useState(false);
   // Ara sahneler oyunda oynar: bölüm başında (önsöz, bölge girişi, durak) ve bitince (kamp, patron, bölge çıkışı, son).
   // Harita ya da menü açıkken beklerler; sahne sürerken fizik durur.
@@ -121,17 +121,25 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     if (a.bolum && a.bolum !== g.bolum && a.oy) setBitis({ bolum: a.bolum, elmas: a.elmas, toplam: a.toplam, sure: Math.round(a.t / 6) / 10, yonca: a.yonca, enIyi: a.enIyi });
     a.oy = false;
   }, [g.bolum]);
+  // Arkadaş masası (atessuOrtak): kişisel kayda dokunulmaz; kalınan yer o arkadaşın adıyla saklanır
+  const ortak = !g.yerel && !!oda.ayar.atessuOrtak;
+  const arkadas = ortak ? oda.oyuncular.find((o) => o.id !== ben && !o.bot) : undefined;
   // Son masa özeti (cihazda): başka/yeni masada "kaldığın masaya dön" önerisi için
-  useEffect(() => { if (g.harita) sonMasaYaz({ kod: oda.kod, durak: g.harita.durak, bitti: g.harita.bitti.length, zaman: Date.now() }); }, [oda.kod, g.harita]);
+  useEffect(() => { if (g.harita && !ortak) sonMasaYaz({ kod: oda.kod, durak: g.harita.durak, bitti: g.harita.bitti.length, zaman: Date.now() }); }, [oda.kod, g.harita, ortak]);
   // Cihaz kaydı: her ilerleme değişiminde yazılır (daha geri bir masa daha ileri kaydı ezmez)
   useEffect(() => {
     const h = g.harita;
     if (!h) return;
+    const { sonOdul: _s, elmas: _e, hazir: _h, ...ilerleme } = h;
+    const kayit = { surum: 1, ilerleme: { ...ilerleme, hazir: [] }, sonuclar: g.sonuclar };
+    if (ortak) {
+      if (arkadas) arkadasYaz({ anahtar: arkadasAnahtar(arkadas.ad), ad: arkadas.ad, kod: oda.kod, durak: h.durak, bitti: h.bitti.length, zaman: Date.now(), kayit });
+      return;
+    }
     const eski = yerelKayit() as { ilerleme?: { bitti?: string[] } } | null;
     if ((eski?.ilerleme?.bitti?.length || 0) > h.bitti.length) return;
-    const { sonOdul: _s, elmas: _e, hazir: _h, ...ilerleme } = h;
-    yerelKayitYaz({ surum: 1, ilerleme: { ...ilerleme, hazir: [] }, sonuclar: g.sonuclar });
-  }, [g.harita, g.sonuclar]);
+    yerelKayitYaz(kayit);
+  }, [g.harita, g.sonuclar, ortak, arkadas?.ad, oda.kod]); // eslint-disable-line react-hooks/exhaustive-deps
   // Müzik kancası: ekrana göre parça (dosya yoksa sessiz; atesSuSes.ts)
   useEffect(() => { muzikCal(haritaAcik ? 'harita' : ekran ? 'menu' : 'oyun'); }, [haritaAcik, ekran]);
   useEffect(() => () => muzikDur(), []);

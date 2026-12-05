@@ -395,6 +395,7 @@ export class MasaCekirdek {
       botZorluk: kilit ? (kilit.botZorluk ?? 'orta') : (['kolay', 'orta', 'zor'] as const).find((z) => z === a.botZorluk) ?? 'orta',
       // Ateş ve Su: hesapsız (misafir) cihazın yerel kaydı; yalnız hesap kaydı yoksa el başında işlenir
       ...(tur === 'atessu' ? (() => { const k = kilit ? kilit.atessuKayit : kayitTemizle(a.atessuKayit); return k ? { atessuKayit: k } : {}; })() : {}),
+      ...(tur === 'atessu' && (kilit ? kilit.atessuOrtak : a.atessuOrtak === true) ? { atessuOrtak: true } : {}),
     };
   }
 
@@ -506,7 +507,10 @@ export class MasaCekirdek {
     oda.baslayan = (oda.baslayan + 1) % oda.oyuncular.length;
     oda.durum = motor.elBaslat({ oyuncular: oda.oyuncular.map((k) => ({ id: k.id, takim: k.takim, ...(k.bot ? { bot: true } : {}) })), elNo: oda.elNo, baslayan: oda.baslayan, rng, ayar: oda.ayar });
     oda.kalici = undefined;
-    if (motor.kaliciYukle && motor.kaliciAl && this.d.depo.ilerlemeOku) {
+    if (oda.ayar.atessuOrtak) {
+      // Arkadaş masası: kişisel (hesap) ilerlemesine dokunulmaz; o arkadaşla kalınan yer ya da sıfırdan
+      if (motor.kaliciYukle && oda.ayar.atessuKayit) oda.durum = motor.kaliciYukle(oda.durum, [oda.ayar.atessuKayit]);
+    } else if (motor.kaliciYukle && motor.kaliciAl && this.d.depo.ilerlemeOku) {
       try {
         // ilerlemeOku yüklenemeyen hesap için hata atar: o zaman bu elde kalıcı yazım yapılmaz (boş durum kaydı ezmesin)
         const uidler = this.kaliciUidler(oda);
