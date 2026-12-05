@@ -3,13 +3,14 @@
 
 .as-hud {
   position: absolute; z-index: 2; inset: 0 0 auto 0; pointer-events: none;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); align-items: start; gap: 8px;
   padding: clamp(4px, 1vw, 10px) clamp(6px, 1.2vw, 14px) clamp(4px, 1vw, 10px) 52px; /* solda masa ☰ düğmesine yer */
   font-family: var(--a-font);
 }
 .as-hud > * { pointer-events: auto; }
 .as-hud-ikili, .as-hud-dugmeler { display: flex; gap: 6px; align-items: center; }
 .as-hud-dugmeler { justify-self: end; }
+.as-hud-ikili { min-width: 0; }
 
 /* ortak taş yüzey */
 .as-madalyon, .as-levha, .as-hud-dugme {
@@ -54,12 +55,32 @@
 @keyframes as-nabiz { 50% { box-shadow: 0 0 0 2px var(--renk), 0 0 16px 1px var(--renk); } }
 @media (prefers-reduced-motion: reduce) { .as-madalyon-amblem { animation: none; } }
 
-/* Dar ekran: adlar gizlenir, yalnız amblem + elmas; levha tek satır */
-@media (max-width: 720px) {
-  .as-madalyon { padding-right: 6px; }
+/* Boyut kararları ekrana değil sahnenin kendi genişliğine bakar (container query): yatay telefonda sahne
+   ekrandan çok dardır, ekran genişliğine bakan kurallar adları gösterip HUD'u iç içe sokuyordu (K4 N6, K1 #8 #17). */
+.as-sahne { container: as-sahne / inline-size; }
+@container as-sahne (max-width: 760px) {
+  .as-madalyon { padding-right: 6px; max-width: none; }
   .as-madalyon-yazi { display: none; }
   .as-levha-no, .as-levha-alt { display: none; }
+  .as-levha { padding: 2px 12px 4px; margin-top: 4px; }
+  .as-levha-ad { font-size: .8rem; }
   .as-hud-dugme { width: 34px; height: 34px; }
+}
+@container as-sahne (max-width: 560px) {
+  .as-hud { gap: 4px; padding-left: 46px; padding-right: 6px; }
+  .as-madalyon { padding: 2px 5px 2px 2px; gap: 3px; }
+  .as-madalyon-amblem { width: 24px; height: 24px; }
+  .as-madalyon-amblem svg { width: 15px; height: 15px; }
+  .as-madalyon-elmas { padding: 1px 5px 1px 3px; font-size: .7rem; }
+  .as-hud-ikili, .as-hud-dugmeler { gap: 4px; }
+  .as-hud-dugme { width: 30px; height: 30px; }
+  .as-hud-dugme svg { width: 16px; height: 16px; }
+  .as-levha::before, .as-levha::after { display: none; }
+}
+/* Çok dar sahne: levha kalkar (bölüm adı duraklatma menüsünde), iki küme yan yana sığar */
+@container as-sahne (max-width: 400px) {
+  .as-hud { grid-template-columns: minmax(0, 1fr) auto; }
+  .as-levha { display: none; }
 }
 
 /* HUD artık başlığın ve tam ekrandaki yüzen "Bölümü baştan" kutusunun yerini tutuyor */
@@ -67,18 +88,3 @@
 /* tam ekranda başlık kalktığı için sahne yüksekliği büyür */
 .as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { width: min(100%, calc((100dvh - 24px) * 24 / 14)); }
 
-/* Dikey telefon: levha gizlenir (bölüm adı duraklatma menüsünde), madalyonlar küçülür; her düğme ekranda kalır */
-@media (orientation: portrait) and (max-width: 600px) {
-  .as-hud { grid-template-columns: 1fr auto; padding-left: 48px; gap: 4px; }
-  .as-levha { display: none; }
-  .as-madalyon { padding: 2px 5px 2px 2px; gap: 3px; max-width: none; }
-  .as-madalyon-amblem { width: 24px; height: 24px; }
-  .as-hud-ikili, .as-hud-dugmeler { gap: 4px; }
-  .as-hud-dugme { width: 32px; height: 32px; }
-}
-/* Yatay telefon (alçak ekran): levha tek satır, yalnız bölüm adı (K1 #17) */
-@media (orientation: landscape) and (max-height: 520px) {
-  .as-levha { padding: 2px 12px 4px; margin-top: 4px; }
-  .as-levha-no, .as-levha-alt { display: none; }
-  .as-levha-ad { font-size: .8rem; max-width: 28vw; }
-}
