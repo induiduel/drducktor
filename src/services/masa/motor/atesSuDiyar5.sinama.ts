@@ -4,6 +4,7 @@ import './eklentiler';
 import { bolumBul, type AtesSuBolum } from './atesSuBolumler';
 import { adim, AT, hazirla, SAG, yeniDunya, type Dunya } from './atesSuFizik';
 import { oynat } from './atesSuOyna';
+import { eklentiHedefleri } from './atesSuEklenti';
 import { BOLGELER, SON_DURAK, durakSayfasi, sayfaBolgeleri } from './atesSuHarita';
 import { SICAK_AD, type SicakDurum } from './eklentiler/sicakHava';
 import { OBSIDYEN_AD, type ObsidyenDurum } from './eklentiler/obsidyen';
@@ -153,6 +154,21 @@ dene('Diyar V: on bölge × 4 bölüm, kayıtlı çözümler biter ve belirlenim
   assert.equal(durakSayfasi('dm1'), 1);
   assert.equal(durakSayfasi('tp'), 0);
   assert.equal(SON_DURAK, BOLGELER.find((x) => x.id === 'kozbaba')!.duraklar.at(-1)!.id);
+});
+
+dene('doruklar: bölgenin düzeneği son bölümün gerçek aşaması', () => {
+  duzeneksizBitmez('dokum-demir', 'koruk');
+  duzeneksizBitmez('kukurt', 'kukurt');
+  duzeneksizBitmez('kizil-kum', 'kayalar');
+  duzeneksizBitmez('magma-incisi', 'sorf');
+});
+
+dene('düşen kaya: hedef yalnız çarpma sarsıntısında etkin', () => {
+  const b = B('kizil-kum');
+  const h = hazirla(b), d = yeniDunya(h);
+  const acik: number[] = [];
+  for (let t = 0; t < 480; t++) { d.t = t; const s = new Set<string>(); eklentiHedefleri(h, d, s); if (s.has('h')) acik.push(t); }
+  assert.ok(acik.length > 0 && acik.length < 480 * 0.4, `kapak kısa süre açık (${acik.length})`);
 });
 
 console.log(`diyar5: ${say} sınama tamam`);

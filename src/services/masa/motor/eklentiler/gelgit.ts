@@ -3,7 +3,8 @@
  *   - Su yüzeyi `alt` (en düşük; genelde zeminin altında, havza kuru) ile `ust` (en yüksek) arasında kosinüsle gidip gelir.
  *   - Kor'un ayakları yüzeyin `GELGIT_DALMA` kare altına inerse söner (neden 'su'); hava kabarcığı korur (eklentiKorur).
  *   - Damla'ya dokunmaz: o su zaten. Belirlenimci: yalnız `d.t`'ye bağlı.
- * Bölümde: `gelgit: [{ x, w, ust, alt, periyot, faz? }]` (x/w sütun aralığı; ust/alt yüzeyin y'si, kare; periyot sn; faz 0–1).
+ *   - `hedef` verilirse su yarıdan yüksekken o hedef etkindir (düğme gibi): yüksek su kapak açar.
+ * Bölümde: `gelgit: [{ x, w, ust, alt, periyot, faz?, hedef? }]` (x/w sütun aralığı; ust/alt yüzeyin y'si, kare; periyot sn; faz 0–1).
  */
 import { eklentiKaydet, eklentiKorur } from '../atesSuEklenti';
 import { ADIM, KAR_G, KAR_Y, type Hazir } from '../atesSuFizik';
@@ -12,7 +13,11 @@ export const GELGIT_AD = 'gelgit';
 /** Kor'un ayağı yüzeyin bu kadar altına inince söner */
 export const GELGIT_DALMA = 0.3;
 
-export interface Gelgit { x: number; w: number; ust: number; alt: number; periyot: number; faz?: number }
+export interface Gelgit {
+  x: number; w: number; ust: number; alt: number; periyot: number; faz?: number;
+  /** su yarıdan yüksekken etkin olan hedef (ör. gelgitin yüzdürdüğü kapak); yoksa yalnız tehlike */
+  hedef?: string;
+}
 export interface GelgitBolum { gelgit?: Gelgit[] }
 /** her havzanın şimdiki yüzeyi (çizim ve çözücü özeti; ¼ kareye yuvarlı değil, tam) */
 export interface GelgitDurum { yuzey: number[] }
@@ -41,4 +46,5 @@ eklentiKaydet<GelgitDurum>({
       k.olu = true; d.olum = { kim: 'ates', neden: 'su' };
     });
   },
+  hedefler: (h, _d, s) => gelgitler(h).filter((g, i) => g.hedef && s.yuzey[i] < (g.ust + g.alt) / 2).map((g) => g.hedef!),
 });

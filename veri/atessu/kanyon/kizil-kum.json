@@ -1,7 +1,7 @@
 {
   "id": "kizil-kum",
   "ad": "Kızıl Kum",
-  "ipucu": "Kor kanyonun dibinde: Damla kapağı açık tutsun, sandığı kapağın altına itin. Kızıl taş kapıların tek basamağı; lavın üstündeki köprü iki yandaki düğmelerle durur.",
+  "ipucu": "Kor kanyonun dibinde ve kapağı hiçbir düğme açmaz: düşen kaya yere çarpınca kapak bir an sarsılıp açılır. Sandığı altına itin, çarpmayı bekleyip zıplayın. Lavın üstündeki köprü iki yandaki düğmelerle durur; kızıl taş kapıların basamağı.",
   "tema": "kuru",
   "harita": [
     "########################",
@@ -20,7 +20,6 @@
     "########################"
   ],
   "dugmeler": [
-    {"x":16,"y":7,"hedef":"h"},
     {"x":12,"y":7,"hedef":"b"},
     {"x":6,"y":7,"hedef":"b"}
   ],
@@ -30,6 +29,9 @@
     {"id":"b","x":7,"y":8,"w":4,"h":1,"ters":true}
   ],
   "platformlar": [],
+  "kayalar": [
+    {"x":17,"ust":1,"alt":7,"periyot":4,"hedef":"h"}
+  ],
   "suslar": [
     {"x":22,"y":10,"tur":"kemik"},
     {"x":14,"y":7,"tur":"ot"},
@@ -38,10 +40,10 @@
   ],
   "zorluk": 9,
   "cozum": [
-    ["su","git",16.5],
     ["ates","git",19.25],
     ["ates","atla",1,6],
     ["ates","git",20.2],
+    ["bekle",60],
     ["girdi",4,0,14],
     ["girdi",6,0,14],
     ["bekle",20],

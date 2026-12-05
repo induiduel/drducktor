@@ -3,7 +3,8 @@
  *   - Evre 0–0,5: kaya yukarıda sallanır (gölgesi yerde uyarır). 0,5–0,7: `ust` satırından `alt` satırına düşer; değeni ezer.
  *     0,7'den sonra yere çarpıp dağılır (zararsız). Kayalar katı değildir; yalnız düşerken tehlikedir.
  *   - Belirlenimci: yalnız `d.t`'ye bağlı.
- * Bölümde: `kayalar: [{ x, ust, alt, periyot, faz? }]` (x sütun; ust/alt satır; periyot sn).
+ *   - `hedef` verilirse çarpmadan sonraki kısa sarsıntıda (evre 0,7–0,95) o hedef etkindir.
+ * Bölümde: `kayalar: [{ x, ust, alt, periyot, faz?, hedef? }]` (x sütun; ust/alt satır; periyot sn).
  */
 import { eklentiKaydet } from '../atesSuEklenti';
 import { ADIM, KAR_G, KAR_Y, type Hazir } from '../atesSuFizik';
@@ -11,7 +12,11 @@ import { ADIM, KAR_G, KAR_Y, type Hazir } from '../atesSuFizik';
 export const KAYA_AD = 'dusenKaya';
 export const KAYA_BOY = 0.8;
 
-export interface Kaya { x: number; ust: number; alt: number; periyot: number; faz?: number }
+export interface Kaya {
+  x: number; ust: number; alt: number; periyot: number; faz?: number;
+  /** kaya yere çarpınca (evre 0,7–0,95) sarsıntının kısa süre etkin yaptığı hedef (ör. sarsılan kapak) */
+  hedef?: string;
+}
 export interface KayaBolum { kayalar?: Kaya[] }
 /** kaya başına şimdiki üst y'si (null: düşmüyor) */
 export interface KayaDurum { y: (number | null)[] }
@@ -42,4 +47,5 @@ eklentiKaydet<KayaDurum>({
       }
     });
   },
+  hedefler: (h, d) => kayalar(h).filter((k) => { const e = kayaEvre(k, d.t); return k.hedef && e >= 0.7 && e < 0.95; }).map((k) => k.hedef!),
 });

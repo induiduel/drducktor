@@ -1,17 +1,17 @@
 {
   "id": "kukurt",
   "ad": "Kükürt",
-  "ipucu": "Tavan kapaklarını birbirinize açın. Kükürt taşı Damla'nın kapağından düşüp ağır düğmeye oturmalı; sandık da Kor'un kapağından inip ona basamak olmalı. Sıra ve yer önemli.",
+  "ipucu": "Tavan kapaklarını birbirinize açın. Kükürt taşı Damla'nın kapağından düşüp ağır düğmeye oturmalı; sandık da Kor'un kapağından inip ona basamak olmalı. Sıra ve yer önemli. Kapı rafına yalnız kükürt kabarcığı fırlatır: kaynağın üstünde patlamasını bekleyin.",
   "tema": "kuru",
   "harita": [
     "########################",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#       r    b         #",
-    "#                      #",
-    "#        k  T       AS #",
+    "#                   AS #",
+    "#       r    b     #####",
+    "#                  #####",
+    "#        k  T      #####",
     "######  ########  ######",
     "#          ##          #",
     "# a        ##      k s #",
@@ -29,12 +29,14 @@
     {"id":"hd","x":16,"y":8,"w":2,"h":1}
   ],
   "platformlar": [],
+  "kukurt": [
+    {"x":18,"y":7,"periyot":2.5}
+  ],
   "suslar": [
     {"x":1,"y":10,"tur":"kemik"},
     {"x":10,"y":10,"tur":"mantar"},
     {"x":13,"y":10,"tur":"kristal"},
-    {"x":2,"y":7,"tur":"kemik"},
-    {"x":18,"y":7,"tur":"kristal"}
+    {"x":2,"y":7,"tur":"kemik"}
   ],
   "zorluk": 9,
   "cozum": [
@@ -66,10 +68,16 @@
     ["ates","git",8.5],
     ["ates","atla",0,20],
     ["ates","git",15.3],
-    ["ates","atla",1,40],
+    ["ates","atla",1,30],
+    ["ates","git",18.4],
+    ["bekle",25],
+    ["girdi",2,0,40],
     ["ates","git",20.4],
     ["su","git",15.3],
-    ["su","atla",1,40],
+    ["su","atla",1,30],
+    ["su","git",18.4],
+    ["bekle",88],
+    ["girdi",0,2,40],
     ["su","git",21.4]
   ]
 }
