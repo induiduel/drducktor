@@ -11,8 +11,8 @@ import { CAN_BAS, DURAKLAR, HIKAYE_SONU_DURAK, SON_DURAK, TECHIZAT } from './ate
 import { MALZEMELER, sandikAc } from './atesSuSimya';
 import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
 import { BOLGELER } from './atesSuHarita';
-import { adim, ASAGI, AT, hazirla, SAG, YUKARI, yeniDunya } from './atesSuFizik';
-import { oynat, type BetikAdim } from './atesSuOyna';
+import { adim, ASAGI, AT, hazirla, ikisiKapida, SAG, YUKARI, yeniDunya } from './atesSuFizik';
+import { cozumGirdileri, oynat, type BetikAdim } from './atesSuOyna';
 import { CANAVARLAR } from './atesSuCanavar';
 
 let say = 0;
@@ -198,6 +198,25 @@ dene('motor: geçişte geçersiz/eksik süre en iyi süre sayılmaz (0 sn rekor 
   d = ok(motor.uygula(d, 'k', { t: 'sec', bolum: B(0) }, Math.random));
   d = ok(motor.uygula(d, 'k', { t: 'gec', bolum: B(0), elmas: 0, sure: 40 }, Math.random));
   assert.equal(d.sonuclar[B(0)].sure, 40);
+});
+
+dene('geliştirici: hepsiniAc bayraksız reddedilir; bayrakla son durak dışı her durak seçilir, oyun bitmez', () => {
+  assert.ok('hata' in motor.uygula(yeni(), 'k', { t: 'hepsiniAc' }, Math.random));
+  const d = ok(motor.uygula(yeni(), 'k', { t: 'hepsiniAc', gelistirici: true }, Math.random));
+  assert.equal(d.sonuc, null);
+  for (const k of DURAKLAR) assert.ok(!('hata' in motor.uygula(d, 'k', { t: 'sec', durak: k.id }, Math.random)), `durak ${k.id} açık`);
+});
+
+dene('cozumGirdileri: kayıtlı çözümün kare kare girdisi yeni dünyada bölümü bitirir', () => {
+  let n = 0;
+  for (const b of BOLUMLER.filter((x) => x.cozum?.length).slice(0, 8)) {
+    const k = cozumGirdileri(b);
+    assert.ok(k, `${b.id} çözümü bitirmeli`);
+    const h = hazirla(b), d = yeniDunya(h);
+    for (const [a, s] of k!) adim(h, d, { ates: a, su: s });
+    assert.ok(ikisiKapida(d), `${b.id} girdilerle bitmeli`); n++;
+  }
+  assert.ok(n > 0);
 });
 
 dene('motor: geçiş, ölüm, yeniden başlama ve bitiş', () => {

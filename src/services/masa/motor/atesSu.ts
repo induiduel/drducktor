@@ -270,6 +270,15 @@ export const atesSuMotor: Motor = {
         olaylar.push({ t: 'satinAl', techizat: id } as unknown as Olay);
         return { durum: { ...d, ilerleme: { ...il, para: il.para - fiyat, techizat: [...il.techizat, id] } }, olaylar };
       }
+      case 'hepsiniAc': { // geliştirici/sınama: son durak dışında bütün duraklar bitmiş, elmas eşikleri aşılmış, bol para (sunucu yalnız sınama kimliğinden geçirir)
+        if ((h as { gelistirici?: unknown }).gelistirici !== true) return { hata: 'Geçersiz hamle.' };
+        const il = ilerlemeAl(d), sonuclar = { ...d.sonuclar };
+        const bitti = DURAKLAR.filter((k) => k.id !== SON_DURAK).map((k) => k.id);
+        for (const k of DURAKLAR) if (k.id !== SON_DURAK && !sonuclar[k.bolum]) sonuclar[k.bolum] = { elmas: bolumBilgi(k.bolum)?.elmas ?? 0, sure: 36000 };
+        const y: AtesSuDurum = { ...d, sonuclar, ilerleme: { ...il, bitti, para: Math.max(il.para, 9999) } };
+        y.acik = Math.max(d.acik, acikBolum(y, y.ilerleme!));
+        return { durum: y, olaylar };
+      }
       case 'canKipi': {
         const il = ilerlemeAl(d);
         return { durum: { ...d, ilerleme: { ...il, canKipi: !!h.acik, can: il.canKipi === !!h.acik ? il.can : CAN_BAS } }, olaylar };

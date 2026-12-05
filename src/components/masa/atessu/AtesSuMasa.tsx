@@ -152,7 +152,11 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   }, [anahtar, g.sonOlum, g.deneme]);
 
   // Yalnız ?masatest sınama kipinde: başsız tarayıcı sınaması dünyayı okuyabilsin
-  useEffect(() => { if ((window as unknown as { __masaTest?: unknown }).__masaTest) (window as unknown as { __atesSu?: unknown }).__atesSu = () => st.current; }, []);
+  useEffect(() => {
+    if (!(window as unknown as { __masaTest?: unknown }).__masaTest) return;
+    (window as unknown as { __atesSu?: unknown }).__atesSu = () => st.current;
+    if (import.meta.env.DEV) void import('./atesSuSinamaKipi').then((m) => m.kur(() => st.current)); // çözüm oynatma, durak açma
+  }, []);
 
   // Klavye
   useEffect(() => {

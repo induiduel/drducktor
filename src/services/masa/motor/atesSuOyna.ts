@@ -14,9 +14,10 @@ import './eklentiler';
 
 export type BetikAdim = [Kim, 'git', number] | [Kim, 'tirman', -1 | 1, number] | [Kim, 'at'] | [Kim, 'atla', -1 | 0 | 1, number] | ['bekle', number] | ['girdi', number, number, number];
 
-export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false): { h: Hazir; d: Dunya; bitti: boolean } {
+/** `kayit` verilirse oynanan her adımın girdisi [ates, su] olarak eklenir (oyunda aynı dünyada kare kare yeniden oynatmak için) */
+export function oynat(b: AtesSuBolum, betik: BetikAdim[], iz = false, kayit?: [number, number][]): { h: Hazir; d: Dunya; bitti: boolean } {
   const h = hazirla(b), d = yeniDunya(h);
-  const yap = (g: Record<Kim, number>) => { adim(h, d, g); };
+  const yap = (g: Record<Kim, number>) => { kayit?.push([g.ates, g.su]); adim(h, d, g); };
   const merkez = (k: Kim) => d[k].x + KAR_G / 2;
   for (const a of betik) {
     if (d.olum) break;
@@ -58,4 +59,11 @@ export function girdiBetik(kayit: readonly (readonly [number, number])[]): Betik
     if (son?.[0] === 'girdi' && son[1] === a && son[2] === s) son[3]++; else out.push(['girdi', a, s, 1]);
   }
   return out;
+}
+
+/** Bölümün kayıtlı çözümü kare kare girdi olarak ([ates, su]); çözüm yoksa ya da bitirmiyorsa null. Teçhizatsız fizikle üretilir. */
+export function cozumGirdileri(b: AtesSuBolum): [number, number][] | null {
+  if (!b.cozum?.length) return null;
+  const kayit: [number, number][] = [];
+  return oynat(b, b.cozum, false, kayit).bitti ? kayit : null;
 }
