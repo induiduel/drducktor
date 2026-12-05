@@ -20,6 +20,7 @@ try { konuKur(JSON.parse(fs.readFileSync(new URL('../public/sozluk-konu.json', i
 import { ebeveynYollari } from './ebeveyn';
 import { yonetimYollari } from './yonetim';
 import { adAl, arkadasMi, bildirimYaz, gorundu, hesapYollari, kimlikUret, uidBul } from './hesap';
+import { epostaYollari } from './eposta';
 import { profilEkYollari } from './profilEk';
 
 const KOK = process.cwd();
@@ -37,6 +38,7 @@ app.use(express.json({ limit: '32kb' }));
 yonetimYollari(app);
 ebeveynYollari(app);
 hesapYollari(app);
+epostaYollari(app);
 /* ---------- genişletilmiş profil, arkadaş bulma, engel, sıralama (sunucu/profilEk.ts) ---------- */
 profilEkYollari(app);
 app.get('/api/saglik', (_req, res) => { res.json({ ok: true, vt: 'sqlite', surum: process.env.npm_package_version || 'dev' }); });

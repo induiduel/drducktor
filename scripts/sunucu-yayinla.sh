@@ -20,6 +20,6 @@ rsync -az --delete \
 echo "› Bağımlılıklar ve yeniden başlatma"
 ssh "$SUNUCU" "set -e; chown -R oyun:oyun $HEDEF; cd $HEDEF; \
   sudo -u oyun npm ci --ignore-scripts --no-audit --no-fund --silent; \
-  systemctl restart arzuturk; for i in $(seq 20); do curl -fsS http://127.0.0.1:5180/api/saglik && break; sleep 1; done"
+  systemctl restart arzuturk; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do curl -fsS http://127.0.0.1:5180/api/saglik && break; sleep 1; done"
 echo
 echo "✓ Yayında: https://drducktor.com/"

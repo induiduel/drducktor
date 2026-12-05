@@ -1,6 +1,6 @@
-/** Giriş (tuval: Giris.dc.html): ilk açılışta ad + renk seçimi ya da hesap anahtarıyla taşıma. Şifre yok. */
+/** Giriş (tuval: Giris.dc.html): e-postaya gelen kodla kayıt/giriş, ad + renk seçimi ya da hesap anahtarıyla taşıma. Şifre yok. */
 import React, { useState } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { Mail, TriangleAlert } from 'lucide-react';
 import { safeJsonFetch } from '../services/api';
 import { oturumUygula, type Profil } from '../services/auth';
 import { masa } from '../services/masa/istemci';
@@ -15,7 +15,10 @@ const bitir = () => { girisTamam(); git('/'); };
 
 export default function Giris() {
   const profil = useProfil();
-  const [sekme, setSekme] = useState<'yeni' | 'tasi'>('yeni');
+  const [sekme, setSekme] = useState<'eposta' | 'yeni' | 'tasi'>(profil?.eposta ? 'yeni' : 'eposta');
+  const [eposta, setEposta] = useState(profil?.eposta || '');
+  const [kod, setKod] = useState('');
+  const [kodGitti, setKodGitti] = useState(false);
   const [ad, setAd] = useState(profil?.ad || '');
   const [renk, setRenk] = useState(() => RENKLER.find(([, r]) => r.toLowerCase() === profil?.renk?.toLowerCase())?.[1] || RENKLER[0][1]);
   const [anahtar, setAnahtar] = useState('');
@@ -24,7 +27,21 @@ export default function Giris() {
 
   const gonder = async (e: React.SyntheticEvent) => {
     e.preventDefault(); setHata(''); setBekle(true);
-    if (sekme === 'yeni') {
+    if (sekme === 'eposta') {
+      const json = { method: 'POST', headers: { 'Content-Type': 'application/json' } } as const;
+      if (!kodGitti) {
+        const r = await safeJsonFetch<{ ok: boolean }>('/api/hesap/eposta/kod', { ...json, body: JSON.stringify({ eposta: eposta.trim() }) });
+        setBekle(false);
+        if (!r.ok) { setHata(r.error || 'Kod gönderilemedi.'); return; }
+        setKodGitti(true); return;
+      }
+      const r = await safeJsonFetch<{ jeton: string; profil: Profil; yeni: boolean }>('/api/hesap/eposta/dogrula', { ...json, body: JSON.stringify({ eposta: eposta.trim(), kod: kod.trim(), ad: ad.trim() }) });
+      setBekle(false);
+      if (!r.ok || !r.data) { setHata(r.error || 'Kod doğrulanamadı.'); return; }
+      oturumUygula(r.data); masa.kapat(); masa.baglan();
+      if (r.data.yeni && (!r.data.profil.ad || r.data.profil.ad === 'Oyuncu')) { setSekme('yeni'); setAd(''); return; }
+      bitir();
+    } else if (sekme === 'yeni') {
       const a = ad.trim();
       if (a.length < 2) { setHata('Adın en az 2 harf olsun.'); setBekle(false); return; }
       const h = await profilGuncelle({ ad: a, renk });
@@ -50,10 +67,25 @@ export default function Giris() {
       </section>
       <form className="gr-icerik" onSubmit={gonder}>
         <div className="a-segment" role="tablist" aria-label="Giriş yolu">
+          <button type="button" role="tab" aria-selected={sekme === 'eposta'} className={sekme === 'eposta' ? 'is-on' : ''} onClick={() => { setSekme('eposta'); setHata(''); }}>E-posta</button>
           <button type="button" role="tab" aria-selected={sekme === 'yeni'} className={sekme === 'yeni' ? 'is-on' : ''} onClick={() => { setSekme('yeni'); setHata(''); }}>Yeni oyuncu</button>
           <button type="button" role="tab" aria-selected={sekme === 'tasi'} className={sekme === 'tasi' ? 'is-on' : ''} onClick={() => { setSekme('tasi'); setHata(''); }}>Hesabımı taşı</button>
         </div>
-        {sekme === 'yeni' ? (
+        {sekme === 'eposta' ? (
+          kodGitti ? (
+            <>
+              <p className="gr-not"><b>{eposta.trim()}</b> adresine 6 haneli bir kod gönderdik. Gelmediyse gereksiz klasörüne bak.</p>
+              <input className="gr-giris is-mono" value={kod} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" aria-label="Giriş kodu" autoFocus onChange={(e) => setKod(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+              <button type="button" className="gr-misafir" onClick={() => { setKodGitti(false); setKod(''); setHata(''); }}>Başka adres kullan ya da yeni kod iste</button>
+            </>
+          ) : (
+            <>
+              <p className="gr-not">E-postanı yaz, sana bir giriş kodu gönderelim. Hesabın yoksa açılır; varsa her cihazda aynı hesapla oynarsın.</p>
+              <label className="gr-alan"><span className="gr-etiket">E-posta</span>
+                <input className="gr-giris" type="email" value={eposta} placeholder="ornek@mail.com" autoComplete="email" inputMode="email" onChange={(e) => setEposta(e.target.value)} /></label>
+            </>
+          )
+        ) : sekme === 'yeni' ? (
           <>
             <label className="gr-alan"><span className="gr-etiket">Masadaki adın</span>
               <input className="gr-giris" value={ad} maxLength={16} placeholder="Örn. Arzu" autoComplete="nickname" onChange={(e) => setAd(e.target.value.slice(0, 16))} /></label>
@@ -72,7 +104,8 @@ export default function Giris() {
         )}
         {hata && <span className="gr-hata" role="alert">{hata}</span>}
         <div className="gr-bosluk" />
-        <button type="submit" className="a-dugme is-ana" disabled={bekle || (sekme === 'tasi' && !anahtar.trim())}>{sekme === 'yeni' ? 'Masaya otur' : 'Hesabı getir'}</button>
+        <button type="submit" className="a-dugme is-ana" disabled={bekle || (sekme === 'tasi' && !anahtar.trim()) || (sekme === 'eposta' && (kodGitti ? kod.length !== 6 : !eposta.includes('@')))}>
+          {sekme === 'eposta' ? (kodGitti ? 'Giriş yap' : <><Mail size={18} aria-hidden="true" /> Kod gönder</>) : sekme === 'yeni' ? 'Masaya otur' : 'Hesabı getir'}</button>
         <button type="button" className="gr-misafir" onClick={bitir}>Misafir olarak göz at</button>
       </form>
     </main>

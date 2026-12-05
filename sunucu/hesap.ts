@@ -61,7 +61,7 @@ const KOD_HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const RENKLER = ['#e8b04a', '#e4572e', '#2a9d8f', '#5cc8f2', '#ff8fab', '#7fb069', '#9b5de5', '#f4a261'];
 const AYAR_MAKS = 4096;
 
-export interface Hesap { uid: string; kimlik: string; ad: string; renk: string; arkadas_kodu: string; anahtar_ozet: string | null; ayarlar: string; istek_acik: number; olusturma: number; son_gorulme: number }
+export interface Hesap { uid: string; kimlik: string; ad: string; renk: string; arkadas_kodu: string; anahtar_ozet: string | null; ayarlar: string; istek_acik: number; olusturma: number; son_gorulme: number; giris_eposta?: string | null }
 
 export const kimlikUret = (uid: string) => crypto.createHash('sha256').update('kimlik:' + uid).digest('base64url').slice(0, 12);
 const adTemiz = (s: unknown) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -135,8 +135,11 @@ export function istekUid(req: express.Request): string | null {
 const cevrimici = (h: Hesap) => Date.now() - h.son_gorulme < CEVRIMICI_MS;
 const profil = (h: Hesap) => ({
   kimlik: h.kimlik, ad: h.ad, renk: h.renk, arkadasKodu: h.arkadas_kodu, istekAcik: !!h.istek_acik,
-  anahtarVar: !!h.anahtar_ozet, olusturma: h.olusturma, ayarlar: (() => { try { return JSON.parse(h.ayarlar); } catch { return {}; } })(),
+  anahtarVar: !!h.anahtar_ozet, eposta: h.giris_eposta || null, olusturma: h.olusturma, ayarlar: (() => { try { return JSON.parse(h.ayarlar); } catch { return {}; } })(),
 });
+export const profilGorunum = profil;
+export const hesapKurDis = (uid: string, ad: unknown) => hesapKur(uid, adTemiz(ad));
+export const cerezYazDis = cerezYaz;
 const kisi = (h: Hesap) => ({ kimlik: h.kimlik, ad: h.ad, renk: h.renk, cevrimici: cevrimici(h), sonGorulme: h.son_gorulme });
 
 function arkadasListesi(uid: string) {
