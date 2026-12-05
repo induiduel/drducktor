@@ -6,7 +6,10 @@
  * Saf veri; oynatıcı: components/masa/atessu/AtesSuSahne.tsx.
  */
 
-export type SahneKarakter = 'kor' | 'damla' | 'ducktor' | 'vak' | 'lili' | 'isilti' | 'kuzgun';
+export type SahneKarakter = 'kor' | 'damla' | 'ducktor' | 'vak' | 'lili' | 'isilti' | 'kuzgun' | PatronKarakter;
+/** Patronlar (çizim: atesSuCanavarCiz; ifade 'kizgin'/'kahkaha' saldırı pozu, 'mutlu' arınmış hâl) */
+export type PatronKarakter = 'donukKugu' | 'magmaOrdegi' | 'kondukturGolem';
+export const PATRON_KARAKTER: PatronKarakter[] = ['donukKugu', 'magmaOrdegi', 'kondukturGolem'];
 export type Ifade = 'normal' | 'mutlu' | 'korku' | 'kizgin' | 'saskin' | 'kahkaha' | 'uzgun';
 export type Hareket = 'gir' | 'cik' | 'zipla' | 'titre' | 'yaklas' | 'uzaklas' | 'don';
 export type Arka = 'gece' | 'lab' | 'orman' | 'vadi' | 'magara' | 'kapi';
@@ -33,6 +36,7 @@ export interface Sahne {
 
 export const KARAKTER_AD: Record<SahneKarakter, string> = {
   kor: 'Kor', damla: 'Damla', ducktor: 'Dr. Ducktor', vak: 'Vak', lili: 'Kâhin Lili', isilti: 'Işıltı', kuzgun: '???',
+  donukKugu: 'Donuk Kuğu', magmaOrdegi: 'Magma Ördeği', kondukturGolem: 'Kondüktör Golem',
 };
 
 export const SAHNELER: Record<string, Sahne> = {
@@ -113,6 +117,80 @@ export const SAHNELER: Record<string, Sahne> = {
       { kim: 'ducktor', metin: 'Demek geldiniz. Ama bu kapının ardındaki, sandığınızdan çok daha büyük.', ifade: 'kizgin', hareket: 'gir' },
       { kim: 'kor', metin: 'Birlikteyiz. Korkmuyoruz!', ifade: 'kizgin', hareket: 'yaklas' },
       { kim: 'ducktor', metin: 'Vak vak… göreceğiz.', ifade: 'kahkaha', hareket: 'cik' },
+    ],
+  },
+  /* ---------------- patron sahneleri: arenaya gelişte (`durak-<id>`) ve patron yenilince (`yenik-<id>`) ---------------- */
+  'durak-op': {
+    id: 'durak-op', baslik: 'Donuk Kuğu', arka: 'orman',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.36 }, { kim: 'donukKugu', x: 0.78, yon: -1, gizli: true }, { kim: 'ducktor', x: 0.95, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'damla', metin: 'Brrr… ormanın çıkışı buz tuttu. Yazın ortasında buz mu olur?', ifade: 'saskin' },
+      { kim: 'donukKugu', metin: 'KİİİİK!', ifade: 'kizgin', hareket: 'gir', sars: true },
+      { kim: 'ducktor', metin: 'Size ilk eserimi tanıştırayım: Donuk Kuğu! Kanatları gölleri bile dondurur. Vak vak!', ifade: 'kahkaha', hareket: 'gir' },
+      { kim: 'kor', metin: 'Buzsa… ben de ateşim! Ama doğrudan üstüne atlarsam sönerim.', ifade: 'kizgin', hareket: 'yaklas' },
+      { kim: 'damla', metin: 'Bak, şurada bir lav gölü var. Sen lavda yüzebilirsin, kuğu yüzemez!', ifade: 'normal',
+        rehber: 'Kor lav gölüne girsin: kuğu Kor\'un peşinden lava düşünce kapının geçidi açılır.' },
+      { kim: 'ducktor', metin: 'Kuğum asla düşmez! Haydi, yakala onları!', ifade: 'kizgin', hareket: 'cik' },
+    ],
+  },
+  'yenik-op': {
+    id: 'yenik-op', baslik: 'Eriyen buz', arka: 'orman',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.4 }, { kim: 'donukKugu', x: 0.75, yon: -1 }],
+    adimlar: [
+      { kim: 'donukKugu', metin: 'Kiik… kiik…', ifade: 'mutlu', sars: true },
+      { kim: 'damla', metin: 'Buz tacı eriyor. Bak, artık bize kızgın bakmıyor… korkmuş gibi.', ifade: 'saskin', hareket: 'yaklas' },
+      { kim: 'kor', metin: 'Ducktor onu da bizim gibi bir şişeden çıkarmış olmalı. O da bir deney.', ifade: 'uzgun' },
+      { kim: 'donukKugu', metin: 'Kiik!', ifade: 'mutlu', hareket: 'zipla' },
+      { kim: 'damla', metin: 'Git, gölüne dön. Artık kimse seni zorlamayacak.', ifade: 'mutlu' },
+      { kim: 'donukKugu', metin: 'Kiik… teşekkür ederim.', ifade: 'mutlu', hareket: 'cik' },
+    ],
+  },
+  'durak-vp': {
+    id: 'durak-vp', baslik: 'Magma Ördeği', arka: 'vadi',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.36 }, { kim: 'magmaOrdegi', x: 0.78, yon: -1, gizli: true }, { kim: 'vak', x: 0.06, gizli: true }],
+    adimlar: [
+      { kim: 'kor', metin: 'Yer sallanıyor! Bu sefer ben bile sıcak buldum.', ifade: 'korku', sars: true },
+      { kim: 'magmaOrdegi', metin: 'VAAAK!', ifade: 'kizgin', hareket: 'gir', sars: true },
+      { kim: 'vak', metin: 'Psst! O Magma Ördeği, Ducktor\'un vadi bekçisi. Adım attığı yer lava döner!', ifade: 'korku', hareket: 'gir' },
+      { kim: 'damla', metin: 'Lavdan yapılmışsa… suyu hiç sevmez. Ben suda kalırım, o peşimden gelir!', ifade: 'normal', hareket: 'yaklas',
+        rehber: 'Damla su havuzunda beklesin: ördek Damla\'nın peşinden suya düşünce kapının geçidi açılır.' },
+      { kim: 'vak', metin: 'Dikkat edin… ve bana söylediğimi Ducktor\'a söylemeyin!', ifade: 'korku', hareket: 'cik' },
+    ],
+  },
+  'yenik-vp': {
+    id: 'yenik-vp', baslik: 'Sönen magma', arka: 'vadi',
+    oyuncular: [{ kim: 'kor', x: 0.25 }, { kim: 'damla', x: 0.4 }, { kim: 'magmaOrdegi', x: 0.75, yon: -1 }],
+    adimlar: [
+      { kim: 'magmaOrdegi', metin: 'Fısss…', ifade: 'mutlu', sars: true },
+      { kim: 'kor', metin: 'Çatlaklarındaki ateş söndü. Artık sadece kocaman, sıcacık bir ördek.', ifade: 'saskin', hareket: 'yaklas' },
+      { kim: 'damla', metin: 'Üşüyor gibi. Kor, biraz yanına otur, ısıt onu.', ifade: 'mutlu' },
+      { kim: 'magmaOrdegi', metin: 'Vak.', ifade: 'mutlu', hareket: 'zipla' },
+      { kim: 'kor', metin: 'Ducktor bu canavarları korkutarak yönetiyor. Biz onu durduracağız.', ifade: 'kizgin' },
+    ],
+  },
+  'durak-mp': {
+    id: 'durak-mp', baslik: 'Kondüktör Golem', arka: 'magara',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.36 }, { kim: 'kondukturGolem', x: 0.78, yon: -1, gizli: true }, { kim: 'ducktor', x: 0.95, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'damla', metin: 'Raylar… mağaranın içinde tren mi var?', ifade: 'saskin' },
+      { kim: 'kondukturGolem', metin: 'DÜÜÜT! Biletler lütfen!', ifade: 'kizgin', hareket: 'gir', sars: true },
+      { kim: 'ducktor', metin: 'Kondüktör Golem! Kömür ve demir. Ne ateş ne su işler ona. Vak vak vak!', ifade: 'kahkaha', hareket: 'gir' },
+      { kim: 'kor', metin: 'Ne ateş ne su… ama yerde bir kapak var, altı zehir dolu!', ifade: 'saskin', hareket: 'yaklas' },
+      { kim: 'damla', metin: 'Biri düğmeye basıp kapağı açsın, öbürü golemi kapağın üstüne çeksin. Birlikte!', ifade: 'normal',
+        rehber: 'Biriniz düğmede beklesin, öbürü golemi zehir çukurunun kapağına çeksin; kapak açılınca golem düşer.' },
+      { kim: 'ducktor', metin: 'Birlikte mi? Ha! Birlik, simyada hiç işe yaramaz!', ifade: 'kizgin', hareket: 'cik' },
+    ],
+  },
+  'yenik-mp': {
+    id: 'yenik-mp', baslik: 'Son durak', arka: 'magara',
+    oyuncular: [{ kim: 'kor', x: 0.22 }, { kim: 'damla', x: 0.36 }, { kim: 'kondukturGolem', x: 0.66, yon: -1 }, { kim: 'ducktor', x: 0.9, yon: -1, gizli: true }],
+    adimlar: [
+      { kim: 'kondukturGolem', metin: 'Düt… düt… son durak.', ifade: 'mutlu', sars: true },
+      { kim: 'ducktor', metin: 'Olamaz! En güçlü eserim… iki küçük damlaya mı yenildi?', ifade: 'kizgin', hareket: 'gir', sars: true },
+      { kim: 'damla', metin: 'Bir kıvılcım ile bir damlaya. Birlikte.', ifade: 'mutlu', hareket: 'yaklas' },
+      { kim: 'ducktor', metin: '…Birlik. Lili de hep böyle derdi.', ifade: 'uzgun' },
+      { kim: 'ducktor', metin: 'Laboratuvarda görüşürüz! Orada size yardım edecek kimse olmayacak!', ifade: 'kizgin', hareket: 'cik' },
+      { kim: 'kor', metin: 'Biz birbirimize yardım ederiz. Hep.', ifade: 'kizgin', hareket: 'zipla' },
     ],
   },
   /* ---------------- durak sahneleri: bir durağa ilk gelişte (anahtar `durak-<id>`) ---------------- */
@@ -440,6 +518,8 @@ export const SAHNELER: Record<string, Sahne> = {
 
 /** Durağa ilk gelişte oynanan sahne */
 export const durakSahnesi = (durak: string): Sahne | null => SAHNELER[`durak-${durak}`] || null;
+/** Patron yenilince (durağı ilk bitirişte) oynanan sahne */
+export const yenikSahnesi = (durak: string): Sahne | null => SAHNELER[`yenik-${durak}`] || null;
 /** Bölgenin ortasındaki kamp ateşi sahnesi: bölgenin ilk yarısı bitince */
 export const kampSahnesi = (bolge: string): Sahne | null => SAHNELER[`kamp-${bolge}`] || null;
 

@@ -65,7 +65,7 @@ export interface Techizat { id: string; ad: string; aciklama: string }
 export const TECHIZAT: Record<string, Techizat> = {
   pusula: { id: 'pusula', ad: 'Paslı Pusula', aciklama: 'Laboratuvarın yönünü titreyerek gösterir.' },
   eldiven: { id: 'eldiven', ad: 'Kaya Eldiveni', aciklama: 'Ağır taşları biraz daha kolay itersin.' },
-  fener: { id: 'fener', ad: 'Ateşböceği Feneri', aciklama: 'Karanlık mağaralarda yolu aydınlatır.' },
+  fener: { id: 'fener', ad: 'Ateşböceği Feneri', aciklama: 'Karanlık mağaralarda ikinizin de ışığını büyütür.' },
 };
 
 export const CAN_BAS = 3;

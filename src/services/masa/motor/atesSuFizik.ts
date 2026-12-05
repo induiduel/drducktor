@@ -95,6 +95,8 @@ export interface Dunya {
   tuket?: string[];
   /** Tüy Hafifliği içildi: düşüş yavaşlar (zıplama aynı kalır; istemci her karede ayarlar) */
   tuyHafif?: boolean;
+  /** Ateşböceği Feneri teçhizatta: karanlık mağarada ışık alanı büyür (yalnız çizim; istemci her karede ayarlar) */
+  fener?: boolean;
   /** Kaya Eldiveni teçhizatta: ağır taş daha hızlı itilir (istemci her karede ayarlar) */
   eldiven?: boolean;
   /** tahterevalli/makara konumu: -1 (A yukarıda) … 1 (A aşağıda) */

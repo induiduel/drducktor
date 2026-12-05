@@ -5,8 +5,9 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AtesSuDefter from './AtesSuDefter';
+import AtesSuBarinak from './AtesSuBarinak';
 import AtesSuSahne from './AtesSuSahne';
-import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne } from '../../../services/masa/motor/atesSuSahneler';
+import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne, yenikSahnesi } from '../../../services/masa/motor/atesSuSahneler';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { Coins, Gem, Heart, Lock, Map as HaritaSimge, Puzzle, X } from 'lucide-react';
@@ -81,6 +82,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat }: { g: AtesSuGorunum;
   const il = useMemo(() => ({ bitti: h.bitti, elmas: h.elmas }), [h.bitti, h.elmas]);
   const [secili, setSecili] = useState<string>(h.durak);
   const [defter, setDefter] = useState(false);
+  const [barinak, setBarinak] = useState(false);
   // Ara sahneler: ilk açılışta önsöz, bir bölgeye ilk girişte giriş sahnesi, bölge bitince çıkış sahnesi, oyun bitince son.
   // Görülenler cihazda hatırlanır (localStorage); "Hikâyeyi oku" önsözü yeniden oynatır.
   const [hikaye, setHikaye] = useState<Sahne | null>(() => siradakiSahne(g));
@@ -198,11 +200,13 @@ export default function AtesSuHarita({ g, kurucu, onKapat }: { g: AtesSuGorunum;
           )}
           <button type="button" className="ash-baglanti" onClick={() => setHikaye(SAHNELER[g.bitti ? 'son' : 'onsoz'])}>Hikâyeyi oku</button>
           <button type="button" className="ash-baglanti" onClick={() => setDefter(true)}>Macera Defteri</button>
+          <button type="button" className="ash-baglanti" onClick={() => setBarinak(true)}>Barınak ve mektuplar</button>
         </aside>
 
         {hikaye && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
       </div>
       {defter && <AtesSuDefter onKapat={() => setDefter(false)} />}
+      {barinak && <AtesSuBarinak bitti={h.bitti} onKapat={() => setBarinak(false)} />}
     </div>
   );
 }
@@ -223,6 +227,8 @@ function siradakiSahne(g: AtesSuGorunum): Sahne | null {
     // kamp ateşi: bölgenin ana duraklarının yarısı bitince
     const ana = b.duraklar.filter((d) => d.tur !== 'yan');
     if (ana.filter((d) => h.bitti.includes(d.id)).length * 2 >= ana.length && ana.length > 1) aday.push(kampSahnesi(b.id));
+    // patron yenildi: arenası bitmişse sonuç sahnesi (bölge çıkışından önce)
+    for (const d of b.duraklar) if (h.bitti.includes(d.id)) aday.push(yenikSahnesi(d.id));
     if (bitti) aday.push(bolgeSahnesi(b.id, 'cikis'));
   }
   aday.push(durakSahnesi(h.durak));

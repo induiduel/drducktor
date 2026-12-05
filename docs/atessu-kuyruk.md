@@ -1,0 +1,33 @@
+# Ateş ve Su — iş kuyruğu
+
+Tek yönetici oturum bu listeyi yukarıdan aşağıya işler. Kaynaklar: `docs/atessu-yol-haritasi.md`, `docs/atessu-hikaye.md`.
+Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti (commit kısa kimliğiyle) · ⛔ engelli (nedeniyle).
+
+Kurallar
+- Her iş ayrı commit, `gelistirme` dalında. Bitirme ölçütü: `npm run build` ve ilgili sınamalar geçer, oyunda önizlemeyle denendi.
+- Sorulara önerilen cevapla devam edilir; seçilen cevap iş satırının altına bir satır not olarak yazılır.
+- Uzaktaki veritabanına göç elle uygulanır: dosya yazılır, ⛔ yerine "elle uygulanacak" notu düşülür ve sıra sürer.
+- AGENTS.md kuralları (özellikle §1 Gizli bölge) geçerlidir.
+
+## Sıra
+| # | İş | Bağımlılık | Durum |
+|---|---|---|---|
+| 0 | Çalışma ağacındaki bitmemiş Ateş ve Su işini (Barınak, harita/sahne/fizik değişiklikleri) bitirip commit etmek; Ateş ve Su dışı değişikliklere dokunmamak | — | ⬜ |
+| 1 | Barınak: dost canavarlar + Vak'ın mektupları koleksiyonu | 0 | ⬜ |
+| 2 | Ödül/sandık açılışında açılır bildirim (toast) ve ara hikâyeler | 0 | ⬜ |
+| 3 | Bölüm biçimi v2: `veri/atessu/<bolge>/<id>.json`, kimlikli kayıt, `bolumBul(id)`, eski kayıt uyumu | 0 | ⬜ |
+| 4 | Bölüm düzenleyici (`/atessu/duzenle`, yalnız geliştirici kipi): boyama, nesne, balon, oyna, JSON dışa aktar, çözüm kaydı | 3 | ⬜ |
+| 5 | Kalıcı ilerleme: Supabase `atessu_ilerleme` göçü + istemci birleştirme | 3 | ⬜ |
+| 6 | Bölge 1–2'yi 10'ar hikâye bölümüne tamamla | 4 | ⬜ |
+| 7 | Arayıcı çözücü (sınırlı BFS) + CI'da her bölümün çözülebilirliği | 3 | ⬜ |
+| 8 | Yan bölüm üreteci (tohum + parça kütüphanesi + zorluk puanı) | 7 | ⬜ |
+| 9 | Bölge 1–4 için 140 yan bölüm | 8 | ⬜ |
+| 10 | Dükkân + teçhizat etkileri (fizik ayarına bağlı) | 3 | ⬜ |
+| 11 | Sayfalı yükleme: bölge başına `import()` | 3 | ⬜ |
+| 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | ⬜ |
+| 13 | Diyar V–VI | 12 | ⬜ |
+| 14 | Diyar VII–VIII | 13 | ⬜ |
+| 15 | Diyar IX–X ve ana son | 14 | ⬜ |
+| 16 | Sonrası Diyar (101–110), Yıldız Özü | 15 | ⬜ |
+| 17 | Başarımlar + haftalık "günün yan bölümü" | 9 | ⬜ |
+| 18 | Ek öneriler: tek kişilik kip, yıldız sistemi, erişilebilirlik (sesli balon, renk körü desen), haritada yürüyüş, paylaşılan ilerleme, bölüm oyu | 9 | ⬜ |

@@ -6,7 +6,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FastForward, Lightbulb } from 'lucide-react';
-import { KARAKTER_AD, type Arka, type Ifade, type Sahne, type SahneKarakter } from '../../../services/masa/motor/atesSuSahneler';
+import { canavarCiz } from './atesSuCanavarCiz';
+import { KARAKTER_AD, PATRON_KARAKTER, type Arka, type PatronKarakter, type Ifade, type Sahne, type SahneKarakter } from '../../../services/masa/motor/atesSuSahneler';
 import { elips, golge, hale, kirp, yerlestir, yol, type CizOpt } from './atesSuCizOrtak';
 import '../../../styles/masa/atessu-sahne.css';
 import '../../../styles/masa/atessu-tema.css';
@@ -193,7 +194,12 @@ const kuzgunCiz: KarCiz = (x, o) => {
   yol(x, `M -24 -40 Q -60 -${60 + Math.sin(o.t * 4) * 12} -70 -30`, undefined, '#1f1a2e', 10);
 };
 
-const CIZ: Record<SahneKarakter, KarCiz> = { kor: korCiz, damla: damlaCiz, ducktor: ducktorCiz, vak: vakCiz, lili: liliCiz, isilti: isiltiCiz, kuzgun: kuzgunCiz };
+/** Patron: canavar çizimi; kızgın/kahkaha → saldırı pozu, mutlu → arınmış (dost) hâl, konuşurken hafif sarsılır */
+const patronCiz = (id: PatronKarakter): KarCiz => (x, o) => canavarCiz(x, id, { ...o, saldiri: o.ifade === 'kizgin' || o.ifade === 'kahkaha', dost: o.ifade === 'mutlu', vurus: o.konus * 0.15 });
+const CIZ: Record<SahneKarakter, KarCiz> = {
+  kor: korCiz, damla: damlaCiz, ducktor: ducktorCiz, vak: vakCiz, lili: liliCiz, isilti: isiltiCiz, kuzgun: kuzgunCiz,
+  donukKugu: patronCiz('donukKugu'), magmaOrdegi: patronCiz('magmaOrdegi'), kondukturGolem: patronCiz('kondukturGolem'),
+};
 
 /* ------------------------------------------------------------ arka planlar ------------------------------------------------------------ */
 
@@ -324,7 +330,7 @@ export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat:
         x.save(); x.globalAlpha = Math.min(1, o.gorunur);
         if (o.kim === d.konusan) hale(x, cx, cy - KAR_BOY * 0.5, KAR_BOY * 0.9, '#ffffff', 0.12);
         else x.globalAlpha *= 0.85;
-        yerlestir(x, (cc, oo) => CIZ[o.kim](cc, { ...oo, konus: konusuyor ? Math.abs(Math.sin(t * 16)) : 0, ifade: o.ifade }), cx, cy, o.kim === 'vak' ? KAR_BOY * 0.75 : KAR_BOY, { t, renk: renkCoz, yon: o.yon });
+        yerlestir(x, (cc, oo) => CIZ[o.kim](cc, { ...oo, konus: konusuyor ? Math.abs(Math.sin(t * 16)) : 0, ifade: o.ifade }), cx, cy, o.kim === 'vak' ? KAR_BOY * 0.75 : PATRON_KARAKTER.includes(o.kim as PatronKarakter) ? KAR_BOY * 1.6 : KAR_BOY, { t, renk: renkCoz, yon: o.yon });
         x.restore();
       }
       x.restore();
