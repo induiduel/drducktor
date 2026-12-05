@@ -20,75 +20,7 @@ const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad)
 /** bölümün kalıcı sırasından kimliği (v1 indisleriyle yazılmış sınamalar için) */
 const B = (i: number) => BOLUMLER[i].id;
 const ok = (r: ReturnType<Motor['uygula']>) => { if ('hata' in r) throw new Error(r.hata); return r.durum as AtesSuDurum; };
-
-const tirman = (k: 'ates' | 'su'): BetikAdim[] => [[k, 'git', 20.3], [k, 'atla', 1, 20], [k, 'git', 21.5], [k, 'atla', -1, 25], [k, 'git', 19.6], [k, 'atla', 1, 25], [k, 'git', 21.6], [k, 'atla', -1, 35]];
-const b1 = (k: 'ates' | 'su'): BetikAdim[] => [[k, 'git', 16.4], [k, 'atla', 1, 20], [k, 'git', 18.5], [k, 'atla', 1, 25], [k, 'git', 20], [k, 'atla', 1, 25], [k, 'git', 22], [k, 'atla', -1, 30], [k, 'git', 14.4], [k, 'atla', -1, 25], [k, 'git', 7.6], [k, 'atla', -1, 20]];
-const b3 = (k: 'ates' | 'su'): BetikAdim[] => [[k, 'git', 10.3], [k, 'atla', 1, 15], [k, 'atla', 1, 25], [k, 'git', 19.9], [k, 'atla', 1, 25], [k, 'git', 21.5], [k, 'atla', -1, 30], [k, 'git', 17.4], [k, 'atla', -1, 35], [k, 'git', 13.4], [k, 'atla', -1, 35], [k, 'git', 8], [k, 'atla', -1, 20]];
-const b5 = (k: 'ates' | 'su'): BetikAdim[] => [...tirman(k), [k, 'git', 17.6], [k, 'atla', -1, 35], [k, 'git', 13.6], [k, 'atla', -1, 35], [k, 'git', 9.6], [k, 'atla', -1, 35]];
-
-const b8 = (k: 'ates' | 'su'): BetikAdim[] => [[k, 'git', 4.6], [k, 'atla', 1, 22], [k, 'git', 7.1], [k, 'atla', 1, 30], [k, 'git', 11.1], [k, 'atla', 1, 30], [k, 'git', 15.1], [k, 'atla', 1, 25]];
-
-export const COZUMLER: BetikAdim[][] = [
-  [['ates', 'git', 10.2], ['ates', 'atla', 1, 30], ...b1('ates'), ['ates', 'git', 2.5], ['su', 'git', 4.2], ['su', 'atla', 1, 35], ...b1('su'), ['su', 'git', 4.5]],
-  [['ates', 'git', 9.5], ['su', 'git', 15.5], ['ates', 'git', 17], ...tirman('ates'), ['ates', 'git', 14.6], ['ates', 'atla', -1, 35], ['ates', 'git', 4.5],
-    ['su', 'git', 17.5], ...tirman('su'), ['su', 'git', 10.4], ['su', 'atla', -1, 35], ['su', 'git', 7.5]],
-  [['ates', 'git', 11.5], ...b3('ates'), ['ates', 'git', 3.5], ...b3('su'), ['su', 'git', 6.5]],
-  [['su', 'git', 11], ['ates', 'git', 7.5], ['bekle', 240], ['su', 'git', 11.6], ['su', 'atla', 1, 40], ['ates', 'git', 13], ['su', 'git', 17.5], ['bekle', 240], ['ates', 'git', 19.5], ['su', 'git', 22.5]],
-  [['ates', 'git', 6.4], ['su', 'git', 6.1], ['bekle', 200], ['ates', 'git', 8.6], ['su', 'git', 7.6], ['bekle', 100], ['ates', 'git', 17.5], ['su', 'git', 17.4], ['ates', 'git', 19.6],
-    ...b5('ates'), ['ates', 'git', 2.5], ...b5('su'), ['su', 'git', 4.5]],
-  [['su', 'git', 14.5], ['ates', 'git', 8.75], ['bekle', 90], ['su', 'git', 15.6], ['su', 'atla', 1, 35], ['su', 'git', 21.5], ['su', 'git', 19.8], ['su', 'atla', 1, 25],
-    ['su', 'git', 21.6], ['su', 'atla', -1, 30], ['su', 'git', 11.5], ['ates', 'git', 3.4], ['ates', 'atla', -1, 25], ['ates', 'git', 2.5], ['ates', 'atla', 1, 30],
-    ['ates', 'git', 5.4], ['ates', 'atla', 1, 25], ['ates', 'git', 9.5]],
-  [['ates', 'git', 11.0], ['su', 'git', 3.85], ['bekle', 150], ['ates', 'git', 11.5], ['ates', 'atla', 1, 20], ['ates', 'git', 16.5], ['ates', 'git', 20.5], ['bekle', 80],
-    ['su', 'atla', 1, 30], ['su', 'git', 11.5], ['su', 'atla', 1, 20], ['su', 'git', 22.5]],
-  [...b8('ates'), ['ates', 'git', 20.5], ['bekle', 400], ...b8('su'), ['su', 'git', 22.5]],
-  [['ates', 'git', 11.5], ['bekle', 90], ['ates', 'git', 3.5], ['su', 'git', 11.5], ['bekle', 90], ['su', 'git', 5.5]],
-  [['ates', 'git', 15.5], ['ates', 'atla', 1, 20], ['ates', 'git', 19.5], ['ates', 'atla', 1, 20], ['ates', 'git', 22.5], ['ates', 'git', 3.5],
-    ['su', 'git', 15.5], ['su', 'atla', 1, 20], ['su', 'git', 19.5], ['su', 'atla', 1, 20], ['su', 'git', 22.5], ['su', 'git', 5.5]],
-  [['su', 'git', 3.5], ['ates', 'git', 5.0], ['ates', 'atla', 1, 38], ['ates', 'git', 11.5], ['bekle', 90], ['ates', 'git', 8.5],
-    ['su', 'git', 5.0], ['su', 'atla', 1, 38], ['su', 'git', 11.5], ['bekle', 90], ['su', 'git', 5.5], ['ates', 'git', 3.5]],
-  [['ates', 'git', 5.5], ['su', 'git', 16.8], ['ates', 'git', 14.5], ['ates', 'git', 18.0], ['ates', 'atla', 1, 10], ['ates', 'git', 18.8], ['ates', 'atla', 1, 30],
-    ['ates', 'git', 22.3], ['ates', 'atla', 1, 42], ['ates', 'git', 28.5], ['su', 'git', 17.6], ['su', 'atla', 1, 10], ['su', 'git', 18.8], ['su', 'atla', 1, 30],
-    ['su', 'git', 22.3], ['su', 'atla', 1, 42], ['su', 'git', 30.5]],
-  [['ates', 'git', 9.0], ['bekle', 60], ['ates', 'git', 19.5], ['ates', 'git', 28.5], ['su', 'git', 30.5]],
-  [['ates', 'at'], ['ates', 'git', 12.5], ['ates', 'tirman', -1, 80], ['ates', 'git', 13.6], ['ates', 'at'], ['bekle', 60],
-    ['su', 'git', 12.5], ['su', 'tirman', -1, 80], ['su', 'git', 14.5], ['su', 'at'], ['su', 'at'], ['su', 'at'], ['su', 'git', 17.75], ['bekle', 60],
-    ['ates', 'git', 16.8], ['ates', 'atla', 1, 30], ['ates', 'git', 21.5], ['su', 'git', 16.8], ['su', 'atla', 1, 30], ['su', 'git', 22.5]],
-  // ayrı düşme: önce Damla kolunu çeker, Kor tırmanır, sonra Damla tırmanır
-  [['su', 'git', 17], ['ates', 'git', 6.3], ['ates', 'atla', 1, 30], ['ates', 'git', 8.6], ['ates', 'atla', -1, 30], ['ates', 'git', 5.6], ['ates', 'atla', -1, 40], ['ates', 'git', 2], ['ates', 'atla', 1, 25], ['ates', 'git', 9.5], ['su', 'git', 17.7], ['su', 'atla', -1, 30], ['su', 'git', 15.4], ['su', 'atla', 1, 30], ['su', 'git', 18.4], ['su', 'atla', 1, 40], ['su', 'git', 22], ['su', 'atla', -1, 25], ['su', 'git', 14.5]],
-  // Yarık Vadi: Kor düğmede, Damla tırmanıp üst düğmeye basar, sonra Kor tırmanır
-  [['ates', 'git', 4.2], ['ates', 'atla', 1, 30], ['ates', 'git', 8.5], ['su', 'git', 19.7], ['su', 'atla', -1, 30], ['su', 'git', 13.5], ['su', 'tirman', -1, 150],
-    ['su', 'git', 15.5], ['ates', 'git', 10.5], ['ates', 'tirman', -1, 150], ['ates', 'git', 7.5], ['su', 'git', 16.5]],
-  // Ayna Kuyusu: halkalarla yer değiştirip öbürünün sıvısını atlar
-  [['ates', 'git', 0.5], ['ates', 'git', 14.2], ['ates', 'atla', 1, 30], ['ates', 'git', 19.5], ['ates', 'tirman', -1, 150], ['ates', 'git', 21.5],
-    ['su', 'git', 23.5], ['su', 'git', 9.8], ['su', 'atla', -1, 30], ['su', 'git', 4.5], ['su', 'tirman', -1, 150], ['su', 'git', 2.5]],
-  // Ateşböceği Patikası
-  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 9.8], ['ates', 'atla', 1, 40], ['ates', 'git', 15.6], ['ates', 'atla', 1, 40], ['ates', 'git', 20.5], ['ates', 'atla', 1, 20], ['ates', 'git', 22], ['ates', 'atla', -1, 30], ['ates', 'atla', -1, 40], ['ates', 'git', 14.6], ['ates', 'atla', -1, 30], ['ates', 'git', 10.6], ['ates', 'atla', -1, 40], ['ates', 'git', 4.5], ['ates', 'atla', -1, 30], ['ates', 'git', 1.6], ['ates', 'atla', 1, 30], ['ates', 'git', 6.2], ['ates', 'atla', 1, 40], ['ates', 'git', 10.3], ['ates', 'atla', 1, 35], ['ates', 'git', 16.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 9.8], ['su', 'atla', 1, 40], ['su', 'git', 15.6], ['su', 'atla', 1, 40], ['su', 'git', 20.5], ['su', 'atla', 1, 20], ['su', 'git', 22], ['su', 'atla', -1, 30], ['su', 'atla', -1, 40], ['su', 'git', 14.6], ['su', 'atla', -1, 30], ['su', 'git', 10.6], ['su', 'atla', -1, 40], ['su', 'git', 4.5], ['su', 'atla', -1, 30], ['su', 'git', 1.6], ['su', 'atla', 1, 30], ['su', 'git', 6.2], ['su', 'atla', 1, 40], ['su', 'git', 10.3], ['su', 'atla', 1, 35], ['su', 'git', 18.5]],
-  // Sandık Nöbetçi
-  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 6.8], ['ates', 'git', 11], ['ates', 'git', 10.6], ['ates', 'atla', -1, 25], ['ates', 'git', 8.4], ['ates', 'atla', -1, 30], ['ates', 'git', 4.5], ['ates', 'git', 7.5], ['ates', 'atla', 1, 30], ['ates', 'git', 13.6], ['ates', 'atla', 1, 25], ['ates', 'git', 16.4], ['ates', 'atla', 1, 30], ['ates', 'git', 19.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 10.6], ['su', 'atla', -1, 25], ['su', 'git', 8.4], ['su', 'atla', -1, 30], ['su', 'git', 4.5], ['su', 'git', 7.5], ['su', 'atla', 1, 30], ['su', 'git', 13.6], ['su', 'atla', 1, 25], ['su', 'git', 16.4], ['su', 'atla', 1, 30], ['su', 'git', 21.5]],
-  // Sal ve Asansör
-  [['bekle', 420], ['ates', 'git', 6.3], ['su', 'git', 5.0], ['bekle', 150], ['su', 'git', 18.6], ['ates', 'git', 20.2], ['bekle', 130], ['ates', 'git', 14.5], ['su', 'git', 20.0], ['bekle', 200], ['su', 'git', 14.5], ['ates', 'git', 2.5], ['su', 'git', 4.5]],
-  // Yay Basamakları
-  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 17.3], ['ates', 'atla', 1, 40], ['ates', 'git', 22.4], ['ates', 'git', 19.5], ['bekle', 30], ['ates', 'git', 11.4], ['ates', 'git', 13.5], ['bekle', 30], ['ates', 'git', 16.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 11.8], ['su', 'atla', 1, 35], ['su', 'git', 22.4], ['su', 'git', 19.5], ['bekle', 30], ['su', 'git', 11.4], ['su', 'git', 13.5], ['bekle', 30], ['su', 'git', 18.5]],
-  // Kol Takası
-  [['su', 'git', 4.5], ['ates', 'git', 5.5], ['ates', 'atla', 1, 40], ['ates', 'git', 8.3], ['ates', 'atla', -1, 25], ['ates', 'git', 4.6], ['ates', 'git', 7.5], ['ates', 'atla', 1, 40], ['ates', 'git', 13.2], ['ates', 'atla', 1, 12], ['ates', 'git', 14.9], ['ates', 'atla', 1, 20], ['ates', 'git', 18.5], ['ates', 'git', 16.4], ['ates', 'atla', 1, 8], ['ates', 'git', 21.5], ['su', 'git', 5.5], ['su', 'atla', 1, 40], ['su', 'git', 8.3], ['su', 'atla', -1, 25], ['su', 'git', 4.6], ['su', 'git', 7.5], ['su', 'atla', 1, 40], ['su', 'git', 22.5]],
-  // Çöken Köprü
-  [['ates', 'git', 3.4], ['ates', 'atla', 1, 25], ['ates', 'atla', 1, 32], ['ates', 'atla', 1, 40], ['ates', 'atla', 1, 42], ['ates', 'atla', 1, 40], ['ates', 'git', 19.7], ['ates', 'atla', 1, 20], ['ates', 'git', 21.5], ['su', 'git', 3.4], ['su', 'atla', 1, 25], ['su', 'atla', 1, 32], ['su', 'atla', 1, 40], ['su', 'atla', 1, 42], ['su', 'atla', 1, 40], ['su', 'git', 19.7], ['su', 'atla', 1, 20], ['su', 'git', 22.5]],
-  // Rüzgâr Bacası
-  [['ates', 'git', 4.2], ['ates', 'atla', 1, 40], ['ates', 'git', 17.5], ['su', 'git', 4.2], ['su', 'atla', 1, 40], ['su', 'git', 12.8], ['bekle', 120], ['su', 'git', 15.4], ['su', 'atla', 1, 35], ['su', 'git', 19.5], ['ates', 'git', 12.8], ['bekle', 120], ['ates', 'git', 10.6], ['ates', 'atla', -1, 35], ['ates', 'git', 2.5]],
-  // Böcek Yuvası
-  [['ates', 'at'], ['ates', 'git', 2.6], ['ates', 'atla', 1, 35], ['ates', 'git', 8.5], ['ates', 'tirman', -1, 100], ['ates', 'git', 9.6], ['ates', 'at'], ['bekle', 60], ['ates', 'git', 21.8], ['bekle', 40], ['ates', 'git', 20.5], ['su', 'git', 2.6], ['su', 'atla', 1, 35], ['su', 'git', 8.5], ['su', 'tirman', -1, 100], ['su', 'git', 22.2], ['bekle', 40], ['su', 'git', 21.5]],
-  // Ayna Vadisi
-  [['ates', 'git', 3.2], ['ates', 'atla', 1, 40], ['ates', 'git', 8.3], ['ates', 'atla', 1, 20], ['ates', 'git', 9.7], ['ates', 'atla', -1, 25], ['ates', 'git', 5.6], ['ates', 'atla', -1, 35], ['ates', 'git', 2.6], ['ates', 'atla', -1, 15], ['ates', 'git', 1.5], ['ates', 'atla', 1, 30], ['ates', 'git', 6.5], ['ates', 'atla', 0, 10], ['ates', 'git', 9.5], ['su', 'git', 20.8], ['su', 'atla', -1, 40], ['su', 'git', 15.7], ['su', 'atla', -1, 20], ['su', 'git', 14.3], ['su', 'atla', 1, 25], ['su', 'git', 18.4], ['su', 'atla', 1, 35], ['su', 'git', 21.4], ['su', 'atla', 1, 15], ['su', 'git', 22.5], ['su', 'atla', -1, 30], ['su', 'git', 17.5], ['su', 'atla', 0, 10], ['su', 'git', 14.5]],
-  // Vadi Kapısı
-  [['ates', 'git', 5.6], ['ates', 'atla', 1, 25], ['su', 'git', 4.9], ['su', 'atla', 1, 30], ['bekle', 110], ['ates', 'git', 11.5], ['bekle', 130], ['ates', 'git', 19.0], ['bekle', 115], ['su', 'git', 11.0], ['bekle', 150], ['su', 'git', 18.6], ['ates', 'git', 20.5], ['ates', 'tirman', -1, 130], ['ates', 'git', 16.6], ['ates', 'atla', -1, 35], ['ates', 'git', 3.5], ['su', 'git', 20.5], ['su', 'tirman', -1, 130], ['su', 'git', 12.4], ['su', 'atla', -1, 35], ['su', 'git', 5.5]],
-  // Donuk Kuğu
-  [['bekle', 150], ['ates', 'git', 19.5], ['su', 'git', 8.55], ['su', 'atla', 1, 30], ['su', 'git', 21.5]],
-  // Magma Ördeği
-  [['bekle', 150], ['su', 'git', 4.5], ['ates', 'git', 15.45], ['ates', 'atla', -1, 30], ['ates', 'git', 2.5]],
-  // Kondüktör Golem
-  [['su', 'git', 4.5], ['bekle', 180], ['su', 'git', 7], ['bekle', 60], ['ates', 'git', 19.5], ['su', 'git', 21.5]],
-];
+// Bölüm çözümleri tek kaynakta: her bölüm JSON'unun `cozum` alanı (eski COZUMLER dizisi oraya taşındı).
 
 dene('bölümler: en az 24 geniş, 14 yüksek, birer başlangıç ve kapı, en az bir elması', () => {
   assert.ok(BOLUMLER.length >= 5);
@@ -138,7 +70,7 @@ dene('atış: ateş topu böceği yakar, su topu yavaşlatır ve testiyi dolduru
 });
 
 BOLUMLER.forEach((b, i) => dene(`bölüm ${i + 1} (${b.ad}) betikle bitiyor`, () => {
-  const r = oynat(b, b.cozum ?? COZUMLER[i]); // JSON çözümü önce: yeniden tasarlanan bölümlerin eski betiği geçersiz
+  const r = oynat(b, b.cozum ?? []);
   assert.equal(r.d.olum, null, JSON.stringify(r.d.olum));
   assert.ok(r.bitti, `${b.ad}: iki kapıya ulaşılamadı (ateş ${r.d.ates.x.toFixed(2)},${r.d.ates.y.toFixed(2)} su ${r.d.su.x.toFixed(2)},${r.d.su.y.toFixed(2)})`);
 }));
@@ -313,7 +245,7 @@ dene('harita: duraklar geçerli bölümlere bakar, her bölüm bir durakta, kura
 dene('harita çözülebilir: her durak öncülleriyle ulaşılır, elmas eşiği öncüllerin betikle toplanan elmasıyla aşılır', () => {
   const elmas = new Map<string, number>();
   const topla = (bolum: string) => {
-    if (!elmas.has(bolum)) { const b = bolumBul(bolum)!; const i = BOLUMLER.indexOf(b); const r = oynat(b, b.cozum ?? COZUMLER[i]); assert.ok(r.bitti, b.ad); elmas.set(bolum, r.d.elmas.filter(Boolean).length); }
+    if (!elmas.has(bolum)) { const b = bolumBul(bolum)!; const r = oynat(b, b.cozum ?? []); assert.ok(r.bitti, b.ad); elmas.set(bolum, r.d.elmas.filter(Boolean).length); }
     return elmas.get(bolum)!;
   };
   const ata = (id: string, s = new Set<string>()): Set<string> => {

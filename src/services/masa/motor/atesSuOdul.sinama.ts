@@ -10,7 +10,6 @@
 import assert from 'node:assert/strict';
 import { BOLUMLER } from './atesSuBolumler';
 import { oynat } from './atesSuOyna';
-import { COZUMLER } from './atesSu.sinama';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
@@ -30,7 +29,7 @@ export const ODUL_BEKLEYEN: readonly string[] = [
 
 /** kayıtlı çözüm oynanınca alınmadan kalan ödül sayısı (elmas + yonca) */
 function kalanOdul(i: number): number | null {
-  const b = BOLUMLER[i], c = b.cozum ?? COZUMLER[i];
+  const b = BOLUMLER[i], c = b.cozum;
   if (!c?.length) return null;
   const r = oynat(b, c);
   if (!r.bitti) return null;

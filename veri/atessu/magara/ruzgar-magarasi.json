@@ -40,5 +40,19 @@
     {"x": 19, "y": 5, "tur": "zincir"},
     {"x": 20, "y": 7, "tur": "kristal"},
     {"x": 8, "y": 11, "tur": "kristal"}
+  ],
+  "cozum": [
+    ["su","git",3.5],
+    ["ates","git",5],
+    ["ates","atla",1,38],
+    ["ates","git",11.5],
+    ["bekle",90],
+    ["ates","git",8.5],
+    ["su","git",5],
+    ["su","atla",1,38],
+    ["su","git",11.5],
+    ["bekle",90],
+    ["su","git",5.5],
+    ["ates","git",3.5]
   ]
 }

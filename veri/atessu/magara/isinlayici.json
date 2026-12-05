@@ -33,5 +33,19 @@
     {"x": 10, "y": 3, "tur": "ot"},
     {"x": 17, "y": 11, "tur": "fener"},
     {"x": 21, "y": 11, "tur": "fener"}
+  ],
+  "cozum": [
+    ["ates","git",15.5],
+    ["ates","atla",1,20],
+    ["ates","git",19.5],
+    ["ates","atla",1,20],
+    ["ates","git",22.5],
+    ["ates","git",3.5],
+    ["su","git",15.5],
+    ["su","atla",1,20],
+    ["su","git",19.5],
+    ["su","atla",1,20],
+    ["su","git",22.5],
+    ["su","git",5.5]
   ]
 }

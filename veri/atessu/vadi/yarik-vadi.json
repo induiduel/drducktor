@@ -45,5 +45,19 @@
     {"x": 4, "y": 11, "tur": "kemik"},
     {"x": 7, "y": 11, "tur": "ot"},
     {"x": 14, "y": 11, "tur": "fener"}
+  ],
+  "cozum": [
+    ["ates","git",4.2],
+    ["ates","atla",1,30],
+    ["ates","git",8.5],
+    ["su","git",19.7],
+    ["su","atla",-1,30],
+    ["su","git",13.5],
+    ["su","tirman",-1,150],
+    ["su","git",15.5],
+    ["ates","git",10.5],
+    ["ates","tirman",-1,150],
+    ["ates","git",7.5],
+    ["su","git",16.5]
   ]
 }

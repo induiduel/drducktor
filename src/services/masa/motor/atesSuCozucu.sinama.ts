@@ -1,5 +1,5 @@
 /**
- * Çözülebilirlik kapısı: her bölüm ya kayıtlı bir çözümle (JSON `cozum` alanı ya da atesSu.sinama.ts COZUMLER) ya da
+ * Çözülebilirlik kapısı: her bölüm ya kayıtlı bir çözümle (JSON `cozum` alanı) ya da
  * arayıcı çözücünün bulduğu çözümle baştan sona oynanarak doğrulanır. Ayrıca çözücünün kendisi, çözebildiği bilinen
  * bölümlerde sınanır (bulunan betik `oynat` ile kapıya varmalı).
  */
@@ -8,7 +8,6 @@ import { BOLUMLER } from './atesSuBolumler';
 import { coz, durumOzet } from './atesSuCozucu';
 import { oynat } from './atesSuOyna';
 import { hazirla, yeniDunya } from './atesSuFizik';
-import { COZUMLER } from './atesSu.sinama';
 
 let say = 0;
 const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad); };
@@ -44,7 +43,7 @@ dene('durum özeti kareye yuvarlanır (küçük kayma aynı düğüm)', () => {
 
 const bas = Date.now();
 BOLUMLER.forEach((b, i) => dene(`çözülebilir: ${b.id}`, () => {
-  const kayitli = b.cozum ?? COZUMLER[i];
+  const kayitli = b.cozum;
   if (kayitli?.length) {
     const r = oynat(b, kayitli);
     assert.ok(r.bitti, `${b.id}: kayıtlı çözüm kapıya varmıyor (${JSON.stringify(r.d.olum)})`);

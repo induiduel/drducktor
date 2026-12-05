@@ -39,5 +39,25 @@
     {"x": 1, "y": 5, "tur": "mantar"},
     {"x": 20, "y": 5, "tur": "ot"},
     {"x": 8, "y": 7, "tur": "ot"}
+  ],
+  "cozum": [
+    ["su","git",14.5],
+    ["ates","git",8.75],
+    ["bekle",90],
+    ["su","git",15.6],
+    ["su","atla",1,35],
+    ["su","git",21.5],
+    ["su","git",19.8],
+    ["su","atla",1,25],
+    ["su","git",21.6],
+    ["su","atla",-1,30],
+    ["su","git",11.5],
+    ["ates","git",3.4],
+    ["ates","atla",-1,25],
+    ["ates","git",2.5],
+    ["ates","atla",1,30],
+    ["ates","git",5.4],
+    ["ates","atla",1,25],
+    ["ates","git",9.5]
   ]
 }
