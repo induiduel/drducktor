@@ -34,6 +34,7 @@ export default function Giris() {
   const [sifre, setSifre] = useState('');
   const [sifre2, setSifre2] = useState('');
   const [sifirla, setSifirla] = useState(false);
+  const [sifreIzni, setSifreIzni] = useState('');
   const [ad, setAd] = useState('');
   const [soyad, setSoyad] = useState('');
   const [kadi, setKadi] = useState('');
@@ -64,9 +65,10 @@ export default function Giris() {
   };
 
   const kodDogrula = async () => {
-    const r = await safeJsonFetch<{ jeton: string; profil: Profil; yeni: boolean }>('/api/hesap/eposta/dogrula', { ...JSON_POST, body: JSON.stringify({ eposta: eposta.trim(), kod }) });
+    const r = await safeJsonFetch<{ jeton: string; profil: Profil; yeni: boolean; sifreIzni?: string }>('/api/hesap/eposta/dogrula', { ...JSON_POST, body: JSON.stringify({ eposta: eposta.trim(), kod }) });
     if (!r.ok || !r.data) { setHata(r.error || 'Kod doğrulanamadı.'); return; }
     oturumUygula(r.data); masa.kapat(); masa.baglan();
+    setSifreIzni(r.data.sifreIzni || '');
     if (!r.data.profil.sifreVar || sifirla) { setSifre(''); setSifre2(''); git_('sifreBelir'); return; }
     await devam();
   };
@@ -81,7 +83,7 @@ export default function Giris() {
   const sifreKaydet = async () => {
     if (sifre.length < SIFRE_EN_AZ) return setHata(`Şifre en az ${SIFRE_EN_AZ} karakter olsun.`);
     if (sifre !== sifre2) return setHata('Şifreler aynı değil.');
-    const r = await safeJsonFetch<{ profil: Profil }>('/api/hesap/sifre', { ...JSON_POST, body: JSON.stringify({ sifre }) });
+    const r = await safeJsonFetch<{ profil: Profil }>('/api/hesap/sifre', { ...JSON_POST, body: JSON.stringify({ sifre, sifreIzni }) });
     if (!r.ok || !r.data) return setHata(r.error || 'Şifre kaydedilemedi.');
     oturumUygula(r.data); setSifirla(false);
     await devam();

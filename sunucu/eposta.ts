@@ -112,9 +112,13 @@ async function gonder(eposta: string, kod: string): Promise<boolean> {
   } catch (e) { console.error('✉️  Resend ulaşılamadı', e); return false; }
 }
 
-/** Son e-posta kodu doğrulaması (hesap → zaman). Şifre bu süre içinde eski şifre sorulmadan konabilir. */
+/**
+ * Son e-posta kodu doğrulamasının verdiği şifre izni (hesap → izin özeti + zaman). İzin jetonu yalnız kodu doğrulayan
+ * istemciye döner; hesabın başka bir oturumu (çalınmış jeton dahil) bu süre içinde de eski şifre sorulmadan şifre koyamaz.
+ */
 const KOD_IZNI = 10 * 60_000;
-const kodlaGiris = new Map<string, number>();
+const kodlaGiris = new Map<string, { ozet: string; z: number }>();
+const izinOzet = (x: string) => crypto.createHash('sha256').update('sifre-izni:' + x).digest('hex');
 
 export function epostaYollari(app: express.Express) {
   const sinir = new Map<string, { n: number; z: number }>();
@@ -173,11 +177,12 @@ export function epostaYollari(app: express.Express) {
       yeni = true;
     }
     gorundu(h.uid);
-    if (kodlaGiris.size > 20000) for (const [u, z] of kodlaGiris) if (Date.now() - z > KOD_IZNI) kodlaGiris.delete(u);
-    kodlaGiris.set(h.uid, Date.now());
+    if (kodlaGiris.size > 20000) for (const [u, v] of kodlaGiris) if (Date.now() - v.z > KOD_IZNI) kodlaGiris.delete(u);
+    const sifreIzni = crypto.randomBytes(24).toString('base64url');
+    kodlaGiris.set(h.uid, { ozet: izinOzet(sifreIzni), z: Date.now() });
     const jeton = jetonUret(h.uid, h.ad);
     cerezYazDis(req, res, jeton);
-    res.json({ jeton, profil: profilGorunum(h), yeni });
+    res.json({ jeton, profil: profilGorunum(h), yeni, sifreIzni });
   });
 
   app.post('/api/hesap/sifre', (req, res) => {
@@ -188,7 +193,9 @@ export function epostaYollari(app: express.Express) {
     const sifre = String(req.body?.sifre ?? '');
     if (sifre.length < SIFRE_EN_AZ || sifre.length > 128) return res.status(400).json({ error: `Şifre ${SIFRE_EN_AZ}–128 karakter olsun.` });
     // Şifre varken değiştirmek: yeni kod doğrulaması ya da eski şifre gerekir
-    const kodlaYeni = Date.now() - (kodlaGiris.get(uid) || 0) < KOD_IZNI;
+    const izin = kodlaGiris.get(uid), verilen = String(req.body?.sifreIzni ?? '');
+    const kodlaYeni = !!izin && Date.now() - izin.z < KOD_IZNI && !!verilen
+      && crypto.timingSafeEqual(Buffer.from(izin.ozet), Buffer.from(izinOzet(verilen)));
     if (h.sifre_ozet && !kodlaYeni) {
       const hataAnahtari = 'sd:' + uid;
       if (!hizSinir('sd-ip:' + ipAnahtar(req.ip), 30, 3_600_000) || sayacOku(hataAnahtari) >= SAATLIK_HATA) return res.status(429).json({ error: 'Çok fazla yanlış deneme; e-posta koduyla gir ya da bir saat sonra yeniden dene.' });
