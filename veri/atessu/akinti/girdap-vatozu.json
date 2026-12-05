@@ -1,0 +1,99 @@
+{
+  "id": "girdap-vatozu",
+  "ad": "Girdap Vatozu",
+  "tema": "kuru",
+  "ipucu": "Zehir çukurunu yalnız akıntı aşırır: sekiden akıntıya atlayın. Damla düğmede dururken Kor geçitten geçsin, sonra öbür düğmeyle Damla'ya yol açsın.",
+  "harita": [
+    "########################",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#       r              #",
+    "#                b     #",
+    "#     ######           #",
+    "#as                  AS#",
+    "############ZZZZZ#######",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 3,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 20,
+      "y": 11,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 19,
+      "y": 8,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "akintilar": [
+    {
+      "x": 12,
+      "y": 5,
+      "w": 5,
+      "h": 6,
+      "dx": 4.5
+    }
+  ],
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,22],
+    ["bekle",8],
+    ["girdi",0,2,8],
+    ["bekle",8],
+    ["girdi",0,2,8],
+    ["bekle",8],
+    ["girdi",0,6,22],
+    ["girdi",0,2,18],
+    ["bekle",5],
+    ["girdi",0,2,8],
+    ["bekle",8],
+    ["girdi",5,0,2],
+    ["girdi",1,0,38],
+    ["bekle",4],
+    ["girdi",1,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",2,0,8],
+    ["bekle",8],
+    ["girdi",0,1,22],
+    ["bekle",8],
+    ["girdi",6,0,8],
+    ["girdi",2,0,32],
+    ["bekle",4],
+    ["girdi",0,2,22],
+    ["bekle",8],
+    ["girdi",1,0,5]
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "fosfor-yolu",
+  "ad": "Fosfor Yolu",
+  "tema": "magara",
+  "ipucu": "Basamaklar karanlıkta. Balıkların ışığını izleyin; düğmeye biriniz basınca öbürünün geçidi açılır.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Balık yukarı çıkıyor; basamaklar orada olmalı."
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "metin": "Düğme! Ben basarım, sen geç."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                  #   #",
+    "#                  #   #",
+    "#                      #",
+    "#                      #",
+    "#                   AS #",
+    "#                   ####",
+    "#                r     #",
+    "#               ###    #",
+    "#                      #",
+    "#             #        #",
+    "#as         b          #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 9,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 19,
+      "y": 3,
+      "w": 1,
+      "h": 3
+    }
+  ],
+  "platformlar": [],
+  "fenerBaliklari": [
+    {
+      "x": 4,
+      "y": 9,
+      "min": 4,
+      "max": 13,
+      "periyot": 5
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "min": 15,
+      "max": 21,
+      "periyot": 7,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    [
+      "ates",
+      "git",
+      9.5
+    ],
+    [
+      "su",
+      "git",
+      13.1
+    ],
+    [
+      "su",
+      "atla",
+      1,
+      20
+    ],
+    [
+      "su",
+      "git",
+      15.2
+    ],
+    [
+      "su",
+      "atla",
+      1,
+      25
+    ],
+    [
+      "su",
+      "git",
+      18.4
+    ],
+    [
+      "su",
+      "atla",
+      1,
+      30
+    ],
+    [
+      "su",
+      "git",
+      22.5
+    ],
+    [
+      "ates",
+      "git",
+      13.1
+    ],
+    [
+      "ates",
+      "atla",
+      1,
+      20
+    ],
+    [
+      "ates",
+      "git",
+      15.2
+    ],
+    [
+      "ates",
+      "atla",
+      1,
+      25
+    ],
+    [
+      "ates",
+      "git",
+      18.4
+    ],
+    [
+      "ates",
+      "atla",
+      1,
+      30
+    ],
+    [
+      "ates",
+      "git",
+      20.5
+    ],
+    [
+      "su",
+      "git",
+      21.5
+    ]
+  ]
+}

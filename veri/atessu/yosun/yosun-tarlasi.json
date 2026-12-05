@@ -1,0 +1,75 @@
+{
+  "id": "yosun-tarlasi",
+  "ad": "Yosun Tarlası",
+  "tema": "orman",
+  "ipucu": "Yosunun içinde yavaşlarsınız, zıplamanız kısalır. Kor ateş topuyla yosunu yakabilir; yanan yosun bir süre sonra yeniden büyür.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Yosun ayağımıza dolanıyor! İçinde zıplarsak çukuru aşamayız."
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "metin": "Kor, ateş topu at: yosun yanar, yol açılır. Ama yeniden büyür, acele et!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#   b           r      #",
+    "#as                  AS#",
+    "###########WWW##########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "yosunlar": [
+    {
+      "x": 6,
+      "y": 9,
+      "w": 5,
+      "h": 3
+    }
+  ],
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,17],
+    ["girdi",2,0,8],
+    ["bekle",10],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,23]
+  ]
+}

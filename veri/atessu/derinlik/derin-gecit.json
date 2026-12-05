@@ -1,0 +1,87 @@
+{
+  "id": "derin-gecit",
+  "ad": "Derin Geçit",
+  "tema": "magara",
+  "ipucu": "Geçidin dibi su dolu. Kor hava kabarcığına girip suyun içinden geçsin; Damla düğmede beklesin.",
+  "harita": [
+    "########################",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#                      #",
+    "#       r    b         #",
+    "#as                  AS#",
+    "######WWWWWWWWW#########",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 3,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 16,
+      "y": 9,
+      "w": 1,
+      "h": 3
+    }
+  ],
+  "platformlar": [],
+  "kabarciklar": [
+    {
+      "x": 5,
+      "y": 11
+    }
+  ],
+  "fenerBaliklari": [
+    {
+      "x": 6,
+      "y": 9,
+      "min": 6,
+      "max": 15,
+      "periyot": 5
+    }
+  ],
+  "cozum": [
+    [
+      "su",
+      "git",
+      3.5
+    ],
+    [
+      "ates",
+      "git",
+      5.5
+    ],
+    [
+      "ates",
+      "git",
+      19.5
+    ],
+    [
+      "su",
+      "git",
+      22.5
+    ],
+    [
+      "ates",
+      "git",
+      21.5
+    ]
+  ]
+}

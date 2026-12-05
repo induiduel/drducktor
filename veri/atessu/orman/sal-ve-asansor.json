@@ -3,10 +3,10 @@
   "ad": "Sal ve Asansör",
   "tema": "orman",
   "figur": {"id":"vak","x":22,"y":11,"ifade":"korku"},
-  "ipucu": "Sal gölün öbür yanına gidip gelir; ikiniz birlikte binebilirsiniz. Karşıdaki asansör tek kişiliktir: biri çıksın, asansör dönünce öbürü binsin.",
+  "ipucu": "Sal gölün öbür yanına gidip gelir; ikiniz birlikte binebilirsiniz. Karşıdaki asansör kendi kendine iner kalkar; aşağıdayken ikiniz de binin.",
   "balonlar": [
     {"x":3,"y":10,"metin":"Sal kıyıda bir an durur. Durduğunda bin!"},
-    {"x":19,"y":10,"metin":"Asansör kendi kendine iner kalkar. Sırayla binelim."}
+    {"x":19,"y":10,"metin":"Asansör kendi kendine iner kalkar. Aşağı inince binelim!"}
   ],
   "harita": [
     "########################",

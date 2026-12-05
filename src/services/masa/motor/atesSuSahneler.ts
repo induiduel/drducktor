@@ -506,7 +506,7 @@ export const SAHNELER: Record<string, Sahne> = {
     id: 'ilk-parca', baslik: 'Harita parçası', arka: 'gece',
     oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.48 }, { kim: 'vak', x: 0.75, yon: -1, gizli: true }],
     adimlar: [
-      { kim: 'kor', metin: 'Yırtık bir kâğıt… üstünde laboratuvarın bacası çizili!', ifade: 'saskin' },
+      { kim: 'kor', metin: 'Sandığın dibinde katlanmış bir kâğıt var… üstünde laboratuvarın bacası çizili!', ifade: 'saskin' },
       { kim: 'vak', metin: 'Vak! O parça profesörün haritasından. Hepsini bulan, sisin ardını görür.', ifade: 'mutlu', hareket: 'gir' },
       { kim: 'damla', metin: 'Her parça haritadaki sisi biraz daha kaldırıyor. Toplayalım!', ifade: 'mutlu', rehber: 'Harita parçaları haritanın köşesindeki sisi açar; sayaç üst göstergede.' },
     ],
@@ -576,6 +576,7 @@ export const SAHNELER: Record<string, Sahne> = {
       { kim: 'damla', metin: 'Saraya geleceğim, Kraliçe. Ama Kor\'la birlikte.', ifade: 'kizgin', rehber: 'Diyar IV\'ün devamı (Batık Gemi, İnci Sarayı, Dalga\'nın Tahtı) yakında.' },
     ],
   },
+
   son: {
     id: 'son', baslik: 'Laboratuvar susuyor', arka: 'lab',
     oyuncular: [{ kim: 'kor', x: 0.3 }, { kim: 'damla', x: 0.45 }, { kim: 'ducktor', x: 0.75, yon: -1 }, { kim: 'kuzgun', x: 0.92, yon: -1, gizli: true }],

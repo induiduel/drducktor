@@ -1,0 +1,79 @@
+{
+  "id": "pasli-pusula",
+  "ad": "Paslı Pusula",
+  "tema": "kuru",
+  "ipucu": "Damla eğik güvertedeki düğmede dursun (kaymamak için sola doğru yürüsün); Kor geçitten geçip öbür düğmeye bassın.",
+  "harita": [
+    "########################",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#                      #",
+    "#                  r   #",
+    "#     b                #",
+    "#as                  AS#",
+    "##############WW########",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 9,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 16,
+      "y": 8,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "guverte": [
+    {
+      "x": 5,
+      "y": 10,
+      "w": 8,
+      "h": 2,
+      "yon": 1
+    }
+  ],
+  "cozum": [
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",5,0,22],
+    ["girdi",1,0,3],
+    ["bekle",20],
+    ["girdi",1,0,22],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,9]
+  ]
+}

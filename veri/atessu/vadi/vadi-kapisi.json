@@ -2,10 +2,10 @@
   "id": "vadi-kapisi",
   "ad": "Vadi Kapısı",
   "tema": "kuru",
-  "ipucu": "Sandığı düğmeye itin: yukarıdaki geçit açılır. Sal bir seferde bir kişi taşır; merdivenden çıkıp kapılara yürüyün.",
+  "ipucu": "Sandığı düğmeye itin: yukarıdaki geçit açılır. Sal gidip gelir, zehre düşmeden binin; merdivenden çıkıp kapılara yürüyün.",
   "balonlar": [
     {"x":4,"y":10,"metin":"Sandık düğmeye! Yukarıdaki geçit açılsın."},
-    {"x":9,"y":10,"metin":"Sal kıyıda durunca biri binsin, sonra öbürü."},
+    {"x":9,"y":10,"metin":"Sal kıyıda durunca bin!"},
     {"x":18,"y":3,"metin":"Vadinin kapısı! Ardında dağlar başlıyor.","yaricap":3}
   ],
   "harita": [

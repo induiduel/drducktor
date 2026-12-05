@@ -1,0 +1,74 @@
+{
+  "id": "buz-kopru",
+  "ad": "Buz Köprü",
+  "tema": "kuru",
+  "ipucu": "İki havuz ayrı zamanlarda donar. Ortadaki adacıkta bekleyip ikinci buzu yakalayın.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "İki havuz var, ikisi aynı anda donmuyor."
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "metin": "Adacıkta bekle; öbür havuz donunca devam!",
+      "yaricap": 3
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          r     b     #",
+    "#as                  AS#",
+    "####WWWWWW###WWWWWW#####",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "buzlar": [
+    {
+      "x": 4,
+      "w": 6,
+      "periyot": 5
+    },
+    {
+      "x": 13,
+      "w": 6,
+      "periyot": 5,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",4],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,34]
+  ]
+}

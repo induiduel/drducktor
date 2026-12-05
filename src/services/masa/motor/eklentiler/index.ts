@@ -2,3 +2,9 @@
 import './sicramaOzu';
 import './havaKabarcigi';
 import './gelgit';
+import './egikGuverte';
+import './yosun';
+import './fenerBalik';
+import './akinti';
+import './donenSalon';
+import './donanAkinti';

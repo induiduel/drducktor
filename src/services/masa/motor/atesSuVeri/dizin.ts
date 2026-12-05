@@ -14,7 +14,7 @@ export interface BolumBilgi {
 }
 
 /** hikâye bölümleri, KALICI sırayla (veri/atessu-sira.json) */
-export const ANA_IDLER: readonly string[] = ["kivilcim-ile-damla","nobetci-dugmeler","kutu-basamak","iki-asansor","zehir-golu","tahterevalli-ve-anahtar","makara-ve-tas","asili-tuzaklar","yaylar-ve-ruzgar","isinlayici","ruzgar-magarasi","boru-sal-ve-bocek","direk-ve-halat","merdiven-sarmasik-ve-testi","catlak-magara","yarik-vadi","ayna-kuyusu","atesbocegi-patikasi","sandik-nobetci","sal-ve-asansor","yay-basamaklari","kol-takasi","coken-kopru","ruzgar-bacasi","bocek-yuvasi","ayna-vadisi","vadi-kapisi","donuk-kugu","magma-ordegi","konduktor-golem","capraz-kollar","gelgit-magarasi","ada-tasi","nobetci-kaya","kiyi-kapisi","hava-kabarcigi","kabarciktan-kabarciga","ates-mercani","mercan-kapisi"];
+export const ANA_IDLER: readonly string[] = ["kivilcim-ile-damla","nobetci-dugmeler","kutu-basamak","iki-asansor","zehir-golu","tahterevalli-ve-anahtar","makara-ve-tas","asili-tuzaklar","yaylar-ve-ruzgar","isinlayici","ruzgar-magarasi","boru-sal-ve-bocek","direk-ve-halat","merdiven-sarmasik-ve-testi","catlak-magara","yarik-vadi","ayna-kuyusu","atesbocegi-patikasi","sandik-nobetci","sal-ve-asansor","yay-basamaklari","kol-takasi","coken-kopru","ruzgar-bacasi","bocek-yuvasi","ayna-vadisi","vadi-kapisi","donuk-kugu","magma-ordegi","konduktor-golem","capraz-kollar","gelgit-magarasi","ada-tasi","nobetci-kaya","kiyi-kapisi","hava-kabarcigi","kabarciktan-kabarciga","ates-mercani","mercan-kapisi","egik-guverte","ambar-kapagi","pasli-pusula","hayalet-ahtapot","yosun-tarlasi","yanan-yosun","yosun-yilani","yosun-ipi","fener-baligi","fosfor-yolu","derin-gecit","fosfor-damlasi","akinti-oklari","ters-akinti","girdap-vatozu","akinti-kabugu","donen-salon","inci-kapilar","saray-muhafizi","inci-salonu","donan-su","buz-kopru","murekkep-baligi","kutup-suyu","ayri-yollar","gumus-yol","kopekbaligi-gecidi","gelgit-cicegi","tahtin-esigi","bag-cubugu","ayrilik","dalganin-tahti"];
 /** yan bölümler (dosya adı sırası) */
 export const YAN_IDLER: readonly string[] = ["yan-kuru-1","yan-kuru-4","yan-kuru-7","yan-kuru-10","yan-kuru-13","yan-kuru-16","yan-kuru-19","yan-kuru-22","yan-kuru-25","yan-kuru-28","yan-kuru-31","yan-kuru-34","yan-kuru-37","yan-kuru-40","yan-kuru-43","yan-kuru-46","yan-kuru-49","yan-kuru-52","yan-kuru-55","yan-kuru-58","yan-kuru-61","yan-kuru-64","yan-kuru-67","yan-kuru-70","yan-kuru-73","yan-kuru-76","yan-kuru-79","yan-kuru-82","yan-kuru-85","yan-kuru-88","yan-kuru-91","yan-kuru-94","yan-kuru-97","yan-kuru-100","yan-kuru-103","yan-kuru-106","yan-kuru-109","yan-kuru-112","yan-kuru-115","yan-kuru-118","yan-kuru-121","yan-kuru-124","yan-kuru-127","yan-kuru-130","yan-kuru-133","yan-kuru-136","yan-kuru-139","yan-magara-2","yan-magara-5","yan-magara-8","yan-magara-11","yan-magara-14","yan-magara-17","yan-magara-20","yan-magara-23","yan-magara-26","yan-magara-29","yan-magara-32","yan-magara-35","yan-magara-38","yan-magara-41","yan-magara-44","yan-magara-47","yan-magara-50","yan-magara-53","yan-magara-56","yan-magara-59","yan-magara-62","yan-magara-65","yan-magara-68","yan-magara-71","yan-magara-74","yan-magara-77","yan-magara-80","yan-magara-83","yan-magara-86","yan-magara-89","yan-magara-92","yan-magara-95","yan-magara-98","yan-magara-101","yan-magara-104","yan-magara-107","yan-magara-110","yan-magara-113","yan-magara-116","yan-magara-119","yan-magara-122","yan-magara-125","yan-magara-128","yan-magara-131","yan-magara-134","yan-magara-137","yan-magara-140","yan-orman-3","yan-orman-6","yan-orman-9","yan-orman-12","yan-orman-15","yan-orman-18","yan-orman-21","yan-orman-24","yan-orman-27","yan-orman-30","yan-orman-33","yan-orman-36","yan-orman-39","yan-orman-42","yan-orman-45","yan-orman-48","yan-orman-51","yan-orman-54","yan-orman-57","yan-orman-60","yan-orman-63","yan-orman-66","yan-orman-69","yan-orman-72","yan-orman-75","yan-orman-78","yan-orman-81","yan-orman-84","yan-orman-87","yan-orman-90","yan-orman-93","yan-orman-96","yan-orman-99","yan-orman-102","yan-orman-105","yan-orman-108","yan-orman-111","yan-orman-114","yan-orman-117","yan-orman-120","yan-orman-123","yan-orman-126","yan-orman-129","yan-orman-132","yan-orman-135","yan-orman-138"];
 export const DIZIN: Readonly<Record<string, BolumBilgi>> = {
@@ -57,6 +57,38 @@ export const DIZIN: Readonly<Record<string, BolumBilgi>> = {
   'kabarciktan-kabarciga': {"ad":"Kabarcıktan Kabarcığa","parca":"mercan","elmas":3,"tema":"orman"},
   'ates-mercani': {"ad":"Ateş Mercanı","parca":"mercan","elmas":3,"tema":"orman"},
   'mercan-kapisi': {"ad":"Mercan Kapısı","parca":"mercan","elmas":3,"tema":"orman"},
+  'egik-guverte': {"ad":"Eğik Güverte","parca":"gemi","elmas":2,"tema":"kuru"},
+  'ambar-kapagi': {"ad":"Ambar Kapağı","parca":"gemi","elmas":2,"tema":"kuru"},
+  'pasli-pusula': {"ad":"Paslı Pusula","parca":"gemi","elmas":2,"tema":"kuru"},
+  'hayalet-ahtapot': {"ad":"Hayalet Ahtapot","parca":"gemi","elmas":4,"tema":"kuru"},
+  'yosun-tarlasi': {"ad":"Yosun Tarlası","parca":"yosun","elmas":2,"tema":"orman"},
+  'yanan-yosun': {"ad":"Yanan Yosun","parca":"yosun","elmas":2,"tema":"orman"},
+  'yosun-yilani': {"ad":"Yosun Yılanı","parca":"yosun","elmas":2,"tema":"orman"},
+  'yosun-ipi': {"ad":"Yosun İpi","parca":"yosun","elmas":3,"tema":"orman"},
+  'fener-baligi': {"ad":"Fener Balığı","parca":"derinlik","elmas":2,"tema":"magara"},
+  'fosfor-yolu': {"ad":"Fosfor Yolu","parca":"derinlik","elmas":2,"tema":"magara"},
+  'derin-gecit': {"ad":"Derin Geçit","parca":"derinlik","elmas":2,"tema":"magara"},
+  'fosfor-damlasi': {"ad":"Fosfor Damlası","parca":"derinlik","elmas":3,"tema":"magara"},
+  'akinti-oklari': {"ad":"Akıntı Okları","parca":"akinti","elmas":2,"tema":"kuru"},
+  'ters-akinti': {"ad":"Ters Akıntı","parca":"akinti","elmas":2,"tema":"kuru"},
+  'girdap-vatozu': {"ad":"Girdap Vatozu","parca":"akinti","elmas":2,"tema":"kuru"},
+  'akinti-kabugu': {"ad":"Akıntı Kabuğu","parca":"akinti","elmas":4,"tema":"kuru"},
+  'donen-salon': {"ad":"Dönen Salon","parca":"saray","elmas":2,"tema":"magara"},
+  'inci-kapilar': {"ad":"İnci Kapılar","parca":"saray","elmas":2,"tema":"magara"},
+  'saray-muhafizi': {"ad":"Saray Muhafızı","parca":"saray","elmas":4,"tema":"magara"},
+  'inci-salonu': {"ad":"İnci Salonu","parca":"saray","elmas":4,"tema":"magara"},
+  'donan-su': {"ad":"Donan Su","parca":"buzkuyu","elmas":2,"tema":"kuru"},
+  'buz-kopru': {"ad":"Buz Köprü","parca":"buzkuyu","elmas":2,"tema":"kuru"},
+  'murekkep-baligi': {"ad":"Mürekkep Balığı","parca":"buzkuyu","elmas":2,"tema":"kuru"},
+  'kutup-suyu': {"ad":"Kutup Suyu","parca":"buzkuyu","elmas":3,"tema":"kuru"},
+  'ayri-yollar': {"ad":"Ayrı Yollar","parca":"bahce","elmas":2,"tema":"orman"},
+  'gumus-yol': {"ad":"Gümüş Yol","parca":"bahce","elmas":2,"tema":"orman"},
+  'kopekbaligi-gecidi': {"ad":"Köpek Balığı Geçidi","parca":"bahce","elmas":2,"tema":"orman"},
+  'gelgit-cicegi': {"ad":"Gelgit Çiçeği","parca":"bahce","elmas":2,"tema":"orman"},
+  'tahtin-esigi': {"ad":"Tahtın Eşiği","parca":"taht","elmas":2,"tema":"magara"},
+  'bag-cubugu': {"ad":"Bağ Çubuğu","parca":"taht","elmas":2,"tema":"magara"},
+  'ayrilik': {"ad":"Ayrılık","parca":"taht","elmas":2,"tema":"magara"},
+  'dalganin-tahti': {"ad":"Dalga'nın Tahtı","parca":"taht","elmas":4,"tema":"magara"},
   'yan-kuru-1': {"ad":"Yankılı Avlu","parca":"yan-vadi","elmas":4,"tema":"kuru","zorluk":6},
   'yan-kuru-4': {"ad":"Kırık Patika","parca":"yan-vadi","elmas":4,"tema":"kuru","zorluk":5},
   'yan-kuru-7': {"ad":"Mavi Yamaç","parca":"yan-vadi","elmas":4,"tema":"kuru","zorluk":5},

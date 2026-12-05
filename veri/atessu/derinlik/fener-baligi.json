@@ -1,0 +1,163 @@
+{
+  "id": "fener-baligi",
+  "ad": "Fener Balığı",
+  "tema": "magara",
+  "ipucu": "Derinlik karanlık. Fener balıkları yolu aydınlatır; birine değen bir süre fosforla parlar.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Hiçbir şey göremiyorum… Kor, alevin bile burada sönük."
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "metin": "Şu ışık! Bir fener balığı. Ona yaklaşırsak parlarız."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#           r     b    #",
+    "#as                  AS#",
+    "#########WW####LL#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "fenerBaliklari": [
+    {
+      "x": 5,
+      "y": 10,
+      "min": 5,
+      "max": 18,
+      "periyot": 6
+    }
+  ],
+  "cozum": [
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      6,
+      0,
+      22
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      18
+    ],
+    [
+      "bekle",
+      5
+    ],
+    [
+      "girdi",
+      6,
+      0,
+      22
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      18
+    ],
+    [
+      "bekle",
+      5
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      6,
+      22
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      18
+    ],
+    [
+      "bekle",
+      5
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      39
+    ]
+  ]
+}

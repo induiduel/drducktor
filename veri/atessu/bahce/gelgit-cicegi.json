@@ -1,0 +1,77 @@
+{
+  "id": "gelgit-cicegi",
+  "ad": "Gelgit Çiçeği",
+  "tema": "orman",
+  "ipucu": "Alt yolda gelgit, üst yolda kayan güverte. Damla suda rahat; Kor kaymaya karşı yürürken Damla'yı beklesin.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                 r    #",
+    "#a                   A #",
+    "############LL##########",
+    "#                      #",
+    "#         b            #",
+    "#s                   S #",
+    "#################LL#####",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "guverte": [
+    {
+      "x": 4,
+      "y": 6,
+      "w": 7,
+      "h": 2,
+      "yon": -1
+    }
+  ],
+  "gelgit": [
+    {
+      "x": 4,
+      "w": 10,
+      "ust": 10.5,
+      "alt": 12.5,
+      "periyot": 6
+    }
+  ],
+  "ayri": {
+    "sure": 10
+  },
+  "cozum": [
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,6,18],
+    ["girdi",0,2,7],
+    ["bekle",16],
+    ["girdi",0,6,18],
+    ["girdi",0,2,22],
+    ["bekle",4],
+    ["girdi",0,2,22],
+    ["bekle",8],
+    ["girdi",2,0,9]
+  ]
+}

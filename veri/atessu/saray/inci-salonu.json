@@ -1,0 +1,80 @@
+{
+  "id": "inci-salonu",
+  "ad": "İnci Salonu",
+  "tema": "magara",
+  "ipucu": "İki salon farklı hızla döner. Kor düğmeye basınca Damla'nın geçidi açılır; kapılar dönerken doğru anı bekleyin.",
+  "harita": [
+    "########################",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#      #        #      #",
+    "#          r  b    rb  #",
+    "#                      #",
+    "#as                  AS#",
+    "##########WW#LL#########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "a",
+      "x": 7,
+      "y": 9,
+      "w": 1,
+      "h": 3
+    },
+    {
+      "id": "b",
+      "x": 16,
+      "y": 9,
+      "w": 1,
+      "h": 3
+    }
+  ],
+  "platformlar": [],
+  "salonlar": [
+    {
+      "hedef": "a",
+      "periyot": 5
+    },
+    {
+      "hedef": "b",
+      "periyot": 8,
+      "faz": 0.25
+    }
+  ],
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,6,7],
+    ["girdi",0,2,33],
+    ["bekle",4],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,22],
+    ["bekle",8],
+    ["girdi",0,6,22],
+    ["girdi",0,2,18],
+    ["bekle",5],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,15]
+  ]
+}

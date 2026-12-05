@@ -3,7 +3,7 @@
  * Eşitleme motor/atesSu.ts başındaki açıklamada: kendi karakterin sende, dünya "ev" oyuncusunda, bölüm/ölüm hamleyle sunucuda.
  * Çizimler bu dosyada kodla çizilir (özgün; hazır görsel yok). Renkler yalnız --a-* jetonları (canvas'a okunur).
  */
-import { cizimEklentileri } from './atesSuCizimEklenti';
+import { cizimEklentileri, eklentiIsiklari } from './atesSuCizimEklenti';
 import './eklentiler';
 import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
@@ -12,7 +12,9 @@ import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Droplet, Flame, Gamepad2, Map as HaritaSimge, Maximize2, Minimize2, Pause, RotateCcw } from 'lucide-react';
-import AtesSuHarita from './AtesSuHarita';
+import AtesSuHarita, { siradakiSahne } from './AtesSuHarita';
+import AtesSuSahne from './AtesSuSahne';
+import { sahneGoruldu } from './atesSuGorulen';
 import AtesSuMenu, { type MenuEkran } from './AtesSuMenu';
 import AtesSuOdul from './AtesSuOdul';
 import { canavarCiz } from './atesSuCanavarCiz';
@@ -76,12 +78,17 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   // Masa açılınca önce ana menü; ara menü (Esc / ⏸) ve harita açıkken bu cihazda fizik durur (hamle akışı aynı)
   const [ekran, setEkran] = useState<MenuEkran | null>('ana');
   const [haritaAcik, setHaritaAcik] = useState(false);
+  // Ara sahneler oyunda oynar: bölüm başında (önsöz, bölge girişi, durak) ve bitince (kamp, patron, bölge çıkışı, son).
+  // Harita ya da menü açıkken beklerler; sahne sürerken fizik durur.
+  const [hikaye, setHikaye] = useState(() => (g.harita ? siradakiSahne(g) : null));
+  useEffect(() => { if (g.harita) setHikaye((s) => s || siradakiSahne(g)); }, [g]);
+  const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(g.harita ? siradakiSahne(g) : null); };
   // Sayfalı yükleme: bölümün bölge parçası gelene dek yer tutucu çizilir, fizik durur; bölge ve komşuları arka planda yüklenir
   const { bolum: yuklu, hata: yukHata, yeniden: yukYeniden } = useBolum(g.bolum);
   const bolum = yuklu ?? YER_TUTUCU;
   const bilgi = bolumBilgi(g.bolum);
   useEffect(() => { if (bilgi) bolgeYukle(bilgi.parca.replace(/^yan-/, ''), true).catch(() => undefined); }, [bilgi]);
-  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik && !!yuklu;
+  const oynuyor = oda.asama === 'oyun' && !oda.durdu && !g.bitti && !ekran && !haritaAcik && !hikaye && !!yuklu;
   const tuval = useRef<HTMLCanvasElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
   const [elmasSay, setElmasSay] = useState(0);
@@ -415,7 +422,8 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
           <button type="button" className="as-dugme as-harita-ac" onClick={() => setHaritaAcik(true)}><HaritaSimge size={16} /> Harita</button>
         </div>
       )}
-      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran} />}
+      {g.harita && <AtesSuOdul g={g} sahneBekle={haritaAcik || !!ekran || !!hikaye} />}
+      {hikaye && !ekran && !haritaAcik && <AtesSuSahne key={hikaye.id} sahne={hikaye} onKapat={hikayeKapat} />}
       {ekran && !haritaAcik && (
         <AtesSuMenu tur={ekran} g={g} kurucu={kurucu} dokunmatik={dokunmatik && benimler.length > 0} kontrol={kontrol} onKontrol={kontrolDegis} tam={tam} onTam={tamEkran}
           onDevam={() => setEkran(null)} onHarita={() => setHaritaAcik(true)} onAnaMenu={() => setEkran('ana')} />
@@ -981,6 +989,7 @@ function karanlikCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, W: number,
   for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L' && !sonduMu(h, d, i, j)) isik(i + 0.5, j + 0.6, 1.4 * titre, 0.7);
   for (const kim of ['ates', 'su'] as Kim[]) { const p = h.kapilar[kim]; if (p) isik(p.x + 0.5, p.y, 1.6, 0.8); }
   h.elmaslar.forEach((e, i) => { if (!d.elmas[i]) isik(e.x + 0.5, e.y + 0.5, 0.9, 0.6); });
+  for (const l of eklentiIsiklari(h, d)) isik(l.x, l.y, l.r * titre, 0.9); // eklenti ışıkları (ör. fener balığı)
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0); x.restore();
 }
 

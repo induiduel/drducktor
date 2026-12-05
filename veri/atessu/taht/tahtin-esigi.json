@@ -1,0 +1,89 @@
+{
+  "id": "tahtin-esigi",
+  "ad": "Tahtın Eşiği",
+  "tema": "magara",
+  "ipucu": "Dalga sizi ayırmak istiyor: Kor üstte buzlu havuzdan, Damla altta akıntıya karşı. Bağ çubuğunu dolu tutun.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 7,
+      "metin": "Kraliçe aramıza duvar ördü. Ama bağımız hâlâ burada."
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Akıntı beni geri itiyor, beni bekle Kor!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          r           #",
+    "#a                   A #",
+    "#########WWWWW##########",
+    "#                      #",
+    "#             b        #",
+    "#s                   S #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "buzlar": [
+    {
+      "x": 9,
+      "w": 5,
+      "periyot": 5
+    }
+  ],
+  "akintilar": [
+    {
+      "x": 6,
+      "y": 9,
+      "w": 12,
+      "h": 3,
+      "dx": -2
+    }
+  ],
+  "ayri": {
+    "sure": 10
+  },
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",1,0,8],
+    ["bekle",8],
+    ["girdi",1,0,8],
+    ["bekle",8],
+    ["girdi",6,0,12],
+    ["bekle",87],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,43]
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "murekkep-baligi",
+  "ad": "Mürekkep Balığı",
+  "tema": "kuru",
+  "ipucu": "Damla buzlu havuzun dibindeki düğmede dursun; Kor buz tutunca geçidi geçip öbür düğmeye bassın.",
+  "harita": [
+    "########################",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#               #      #",
+    "#                      #",
+    "#                 b    #",
+    "#       r              #",
+    "#as                  AS#",
+    "####WWWWWWWWWW##########",
+    "########################"
+  ],
+  "dugmeler": [
+    {
+      "x": 7,
+      "y": 11,
+      "hedef": "g"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "hedef": "g"
+    }
+  ],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "g",
+      "x": 16,
+      "y": 8,
+      "w": 1,
+      "h": 4
+    }
+  ],
+  "platformlar": [],
+  "buzlar": [
+    {
+      "x": 4,
+      "w": 10,
+      "periyot": 6,
+      "faz": 0.5
+    }
+  ],
+  "cozum": [
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,3],
+    ["bekle",20],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",4],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,19]
+  ]
+}

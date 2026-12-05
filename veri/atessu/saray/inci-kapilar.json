@@ -1,0 +1,86 @@
+{
+  "id": "inci-kapilar",
+  "ad": "İnci Kapılar",
+  "tema": "magara",
+  "ipucu": "İki kapı sırayla döner: biri açılınca öbürü kapanır. Aradaki salonda bekleyip sırayı yakalayın.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Birinci kapı açıkken ikincisi kapalı… Arada beklemeliyiz."
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "metin": "Burada bekle, öbür kapı dönünce koş!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#       #      #       #",
+    "#          rb          #",
+    "#                      #",
+    "#as                  AS#",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "s",
+      "x": 8,
+      "y": 9,
+      "w": 1,
+      "h": 3
+    },
+    {
+      "id": "s",
+      "x": 15,
+      "y": 9,
+      "w": 1,
+      "h": 3,
+      "ters": true
+    }
+  ],
+  "platformlar": [],
+  "salonlar": [
+    {
+      "hedef": "s",
+      "periyot": 6
+    }
+  ],
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",0,2,22],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,6,12],
+    ["bekle",87],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,43]
+  ]
+}

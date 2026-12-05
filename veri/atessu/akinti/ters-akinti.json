@@ -1,0 +1,231 @@
+{
+  "id": "ters-akinti",
+  "ad": "Ters Akıntı",
+  "tema": "kuru",
+  "ipucu": "Akıntı geri itiyor: karşı yürümek yavaş. Çukurların hemen kenarından zıplayın; akıntı zıplayışı kısaltır.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Akıntı bize karşı! Yürümeyi bırakırsak geri sürükleniriz."
+    },
+    {
+      "x": 10,
+      "y": 11,
+      "metin": "Çukura iyice yaklaşıp öyle zıpla."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#            r    b    #",
+    "#as                  AS#",
+    "###########W####L#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "akintilar": [
+    {
+      "x": 6,
+      "y": 9,
+      "w": 14,
+      "h": 3,
+      "dx": -2.5
+    }
+  ],
+  "cozum": [
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      6,
+      0,
+      22
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      3
+    ],
+    [
+      "bekle",
+      20
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      31
+    ]
+  ]
+}

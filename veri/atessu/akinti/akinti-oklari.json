@@ -1,0 +1,167 @@
+{
+  "id": "akinti-oklari",
+  "ad": "Akıntı Okları",
+  "tema": "kuru",
+  "ipucu": "Oklu şeritte akıntı sizi sürükler, havadayken bile. Zehir çukuru tek zıplayışla aşılmaz: akıntıya kapılarak geçin.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Bu çukur çok geniş, zıplasam yetişmem."
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "metin": "Oklar sağı gösteriyor: akıntıya atla, seni taşır!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#          rb          #",
+    "#                      #",
+    "#as                  AS#",
+    "#########ZZZZZ##########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "akintilar": [
+    {
+      "x": 8,
+      "y": 7,
+      "w": 7,
+      "h": 5,
+      "dx": 4.5
+    }
+  ],
+  "cozum": [
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      22
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      6,
+      0,
+      22
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      18
+    ],
+    [
+      "bekle",
+      5
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      22
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      6,
+      12
+    ],
+    [
+      "bekle",
+      27
+    ],
+    [
+      "girdi",
+      0,
+      6,
+      22
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      18
+    ],
+    [
+      "bekle",
+      5
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      0,
+      2,
+      45
+    ],
+    [
+      "bekle",
+      8
+    ],
+    [
+      "girdi",
+      2,
+      0,
+      4
+    ]
+  ]
+}

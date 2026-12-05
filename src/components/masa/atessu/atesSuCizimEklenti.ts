@@ -8,6 +8,8 @@ export interface CizimEklenti {
   ad: string;
   katman: 'arka' | 'on';
   ciz: (x: CanvasRenderingContext2D, h: Hazir, d: Dunya, renk: (jeton: string) => string, zaman: number, durum: unknown) => void;
+  /** karanlık bölümde karanlığa oyulan ışıklar (dünya birimi; ör. fener balığı) */
+  isiklar?: (h: Hazir, d: Dunya, durum: unknown) => { x: number; y: number; r: number }[];
 }
 const kayit: CizimEklenti[] = [];
 export function cizimKaydet(e: CizimEklenti) {
@@ -20,3 +22,5 @@ export function cizimEklentileri(x: CanvasRenderingContext2D, katman: CizimEklen
     x.save(); e.ciz(x, h, d, renk, zaman, d.ek?.[e.ad]); x.restore();
   }
 }
+/** karanlık çizimi çağırır: eklentilerin ışıkları */
+export const eklentiIsiklari = (h: Hazir, d: Dunya) => kayit.flatMap((e) => (e.isiklar ? e.isiklar(h, d, d.ek?.[e.ad]) : []));

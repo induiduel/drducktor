@@ -95,7 +95,7 @@ export function adayUret(tohum: number, tema: 'orman' | 'kuru' | 'magara' = 'orm
   return {
     id: `yan-${tema}-${tohum}`,
     ad,
-    ipucu: kollar.length ? 'Kolu itip geçidi açın, sonra basamaklardan kapılara tırmanın.' : 'Basamaklardan kapılara tırmanın; kendi sıvınızdan başkasına basmayın.',
+    ipucu: kollar.length ? 'Kolu itip geçidi açın, sonra basamaklardan kapılara tırmanın.' : (h.some((s) => s.some((c) => c === 'L' || c === 'W' || c === 'Z')) ? 'Basamaklardan kapılara tırmanın; kendi sıvınızdan başkasına basmayın.' : 'Basamaklardan kapılara tırmanın.'),
     harita: h.map((s) => s.join('')),
     dugmeler: [],
     kollar,

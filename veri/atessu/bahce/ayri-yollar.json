@@ -1,0 +1,66 @@
+{
+  "id": "ayri-yollar",
+  "ad": "Ayrı Yollar",
+  "tema": "orman",
+  "ipucu": "Bahçe ikiye ayrılır: Kor üst yoldan, Damla alt yoldan. Bağınız uzaklaşınca zayıflar; yan yana ilerleyin.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 7,
+      "metin": "Ben yukarıdan, sen aşağıdan. Birbirimizden kopmayalım!"
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Bağ çubuğu boşalırsa ikimiz de düşeriz. Yan yana yürü."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#           r          #",
+    "#a                   A #",
+    "########WW##############",
+    "#                      #",
+    "#        b             #",
+    "#s                   S #",
+    "##############LL########",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "ayri": {
+    "sure": 12
+  },
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,6,18],
+    ["girdi",0,2,22],
+    ["bekle",4],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,22],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,17]
+  ]
+}

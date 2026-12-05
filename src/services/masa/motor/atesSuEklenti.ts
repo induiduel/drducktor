@@ -24,6 +24,8 @@ export interface Eklenti<S = unknown> {
   adim?: (h: Hazir, d: Dunya, giris: Record<Kim, number>, durum: S, yerel: Kim[]) => void;
   /** ölümden koruma: karakter bu nedenle ölecekken true dönerse ölmez (ör. hava kabarcığındaki Kor suya girer) */
   koru?: (h: Hazir, d: Dunya, kim: Kim, neden: Neden, durum: S) => boolean;
+  /** etkin hedefler: düğme/kol gibi hedef etkinleştirir (ör. dönen salonun zamanlı kapısı); belirlenimci olmalı */
+  hedefler?: (h: Hazir, d: Dunya, durum: S) => string[];
 }
 
 const kayit: Eklenti[] = [];
@@ -47,6 +49,10 @@ export function eklentiYurut(h: Hazir, d: Dunya, giris: Record<Kim, number>, yer
     e.adim(h, d, giris, d.ek?.[e.ad], yerel);
     if (d.olum) return;
   }
+}
+/** etkinler çağırır: etkin eklentilerin açtığı hedefleri kümeye ekler */
+export function eklentiHedefleri(h: Hazir, d: Dunya, s: Set<string>) {
+  for (const e of kayit) if (e.hedefler && (!e.etkin || e.etkin(h)) && d.ek && e.ad in d.ek) for (const x of e.hedefler(h, d, d.ek[e.ad])) s.add(x);
 }
 /** çekirdek (sıvı teması) ve eklentiler çağırır: etkin bir eklenti bu ölümü önlüyor mu */
 export function eklentiKorur(h: Hazir, d: Dunya, kim: Kim, neden: Neden): boolean {

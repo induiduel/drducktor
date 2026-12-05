@@ -1,0 +1,73 @@
+{
+  "id": "donen-salon",
+  "ad": "Dönen Salon",
+  "tema": "magara",
+  "ipucu": "Sarayın salonları kendi kendine döner: kapı bir açılır bir kapanır. Tepedeki inci çark yeşilken kapı açıktır.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Kapı kendi kendine açılıp kapanıyor! Çark yeşilken geçmeliyiz."
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "metin": "Şimdi! Birlikte koşalım."
+    }
+  ],
+  "harita": [
+    "########################",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#           #          #",
+    "#                      #",
+    "#      r        b      #",
+    "#as                  AS#",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "s",
+      "x": 12,
+      "y": 9,
+      "w": 1,
+      "h": 3
+    }
+  ],
+  "platformlar": [],
+  "salonlar": [
+    {
+      "hedef": "s",
+      "periyot": 5
+    }
+  ],
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,34]
+  ]
+}

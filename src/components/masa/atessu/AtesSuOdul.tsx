@@ -24,12 +24,12 @@ const SIMGE: Record<Tur, typeof Coins> = { para: Coins, can: Heart, techizat: Wr
 function odulSatirlari(o: SonOdul): { tur: Tur; yazi: string }[] {
   const y: { tur: Tur; yazi: string }[] = [];
   if (o.sandik) y.push({ tur: 'sandik', yazi: `${SANDIK_ADI[o.sandik]} açıldı` });
+  if (o.parca) y.push({ tur: 'parca', yazi: o.sandik ? (o.parca > 1 ? `Sandıktan ${o.parca} harita parçası çıktı` : 'Sandıktan harita parçası çıktı') : (o.parca > 1 ? `${o.parca} harita parçası` : 'Harita parçası bulundu') });
   if (o.para) y.push({ tur: 'para', yazi: `+${o.para} para` });
   if (o.can > 0) y.push({ tur: 'can', yazi: `+${o.can} can` });
   if (o.techizat) y.push({ tur: 'techizat', yazi: `Yeni teçhizat: ${TECHIZAT[o.techizat]?.ad || o.techizat}` });
   const malz = Object.entries(o.malzeme).filter(([, n]) => n > 0).map(([m, n]) => `${MALZEMELER[m]?.ad || m}${n > 1 ? ` ×${n}` : ''}`);
   if (malz.length) y.push({ tur: 'malzeme', yazi: `Malzeme: ${malz.join(', ')}` });
-  if (o.parca) y.push({ tur: 'parca', yazi: o.parca > 1 ? `${o.parca} harita parçası` : 'Harita parçası bulundu' });
   return y;
 }
 

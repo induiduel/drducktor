@@ -1,0 +1,73 @@
+{
+  "id": "bag-cubugu",
+  "ad": "Bağ Çubuğu",
+  "tema": "magara",
+  "ipucu": "Dönen salon iki yolu sırayla açar. Kapınız kapalıyken öbürünüzü bekleyin; bağ çok uzun ayrılığa dayanmaz.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#              r       #",
+    "#a                   A #",
+    "########################",
+    "#                      #",
+    "#       b              #",
+    "#s                   S #",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [
+    {
+      "id": "s",
+      "x": 11,
+      "y": 5,
+      "w": 1,
+      "h": 3
+    },
+    {
+      "id": "s",
+      "x": 11,
+      "y": 9,
+      "w": 1,
+      "h": 3,
+      "ters": true
+    }
+  ],
+  "platformlar": [],
+  "salonlar": [
+    {
+      "hedef": "s",
+      "periyot": 6
+    }
+  ],
+  "ayri": {
+    "sure": 8
+  },
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",0,2,34]
+  ]
+}

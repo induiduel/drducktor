@@ -1,0 +1,63 @@
+{
+  "id": "kopekbaligi-gecidi",
+  "ad": "Köpek Balığı Geçidi",
+  "tema": "orman",
+  "ipucu": "Üst yolda su var: Kor kabarcığı alıp geçsin. Alt yolda lav: Damla zıplasın. Bağı koparmamak için birbirinizi bekleyin.",
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#               r      #",
+    "#a                   A #",
+    "#########WWWWW##########",
+    "#                      #",
+    "#           b          #",
+    "#s                   S #",
+    "#######LL######LL#######",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "kabarciklar": [
+    {
+      "x": 7,
+      "y": 7
+    }
+  ],
+  "ayri": {
+    "sure": 10
+  },
+  "cozum": [
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",5],
+    ["girdi",0,6,18],
+    ["girdi",0,2,22],
+    ["bekle",4],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",0,6,18],
+    ["girdi",0,2,22],
+    ["bekle",4],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",5,0,12],
+    ["bekle",27],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",2,0,6]
+  ]
+}

@@ -17,7 +17,7 @@
  * Bu modül istemcide (oyun döngüsü) ve sınamada çalışır; `adim` verilen dünyayı yerinde günceller (kopyasını `dunyaKopya` verir).
  */
 import type { AtesSuBolum } from './atesSuBolumler';
-import { eklentiKorur, eklentiKur, eklentiYurut } from './atesSuEklenti';
+import { eklentiHedefleri, eklentiKorur, eklentiKur, eklentiYurut } from './atesSuEklenti';
 import { canavarAdim, canavarBoy, CANAVARLAR, vur, yeniCanavar, type CanavarDurum } from './atesSuCanavar';
 
 export const ADIM = 1 / 60;
@@ -265,6 +265,7 @@ export function etkinler(h: Hazir, d: Dunya): Set<string> {
   (h.bolum.anahtarlar || []).forEach((k, i) => { if (d.anahtar[i]) s.add(k.hedef); });
   // patron yenildi: bölümde patron vardı ve hiçbiri (düşman olarak) kalmadı → 'patron' hedefi etkin
   if ((h.bolum.canavarlar || []).some((c) => CANAVARLAR[c.id]?.patron) && !d.canavar.some((c) => CANAVARLAR[c.id].patron && !c.dost)) s.add('patron');
+  eklentiHedefleri(h, d, s); // eklenti düzenekleri (ör. dönen salonun zamanlı hedefi)
   return s;
 }
 
@@ -338,6 +339,15 @@ function tasi(h: Hazir, d: Dunya, r: Kutu, dx: number, dy: number, etkin: Set<st
   r.y += dy;
   for (const s of katilar(h, d, r, etkin, haric, kutular)) r.y = dy > 0 ? Math.min(r.y, s.y - r.h) : Math.max(r.y, s.y + s.h);
   return r.y - y0;
+}
+
+/** Eklentiler için: karakteri katılara çarparak yatay kaydırır (akıntı, eğik güverte…). Döner: gerçekten gidilen yol */
+export function karakterKaydir(h: Hazir, d: Dunya, k: Karakter, dx: number): number {
+  if (k.olu || !dx) return 0;
+  const r = karKutu(k), x0 = r.x;
+  tasi(h, d, r, dx, 0, etkinler(h, d), -1, true);
+  k.x = r.x;
+  return r.x - x0;
 }
 
 const ustunde = (g: Kutu, z: Kutu) => Math.abs(g.y + g.h - z.y) < 0.05 && g.x < z.x + z.w - 0.05 && g.x + g.w > z.x + 0.05;

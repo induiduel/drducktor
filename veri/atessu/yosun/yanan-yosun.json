@@ -1,0 +1,94 @@
+{
+  "id": "yanan-yosun",
+  "ad": "Yanan Yosun",
+  "tema": "orman",
+  "ipucu": "Yosunlu basamağa yosunun içinden çıkılmaz. Kor önce yaksın, sonra ikisi birlikte tırmansın.",
+  "balonlar": [
+    {
+      "x": 3,
+      "y": 11,
+      "metin": "Basamak çok yüksek, yosunun içinden zıplayamayız."
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "metin": "Ben yakarım, sen hemen arkamdan gel Damla!"
+    }
+  ],
+  "harita": [
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                      #",
+    "#                rb    #",
+    "#                   AS #",
+    "#             ##########",
+    "#as           ##########",
+    "########################",
+    "########################"
+  ],
+  "dugmeler": [],
+  "kollar": [],
+  "gecitler": [],
+  "platformlar": [],
+  "yosunlar": [
+    {
+      "x": 10,
+      "y": 9,
+      "w": 4,
+      "h": 3
+    }
+  ],
+  "cozum": [
+    [
+      "su",
+      "git",
+      7.5
+    ],
+    [
+      "ates",
+      "git",
+      8.5
+    ],
+    [
+      "ates",
+      "at"
+    ],
+    [
+      "ates",
+      "git",
+      13.3
+    ],
+    [
+      "ates",
+      "atla",
+      1,
+      25
+    ],
+    [
+      "su",
+      "git",
+      13.3
+    ],
+    [
+      "su",
+      "atla",
+      1,
+      25
+    ],
+    [
+      "su",
+      "git",
+      21.5
+    ],
+    [
+      "ates",
+      "git",
+      20.5
+    ]
+  ]
+}

@@ -157,12 +157,10 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
   const [secili, setSecili] = useState<string>(h.durak);
   const [defter, setDefter] = useState(false);
   const [barinak, setBarinak] = useState(false);
-  // Ara sahneler: ilk açılışta önsöz, bir bölgeye ilk girişte giriş sahnesi, bölge bitince çıkış sahnesi, oyun bitince son.
-  // Görülenler cihazda hatırlanır (localStorage); "Hikâyeyi oku" önsözü yeniden oynatır.
-  const [hikaye, setHikaye] = useState<Sahne | null>(() => siradakiSahne(g));
+  // Ara sahneler haritada kendiliğinden açılmaz (masada bölüm başında/sonunda oynar); burada yalnız "Hikâyeyi oku" ile
+  const [hikaye, setHikaye] = useState<Sahne | null>(null);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onKapat]);
-  const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(siradakiSahne(g)); };
-  useEffect(() => { setHikaye((s) => s || siradakiSahne(g)); }, [g]);
+  const hikayeKapat = () => { if (hikaye) sahneGoruldu(hikaye.id); setHikaye(null); };
 
   const ana = yumusakYol(ANA);
   const acikSon = ANA.reduce((n, d, i) => (h.bitti.includes(d.id) || d.id === h.durak ? i : n), 0);
@@ -306,7 +304,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
 }
 
 /** Henüz görülmemiş sıradaki sahne: önsöz → (biten bölgelerin çıkışı) → bulunulan bölgenin girişi → son */
-function siradakiSahne(g: AtesSuGorunum): Sahne | null {
+export function siradakiSahne(g: AtesSuGorunum): Sahne | null {
   const gor = gorulenler(), h = g.harita;
   const aday: (Sahne | null)[] = [SAHNELER.onsoz];
   for (const b of BOLGELER) {

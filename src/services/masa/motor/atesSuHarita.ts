@@ -106,7 +106,7 @@ export const BOLGELER: Bolge[] = [
   {
     id: 'orman', ad: 'Kıvılcım Ormanı', tema: 'orman', alan: { x: 20, y: 300, w: 330, h: 280 },
     giris: 'Kaçışın ilk gecesi. Kor ile Damla birbirlerinin gücünü tanımalı: biri lavdan, öbürü sudan geçer.',
-    cikis: 'Ormanın kenarında yırtık bir kâğıt parçası: üstünde bir dağ ve bir duman çizgisi. İlk harita parçası!',
+    cikis: 'Ormanın kenarındaki sandıktan katlanmış bir kâğıt çıktı: üstünde bir dağ ve bir duman çizgisi. İlk harita parçası!',
     duraklar: [
       { id: 'o1', tur: 'egitim', bolum: 'kivilcim-ile-damla', ad: 'Kıvılcım ile Damla', x: 70, y: 530 },
       { id: 'o2', tur: 'egitim', bolum: 'nobetci-dugmeler', ad: 'Nöbetçi Düğmeler', x: 150, y: 480, onceki: ['o1'] },
@@ -125,7 +125,7 @@ export const BOLGELER: Bolge[] = [
   {
     id: 'vadi', ad: 'Kuru Vadi', tema: 'kuru', alan: { x: 330, y: 160, w: 330, h: 300 },
     giris: 'Ağaçlar seyreldi, toprak çatladı. Profesörün makaraları ve asılı tuzakları vadinin her yerinde.',
-    cikis: 'Vadi çıkışındaki eski kulübede ikinci harita parçası duruyordu. Yol dağa doğru kıvrılıyor.',
+    cikis: 'Vadi çıkışındaki eski kulübenin sandığından ikinci harita parçası çıktı. Yol dağa doğru kıvrılıyor.',
     duraklar: [
       { id: 'v1', tur: 'hikaye', bolum: 'makara-ve-tas', ad: 'Makara ve Taş', x: 380, y: 400, onceki: ['op'], odul: { para: 15 } },
       { id: 'v2', tur: 'hikaye', bolum: 'asili-tuzaklar', ad: 'Asılı Tuzaklar', x: 480, y: 330, onceki: ['v1'], odul: { para: 15, sandik: 'tahta' } },
@@ -144,7 +144,7 @@ export const BOLGELER: Bolge[] = [
   {
     id: 'magara', ad: 'Yankı Mağaraları', tema: 'magara', alan: { x: 620, y: 40, w: 360, h: 330 },
     giris: 'Dağın içinden geçen mağaralar laboratuvara çıkıyor. Böcekler ve borular… profesör yakında.',
-    cikis: 'Üçüncü parça! Parçalar birleşince laboratuvarın kapısı ortaya çıktı.',
+    cikis: 'Mağaranın sandığından üçüncü parça çıktı! Parçalar birleşince laboratuvarın kapısı ortaya çıktı.',
     duraklar: [
       { id: 'm1', tur: 'hikaye', bolum: 'isinlayici', ad: 'Işınlayıcı', x: 560, y: 250, onceki: ['vp'], odul: { para: 20 } },
       { id: 'm2', tur: 'yan', bolum: 'ruzgar-magarasi', ad: 'Yankı Hazinesi', x: 690, y: 320, onceki: ['m1'], elmas: 20, odul: { techizat: 'fener', para: 30, can: 1, sandik: 'altin' } },

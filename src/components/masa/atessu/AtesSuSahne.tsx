@@ -7,8 +7,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FastForward, Lightbulb } from 'lucide-react';
 import { canavarCiz } from './atesSuCanavarCiz';
+import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { KARAKTER_AD, PATRON_KARAKTER, type Arka, type PatronKarakter, type Ifade, type Sahne, type SahneKarakter } from '../../../services/masa/motor/atesSuSahneler';
 import { elips, golge, hale, kirp, yerlestir, yol, type CizOpt } from './atesSuCizOrtak';
+import { sahneNesneCiz } from './atesSuSahneNesneCiz';
 import '../../../styles/masa/atessu-sahne.css';
 import '../../../styles/masa/atessu-tema.css';
 
@@ -151,15 +153,11 @@ const ducktorCiz: KarCiz = (x, o) => {
   x.restore();
 };
 
+/** Vak: oyundaki ve defterdeki ile aynı çizim (atesSuKarakterCiz), sahne ölçeğine büyütülmüş */
 const vakCiz: KarCiz = (x, o) => {
-  golge(x, 20);
   const tit = o.ifade === 'korku' ? Math.sin(o.t * 30) * 1.5 : 0;
-  x.save(); x.translate(tit, 0);
-  elips(x, 0, -28, 22, 24, '#ffe066', '#c9a227', 3);
-  elips(x, 0, -62, 18, 17, '#ffe066', '#c9a227', 3);
-  yol(x, `M 14 -62 L ${28 + o.konus * 3} -58 L 14 -54 Z`, '#f2a93b', '#b8721e', 2);
-  gozler(x, 2, -66, 7, 4, o.ifade, o.t, 4);
-  yol(x, 'M -4 -78 Q 0 -88 4 -78', undefined, '#c9a227', 3);
+  x.save(); x.translate(tit, 0); x.scale(1.6, 1.6);
+  KARAKTER_CIZ.vak(x, o);
   x.restore();
 };
 
@@ -280,6 +278,8 @@ export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat:
   const tuval = useRef<HTMLCanvasElement>(null);
   const [adim, setAdim] = useState(0);
   const [harf, setHarf] = useState(0);
+  const adimRef = useRef(0);
+  adimRef.current = adim;
   const a = sahne.adimlar[Math.min(adim, sahne.adimlar.length - 1)];
   const durum = useRef<{ oy: Oyuncu[]; sars: number; basla: number; konusan: SahneKarakter; yaziBitti: boolean }>(null!);
   if (!durum.current) durum.current = {
@@ -342,6 +342,7 @@ export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat:
       x.save();
       if (d.sars > 0 && !azHareket) { x.translate((Math.random() - 0.5) * 14 * d.sars, (Math.random() - 0.5) * 10 * d.sars); d.sars = Math.max(0, d.sars - dt * 2); }
       arkaCiz(x, sahne.arka, azHareket ? 0 : t);
+      sahneNesneCiz(x, sahne.id, adimRef.current, azHareket ? 0 : t, EN, ZEMIN);
       for (const o of d.oy) {
         o.x += (o.hedefX - o.x) * Math.min(1, dt * 4);
         o.gorunur += (o.hedefGorunur - o.gorunur) * Math.min(1, dt * 5);
@@ -362,7 +363,7 @@ export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat:
     };
     raf = requestAnimationFrame(tur);
     return () => cancelAnimationFrame(raf);
-  }, [sahne.arka]);
+  }, [sahne.arka, sahne.id]);
 
   const konusan = durum.current.oy.find((o) => o.kim === a.kim);
   const balonX = Math.max(18, Math.min(82, (konusan?.hedefX ?? 0.5) * 100));
