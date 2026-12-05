@@ -76,7 +76,7 @@ export const DIZIN: Readonly<Record<string, BolumBilgi>> = {
   'donen-salon': {"ad":"Dönen Salon","parca":"saray","elmas":2,"tema":"magara","zorluk":2},
   'inci-kapilar': {"ad":"İnci Kapılar","parca":"saray","elmas":2,"tema":"magara","zorluk":2},
   'saray-muhafizi': {"ad":"Saray Muhafızı","parca":"saray","elmas":2,"tema":"magara","zorluk":9},
-  'inci-salonu': {"ad":"İnci Salonu","parca":"saray","elmas":4,"tema":"magara","zorluk":2},
+  'inci-salonu': {"ad":"İnci Salonu","parca":"saray","elmas":2,"tema":"magara","zorluk":5},
   'donan-su': {"ad":"Donan Su","parca":"buzkuyu","elmas":2,"tema":"kuru"},
   'buz-kopru': {"ad":"Buz Köprü","parca":"buzkuyu","elmas":2,"tema":"kuru"},
   'murekkep-baligi': {"ad":"Mürekkep Balığı","parca":"buzkuyu","elmas":2,"tema":"kuru"},
