@@ -20,7 +20,7 @@ export interface CozucuAyar {
   sureMs?: number;
   /** kapı uzaklığının hamle sayısına göre ağırlığı (vars. 3) */
   agirlik?: number;
-  /** true: bütün elmaslar da toplanmadan çözüm sayılmaz (ödül erişilebilirliği; arama önce elmaslara yönelir) */
+  /** true: bütün elmaslar (ve varsa yonca) da toplanmadan çözüm sayılmaz (ödül erişilebilirliği; arama önce elmaslara yönelir) */
   elmas?: boolean;
 }
 
@@ -106,7 +106,9 @@ function kapiUzak(h: Hazir, d: Dunya, elmas = false): number {
     const c = d[kim];
     if (c.kapida) continue;
     // elmas kipinde: kalan elmas varsa en yakınına uzaklık + kalan elmas başına ceza
-    const kalan = elmas ? h.elmaslar.filter((e, i) => e.renk === kim && !d.elmas[i]) : [];
+    const kalan: { x: number; y: number }[] = elmas ? h.elmaslar.filter((e, i) => e.renk === kim && !d.elmas[i]) : [];
+    const yo = h.bolum.yonca;
+    if (elmas && yo && !d.yonca && kim === 'ates') kalan.push(yo); // yonca: ikisinden biri alır; arama Kor'u yönlendirir
     if (kalan.length) {
       const cx = c.x + KAR_G / 2, cy = c.y + KAR_Y / 2;
       t += 6 * kalan.length + Math.min(...kalan.map((e) => Math.abs(cx - e.x - 0.5) + Math.abs(cy - e.y - 0.5)));
@@ -149,8 +151,8 @@ class Yigin {
 /** Bölümü arayarak çözer; bulunan çözümü (oynat ile doğrulanmış) betik olarak döndürür, bulamazsa null */
 export function coz(b: AtesSuBolum, ayar: CozucuAyar = {}): CozucuSonuc | null {
   const sinir = ayar.dugum ?? 4000, sureMs = ayar.sureMs ?? 4000, W = ayar.agirlik ?? 3, E = !!ayar.elmas;
-  const ozet = (d: Dunya) => (E ? durumOzet(d) + '|' + d.elmas.map(Number).join('') : durumOzet(d));
-  const tamam = (d: Dunya) => ikisiKapida(d) && (!E || d.elmas.every(Boolean));
+  const ozet = (d: Dunya) => (E ? durumOzet(d) + '|' + d.elmas.map(Number).join('') + (d.yonca ? 'Y' : '') : durumOzet(d));
+  const tamam = (d: Dunya) => ikisiKapida(d) && (!E || (d.elmas.every(Boolean) && (!b.yonca || d.yonca)));
   const bas = Date.now();
   const h = hazirla(b), d0 = yeniDunya(h);
   const hamleler = makrolar(b);

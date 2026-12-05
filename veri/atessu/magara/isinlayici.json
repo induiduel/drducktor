@@ -26,5 +26,12 @@
   "kollar": [],
   "gecitler": [],
   "platformlar": [],
-  "zorluk": 3
+  "zorluk": 3,
+  "suslar": [
+    {"x": 2, "y": 3, "tur": "kemik"},
+    {"x": 6, "y": 3, "tur": "kemik"},
+    {"x": 10, "y": 3, "tur": "ot"},
+    {"x": 17, "y": 11, "tur": "fener"},
+    {"x": 21, "y": 11, "tur": "fener"}
+  ]
 }

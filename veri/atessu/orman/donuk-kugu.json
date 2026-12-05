@@ -1,11 +1,7 @@
 {
   "id": "donuk-kugu",
   "ad": "Donuk Kuğu",
-  "tema": "orman",
-  "ipucu": "Dr. Ducktor'un buz kuğusu sizi kovalıyor! Lav gölünün öbür yanında kalın: kuğu peşinizden lava düşer, kapılar ancak o zaman açılır.",
-  "balonlar": [
-    {"x": 3, "y": 10, "metin": "Kuğu ateşten korkar! Lav gölünün bu yanında bekle, peşimizden gelsin."}
-  ],
+  "ipucu": "Kuğu kafeste. Damla ağır taşı düğmeye itsin: lav çukurunun kapağı açılır. Ancak o zaman Kor çıkıntıdaki anahtarı alıp kafesi açsın; kuğu peşinize koşarken lava düşer. Taşı fazla iterseniz lava düşer!",
   "harita": [
     "########################",
     "#                      #",
@@ -16,47 +12,48 @@
     "#                      #",
     "#                      #",
     "#                      #",
-    "#       r   b          #",
-    "#                      #",
-    "#as                A S #",
-    "#########LL#############",
+    "#            r  b      #",
+    "##                     #",
+    "##as T             A S #",
+    "#######LLL##############",
     "########################"
   ],
-  "dugmeler": [],
+  "dugmeler": [
+    {"x": 6, "y": 11, "hedef": "kapak", "agir": true}
+  ],
   "kollar": [],
-  "platformlar": [],
   "gecitler": [
+    {"id": "kapak", "x": 7, "y": 12, "w": 3, "h": 1},
+    {"id": "kafes", "x": 11, "y": 8, "w": 1, "h": 4},
     {"id": "patron", "x": 18, "y": 8, "w": 1, "h": 4}
   ],
-  "canavarlar": [{"id": "donukKugu", "x": 15, "y": 11, "yon": -1}],
-  "zorluk": 2,
+  "platformlar": [],
+  "tema": "orman",
+  "anahtarlar": [{"x": 1, "y": 9, "hedef": "kafes"}],
+  "canavarlar": [{"id": "donukKugu", "x": 14, "y": 11, "yon": -1}],
+  "balonlar": [
+    {"x": 3, "y": 10, "metin": "Kuğu ateşten korkar! Önce kapağı açalım, kafesi sonra."}
+  ],
+  "zorluk": 7,
+  "suslar": [
+    {"x": 4, "y": 11, "tur": "fener"},
+    {"x": 16, "y": 11, "tur": "ot"},
+    {"x": 22, "y": 11, "tur": "ot"}
+  ],
   "cozum": [
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 3],
-    ["bekle", 20],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 18],
-    ["bekle", 5],
-    ["girdi", 2, 0, 22],
-    ["bekle", 8],
-    ["girdi", 6, 0, 22],
-    ["girdi", 2, 0, 18],
-    ["bekle", 5],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 2, 0, 45],
-    ["bekle", 8],
-    ["girdi", 0, 1, 8],
-    ["bekle", 8],
-    ["girdi", 0, 6, 22],
-    ["girdi", 0, 2, 18],
-    ["bekle", 5],
-    ["girdi", 0, 2, 45],
-    ["bekle", 8],
-    ["girdi", 0, 2, 16]
+    ["bekle", 10],
+    ["su", "git", 5.7],
+    ["bekle", 60],
+    ["ates", "atla", -1, 15],
+    ["ates", "git", 1.4],
+    ["bekle", 300],
+    ["ates", "atla", 1, 40],
+    ["ates", "git", 13.5],
+    ["ates", "atla", 0, 20],
+    ["ates", "git", 19.5],
+    ["su", "atla", 1, 40],
+    ["su", "git", 16.5],
+    ["su", "atla", 0, 20],
+    ["su", "git", 21.5]
   ]
 }

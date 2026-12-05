@@ -32,6 +32,16 @@
   ],
   "platformlar": [],
   "zorluk": 4,
+  "suslar": [
+    {"x": 5, "y": 5, "tur": "cicek"},
+    {"x": 17, "y": 5, "tur": "cicek"},
+    {"x": 20, "y": 5, "tur": "zincir"},
+    {"x": 2, "y": 7, "tur": "fener"},
+    {"x": 21, "y": 7, "tur": "ot"},
+    {"x": 1, "y": 9, "tur": "zincir"},
+    {"x": 4, "y": 9, "tur": "ot"},
+    {"x": 1, "y": 11, "tur": "ot"}
+  ],
   "cozum": [
     ["girdi", 1, 0, 8],
     ["bekle", 8],

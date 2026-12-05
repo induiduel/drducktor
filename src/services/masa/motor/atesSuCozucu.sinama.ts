@@ -27,7 +27,7 @@ export const ELLE_COZUM: readonly string[] = [
 
 /** CI'da çözücüyle yeniden çözülen bölümler (çabuk bulunanlar; çözücünün bozulmadığını gösterir) */
 const COZUCU_SINAMA = ['asili-tuzaklar', 'boru-sal-ve-bocek',
-  'donuk-kugu', 'magma-ordegi', 'yarik-vadi', 'yaylar-ve-ruzgar', 'konduktor-golem', 'isinlayici', 'catlak-magara', 'kol-takasi', 'yay-basamaklari'];
+  'yarik-vadi', 'yaylar-ve-ruzgar', 'konduktor-golem', 'isinlayici', 'catlak-magara', 'kol-takasi', 'yay-basamaklari'];
 
 dene('çözücü bölüm listesi tutarlı', () => {
   const idler = new Set(BOLUMLER.map((b) => b.id));

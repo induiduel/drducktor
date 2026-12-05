@@ -36,6 +36,17 @@
     {"x": 20, "y": 11, "metin": "Benim halkam da kilitli. Kor, soldaki kolu çek!"}
   ],
   "zorluk": 3,
+  "suslar": [
+    {"x": 4, "y": 3, "tur": "fener"},
+    {"x": 19, "y": 3, "tur": "fener"},
+    {"x": 22, "y": 3, "tur": "kristal"},
+    {"x": 4, "y": 5, "tur": "sarkit"},
+    {"x": 18, "y": 5, "tur": "zincir"},
+    {"x": 21, "y": 5, "tur": "sarkit"},
+    {"x": 5, "y": 7, "tur": "mantar"},
+    {"x": 4, "y": 11, "tur": "fener"},
+    {"x": 18, "y": 11, "tur": "kristal"}
+  ],
   "cozum": [
     ["girdi", 0, 1, 45],
     ["bekle", 8],

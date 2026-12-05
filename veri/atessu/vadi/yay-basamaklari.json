@@ -28,6 +28,16 @@
   "gecitler": [],
   "platformlar": [],
   "zorluk": 4,
+  "suslar": [
+    {"x": 13, "y": 3, "tur": "ot"},
+    {"x": 10, "y": 7, "tur": "kristal"},
+    {"x": 14, "y": 7, "tur": "ot"},
+    {"x": 8, "y": 9, "tur": "zincir"},
+    {"x": 12, "y": 9, "tur": "zincir"},
+    {"x": 11, "y": 11, "tur": "kemik"},
+    {"x": 16, "y": 11, "tur": "fener"},
+    {"x": 21, "y": 11, "tur": "fener"}
+  ],
   "cozum": [
     ["girdi", 6, 0, 1],
     ["girdi", 2, 0, 39],

@@ -18,7 +18,7 @@ const dene = (ad: string, f: () => void) => { f(); say++; console.log('✓', ad)
 /** kayıtlı çözümü henüz bütün elmasları toplamayan hikâye bölümleri (B1 sürdükçe boşalacak) */
 export const ODUL_BEKLEYEN: readonly string[] = [
   // Diyar I
-  'kivilcim-ile-damla', 'iki-asansor', 'zehir-golu', 'ruzgar-magarasi', 'atesbocegi-patikasi',
+  'iki-asansor', 'zehir-golu', 'ruzgar-magarasi',
   // Diyar IV
   'gelgit-magarasi', 'nobetci-kaya', 'kiyi-kapisi', 'hava-kabarcigi', 'kabarciktan-kabarciga', 'ates-mercani', 'mercan-kapisi',
   'ambar-kapagi', 'pasli-pusula', 'hayalet-ahtapot', 'yosun-tarlasi', 'yanan-yosun', 'yosun-yilani', 'yosun-ipi', 'derin-gecit',

@@ -2,6 +2,7 @@
  * Ateş ve Su canavar davranışı ve efekt fiziği sınaması: `npx tsx src/services/masa/motor/atesSuCanavar.sinama.ts`
  */
 import assert from 'node:assert/strict';
+import { oynat } from './atesSuOyna';
 import { arit, CANAVAR_SIRASI, CANAVARLAR, canavarAdim, degiyorMu, vur, yeniCanavar, type CanavarCevre, type CanavarDurum } from './atesSuCanavar';
 import { efektAdim, YAYICI, EFEKT_SINIR } from './atesSuEfekt';
 import { BOLUMLER, type AtesSuBolum } from './atesSuBolumler';
@@ -149,26 +150,22 @@ dene('dünya: üstüne zıplayan ezer ve seker; dost canavar zarar vermez', () =
 const arena = (ad: string) => { const b = BOLUMLER.find((x) => x.ad === ad)!; const h = hazirla(b); return { b, h, d: yeniDunya(h) }; };
 const gecitNo = (b: AtesSuBolum, id: string) => b.gecitler.findIndex((g) => g.id === id);
 
-dene('patron: sıvıya düşen patron yenilir, patron geçidi ancak o zaman açılır', () => {
-  for (const ad of ['Donuk Kuğu', 'Magma Ördeği']) {
+dene('patron: kafesteki patron beklerken saldırmaz; kayıtlı çözümde sıvıya düşer, patron geçidi ancak o zaman açılır', () => {
+  for (const ad of ['Donuk Kuğu', 'Magma Ördeği', 'Kondüktör Golem']) {
     const { b, h, d } = arena(ad), gi = gecitNo(b, 'patron');
     assert.ok(!etkinler(h, d).has('patron')); assert.equal(d.gecit[gi], 0, `${ad}: başta kapalı`);
-    for (let i = 0; i < 300 && d.canavar.length; i++) adim(h, d, bos);
-    assert.equal(d.canavar.length, 0, `${ad}: patron sıvıda yok olmalı`);
-    for (let i = 0; i < 60; i++) adim(h, d, bos);
-    assert.ok(etkinler(h, d).has('patron')); assert.equal(d.gecit[gi], 1, `${ad}: geçit açılmalı`); assert.equal(d.olum, null);
+    for (let i = 0; i < 600 && !d.olum; i++) adim(h, d, bos);
+    assert.equal(d.olum, null, `${ad}: kafes kapalıyken patron yakalayamaz`); assert.equal(d.canavar.length, 1);
+    const r = oynat(b, b.cozum!);
+    assert.ok(r.bitti, `${ad}: çözüm kapıya varmalı`); assert.equal(r.d.canavar.length, 0, `${ad}: patron sıvıda yok olmalı`);
+    assert.equal(r.d.gecit[gi], 1, `${ad}: geçit açılmalı`);
   }
 });
 
-dene('patron: kapalı kapak golemi taşır ve golem yakalar; açık kapaktan zehre düşer', () => {
-  let { h, d } = arena('Kondüktör Golem');
-  for (let i = 0; i < 600 && !d.olum; i++) adim(h, d, bos);
-  assert.equal(d.canavar.length, 1, 'kapak kapalıyken golem çukura düşmez');
-  assert.deepEqual(d.olum?.neden, 'canavar');
-  ({ h, d } = arena('Kondüktör Golem'));
-  d.su.x = 4.15; // Damla düğmede: kapak açılır
-  for (let i = 0; i < 300 && d.canavar.length; i++) adim(h, d, bos);
-  assert.equal(d.canavar.length, 0); assert.equal(d.olum, null);
+dene('patron: sıra ters olursa (kapak kapalıyken kafes açılırsa) golem kapağın üstünden geçip yakalar', () => {
+  const { b } = arena('Kondüktör Golem');
+  const r = oynat(b, [['bekle', 10], ['ates', 'atla', 1, 25], ['ates', 'git', 22.3], ['ates', 'git', 19.5], ['bekle', 400]]);
+  assert.equal(r.d.olum?.neden, 'canavar'); assert.equal(r.d.canavar.length, 1);
 });
 
 console.log(`${say} sınama geçti`);

@@ -32,5 +32,15 @@
     {"x": 10, "y": 11.7, "w": 2, "h": 0.3, "dx": 0, "dy": -7.7, "hedef": "e1"},
     {"x": 12, "y": 11.7, "w": 2, "h": 0.3, "dx": 0, "dy": -7.7, "hedef": "e2"}
   ],
-  "zorluk": 5
+  "zorluk": 5,
+  "suslar": [
+    {"x": 1, "y": 3, "tur": "mantar"},
+    {"x": 8, "y": 3, "tur": "cicek"},
+    {"x": 18, "y": 3, "tur": "mantar"},
+    {"x": 6, "y": 5, "tur": "zincir"},
+    {"x": 21, "y": 5, "tur": "zincir"},
+    {"x": 6, "y": 11, "tur": "ot"},
+    {"x": 16, "y": 11, "tur": "mantar"},
+    {"x": 22, "y": 11, "tur": "ot"}
+  ]
 }

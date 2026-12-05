@@ -52,11 +52,15 @@ export interface AtesSuBolum {
   tema?: 'orman' | 'kuru' | 'magara';
   /** kayıtlı çözüm (atesSuOyna betiği; düzenleyici kaydeder, sınama oynar) */
   cozum?: BetikAdim[];
-  /** yan bölüm zorluğu (1–10, üreteç) */
+  /** süs ögeleri (yalnız görünüm; fiziğe girmez). x,y: karenin sol üstü; öge karenin tabanına oturur (zincir/sarkıt tavana asılır) */
+  suslar?: { x: number; y: number; tur: SusTur }[];
+  /** zorluk (1–10; ≤3 kolay, ≤6 orta, ≤8 zor, 9–10 çok zor). Yan bölümde üreteç, hikâyede ölçülerek yazılır */
   zorluk?: number;
 }
 
 import type { BetikAdim } from './atesSuOyna';
+/** süs türleri (atesSuSusCiz.ts çizer) */
+export type SusTur = 'ot' | 'mantar' | 'kristal' | 'zincir' | 'fener' | 'cicek' | 'sarkit' | 'kemik';
 import { ANA_IDLER, DIZIN, YAN_IDLER, type BolumBilgi } from './atesSuVeri/dizin';
 // Sunucu, edge ve sınamalarda bütün gövdeler; istemci paketinde boş (vite.config.ts bunu ./atesSuVeri/bos.ts yapar) —
 // istemci gövdeleri bölge bölge `atesSuYukle.ts` ile yükler. Bu yüzden arayüz BOLUMLER/YAN_BOLUMLER'e değil dizine bakar.

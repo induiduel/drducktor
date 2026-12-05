@@ -32,5 +32,15 @@
   ],
   "platformlar": [],
   "ozler": [{"x": 17, "y": 3}],
-  "zorluk": 3
+  "zorluk": 3,
+  "suslar": [
+    {"x": 14, "y": 4, "tur": "cicek"},
+    {"x": 17, "y": 4, "tur": "ot"},
+    {"x": 5, "y": 5, "tur": "zincir"},
+    {"x": 9, "y": 6, "tur": "zincir"},
+    {"x": 13, "y": 8, "tur": "ot"},
+    {"x": 18, "y": 8, "tur": "fener"},
+    {"x": 8, "y": 11, "tur": "fener"},
+    {"x": 11, "y": 11, "tur": "cicek"}
+  ]
 }

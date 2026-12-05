@@ -29,5 +29,15 @@
   "platformlar": [],
   "teraziler": [{"tip": "tahterevalli", "a": {"x": 9, "y": 9.85}, "b": {"x": 13, "y": 9.85}, "w": 3, "genlik": 1.85, "bas": -1}],
   "anahtarlar": [{"x": 21, "y": 5, "hedef": "k"}],
-  "zorluk": 6
+  "zorluk": 6,
+  "suslar": [
+    {"x": 15, "y": 2, "tur": "cicek"},
+    {"x": 18, "y": 2, "tur": "fener"},
+    {"x": 22, "y": 3, "tur": "ot"},
+    {"x": 7, "y": 4, "tur": "zincir"},
+    {"x": 14, "y": 4, "tur": "zincir"},
+    {"x": 1, "y": 5, "tur": "mantar"},
+    {"x": 20, "y": 5, "tur": "ot"},
+    {"x": 8, "y": 7, "tur": "ot"}
+  ]
 }

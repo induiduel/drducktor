@@ -29,5 +29,15 @@
   "platformlar": [
     {"x": 7, "y": 11.7, "w": 3, "h": 0.3, "dx": 7, "dy": 0, "oto": 3}
   ],
-  "zorluk": 5
+  "zorluk": 5,
+  "suslar": [
+    {"x": 3, "y": 3, "tur": "fener"},
+    {"x": 14, "y": 3, "tur": "mantar"},
+    {"x": 18, "y": 3, "tur": "mantar"},
+    {"x": 5, "y": 5, "tur": "zincir"},
+    {"x": 17, "y": 5, "tur": "zincir"},
+    {"x": 21, "y": 9, "tur": "cicek"},
+    {"x": 3, "y": 11, "tur": "mantar"},
+    {"x": 19, "y": 11, "tur": "cicek"}
+  ]
 }

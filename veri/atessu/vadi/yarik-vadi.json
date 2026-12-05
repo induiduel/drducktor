@@ -35,5 +35,15 @@
     {"id": "gk", "x": 10, "y": 4, "w": 1, "h": 1}
   ],
   "platformlar": [],
-  "zorluk": 3
+  "zorluk": 3,
+  "suslar": [
+    {"x": 3, "y": 3, "tur": "fener"},
+    {"x": 6, "y": 3, "tur": "ot"},
+    {"x": 2, "y": 5, "tur": "zincir"},
+    {"x": 5, "y": 5, "tur": "zincir"},
+    {"x": 1, "y": 11, "tur": "kemik"},
+    {"x": 4, "y": 11, "tur": "kemik"},
+    {"x": 7, "y": 11, "tur": "ot"},
+    {"x": 14, "y": 11, "tur": "fener"}
+  ]
 }

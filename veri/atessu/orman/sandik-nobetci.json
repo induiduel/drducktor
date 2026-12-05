@@ -31,6 +31,16 @@
     {"x": 10, "y": 10, "metin": "Bu ağır düğmeye ancak taş basar. Duvara itilen taş geri çekilmez: önce hangisi?"}
   ],
   "zorluk": 7,
+  "suslar": [
+    {"x": 1, "y": 2, "tur": "cicek"},
+    {"x": 4, "y": 4, "tur": "zincir"},
+    {"x": 17, "y": 4, "tur": "fener"},
+    {"x": 21, "y": 6, "tur": "ot"},
+    {"x": 6, "y": 8, "tur": "zincir"},
+    {"x": 19, "y": 8, "tur": "mantar"},
+    {"x": 22, "y": 10, "tur": "cicek"},
+    {"x": 5, "y": 11, "tur": "cicek"}
+  ],
   "cozum": [
     ["bekle", 10],
     ["su", "git", 15.5],

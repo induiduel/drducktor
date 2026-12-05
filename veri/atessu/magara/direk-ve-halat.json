@@ -38,6 +38,18 @@
   "figur": {"id": "ducktor", "x": 26, "y": 11, "ifade": "kahkaha"},
   "canavarlar": [{"id": "camYarasa", "x": 15, "y": 1}],
   "zorluk": 7,
+  "suslar": [
+    {"x": 22, "y": 7, "tur": "fener"},
+    {"x": 27, "y": 7, "tur": "kristal"},
+    {"x": 5, "y": 9, "tur": "ot"},
+    {"x": 15, "y": 9, "tur": "zincir"},
+    {"x": 22, "y": 9, "tur": "zincir"},
+    {"x": 3, "y": 11, "tur": "ot"},
+    {"x": 6, "y": 11, "tur": "kemik"},
+    {"x": 22, "y": 11, "tur": "kemik"},
+    {"x": 25, "y": 11, "tur": "kristal"},
+    {"x": 28, "y": 11, "tur": "kristal"}
+  ],
   "cozum": [
     ["bekle", 10],
     ["ates", "git", 2.6],

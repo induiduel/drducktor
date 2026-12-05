@@ -41,6 +41,16 @@
     {"x": 3, "y": 10, "metin": "Sarı tahtalar basınca düşer, sonra yerine döner. Oyalanma!"}
   ],
   "zorluk": 8,
+  "suslar": [
+    {"x": 1, "y": 3, "tur": "kemik"},
+    {"x": 5, "y": 3, "tur": "kemik"},
+    {"x": 19, "y": 3, "tur": "kristal"},
+    {"x": 6, "y": 5, "tur": "zincir"},
+    {"x": 10, "y": 5, "tur": "zincir"},
+    {"x": 22, "y": 9, "tur": "kristal"},
+    {"x": 3, "y": 11, "tur": "kemik"},
+    {"x": 21, "y": 11, "tur": "ot"}
+  ],
   "cozum": [
     ["ates", "git", 3.6],
     ["ates", "atla", 1, 22],
