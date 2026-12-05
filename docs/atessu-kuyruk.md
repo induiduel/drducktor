@@ -53,7 +53,7 @@ Tanımlar `.claude/agents/`: `atessu-hata-ayiklayici`, `atessu-gelistirici` (Diy
 | 12 | Diyar IV (bölge 31–40) oyuna: yeni düzenekler, bölümler, sahneler | 6, 9 | ✅ 7279fd1, 10f597b (son sahne düzeltmesi), 6bc6633 + f788d47 (bölüm/harita, başka oturumun commit'ine karıştı), f46ec26 (sahneler) — 10 bölge, 39 bölüm, 8 eklenti |
 |   | ↳ Not: Diyar I 4–10 ve Diyar II–III oyunda yok; Diyar IV haritada belgedeki sırayla, m4'ten sonra açılır. Yeni duraklar harita parçası değil para/sandık verir (sis bozulmasın). Son sahne `hikayeSonu` (m4) / `oyunSonu` (tp) işaretleriyle düzeltildi (10f597b). Diyar IV'te yan bölüm yok (üreteç yalnız orman/vadi/mağara temalı). Tarayıcıda denenmedi. |  | |
 | 13 | Diyar V–VI | 12 | ⬜ |
-| K1 | **Kalite turu (öncelikli, 13'ten sonra Diyar işlerinden önce):** `atessu-oyuncu` oyunu baştan oynar, oyun sınama raporu yazar | 13 | 🔄 |
+| K1 | **Kalite turu (öncelikli, 13'ten sonra Diyar işlerinden önce):** `atessu-oyuncu` oyunu baştan oynar, oyun sınama raporu yazar | 13 | ✅ rapor: side-session-notes/…/atessu-K1-oyuncu-raporu.md — puan 4/10, 18 bulgu (2 engelleyici). Bölüm bitirilemedi (betikli girdi); K4 için DEV sınama kipi K2'de |
 | K2 | `atessu-hata-ayiklayici`: K1'deki hataları ve genel denetim listesini kök nedenden düzeltir (sınamayla) | K1 | 🔄 (kullanıcı isteğiyle K3 ile paralel; motor/fizik/sunucu sahibi) |
 | K3 | `atessu-profesyonellestirici`: tek doğru ekran akışı (yükleme → ana menü → harita → bölüm → bölüm sonu), panelleri tek Kamp ekranında toplama, oyun hissi, görsel dil; performansın ölçülüp kökten çözülmesi | K1 | 🔄 (arayüz/stil sahibi) |
 | K4 | `atessu-oyuncu` yeniden sınama; puan ve bulgular K1 ile karşılaştırılır | K2, K3 | ⬜ |
