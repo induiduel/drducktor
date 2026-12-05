@@ -11,11 +11,11 @@ import { gorulenler, sahneGoruldu } from './atesSuGorulen';
 import { bolgeSahnesi, durakSahnesi, kampSahnesi, SAHNELER, type Sahne, yenikSahnesi } from '../../../services/masa/motor/atesSuSahneler';
 import { yerlestir } from './atesSuCizOrtak';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
-import { Coins, Gem, Heart, Lock, Map as HaritaSimge, Puzzle, X } from 'lucide-react';
+import { Coins, Gem, Heart, Lock, Map as HaritaSimge, Puzzle, Store, X } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import {
-  BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, kilitNedeni, SON_DURAK, TECHIZAT, type Bolge, type Durak, type DurakOdul,
+  BOLGELER, CAN_BAS, DURAKLAR, durakAcikMi, dukkandaMi, durakBolgesi, HIKAYE_GIRIS, HIKAYE_SON, kilitNedeni, SON_DURAK, TECHIZAT, TECHIZAT_SIRASI, type Bolge, type Durak, type DurakOdul,
 } from '../../../services/masa/motor/atesSuHarita';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, MALZEMELER, MALZEME_SIRASI, SANDIK_ADI, TARIFLER, TARIF_SIRASI, yapilabilir } from '../../../services/masa/motor/atesSuSimya';
 import '../../../styles/masa/atessu-harita.css';
@@ -98,6 +98,9 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
   const secAcik = durakAcikMi(sec, il);
   const bolge = durakBolgesi(sec.id);
   const sis = Math.max(0, 1 - h.parca / Math.max(1, PARCA_TOPLAM));
+  // Paslı Pusula: sıradaki durak (bulunulan, bitmemiş) parlar
+  const pusula = h.techizat.includes('pusula') && !h.bitti.includes(h.durak) ? h.durak : null;
+  const dukkan = TECHIZAT_SIRASI.filter((t) => !h.techizat.includes(t) && dukkandaMi(t, h));
 
   return (
     <div className="ash" role="dialog" aria-modal="true" aria-label="Hikâye haritası">
@@ -140,6 +143,7 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
                   role="button" tabIndex={0} aria-label={`${d.ad} (${TUR_AD[d.tur]}${acik ? '' : ', kilitli'}${bitti ? ', bitti' : ''})`}
                   onClick={() => setSecili(d.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSecili(d.id); } }}>
                   {burada && <circle r="24" className="ash-nabiz" />}
+                  {pusula === d.id && <circle r="30" className="ash-pusula" />}
                   <circle r="17" className="ash-durak-zemin" />
                   {acik ? <DurakSimge d={d} /> : <path d="M-5,-1 v-4 a5,5 0 0 1 10,0 v4 M-7,-1 h14 v9 h-14 Z" className="ash-ic" />}
                   {bitti && <path d="M10,-16 l3,4 l6,-8" className="ash-tik" />}
@@ -167,6 +171,23 @@ export default function AtesSuHarita({ g, kurucu, onKapat, onGit }: { g: AtesSuG
           </div>
           {h.techizat.length > 0 && (
             <ul className="ash-techizat" aria-label="Teçhizat">{h.techizat.map((t) => <li key={t} title={TECHIZAT[t]?.aciklama}>{TECHIZAT[t]?.ad || t}</li>)}</ul>
+          )}
+          {dukkan.length > 0 && (
+            <section className="ash-tezgah ash-dukkan" aria-label="Teçhizat dükkânı">
+              <h3><Store size={15} aria-hidden="true" /> Gezgin dükkânı</h3>
+              <ul>
+                {dukkan.map((id) => {
+                  const t = TECHIZAT[id];
+                  return (
+                    <li key={id}>
+                      <div><strong>{t.ad}</strong><small>{t.aciklama}</small></div>
+                      <button type="button" disabled={h.para < t.fiyat} onClick={() => masa.hamle({ t: 'satinAl', techizat: id })}
+                        aria-label={`${t.ad} satın al, ${t.fiyat} para`}><Coins size={13} aria-hidden="true" /> {t.fiyat}</button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           )}
           {MALZEME_SIRASI.some((m) => h.envanter[m]) && (
             <ul className="ash-techizat ash-envanter" aria-label="Simya malzemeleri">

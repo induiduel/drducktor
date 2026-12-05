@@ -528,6 +528,8 @@ export type AtesSuHamle =
   | { t: 'iksir'; tarif: string }
   /** saklı iksiri bu bölüm için iç (tasDeri, sesFisegi) */
   | { t: 'iksirKullan'; iksir: string }
+  /** teçhizat dükkânı: fiyat ve bölge denetimi motorda (atesSuHarita.ts TECHIZAT) */
+  | { t: 'satinAl'; techizat: string }
   /** Taş Deri bir ölümü emdi */
   | { t: 'kalkan'; bolum: string; deneme: number }
   /** tek kullanımlık bölüm iksiri harcandı */

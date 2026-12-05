@@ -50,6 +50,16 @@ const E = 1e-6;
 export const TUY_G = 0.45, TUY_SINIR = 6;
 /** Kaya Eldiveni ile ağır taş itme oranı (eldivensiz 0,35; sandık 0,7) */
 export const ELDIVEN_IT = 0.55;
+/** Yaylı Ayakkabı: havadaki ikinci zıplamanın gücü (ZIPLA çarpanı) */
+export const CIFT_ZIPLA = 0.85;
+/** Buz Kalkanı / Yağmurluk: yasak sıvıya ilk değişte koruma süresi (kare) */
+export const KORUMA_KARE = 120;
+/** Mıknatıslı Kemer: elmas çekme yarıçapı (kare, merkezden merkeze) */
+export const MIKNATIS = 2;
+/** Kum Saati: düşen tahtanın ek bekleme süresi (kare) */
+export const KUM_SAATI_KARE = 60;
+/** Düşen tahta: üstünde bu kadar adım durulunca düşer */
+const TAHTA_BEKLE = 36;
 
 /** Girdi bitleri */
 export const SOL = 1, SAG = 2, YUKARI = 4, ASAGI = 8, AT = 16;
@@ -66,7 +76,7 @@ const YANMA_HIZ = 1 / 45;
 export type Kim = 'ates' | 'su';
 export type Neden = 'lav' | 'su' | 'zehir' | 'diken' | 'bocek' | 'canavar' | 'bag';
 export interface Kutu { x: number; y: number; w: number; h: number }
-export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean; /** ışınlayıcı bekleme (kare) */ isin?: number; /** merdivende tırmanıyor mu */ tirman?: boolean; /** atış bekleme (kare) */ atis?: number; /** kendi zıplamasıyla yükseliyor (yay/rüzgâr değil) */ zipliyor?: boolean }
+export interface Karakter { x: number; y: number; vx: number; vy: number; yerde: number; yon: 1 | -1; olu: boolean; kapida: boolean; /** ışınlayıcı bekleme (kare) */ isin?: number; /** merdivende tırmanıyor mu */ tirman?: boolean; /** atış bekleme (kare) */ atis?: number; /** kendi zıplamasıyla yükseliyor (yay/rüzgâr değil) */ zipliyor?: boolean; /** önceki adımda yukarı basılıydı (yeni basışı ayırmak için) */ yb?: boolean }
 export interface KutuDurum { x: number; y: number; vy: number; agir?: boolean; /** testi: içindeki su 0 … 1 (yoksa sandık/taş) */ su?: number }
 /** Uçan ateş ya da su topu (merkez) */
 export interface Top { x: number; y: number; vx: number; kim: Kim; om: number }
@@ -98,10 +108,14 @@ export interface Dunya {
   tuket?: string[];
   /** Tüy Hafifliği içildi: düşüş yavaşlar (zıplama aynı kalır; istemci her karede ayarlar) */
   tuyHafif?: boolean;
-  /** Ateşböceği Feneri teçhizatta: karanlık mağarada ışık alanı büyür (yalnız çizim; istemci her karede ayarlar) */
+  /** Ateşböceği Feneri teçhizatta: karanlık mağarada ışık alanı büyür (yalnız çizim; `yeniDunya` teçhizat ayarından kurar) */
   fener?: boolean;
-  /** Kaya Eldiveni teçhizatta: ağır taş daha hızlı itilir (istemci her karede ayarlar) */
+  /** Kaya Eldiveni teçhizatta: ağır taş daha hızlı itilir (`yeniDunya` teçhizat ayarından kurar) */
   eldiven?: boolean;
+  /** Yaylı Ayakkabı: havadaki ikinci zıplama bu bölümde kullanıldı mı */
+  ciftZipla?: Partial<Record<Kim, boolean>>;
+  /** Buz Kalkanı / Yağmurluk: koruma kalan kare (yoksa başlamadı, 0 = bitti) */
+  korumaKare?: Partial<Record<Kim, number>>;
   /** tahterevalli/makara konumu: -1 (A yukarıda) … 1 (A aşağıda) */
   terazi: number[];
   /** geçit açıklığı: 0 kapalı … 1 açık (parmaklık zamanla kalkar/iner) */
@@ -129,8 +143,18 @@ export interface Dunya {
 }
 
 export type Hucre = '#' | ' ' | 'L' | 'W' | 'Z';
+/** Teçhizat etkileri (fizik ayarı). Görünümdeki teçhizattan kurulur: iki istemcide aynı. Pusula yalnız haritada. */
+export interface TechizatAyar { eldiven: boolean; fener: boolean; ayakkabi: boolean; buzKalkani: boolean; yagmurluk: boolean; miknatis: boolean; kumSaati: boolean }
+/** `hazirla` seçenekleri */
+export interface HazirlaAyar { techizat?: readonly string[] }
+export const techizatAyar = (t: readonly string[] = []): TechizatAyar => ({
+  eldiven: t.includes('eldiven'), fener: t.includes('fener'), ayakkabi: t.includes('ayakkabi'), buzKalkani: t.includes('buzKalkani'),
+  yagmurluk: t.includes('yagmurluk'), miknatis: t.includes('miknatis'), kumSaati: t.includes('kumSaati'),
+});
 export interface Hazir {
   bolum: AtesSuBolum;
+  /** teçhizat etkileri (betik oynatıcı ve çözücü ayarsız çağırır: hepsi kapalı) */
+  tec: TechizatAyar;
   g: number; y: number;
   hucre: Hucre[][];
   elmaslar: { x: number; y: number; renk: Kim }[];
@@ -148,7 +172,7 @@ export interface Hazir {
 }
 
 /** Bölüm haritasını çözümler (harf → hücre, nesneler) */
-export function hazirla(bolum: AtesSuBolum): Hazir {
+export function hazirla(bolum: AtesSuBolum, ayar: HazirlaAyar = {}): Hazir {
   const y = bolum.harita.length, g = bolum.harita[0].length;
   const hucre: Hucre[][] = [];
   const elmaslar: Hazir['elmaslar'] = [];
@@ -179,7 +203,7 @@ export function hazirla(bolum: AtesSuBolum): Hazir {
     hucre.push(s);
   });
   for (const f of fanlar) { let u = f.y; while (u > 0 && hucre[u - 1][f.x] !== '#' && f.y - u < RUZGAR_BOY) u--; f.y0 = u; }
-  return { bolum, g, y, hucre, elmaslar, kapilar, baslangic, kutuBas, merdiven, yaylar, fanlar, portallar, dikenler };
+  return { bolum, tec: techizatAyar(ayar.techizat), g, y, hucre, elmaslar, kapilar, baslangic, kutuBas, merdiven, yaylar, fanlar, portallar, dikenler };
 }
 
 const yeniKarakter = (p: { x: number; y: number }): Karakter => ({ x: p.x + (1 - KAR_G) / 2, y: p.y + 1 - KAR_Y, vx: 0, vy: 0, yerde: 0, yon: 1, olu: false, kapida: false });
@@ -209,6 +233,8 @@ export function yeniDunya(h: Hazir): Dunya {
     yonca: false,
     bag: 1,
     olum: null,
+    ...(h.tec.eldiven ? { eldiven: true } : {}),
+    ...(h.tec.fener ? { fener: true } : {}),
   };
   eklentiKur(h, d);
   return d;
@@ -218,6 +244,7 @@ export const dunyaKopya = (d: Dunya): Dunya => ({
   ...d, ates: { ...d.ates }, su: { ...d.su }, kutular: d.kutular.map((k) => ({ ...k })), platformlar: d.platformlar.map((p) => ({ ...p })),
   kollar: d.kollar.slice(), elmas: d.elmas.slice(), terazi: d.terazi.slice(), gecit: d.gecit.slice(), sondu: d.sondu.slice(), cubuk: d.cubuk.slice(), halat: d.halat.slice(), bocek: d.bocek.map((b) => ({ ...b })), toplar: d.toplar.map((t) => ({ ...t })), canavar: d.canavar.map((c) => ({ ...c })), yanik: d.yanik.slice(), anahtar: d.anahtar.slice(), olum: d.olum ? { ...d.olum } : null,
   ...(d.ek ? { ek: structuredClone(d.ek) } : {}),
+  ...(d.ciftZipla ? { ciftZipla: { ...d.ciftZipla } } : {}), ...(d.korumaKare ? { korumaKare: { ...d.korumaKare } } : {}),
 });
 
 const kesisir = (a: Kutu, b: Kutu) => a.x < b.x + b.w - E && a.x + a.w > b.x + E && a.y < b.y + b.h - E && a.y + a.h > b.y + E;
@@ -327,8 +354,8 @@ function platformlariYurut(h: Hazir, d: Dunya, etkin: Set<string>) {
       const z: Kutu = { x: cur.x, y: cur.y, w: p.w, h: p.h };
       const yuklu = [d.ates, d.su].some((k) => ustunde(karKutu(k), z)) || d.kutular.some((k) => ustunde(kutuKutu(k), z));
       cur.sayac = yuklu || cur.sayac ? (cur.sayac || 0) + 1 : 0;
-      // titreme payı: 36 adım sonra düşer
-      if ((cur.sayac || 0) > 36) cur.vy = 0;
+      // titreme payı: 36 adım sonra düşer (Kum Saati ile 1 sn daha geç)
+      if ((cur.sayac || 0) > TAHTA_BEKLE + (h.tec.kumSaati ? KUM_SAATI_KARE : 0)) cur.vy = 0;
       return;
     }
     let hx = p.x, hy = p.y;
@@ -400,6 +427,8 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
   if (k.olu) return;
   const yon = (giris & SAG ? 1 : 0) - (giris & SOL ? 1 : 0);
   if (yon) k.yon = yon as 1 | -1;
+  const yeniBasis = !!(giris & YUKARI) && !k.yb;
+  k.yb = !!(giris & YUKARI);
   // Merdiven: üstündeyken yukarı/aşağı tutan tırmanır; tepedeyken aşağı tutan iner
   const merd = merdivende(h, k), tepede = merdivenAltta(h, k);
   if (!merd && !(tepede && giris & ASAGI)) k.tirman = false;
@@ -411,6 +440,10 @@ function karakterYurut(h: Hazir, d: Dunya, k: Karakter, giris: number, etkin: Se
   } else {
     k.vx = yon * HIZ;
     if (giris & YUKARI && k.yerde > 0 && k.vy >= 0) { k.vy = -ZIPLA; k.yerde = 0; k.zipliyor = true; }
+    else if (yeniBasis && h.tec.ayakkabi && k.yerde <= 0) { // Yaylı Ayakkabı: havada yeni basışla bölüm başına bir ikinci zıplama
+      const kim: Kim = k === d.ates ? 'ates' : 'su', cz = (d.ciftZipla ||= {});
+      if (!cz[kim]) { cz[kim] = true; k.vy = -ZIPLA * CIFT_ZIPLA; k.zipliyor = true; }
+    }
     // Değişken zıplama: yukarı erken bırakılırsa yükseliş kısalır (tam basılı tutunca en yüksek zıplama aynı — bölümler bozulmaz)
     if (k.zipliyor && k.vy < 0 && !(giris & YUKARI)) { k.vy *= ZIPLA_KES; k.zipliyor = false; }
     if (k.vy >= 0) k.zipliyor = false;
@@ -701,6 +734,8 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
     h.elmaslar.forEach((e, i) => {
       if (d.elmas[i] || e.renk !== kim) return;
       if (kesisir(karKutu(k), { x: e.x + 0.25, y: e.y + 0.25, w: 0.5, h: 0.5 })) d.elmas[i] = true;
+      // Mıknatıslı Kemer: yakındaki elmas çekilir
+      else if (h.tec.miknatis && !k.olu && Math.hypot(k.x + KAR_G / 2 - e.x - 0.5, k.y + KAR_Y / 2 - e.y - 0.5) <= MIKNATIS) d.elmas[i] = true;
     });
     const yo = h.bolum.yonca;
     if (yo && !d.yonca && !k.olu && kesisir(karKutu(k), { x: yo.x + 0.2, y: yo.y + 0.2, w: 0.6, h: 0.6 })) d.yonca = true;
@@ -710,6 +745,12 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
       const dk = (d.donusumKare ||= {});
       if (dk[kim] === undefined) { dk[kim] = DONUSUM_KARE; (d.tuket ||= []).push('donusum'); }
       if (dk[kim]! > 0) n = null;
+    }
+    // Buz Kalkanı (Kor/su) ve Yağmurluk (Damla/lav): bölümde ilk değişte kısa koruma
+    if ((n === 'su' && kim === 'ates' && h.tec.buzKalkani) || (n === 'lav' && kim === 'su' && h.tec.yagmurluk)) {
+      const kk = (d.korumaKare ||= {});
+      if (kk[kim] === undefined) kk[kim] = KORUMA_KARE;
+      if (kk[kim]! > 0) n = null;
     }
     if (n && !d.olum) { k.olu = true; d.olum = { kim, neden: n }; }
     for (const [i, p] of h.bolum.platformlar.entries()) {
@@ -744,6 +785,7 @@ export function adim(h: Hazir, d: Dunya, giris: Record<Kim, number>, yerel: Kim[
   // tek kullanımlık etki sayaçları
   if (d.donusumKare) for (const k of ['ates', 'su'] as Kim[]) if (d.donusumKare[k]! > 0) d.donusumKare[k]!--;
   if (d.pelerinKare && d.pelerinKare > 0) d.pelerinKare--;
+  if (d.korumaKare) for (const k of ['ates', 'su'] as Kim[]) if (d.korumaKare[k]! > 0) d.korumaKare[k]!--;
   if (!d.olum) eklentiYurut(h, d, giris, yerel);
   d.t++;
 }

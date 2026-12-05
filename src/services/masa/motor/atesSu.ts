@@ -14,7 +14,7 @@
 import type { AtesSuGorunum, ElSonuc, Motor, Olay } from '../tipler';
 import { BOLUMLER, bolumBul, bolumSira, eskiBolumId } from './atesSuBolumler';
 import { BOLUM_IKSIRLERI, CAN_YERINE_PARA, HARITA_IKSIRLERI, envanterdenDus, envantereEkle, IKSIR_EN_COK, sandikAc, sandikIyilestir, TARIFLER, yapilabilir, type Envanter, type Ganimet, type SandikTuru } from './atesSuSimya';
-import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
+import { BOLGELER, bolgeBasi, bolumDuragi, durakBolgesi, CAN_BAS, CAN_EN_COK, DURAKLAR, durakAcikMi, durakBul, dukkandaMi, ILK_DURAK, SON_DURAK, TECHIZAT } from './atesSuHarita';
 
 /** Hikâye haritası ilerlemesi (eski kayıtlarda yok: `ilerlemeAl` varsayılanla tamamlar) */
 export interface AtesSuIlerleme {
@@ -114,7 +114,7 @@ export const atesSuMotor: Motor = {
   },
 
   uygula(durum, oyuncu, hamle, rastgele = Math.random) {
-    const d = durumAl(durum as AtesSuDurum), h = hamle as { t?: string; tarif?: unknown; yonca?: unknown; iksir?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
+    const d = durumAl(durum as AtesSuDurum), h = hamle as { t?: string; techizat?: unknown; tarif?: unknown; yonca?: unknown; iksir?: unknown; bolum?: unknown; durak?: unknown; acik?: unknown; deneme?: unknown; elmas?: unknown; sure?: unknown; kim?: unknown; neden?: unknown };
     if (!d.oyuncular.includes(oyuncu)) return { hata: 'Bu masada oyuncu değilsin.' };
     if (d.sonuc) return { hata: 'Oyun bitti.' };
     const olaylar: Olay[] = [];
@@ -236,6 +236,16 @@ export const atesSuMotor: Motor = {
         if (bolumAl(h.bolum) !== d.bolum || !(il.hazir || []).includes(id) || !['donusum', 'golgePelerini', 'arinma'].includes(id)) return { durum: d, olaylar };
         olaylar.push({ t: 'tuket', iksir: id, o: oyuncu } as unknown as Olay);
         return { durum: { ...d, ilerleme: { ...il, hazir: (il.hazir || []).filter((x) => x !== id) } }, olaylar };
+      }
+      case 'satinAl': { // teçhizat dükkânı: fiyat ve bölge denetimi burada; istemci yalnız ne alınacağını söyler
+        const il = ilerlemeAl(d), id = typeof h.techizat === 'string' ? h.techizat : '';
+        if (!Object.hasOwn(TECHIZAT, id)) return { hata: 'Böyle bir teçhizat yok.' };
+        if (il.techizat.includes(id)) return { hata: 'Bu teçhizat zaten sende.' };
+        if (!dukkandaMi(id, il)) return { hata: 'Bu teçhizat ileriki bir bölgenin dükkânında.' };
+        const fiyat = TECHIZAT[id].fiyat;
+        if (il.para < fiyat) return { hata: 'Para yetmiyor.' };
+        olaylar.push({ t: 'satinAl', techizat: id } as unknown as Olay);
+        return { durum: { ...d, ilerleme: { ...il, para: il.para - fiyat, techizat: [...il.techizat, id] } }, olaylar };
       }
       case 'canKipi': {
         const il = ilerlemeAl(d);

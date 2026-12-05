@@ -107,11 +107,16 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const canli = useRef({ g, benimler, evMi, oynuyor });
   canli.current = { g, benimler, evMi, oynuyor };
 
-  const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>> }>(null!);
+  const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>>; tec: string }>(null!);
   const anahtar = `${g.bolum}:${g.deneme}`;
+  // Teçhizat fizik ayarıdır (görünümden: iki istemcide aynı). Bölüm ortasında değişirse (dükkân) dünya korunur, ayar yenilenir.
+  const tecAnahtar = (g.harita.techizat || []).join(',');
   if (!st.current || st.current.anahtar !== anahtar) {
-    const h = hazirla(bolum);
-    st.current = { h, d: yeniDunya(h), anahtar, klavye: st.current?.klavye || { ates: 0, su: 0 }, dokun: { ates: 0, su: 0 }, uzak: null, uzakZaman: 0, oldum: false, gectim: false, elmasUzak: 0, kalkan: false, guvenli: {} };
+    const h = hazirla(bolum, { techizat: g.harita.techizat });
+    st.current = { h, d: yeniDunya(h), anahtar, tec: tecAnahtar, klavye: st.current?.klavye || { ates: 0, su: 0 }, dokun: { ates: 0, su: 0 }, uzak: null, uzakZaman: 0, oldum: false, gectim: false, elmasUzak: 0, kalkan: false, guvenli: {} };
+  } else if (st.current.tec !== tecAnahtar) {
+    const h = hazirla(bolum, { techizat: g.harita.techizat });
+    st.current.h = h; st.current.tec = tecAnahtar; st.current.d.eldiven = h.tec.eldiven; st.current.d.fener = h.tec.fener;
   }
 
   useEffect(() => {
@@ -276,8 +281,6 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         s.d.tuket = [];
       }
       s.d.tuyHafif = !!gg.harita.hazir?.includes('tuyHafifligi');
-      s.d.eldiven = !!gg.harita.techizat?.includes('eldiven');
-      s.d.fener = !!gg.harita.techizat?.includes('fener');
       // Ara değer: fizik 60/sn sabit adımlı; ekran daha hızlıysa iki adım arasını karıştırarak çiz (titreme yok)
       const geri = onceki && oy ? araDeger(s.d, onceki, birikim / ADIM) : null;
       ciz(tuval.current, s.h, s.d, renk, simdi / 1000, anim.a, dtG);

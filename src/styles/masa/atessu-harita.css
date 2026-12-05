@@ -100,3 +100,10 @@
 .ash-durak.is-kilitli { filter: blur(1.6px) grayscale(.6); opacity: .55; }
 .ash-durak.is-kilitli:hover, .ash-durak.is-kilitli.is-secili, .ash-durak.is-kilitli:focus-visible { filter: grayscale(.4); opacity: .85; }
 .ash-tezgah-hazir { flex: none; padding: 4px 10px; border-radius: var(--a-r-hap); background: #fff3c4; color: #6b5200; font-weight: 700; font-size: .8rem; }
+/* teçhizat dükkânı (tezgâh görünümü, sıcak renk) ve Paslı Pusula parıltısı */
+.ash-dukkan h3 { display: inline-flex; align-items: center; gap: 6px; }
+.ash-dukkan li { background: var(--a-alan); }
+.ash-dukkan button { display: inline-flex; align-items: center; gap: 4px; background: var(--a-vurgu); color: var(--a-vurgu-ustune); font-variant-numeric: tabular-nums; }
+.ash-pusula { fill: none; stroke: var(--a-isik); stroke-width: 3; stroke-dasharray: 4 6; animation: ash-pusula 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ash-pusula { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ash-pusula { animation: none; } }
