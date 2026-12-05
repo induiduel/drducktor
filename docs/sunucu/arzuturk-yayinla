@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# /srv/yayin-gelen (yayin kullanıcısının yüklediği derlenmiş kopya) → /srv/arzuturk; sıkıştır, gerekirse npm ci, yeniden başlat.
+# Yalnız root çalıştırır; yayin kullanıcısı sudoers ile yalnız bunu çağırabilir (argüman almaz).
+set -euo pipefail
+GELEN=/srv/yayin-gelen
+HEDEF=/srv/arzuturk
+[ -f "$GELEN/package.json" ] && [ -f "$GELEN/dist/index.html" ] || { echo "Yüklenen kopya eksik"; exit 1; }
+exec 9>/run/arzuturk-yayin.kilit; flock -w 900 9 || { echo "Başka bir yayın 15 dakikadır sürüyor"; exit 1; }
+rsync -a --delete --no-links \
+  --exclude /node_modules --exclude /gizli --exclude /data \
+  --exclude "/dist/**.br" --exclude "/dist/**.gz" \
+  --filter "P /dist/assets/**" \
+  "$GELEN/" "$HEDEF/"
+chown -R oyun:oyun "$HEDEF"
+sudo -u oyun bash -s <<"SIKISTIR"
+set -euo pipefail
+cd /srv/arzuturk/dist
+# Eski sürümün parçaları 14 gün kalır: açık sekmeler yayından sonra da eski parçaları yükleyebilir
+find assets -type f -mtime +14 ! -name "*.br" ! -name "*.gz" -delete
+find . -type f \( -name "*.br" -o -name "*.gz" \) | while read -r z; do [ -f "${z%.*}" ] || rm -f "$z"; done
+find . -type f -size +1k \( -name "*.js" -o -name "*.css" -o -name "*.html" -o -name "*.json" -o -name "*.txt" -o -name "*.svg" -o -name "*.webmanifest" -o -name "*.mjs" \) \
+  | while read -r f; do
+      [ ! -L "$f.br" ] && [ "$f.br" -nt "$f" ] || { rm -f "$f.br"; brotli -q 11 -k -o "$f.br" "$f"; }
+      [ ! -L "$f.gz" ] && [ "$f.gz" -nt "$f" ] || { rm -f "$f.gz"; gzip -9 -k -n "$f"; }
+    done
+SIKISTIR
+if ! sha1sum -c --status /root/.arzuturk-kilit.sha1 2>/dev/null; then
+  (cd "$HEDEF" && sudo -u oyun npm ci --ignore-scripts --no-audit --no-fund --silent)
+  sha1sum "$HEDEF/package-lock.json" > /root/.arzuturk-kilit.sha1
+fi
+systemctl restart arzuturk
+for i in $(seq 30); do curl -fsS http://127.0.0.1:5180/api/saglik && { echo; echo "✓ yayında"; exit 0; }; sleep 1; done
+echo "Sunucu açılmadı:"; journalctl -u arzuturk -n 30 --no-pager; exit 1

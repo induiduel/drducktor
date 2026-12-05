@@ -34,6 +34,13 @@ drducktor.com {
 	header @kabuk Cache-Control "no-cache"
 	header ?Cache-Control "no-cache"
 
+	# Eksik parça index.html ile değil 404 ile yanıtlanır (tarayıcı yanlış türde dosya almaz, sayfa yenilenip yeni sürümü yükler)
+	handle /assets/* {
+		file_server {
+			precompressed br gzip
+		}
+	}
+
 	handle {
 		encode zstd gzip
 		try_files {path} /index.html
