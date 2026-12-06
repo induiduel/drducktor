@@ -18,7 +18,20 @@ const rnd = (a: number, b: number, c = 0) => {
 
 const dolu = (h: Hazir, i: number, j: number) => i < 0 || j < 0 || i >= h.g || j >= h.y || h.hucre[j][i] === '#';
 
-let onbellek: { anahtar: string; tuval: HTMLCanvasElement } | null = null;
+let onbellek: { anahtar: string; tuval: HTMLCanvasElement; K: number; temel: string } | null = null;
+
+/** Işıltı (ateşböceği halesi) hazır görseli: her karede onlarca radial gradient üretmek yerine renk başına bir kez çizilir */
+const isiltiBellek = new Map<string, HTMLCanvasElement>();
+function isilti(renk: string) {
+  let t = isiltiBellek.get(renk);
+  if (!t) {
+    t = document.createElement('canvas'); t.width = t.height = 32;
+    const c = t.getContext('2d');
+    if (c) { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, renk); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }
+    isiltiBellek.set(renk, t);
+  }
+  return t;
+}
 
 export function temaBul(h: Hazir, sira: number): Tema {
   const t = (h.bolum as { tema?: Tema }).tema;
@@ -28,14 +41,18 @@ export function temaBul(h: Hazir, sira: number): Tema {
 /** Durağan katman: bütün harita (h.g × h.y kare) pxKare piksel/kare çözünürlükle ekran dışı tuvale bir kez çizilir,
  * sonra çağıranın o anki dönüşümü altında dünya birimiyle (0,0 → h.g,h.y) kopyalanır (kamera kaydırma/yakınlaştırma). */
 export function duraganCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema, pxKare: number) {
-  const K = Math.max(1, Math.min(pxKare, 4096 / h.g, 4096 / h.y));
-  const anahtar = [h.bolum.ad, tema, h.g, h.y, K.toFixed(2), r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
+  // K 16'lık basamaklara yuvarlanır ve yalnız büyür: tuval/kamera boyutundaki küçük oynamalar (uyarlanır çözünürlük,
+  // pencere) dev katmanı her seferinde baştan çizdirip donma yapıyordu. Kenar en çok 2048 piksel (bellek ve kopyalama).
+  const iste = Math.max(1, Math.min(Math.ceil(pxKare / 16) * 16, 2048 / h.g, 2048 / h.y));
+  const ayni = onbellek && onbellek.temel === [h.bolum.ad, tema, h.g, h.y, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
+  const K = ayni && onbellek!.K >= iste ? onbellek!.K : iste;
+  const anahtar = [h.bolum.ad, tema, h.g, h.y, K, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
   if (!onbellek || onbellek.anahtar !== anahtar) {
     const t = document.createElement('canvas');
     t.width = Math.ceil(h.g * K); t.height = Math.ceil(h.y * K);
     const c = t.getContext('2d');
     if (c) { c.setTransform(t.width / h.g, 0, 0, t.height / h.y, 0, 0); c.lineJoin = 'round'; c.lineCap = 'round'; ciz(c, h, r, tema); }
-    onbellek = { anahtar, tuval: t };
+    onbellek = { anahtar, tuval: t, K, temel: [h.bolum.ad, tema, h.g, h.y, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|') };
   }
   x.drawImage(onbellek.tuval, 0, 0, h.g, h.y);
 }
@@ -349,9 +366,7 @@ export function canliCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema
     const py = 1.5 + rnd(n, 63) * (Y - 3) + Math.cos(s * (0.4 + rnd(n, 64) * 0.3) + n * 2) * 0.8;
     const p = 0.4 + 0.6 * Math.max(0, Math.sin(s * 2 + n * 1.7));
     const renk = tema === 'magara' ? r['--a-bag-3'] : r['--a-bocek'];
-    const g = x.createRadialGradient(px, py, 0, px, py, 0.35);
-    g.addColorStop(0, renk); g.addColorStop(1, 'rgba(0,0,0,0)');
-    x.globalAlpha = 0.5 * p; x.fillStyle = g; x.fillRect(px - 0.35, py - 0.35, 0.7, 0.7);
+    x.globalAlpha = 0.5 * p; x.drawImage(isilti(renk), px - 0.35, py - 0.35, 0.7, 0.7);
     x.globalAlpha = 0.9 * p; x.fillStyle = renk; x.beginPath(); x.arc(px, py, 0.04, 0, 7); x.fill();
   }
   x.globalAlpha = 1;

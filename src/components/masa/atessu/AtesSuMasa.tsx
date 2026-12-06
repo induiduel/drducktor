@@ -640,7 +640,7 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   x.lineJoin = 'round';
   // Çevre: saklanan durağan katman (gök, silüetler, dokulu kayalar, süsler) + canlı katman
   const tema = temaBul(h, bolumSira(h.bolum.id));
-  duraganCiz(x, h, r, tema, Math.min(160, Math.ceil(temel * 1.25)));
+  duraganCiz(x, h, r, tema, Math.min(160, Math.ceil(temel / cozunurluk.k * 1.25))); // uyarlanır çözünürlükten bağımsız
   canliCiz(x, h, r, tema, zaman * 1000);
   const etkin = etkinler(h, d);
   merdivenCiz(x, h, r);
