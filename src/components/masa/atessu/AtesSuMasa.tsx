@@ -86,6 +86,9 @@ function DokunKol({ kim, ayarla }: { kim: Kim; ayarla: (kim: Kim, b: number) => 
   );
 }
 
+/** Tablet/telefon: tuval yoğunluğu 1.25'te tutulur; 2x çizim zayıf GPU'da kareyi ikiye katlıyor, fark gözle seçilmiyor. */
+const DOKUNMATIK_CIHAZ = typeof window !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
+
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
   const g = useMemo(() => (oda.oyun?.tur === 'atessu' ? gorunumTamamla(oda.oyun as AtesSuGorunum) : null), [oda.oyun]);
   if (!g) return null;
@@ -220,8 +223,8 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       }).catch(() => undefined);
     }
   };
-  const [kontrol, setKontrol] = useState<'tus' | 'kol'>(() => { try { return localStorage.getItem('atessu-kontrol') === 'kol' ? 'kol' : 'tus'; } catch { return 'tus'; } });
-  const kontrolDegis = () => { const y = kontrol === 'kol' ? 'tus' : 'kol'; setKontrol(y); try { localStorage.setItem('atessu-kontrol', y); } catch { /* yok */ } st.current.dokun = { ates: 0, su: 0 }; };
+  const [kontrol, setKontrol] = useState<'tus' | 'kol'>(() => { try { return localStorage.getItem('atessu-kontrol2') === 'tus' ? 'tus' : 'kol'; } catch { return 'kol'; } }); // varsayılan joystick
+  const kontrolDegis = () => { const y = kontrol === 'kol' ? 'tus' : 'kol'; setKontrol(y); try { localStorage.setItem('atessu-kontrol2', y); } catch { /* yok */ } st.current.dokun = { ates: 0, su: 0 }; };
   const [dokunmatik, setDokunmatik] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   // Dokunmatik ekranlı PC/tablet: ilk dokunuşta tuşlar belirir (klavye de çalışmaya devam eder)
   useEffect(() => {
@@ -432,20 +435,20 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     if (bas) titret(8);
   };
   const kolAyarla = (kim: Kim, b: number) => { const s = st.current; const eski = s.dokun[kim]; s.dokun[kim] = b; if ((b & ~eski) !== 0) titret(6); };
-  const Tus = (p: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode }) => <DokunTus {...p} dokun={dokun} />;
-  const Kol = ({ kim }: { kim: Kim }) => <DokunKol kim={kim} ayarla={kolAyarla} />;
-  const Atis = (kim: Kim) => <Tus kim={kim} bit={AT} etiket={kim === 'ates' ? 'Kor ateş topu at' : 'Damla su topu at'} ikon={kim === 'ates' ? <Flame size={24} /> : <Droplet size={24} />} />;
-  const Kume = ({ kim, tek }: { kim: Kim; tek?: boolean }) => kontrol === 'kol' ? (
-    <div className={`as-kume is-kol${tek ? ' is-tek' : ''}`}><Kol kim={kim} /><Tus kim={kim} bit={YUKARI} etiket={`${AD[kim]} zıpla`} ikon={<ArrowUp size={26} />} />{Atis(kim)}</div>
+  const Tus = (p: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode }) => <DokunTus key={`${p.kim}-${p.bit}`} {...p} dokun={dokun} />;
+  const Kol = (kim: Kim) => <DokunKol key={`kol-${kim}`} kim={kim} ayarla={kolAyarla} />;
+  const Atis = (kim: Kim) => Tus({ kim, bit: AT, etiket: kim === 'ates' ? 'Kor ateş topu at' : 'Damla su topu at', ikon: kim === 'ates' ? <Flame size={24} /> : <Droplet size={24} /> });
+  const kume = (kim: Kim, tek?: boolean) => kontrol === 'kol' ? (
+    <div className={`as-kume is-kol${tek ? ' is-tek' : ''}`}>{Kol(kim)}{Tus({ kim, bit: YUKARI, etiket: `${AD[kim]} zıpla`, ikon: <ArrowUp size={26} /> })}{Atis(kim)}</div>
   ) : (
     <div className={`as-kume${tek ? ' is-tek' : ''}`} role="group" aria-label={`${AD[kim]} tuşları`}>
       <div className="as-yon">
-        <Tus kim={kim} bit={SOL} etiket={`${AD[kim]} sola`} ikon={<ArrowLeft size={26} />} />
-        <Tus kim={kim} bit={SAG} etiket={`${AD[kim]} sağa`} ikon={<ArrowRight size={26} />} />
+        {Tus({ kim, bit: SOL, etiket: `${AD[kim]} sola`, ikon: <ArrowLeft size={26} /> })}
+        {Tus({ kim, bit: SAG, etiket: `${AD[kim]} sağa`, ikon: <ArrowRight size={26} /> })}
       </div>
       <div className="as-yon">
-        <Tus kim={kim} bit={ASAGI} etiket={`${AD[kim]} merdivenden in`} ikon={<ArrowDown size={22} />} />
-        <Tus kim={kim} bit={YUKARI} etiket={`${AD[kim]} zıpla ya da tırman`} ikon={<ArrowUp size={26} />} />
+        {Tus({ kim, bit: ASAGI, etiket: `${AD[kim]} merdivenden in`, ikon: <ArrowDown size={22} /> })}
+        {Tus({ kim, bit: YUKARI, etiket: `${AD[kim]} zıpla ya da tırman`, ikon: <ArrowUp size={26} /> })}
       </div>
       {Atis(kim)}
     </div>
@@ -499,7 +502,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       </div>
       {dokunmatik && benimler.length > 0 && oynuyor && (
         <div className={`as-tuslar${benimler.length > 1 ? ' is-iki' : ''}${kontrol === 'kol' ? ' is-kol' : ''}`}>
-          {benimler.length > 1 ? (<><Kume kim="ates" /><Kume kim="su" /></>) : <Kume kim={benimler[0]} tek />}
+          {benimler.length > 1 ? (<>{kume('ates')}{kume('su')}</>) : kume(benimler[0], true)}
         </div>
       )}
       {g.harita && <AtesSuOdul g={g} olaylar={olaylar} />}
@@ -650,7 +653,7 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
 }
 function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
   if (!c) return;
-  const gen = c.clientWidth || 1, yukE = c.clientHeight || 1, dpr = Math.max(0.75, Math.min(2, window.devicePixelRatio || 1) * cozunurluk.k);
+  const gen = c.clientWidth || 1, yukE = c.clientHeight || 1, dpr = Math.max(0.75, Math.min(DOKUNMATIK_CIHAZ ? 1.25 : 2, window.devicePixelRatio || 1) * cozunurluk.k);
   if (c.width !== Math.round(gen * dpr) || c.height !== Math.round(yukE * dpr)) { c.width = Math.round(gen * dpr); c.height = Math.round(yukE * dpr); }
   const x = c.getContext('2d', { alpha: false, desynchronized: true });
   if (!x) return;
