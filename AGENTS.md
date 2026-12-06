@@ -31,6 +31,7 @@ güvenlik bunlarla değil, veritabanındaki **RLS kurallarıyla** sağlanır. Bu
 - Sözleşme `src/services/masa/tipler.ts`; arayüz yalnız görünüme (`gorunum`) bakar. Gizli bilgi görünümde süzülür.
 - Yeni oyun: `docs/OYUN_EKLEME.md`. Her oyun **2 kişiyle de** oynanabilir olmalı (küçük masa kipi).
 - Soru bankası: `veri/sorular/*.json` → `npm run soru:birlestir`. Sesli anlatıcı: `ses/senaryolar.json` → `npm run ses:uret`, `npm run ses:denetle`.
+- Ateş ve Su 2 bölümü eklemek: `docs/atessu2-bolum-yonergesi.md` (tarif satırı + `npx tsx scripts/atessu2-bolum-denetle.ts`); ızgara elle çizilmez.
 
 ## 3. Kapılar (commit öncesi)
 `npm run lint` · `npm test` · `npm run build` · (sunucu açıkken) `scripts/*-uctan.mjs` uçtan uca betikleri.

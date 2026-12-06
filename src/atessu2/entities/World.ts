@@ -73,6 +73,10 @@ export class World {
   readonly grupEtkin = new Uint8Array(GRUP_SAYISI);
   readonly girdiler: [Girdi, Girdi] = [new Girdi(), new Girdi()];
   tanim: BolumTanim | null = null;
+  /** bölümden önce içilen simya iksiri (simya.ts: tasDeri, tuyHafifligi, arinma, cifteSes, altinYonca) */
+  iksir: string | null = null;
+  /** Taş Deri: kalan emilecek darbe ve darbeden sonraki dokunulmazlık süresi */
+  kalkan = 0; kalkanSure = 0;
   sure = 0;
   /** 0 oynanıyor · 1 ölüm (bekleme) · 2 bitti */
   durum = 0;
@@ -199,6 +203,9 @@ export class World {
     for (let i = 0; i < this.carklar.length; i++) { this.carklar[i].p = 0; this.carklar[i].w = 0; this.carklar[i].aci = 0; }
     for (let i = 0; i < this.sandiklar.length; i++) { this.sandiklar[i].acik = false; this.sandiklar[i].acilma = 0; }
     for (let i = 0; i < this.canavarlar.length; i++) this.canavarlar[i].sifirla();
+    // Arınma iksiri: bölümün ilk canavarı baştan dosttur
+    if (this.iksir === 'arinma' && this.canavarlar.length) this.canavarlar[0].aritildi = true;
+    this.kalkan = this.iksir === 'tasDeri' ? 1 : 0; this.kalkanSure = 0;
     for (let i = 0; i < this.mermiler.length; i++) this.mermiler[i].aktif = false;
     for (let i = 0; i < this.havuzlar.length; i++) { this.havuzlar[i].h.fill(0); this.havuzlar[i].v.fill(0); }
     this.grupEtkin.fill(0);
@@ -352,6 +359,7 @@ export class World {
 
   guncelle(dt: number): void {
     const kc = this.karakterler;
+    if (this.kalkanSure > 0) this.kalkanSure -= dt;
     for (let i = 0; i < 2; i++) { kc[i].px = kc[i].x; kc[i].py = kc[i].y; }
     for (let i = 0; i < this.cisimler.length; i++) { const b = this.cisimler[i]; b.px = b.x; b.py = b.y; }
     for (let i = 0; i < this.platformlar.length; i++) { const p = this.platformlar[i]; p.px = p.x; p.py = p.y; }
@@ -425,10 +433,12 @@ export class World {
       }
       // kısa zıplama (tuş erken bırakılınca) — buhar akımında uygulanmaz
       if (c.vy < 0 && !g.zipla && !this.akimda(c)) c.vy += YERCEKIMI * 1.4 * dt;
-      c.vy += YERCEKIMI * dt;
+      // Tüy Hafifliği: düşerken yerçekimi ve en yüksek düşme hızı azalır
+      c.vy += YERCEKIMI * (this.iksir === 'tuyHafifligi' && c.vy > 0 ? 0.5 : 1) * dt;
     }
     this.bacaItisi(c, dt);
-    if (c.vy > DUSME_EN_COK) c.vy = DUSME_EN_COK;
+    const enCok = this.iksir === 'tuyHafifligi' ? DUSME_EN_COK * 0.45 : DUSME_EN_COK;
+    if (c.vy > enCok) c.vy = enCok;
 
     const oncekiYerde = c.yerde;
     const dusus = c.vy;
@@ -978,6 +988,14 @@ export class World {
 
   oldur(c: Karakter, neden = 1): void {
     if (this.durum !== 0) return;
+    if (this.kalkanSure > 0 && neden !== 5) return;
+    // Taş Deri: ilk ölümcül darbe emilir, karakter yukarı fırlar ve kısa süre dokunulmaz kalır
+    if (this.kalkan > 0 && neden !== 5) {
+      this.kalkan--; this.kalkanSure = 1.2;
+      c.vy = -ZIPLAMA * 0.9; c.yerde = false; c.zeminPlat = -1;
+      this.bus?.emit(Olay.Kalkan, c.x + c.w / 2, c.y + c.h / 2);
+      return;
+    }
     c.canli = false;
     c.olumNeden = neden;
     this.durum = 1;

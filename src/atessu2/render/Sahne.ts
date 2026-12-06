@@ -112,7 +112,7 @@ export class Sahne {
     });
 
     this.kok.addChild(this.cevre.arka, this.dunya);
-    this.dunya.addChild(this.duvar, this.cevre.dunyaArka, this.arkaIsik, this.siviArka, this.ipKatman, this.platKatman, this.varlik, this.siviOn, this.zemin, this.duzenek, this.cevre.dunyaOn, this.onIsik, this.duman.kap, this.parcacik.kap, this.yildiz.kap);
+    this.dunya.addChild(this.duvar, this.cevre.dunyaArka, this.arkaIsik, this.siviArka, this.ipKatman, this.platKatman, this.siviOn, this.zemin, this.duzenek, this.cevre.dunyaOn, this.varlik, this.onIsik, this.duman.kap, this.parcacik.kap, this.yildiz.kap);
     this.kok.addChild(this.cevre.on);
 
     const statik: Container[] = [], sinir: number[] = [];
@@ -244,7 +244,8 @@ export class Sahne {
       const v: number[] = [];
       v.push(0, 0, 175, 0, 0, 0, 175, 1);
       for (const m of w.mesaleler) v.push(m.x + 16, m.y + 12, 150, 2);
-      for (const e of w.elmaslar) v.push(e.x + 16, e.y + 16, 46, 3);
+      // Çift Ses Fişeği: bütün elmaslar uzaktan görünecek kadar parlar
+      for (const e of w.elmaslar) v.push(e.x + 16, e.y + 16, w.iksir === 'cifteSes' ? 110 : 46, 3);
       for (const k of w.kapilar) v.push(k.x + 16, k.y + 4, 90, 4);
       for (let i = 0; i < this.siviVeri.length; i += 3) v.push(this.siviVeri[i] + 16, this.siviVeri[i + 1] + 4, 56, 5);
       this.isikVeri = new Float32Array(v);
@@ -274,6 +275,9 @@ export class Sahne {
 
   private readonly hedefSonuc: [number, number, number] = [0, 0, 1];
   /** kamera hedefi: iki karakterin orta noktası ve ikisini sığdıran zum (bellek ayırmaz: sabit dizi döner) */
+  /** dokunmatik cihazlarda (küçük ekran) karakterler büyük görünsün diye kamera yakınlaştırması */
+  yakin = 1;
+
   private hedef(alfa: number): [number, number, number] {
     const k = this.w.kor, d = this.w.damla;
     const kx = k.px + (k.x - k.px) * alfa + k.w / 2, ky = k.py + (k.y - k.py) * alfa + k.h / 2;
@@ -282,6 +286,7 @@ export class Sahne {
     const enAz = Math.min(1, Math.max(GORUS_GEN / (this.w.gen * TILE), GORUS_YUK / (this.w.yuk * TILE)));
     let z = Math.min(1, GORUS_GEN / gen, GORUS_YUK / yuk);
     if (z < enAz) z = enAz;
+    z *= this.yakin;
     const r = this.hedefSonuc;
     r[0] = (kx + dx) / 2; r[1] = (ky + dy) / 2 - 20; r[2] = z;
     return r;
@@ -388,6 +393,8 @@ export class Sahne {
     const kor = c.tur === Tur.Kor;
     g.kap.visible = vis; g.isik.visible = vis;
     if (!vis) return;
+    // karakter her şeyin önünde çizilir; sıvıya battıkça hafif soluklaşır (içinde olduğu sezilir)
+    g.kap.alpha = 1 - Math.min(1, c.batma) * 0.35;
     const x = c.px + (c.x - c.px) * alfa + c.w / 2, y = c.py + (c.y - c.py) * alfa + c.h;
     const hiz = Math.abs(c.vx);
     const yuzuyor = c.batma > 0.35;

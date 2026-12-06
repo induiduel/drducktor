@@ -26,6 +26,7 @@ export const enum Olay {
   Sandik, // a: x, b: y — sandık açıldı
   Aritildi, // a: x, b: y — canavar arındı
   Yandi, // a: x, b: y — meşale yandı
+  Kalkan, // a: x, b: y — Taş Deri iksiri ölümcül darbeyi emdi
   Sayi,
 }
 

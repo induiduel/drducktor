@@ -20,17 +20,20 @@ import { TextureBaker } from './render/TextureBaker';
 import { BetikOynatici } from './senaryo';
 import { HudController } from './ui/HudController';
 import { Tur } from './entities/Varliklar';
+import { Menu } from './ui/Menu';
+import { bolumBolgesi } from './harita';
+import { MALZEMELER, MALZEME_SIMGE, IKSIR_SIMGE, bitisOdulu, cantaDuzelt, ic, sandiktanAl, tohumlu, tezgahTarifleri, type Canta, type Envanter } from './simya';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const sorgu = new URLSearchParams(location.search);
 const OLC = Number(sorgu.get('olc') || 0);
 
 /* ---------- kayıt ---------- */
-interface Kayit { acik: number; sonuc: Record<string, { sure: number; elmas: number }>; iki: boolean; fps: boolean }
+interface Kayit { acik: number; sonuc: Record<string, { sure: number; elmas: number }>; iki: boolean; fps: boolean; canta: Canta; /** ganimeti alınmış sandıklar ('bölüm:sıra') */ sandiklar: string[]; /** hikâyesi gösterilmiş bölgeler */ hikaye: string[]; oynama: number }
 const KAYIT_ANAHTAR = 'atessu2.v1';
 function kayitOku(): Kayit {
-  try { const k = JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || ''); if (k && typeof k.acik === 'number') return { iki: false, fps: false, sonuc: {}, ...k }; } catch { /* ilk açılış */ }
-  return { acik: 1, sonuc: {}, iki: false, fps: false };
+  try { const k = JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || ''); if (k && typeof k.acik === 'number') return { iki: false, fps: false, sonuc: {}, sandiklar: [], hikaye: [], oynama: 0, ...k, canta: cantaDuzelt(k.canta) }; } catch { /* ilk açılış */ }
+  return { acik: 1, sonuc: {}, iki: false, fps: false, canta: cantaDuzelt(null), sandiklar: [], hikaye: [], oynama: 0 };
 }
 const kayit = kayitOku();
 const kaydet = () => { try { localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify(kayit)); } catch { /* gizli kip */ } };
@@ -138,7 +141,19 @@ bus.on(Olay.Patlama, (x, y, t) => sahne?.patlama(x, y, t));
 bus.on(Olay.Tutustu, (x, y) => sahne?.tutustu(x, y));
 bus.on(Olay.Sondu, (x, y) => sahne?.sondu(x, y));
 bus.on(Olay.Kul, (x, y) => sahne?.kul(x, y));
-bus.on(Olay.Sandik, (x, y) => { sahne?.sandik(x, y); bildir('Sandık açıldı!', 900); });
+bus.on(Olay.Sandik, (x, y) => {
+  sahne?.sandik(x, y);
+  if (OLC || bolumNo < 0) return;
+  // ganimet her sandıkta bir kez (yeniden oynayarak çoğaltılamaz)
+  const id = BOLUMLER[bolumNo].id, i = world.sandiklar.findIndex((s) => Math.abs(s.x + 16 - x) < 2 && Math.abs(s.y + 16 - y) < 2);
+  const anahtar = `${id}:${i}`;
+  if (kayit.sandiklar.includes(anahtar)) { bildir('Sandık açıldı (ganimeti daha önce alındı)', 1200); return; }
+  kayit.sandiklar.push(anahtar);
+  const g = sandiktanAl(kayit.canta, gidilenTemalar(), tohumlu(anahtar + kayit.oynama));
+  kaydet();
+  bildir('Sandık açıldı! ' + ganimetYaz(g), 2200);
+});
+bus.on(Olay.Kalkan, (x, y) => { sahne?.sandik(x, y); bildir('Taş Deri darbeyi emdi!', 1100); });
 bus.on(Olay.Aritildi, (x, y) => { sahne?.aritildi(x, y); bildir('Canavar arındı, artık dost!', 1000); });
 bus.on(Olay.Yandi, (x, y) => sahne?.yandi(x, y));
 bus.on(Olay.Atis, (tur, x, y) => sahne?.atis(tur, x, y));
@@ -152,12 +167,15 @@ bus.on(Olay.Bitti, (sure, elmas) => {
   const yeniEn = !once || sure < once.sure;
   kayit.sonuc[id] = { sure: Math.min(sure, once?.sure ?? Infinity), elmas: Math.max(elmas, once?.elmas ?? 0) };
   kayit.acik = Math.max(kayit.acik, Math.min(BOLUMLER.length, bolumNo + 2));
-  kaydet();
   const top = world.korElmasTop + world.damlaElmasTop;
+  kayit.oynama++;
+  const odul: Envanter = once ? {} : bitisOdulu(kayit.canta, BOLUMLER[bolumNo].tema, elmas, top, tohumlu(id + kayit.oynama));
+  kaydet();
   setTimeout(() => {
     dongu.durdur();
     $('bitis-ozet').textContent = `Süre ${sureYaz(sure)}${yeniEn && once ? ' — yeni rekor!' : ''} · Elmas ${elmas}/${top}`;
     $('tus-sonraki').hidden = bolumNo + 1 >= BOLUMLER.length;
+    $('bitis-ganimet').textContent = Object.keys(odul).length ? 'Çantaya eklendi: ' + ganimetYaz(odul) : '';
     goster('bitis');
   }, 900);
 });
@@ -185,27 +203,40 @@ function kumandaPayi(): void {
   if (!sahne) return;
   const c = $('dokunmatik').hidden ? null : document.querySelector('#dokunmatik .cubuk');
   sahne.kamera.altPay = c ? c.getBoundingClientRect().height * 0.75 + 12 : 0;
+  // küçük dokunmatik ekranda yakınlaş: karakterler ve elmaslar parmak boyutunda okunur
+  const r = cerceve.getBoundingClientRect();
+  sahne.yakin = dokunmatikMi() ? (r.height < 500 ? 1.45 : 1.25) : 1;
 }
 const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)').matches;
 
-function menuKur(): void {
-  const ol = $('bolumler');
-  ol.textContent = '';
-  BOLUMLER.forEach((b, i) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    const s = kayit.sonuc[b.id];
-    btn.disabled = i + 1 > kayit.acik;
-    btn.innerHTML = `<span class="no">${i + 1}. bölüm${b.karanlik ? ' · karanlık' : ''}</span><span class="ad"></span><span class="en"></span>`;
-    btn.querySelector('.ad')!.textContent = b.ad;
-    btn.querySelector('.en')!.textContent = btn.disabled ? 'Kilitli' : s ? `En iyi ${sureYaz(s.sure)} · ${s.elmas} elmas` : 'Oynanmadı';
-    btn.addEventListener('click', () => baslat(i));
-    li.appendChild(btn); ol.appendChild(li);
-  });
+const menu = new Menu(kayit, { oyna: (i) => baslat(i), kaydet });
+const gidilenTemalar = () => BOLUMLER.slice(0, Math.max(1, Math.min(kayit.acik, bolumNo + 1))).map((b) => b.tema);
+const ganimetYaz = (g: Envanter) => Object.entries(g).map(([id, n]) => `${MALZEME_SIMGE[id] ?? '◆'} ${MALZEMELER[id]?.ad ?? id} ×${n}`).join(', ') || 'boş';
+
+function menuKur(sekme = 'harita'): void {
+  menu.ac(sekme, bolumNo >= 0 ? Math.min(kayit.acik - 1, bolumNo + (kayit.sonuc[BOLUMLER[bolumNo].id] ? 1 : 0)) : undefined);
   const iki = $<HTMLInputElement>('ayar-iki'), fps = $<HTMLInputElement>('ayar-fps');
   iki.checked = kayit.iki; fps.checked = kayit.fps;
   iki.onchange = () => { kayit.iki = iki.checked; kaydet(); dokunmatikKip(); };
   fps.onchange = () => { kayit.fps = fps.checked; kaydet(); hud.fpsGoster(kayit.fps); };
+}
+
+/** bölge hikâyesi kartı: oyun durur, okununca sürer */
+function hikayeGoster(bolge: string, metin: string): void {
+  dongu.durdur();
+  $('hikaye-bolge').textContent = bolge;
+  $('hikaye-metin').textContent = metin;
+  $('hikaye').hidden = false;
+  $('dokunmatik').hidden = true;
+}
+$('tus-hikaye').addEventListener('click', () => { $('hikaye').hidden = true; goster(null); dongu.baslat(); });
+
+/** hikâye her bölümde değil: yalnız bir bölgeye ilk girişte (yaklaşık 3–5 bölümde bir) gösterilir */
+function bolgeHikayesi(i: number): string | null {
+  const b = bolumBolgesi(BOLUMLER[i].id);
+  if (!b || kayit.hikaye.includes(b.id)) return null;
+  kayit.hikaye.push(b.id); kaydet();
+  return b.giris;
 }
 
 function dokunmatikKip(): void {
@@ -219,12 +250,20 @@ function dokunmatikKip(): void {
 function baslat(i: number): void {
   bolumNo = i;
   const t = BOLUMLER[i];
+  world.iksir = OLC ? null : ic(kayit.canta);
+  kaydet();
   world.yukle(t);
   girdi.sifirla();
   $('hud-ad').textContent = `${i + 1}. ${t.ad}`;
+  const hi = $('hud-iksir');
+  hi.hidden = !world.iksir;
+  if (world.iksir) { hi.textContent = IKSIR_SIMGE[world.iksir] ?? '⚗️'; hi.title = tezgahTarifleri().find((x) => x.id === world.iksir)?.ad ?? ''; }
   sahneKur();
   goster(null);
-  bildir(t.hikaye, 4200);
+  const hikaye = OLC ? null : bolgeHikayesi(i);
+  if (hikaye) hikayeGoster(bolumBolgesi(t.id)!.ad, hikaye);
+  else if (world.iksir) bildir(`${hi.textContent} ${hi.title} içildi`, 1600);
+  else if (t.hikaye && !kayit.sonuc[t.id]) bildir(t.hikaye, 3200);
   dongu.baslat();
 }
 
@@ -246,6 +285,26 @@ $('tus-sonraki').addEventListener('click', () => baslat(Math.min(BOLUMLER.length
 document.addEventListener('visibilitychange', () => { if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && bolumNo >= 0 && !OLC) duraklat(); });
 // dokunmatik ilk dokunuşta kumanda görünür
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !girdi.dokunmatikVar) { girdi.dokunmatikVar = true; if ($('menu').hidden && $('duraklat').hidden && $('bitis').hidden) $('dokunmatik').hidden = false; } }, { passive: true });
+
+/* ---------- tam ekran ---------- */
+type TamEkranBelge = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+type TamEkranOge = HTMLElement & { webkitRequestFullscreen?: () => void };
+const kokOge = $('kok') as TamEkranOge;
+const tamEkrandaMi = () => !!(document.fullscreenElement || (document as TamEkranBelge).webkitFullscreenElement);
+const tamEkranVar = !!(kokOge.requestFullscreen || kokOge.webkitRequestFullscreen);
+async function tamEkran(): Promise<void> {
+  try {
+    if (tamEkrandaMi()) { if (document.exitFullscreen) await document.exitFullscreen(); else (document as TamEkranBelge).webkitExitFullscreen?.(); return; }
+    if (kokOge.requestFullscreen) await kokOge.requestFullscreen({ navigationUI: 'hide' }); else kokOge.webkitRequestFullscreen?.();
+    // telefonda yatay kilitle (destekleyen tarayıcılarda)
+    await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape').catch(() => undefined);
+  } catch { bildir('Bu tarayıcı tam ekranı desteklemiyor', 1600); }
+}
+for (const id of ['tus-tamekran', 'tus-tamekran-menu']) { const b = $(id); b.hidden = !tamEkranVar; b.addEventListener('click', () => { void tamEkran(); }); }
+const tamEkranSimge = () => { for (const id of ['tus-tamekran', 'tus-tamekran-menu']) $(id).classList.toggle('acik', tamEkrandaMi()); };
+document.addEventListener('fullscreenchange', tamEkranSimge);
+document.addEventListener('webkitfullscreenchange', tamEkranSimge);
+window.addEventListener('keydown', (e) => { if ((e.key === 'f' || e.key === 'F') && !e.repeat && !(e.target instanceof HTMLInputElement)) void tamEkran(); });
 
 /* ---------- boyut ---------- */
 let boyutZaman = 0;

@@ -16,12 +16,14 @@
         <div class="hud-sol">
           <button class="hud-tus" id="tus-duraklat" aria-label="Duraklat">❚❚</button>
           <span id="hud-ad"></span>
+          <span class="hud-iksir" id="hud-iksir" hidden></span>
         </div>
         <div class="hud-orta"><span id="hud-dk">00</span>:<span id="hud-sn">00</span></div>
         <div class="hud-sag">
           <span class="hud-sayac kor" id="hud-kor"><i></i><b id="hud-kor-n">0</b>/<span id="hud-kor-t">0</span></span>
           <span class="hud-sayac damla" id="hud-damla"><i></i><b id="hud-damla-n">0</b>/<span id="hud-damla-t">0</span></span>
           <span id="hud-fps" hidden>0</span>
+          <button class="hud-tus tamekran-tus" id="tus-tamekran" aria-label="Tam ekran" title="Tam ekran (F)">⛶</button>
         </div>
       </div>
 
@@ -37,17 +39,56 @@
         <button class="degistir" data-degistir aria-label="Karakter değiştir"><span id="hud-etkin" data-etkin="kor"></span>⇄</button>
       </div>
 
-      <section id="menu" class="katman">
-        <div class="kart">
-          <h1><span class="ates">Ateş</span> ve <span class="su">Su</span> <em>2</em></h1>
-          <p class="alt">Kor lavda, Damla suda yüzer; zehir ikisini de söndürür. Kor ateş topu, Damla su balonu atar: tuşu basılı tut, güçlensin. Kor: A D W, S atış · Damla: ← → ↑, ↓ atış.</p>
-          <ol id="bolumler"></ol>
-          <div class="ayar">
-            <label><input type="checkbox" id="ayar-iki" /> Dokunmatikte iki kişi (ekranın iki yanı)</label>
-            <label><input type="checkbox" id="ayar-fps" /> Kare hızını göster</label>
+      <section id="menu" class="katman menu">
+        <div class="menu-kabuk">
+          <header class="menu-bas">
+            <h1><span class="ates">Ateş</span> ve <span class="su">Su</span> <em>2</em></h1>
+            <nav class="sekmeler" role="tablist">
+              <button role="tab" data-sekme="harita" aria-selected="true">🗺️ <span>Harita</span></button>
+              <button role="tab" data-sekme="canta">🎒 <span>Çanta</span><b class="rozet" id="rozet-canta" hidden></b></button>
+              <button role="tab" data-sekme="tezgah">⚗️ <span>Simya</span><b class="rozet" id="rozet-tezgah" hidden></b></button>
+              <button role="tab" data-sekme="ayar">⚙️ <span>Ayarlar</span></button>
+              <button class="tamekran-tus" id="tus-tamekran-menu" aria-label="Tam ekran" title="Tam ekran">⛶</button>
+            </nav>
+          </header>
+
+          <div class="panel" id="p-harita">
+            <div class="harita-kap"><svg id="harita" viewBox="0 0 1000 560" aria-label="Dünya haritası"></svg></div>
+            <aside class="durak-bilgi" id="durak-bilgi">
+              <p class="bolge-ad" id="db-bolge"></p>
+              <h2 id="db-ad"></h2>
+              <p class="db-hikaye" id="db-hikaye"></p>
+              <p class="db-en" id="db-en"></p>
+              <div class="db-iksir" id="db-iksir"></div>
+              <button class="buyuk" id="db-oyna">Oyna</button>
+            </aside>
           </div>
-          <p class="ipucu">Klavye: Kor <kbd>A</kbd><kbd>D</kbd> + <kbd>W</kbd> · Damla <kbd>←</kbd><kbd>→</kbd> + <kbd>↑</kbd> · <kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan</p>
-          <a class="geri" href="/">← Ana sayfa</a>
+
+          <div class="panel" id="p-canta" hidden>
+            <h3>Malzemeler</h3>
+            <div class="yuvalar" id="canta-malzeme"></div>
+            <h3>İksirler</h3>
+            <p class="ipucu">Bir iksire dokun: sıradaki bölümün başında içilir.</p>
+            <div class="yuvalar" id="canta-iksir"></div>
+            <p class="ayrinti" id="canta-ayrinti"></p>
+          </div>
+
+          <div class="panel" id="p-tezgah" hidden>
+            <div class="tezgah">
+              <div class="kazan" id="kazan" aria-hidden="true"><div class="kazan-sivi"></div><div class="kabarcik"></div><div class="kabarcik"></div><div class="kabarcik"></div></div>
+              <div class="tarifler" id="tarifler"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="p-ayar" hidden>
+            <div class="ayar">
+              <label><input type="checkbox" id="ayar-iki" /> Dokunmatikte iki kişi (ekranın iki yanı)</label>
+              <label><input type="checkbox" id="ayar-fps" /> Kare hızını göster</label>
+            </div>
+            <p class="alt">Kor lavda, Damla suda yüzer; zehir ikisini de söndürür. Kor ateş topu, Damla su balonu atar: tuşu basılı tut, güçlensin. Sandıklardan ve bölüm sonlarından malzeme toplayın, simya tezgâhında iksir damıtın.</p>
+            <p class="ipucu">Klavye: Kor <kbd>A</kbd><kbd>D</kbd> + <kbd>W</kbd>, <kbd>S</kbd> atış · Damla <kbd>←</kbd><kbd>→</kbd> + <kbd>↑</kbd>, <kbd>↓</kbd> atış · <kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan</p>
+            <a class="geri" href="/">← Ana sayfa</a>
+          </div>
         </div>
       </section>
 
@@ -56,7 +97,7 @@
           <h2>Duraklatıldı</h2>
           <button class="buyuk" id="tus-devam">Devam et</button>
           <button id="tus-bastan">Baştan başla</button>
-          <button id="tus-bolumler">Bölümler</button>
+          <button id="tus-bolumler">Harita</button>
         </div>
       </section>
 
@@ -64,9 +105,18 @@
         <div class="kart kucuk">
           <h2>Bölüm tamam!</h2>
           <p id="bitis-ozet"></p>
+          <div class="ganimet" id="bitis-ganimet"></div>
           <button class="buyuk" id="tus-sonraki">Sonraki bölüm</button>
           <button id="tus-tekrar">Yeniden oyna</button>
-          <button id="tus-bitis-bolumler">Bölümler</button>
+          <button id="tus-bitis-bolumler">Haritaya dön</button>
+        </div>
+      </section>
+
+      <section id="hikaye" class="katman hikaye" hidden>
+        <div class="kart hikaye-kart">
+          <p class="bolge-ad" id="hikaye-bolge"></p>
+          <p class="hikaye-metin" id="hikaye-metin"></p>
+          <button class="buyuk" id="tus-hikaye">Yola çık</button>
         </div>
       </section>
 

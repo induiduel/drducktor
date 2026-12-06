@@ -9,6 +9,11 @@ import { BOLUMLER, type BolumTanim } from './levels';
 import { COZUMLER } from './cozumler';
 import { oynat } from './senaryo';
 import { erisilebilir, eriselir } from './erisim';
+import { HARITA_BOLGELERI, haritaDuzeni } from './harita';
+import { PARCALAR } from './tasarim/parcalar';
+import { derle, zorlukPuani, ZORLUK_ARALIK } from './tasarim/derle';
+import { BOLUM_TARIFLERI } from './tasarim/bolumTarifleri';
+import { bosCanta, damit, ic, sandiktanAl, bitisOdulu, tohumlu, cantaDuzelt, tezgahTarifleri } from './simya';
 
 let sayi = 0;
 const sina = (ad: string, fn: () => void) => { try { fn(); sayi++; } catch (e) { console.error('✗', ad); throw e; } };
@@ -199,18 +204,37 @@ sina('buhar bacası yukarı taşır; makarada ağır kefe iner', () => {
   assert(w2.platformlar[w2.makaralar[0].b].y < 3 * TILE - 10, 'öbür kefe kalktı');
 });
 
-sina('sınama bölümleri: her bölümde bütün düzenekler gerçekten çalışır', () => {
-  for (const b of BOLUMLER.filter((x) => x.id.startsWith('sinama'))) {
-    const bus = new EventBus(); const say = new Map<number, number>();
-    for (const o of [Olay.Aritildi, Olay.Kul, Olay.Sandik, Olay.Kol, Olay.Dugme, Olay.Buhar, Olay.Atis]) bus.on(o, () => say.set(o, (say.get(o) ?? 0) + 1));
-    const w = new World(bus); w.yukle(b);
-    let cark = 0, makara = 0, kopru = false;
-    oynat(w, COZUMLER[b.id], () => { cark = Math.max(cark, w.carklar[0].p); makara = Math.max(makara, Math.abs(w.makaralar[0].s)); if (w.kopruler[0].kalkik < 0.1) kopru = true; });
-    assert.equal(w.durum, 2, b.id);
-    for (const [o, ad] of [[Olay.Aritildi, 'canavar arınması'], [Olay.Kul, 'halat yanması'], [Olay.Sandik, 'sandık'], [Olay.Kol, 'kol'], [Olay.Dugme, 'düğme/plaka'], [Olay.Buhar, 'buhar'], [Olay.Atis, 'atış']] as const) assert((say.get(o) ?? 0) > 0, `${b.id}: ${ad} yok`);
-    assert(cark > 0.5 && makara > 32 && kopru && w.halatlar[0].kopuk, `${b.id}: çark/makara/köprü/halat`);
-    assert(!w.izgara.includes(5), `${b.id}: ateş perdesi sönmedi`);
+sina('parçalar: her parça tek başına derlenir, betiğiyle çözülür ve etiketlediği düzenek gerçekten çalışır', () => {
+  const OLAY: Record<string, Olay> = { canavar: Olay.Aritildi, halat: Olay.Kul, sandik: Olay.Sandik, kol: Olay.Kol, plaka: Olay.Dugme, dugme: Olay.Dugme, perde: Olay.Buhar, atis: Olay.Atis };
+  for (const [ad, p] of Object.entries(PARCALAR)) {
+    if (ad === 'giris' || ad === 'kapilar') continue;
+    for (const arg of ad === 'tepe' ? [1, 2, 3] : [0]) {
+      const { bolum, cozum } = derle({ id: 'p_' + ad, ad, tema: 'orman', zorluk: 'orta', parcalar: [arg ? `${ad}:${arg}` : ad] });
+      const bus = new EventBus(); const say = new Map<number, number>();
+      for (const o of Object.values(OLAY)) bus.on(o, () => say.set(o, (say.get(o) ?? 0) + 1));
+      const w = new World(bus); w.yukle(bolum);
+      let cark = 0, makara = 0, kopru = false;
+      oynat(w, cozum, () => { if (w.carklar[0]) cark = Math.max(cark, w.carklar[0].p); if (w.makaralar[0]) makara = Math.max(makara, Math.abs(w.makaralar[0].s)); if (w.kopruler[0] && w.kopruler[0].kalkik < 0.1) kopru = true; });
+      assert.equal(w.durum, 2, `${ad}:${arg} çözülmedi`);
+      for (const e of p.etiket) if (OLAY[e] !== undefined) assert((say.get(OLAY[e]) ?? 0) > 0, `${ad}: '${e}' çalışmadı`);
+      if (p.etiket.includes('cark')) assert(cark > 0.5, `${ad}: çark`);
+      if (p.etiket.includes('makara')) assert(makara > 32, `${ad}: makara`);
+      if (p.etiket.includes('kopru')) assert(kopru, `${ad}: köprü`);
+    }
   }
+});
+
+sina('tarifler: beyan edilen zorluk puanla uyumlu, kimlikler eşsiz, dağılım %70 orta / %20 zor / %10 çok zor', () => {
+  const ids = new Set<string>();
+  const say: Record<string, number> = {};
+  for (const t of BOLUM_TARIFLERI) {
+    assert(!ids.has(t.id), t.id); ids.add(t.id);
+    const p = zorlukPuani(t.parcalar), [lo, hi] = ZORLUK_ARALIK[t.zorluk];
+    assert(p >= lo && p < hi, `${t.id}: '${t.zorluk}' beyanı puanla uyuşmuyor (${p}, beklenen ${lo}–${hi})`);
+    say[t.zorluk] = (say[t.zorluk] ?? 0) + 1;
+  }
+  const n = BOLUM_TARIFLERI.length;
+  assert(Math.abs((say.orta ?? 0) / n - 0.7) <= 0.1 && Math.abs((say.zor ?? 0) / n - 0.2) <= 0.1 && Math.abs((say.cokZor ?? 0) / n - 0.1) <= 0.1, `dağılım ${JSON.stringify(say)}`);
 });
 
 sina('sabit adım: aynı girdi aynı sonucu verir (belirlenimci)', () => {
@@ -230,4 +254,32 @@ sina('ObjectPool: al/bırak serbest listeyi doğru yönetir', () => {
   assert.equal(p.al(), b);
 });
 
+
+sina('simya: sandık ve bitiş ganimeti çantaya girer, tezgâh damıtır, iksir bölümde etki eder', () => {
+  const c = bosCanta();
+  const g = sandiktanAl(c, ['orman'], tohumlu('x'));
+  assert(Object.keys(g).length > 0 && Object.keys(c.malzeme).length > 0, 'sandık boş');
+  bitisOdulu(c, 'magara', 3, 3, tohumlu('y'));
+  assert(c.malzeme.yankiKristali > 0);
+  assert(tezgahTarifleri().length === 5);
+  c.malzeme = { catlakToprak: 2, yankiKristali: 1 };
+  assert(damit(c, 'tasDeri') && c.iksir.tasDeri === 1 && !c.malzeme.catlakToprak);
+  assert(!damit(c, 'tasDeri'), 'malzemesiz damıtıldı');
+  c.secili = 'tasDeri';
+  assert.equal(ic(c), 'tasDeri'); assert(!c.iksir.tasDeri && c.secili === null);
+  assert.deepEqual(cantaDuzelt({ malzeme: { yok: 3, ciy: -1, korTozu: 2.7 }, iksir: { kotu: 1 } }).malzeme, { korTozu: 2 });
+  // Taş Deri: ilk ölüm emilir
+  const w = new World(); w.iksir = 'tasDeri'; w.yukle(BOLUMLER[0]);
+  w.oldur(w.kor, 1); assert(w.kor.canli && w.durum === 0, 'kalkan emmedi');
+  w.kalkanSure = 0; w.oldur(w.kor, 1); assert(!w.kor.canli, 'ikinci darbe de emildi');
+  // Arınma: ilk canavar dost başlar
+  const k = BOLUMLER.find((b) => b.harita.join('').includes('M'))!;
+  const w2 = new World(); w2.iksir = 'arinma'; w2.yukle(k); assert(w2.canavarlar[0].aritildi);
+});
+sina('harita: her bölüm tam bir kez bir bölgede, sırası bölüm sırasıyla aynı; yol hep ileri gider (kesişmez)', () => {
+  const ids = HARITA_BOLGELERI.flatMap((b) => b.bolumler);
+  assert.deepEqual(ids, BOLUMLER.map((b) => b.id));
+  const { duraklar } = haritaDuzeni();
+  for (let i = 1; i < duraklar.length; i++) assert(duraklar[i].x > duraklar[i - 1].x);
+});
 console.log(`${sayi} sınama geçti`);
