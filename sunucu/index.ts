@@ -64,6 +64,8 @@ async function basla() {
     const dist = path.join(KOK, 'dist');
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
     app.use(express.static(dist, { maxAge: '1h', index: false }));
+    // Ateş ve Su 2 kendi sayfası (vite çok sayfalı girişi)
+    app.get(/^\/atessu2\/?$/, (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(dist, 'atessu2', 'index.html')); });
     app.get(/^(?!\/api\/).*/, (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(dist, 'index.html')); });
   } else {
     const { createServer } = await import('vite');

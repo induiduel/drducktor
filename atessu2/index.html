@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0604" />
+  <title>Ateş ve Su 2</title>
+  <link rel="stylesheet" href="/src/atessu2/stil.css" />
+</head>
+<body>
+  <div id="kok">
+    <div id="cerceve">
+      <canvas id="tuval" aria-label="Ateş ve Su 2 oyun alanı"></canvas>
+
+      <div id="hud" hidden>
+        <div class="hud-sol">
+          <button class="hud-tus" id="tus-duraklat" aria-label="Duraklat">❚❚</button>
+          <span id="hud-ad"></span>
+        </div>
+        <div class="hud-orta"><span id="hud-dk">00</span>:<span id="hud-sn">00</span></div>
+        <div class="hud-sag">
+          <span class="hud-sayac kor" id="hud-kor"><i></i><b id="hud-kor-n">0</b>/<span id="hud-kor-t">0</span></span>
+          <span class="hud-sayac damla" id="hud-damla"><i></i><b id="hud-damla-n">0</b>/<span id="hud-damla-t">0</span></span>
+          <span id="hud-fps" hidden>0</span>
+        </div>
+      </div>
+
+      <div id="bildirim" hidden></div>
+
+      <div id="dokunmatik" class="tek" hidden>
+        <div class="cubuk" data-cubuk="0"><div class="topuz"></div></div>
+        <button class="zipla" data-zipla="0" aria-label="Zıpla">▲</button>
+        <div class="cubuk" data-cubuk="1"><div class="topuz"></div></div>
+        <button class="zipla" data-zipla="1" aria-label="Damla zıpla">▲</button>
+        <button class="degistir" data-degistir aria-label="Karakter değiştir"><span id="hud-etkin" data-etkin="kor"></span>⇄</button>
+      </div>
+
+      <section id="menu" class="katman">
+        <div class="kart">
+          <h1><span class="ates">Ateş</span> ve <span class="su">Su</span> <em>2</em></h1>
+          <p class="alt">Kor lavdan, Damla sudan geçer. Zehirden ikiniz de uzak durun; ikiniz de kendi kapınıza varın.</p>
+          <ol id="bolumler"></ol>
+          <div class="ayar">
+            <label><input type="checkbox" id="ayar-iki" /> Dokunmatikte iki kişi (ekranın iki yanı)</label>
+            <label><input type="checkbox" id="ayar-fps" /> Kare hızını göster</label>
+          </div>
+          <p class="ipucu">Klavye: Kor <kbd>A</kbd><kbd>D</kbd> + <kbd>W</kbd> · Damla <kbd>←</kbd><kbd>→</kbd> + <kbd>↑</kbd> · <kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan</p>
+          <a class="geri" href="/">← Ana sayfa</a>
+        </div>
+      </section>
+
+      <section id="duraklat" class="katman" hidden>
+        <div class="kart kucuk">
+          <h2>Duraklatıldı</h2>
+          <button class="buyuk" id="tus-devam">Devam et</button>
+          <button id="tus-bastan">Baştan başla</button>
+          <button id="tus-bolumler">Bölümler</button>
+        </div>
+      </section>
+
+      <section id="bitis" class="katman" hidden>
+        <div class="kart kucuk">
+          <h2>Bölüm tamam!</h2>
+          <p id="bitis-ozet"></p>
+          <button class="buyuk" id="tus-sonraki">Sonraki bölüm</button>
+          <button id="tus-tekrar">Yeniden oyna</button>
+          <button id="tus-bitis-bolumler">Bölümler</button>
+        </div>
+      </section>
+
+      <div id="yukleniyor" class="katman"><div class="donen"></div></div>
+    </div>
+    <div id="dondur">Telefonu yan çevir</div>
+  </div>
+  <script type="module" src="/src/atessu2/main.ts"></script>
+</body>
+</html>
