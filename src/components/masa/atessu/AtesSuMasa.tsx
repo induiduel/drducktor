@@ -343,6 +343,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   useEffect(() => {
     let onceki: Konumlar | null = null;
     const kOnce = yeniKonum(), kSimdi = yeniKonum(), kAra = yeniKonum();
+    const sonW: Record<string, string> = {}; let sonTamYayin = 0;
     let raf = 0, son = performance.now(), birikim = 0, sonYayin = 0, sonElmas = -1, sonYonca = false, sonCiz = performance.now(), gizliydi = false;
     const anim = { a: yeniAnim(), anahtar: '' };
     const renk = renkOku();
@@ -401,13 +402,28 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         let e = 0;
         s.h.elmaslar.forEach((x, i) => { if (x.renk === kim && s.d.elmas[i]) e |= 1 << i; });
         const p: Paket = { n: gg.deneme, b: gg.bolum, k: [k.x, k.y, k.vx, k.vy].map((v) => Math.round(v * 1000) / 1000), g: girdi(kim), e, kp: k.kapida ? 1 : 0, yo: s.d.yonca ? 1 : 0 };
-        if (ev) p.w = {
-          k: s.d.kutular.map((b) => [b.x, b.y, b.vy].map((v) => Math.round(v * 1000) / 1000)),
-          p: s.d.platformlar.map((b) => [Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000]),
-          l: s.d.kollar.map((v) => (v ? 1 : 0)), a: s.d.anahtar.map((v) => (v ? 1 : 0)), z: s.d.terazi.map((v) => Math.round(v * 1000) / 1000), t: s.d.t,
-          y: s.d.yanik.map((v) => Math.round(v * 100) / 100), bo: s.d.bocek.map((b) => (b.olu ? 1 : 0)), ts: s.d.kutular.map((b) => b.su ?? 0), ...(s.d.ek ? { ek: s.d.ek } : {}),
-          cn: s.d.canavar.map((c) => [c.n, Math.round(c.x * 1000) / 1000, Math.round(c.y * 1000) / 1000, c.yon, Math.round(c.olcek * 100) / 100, c.dost ? 1 : 0, c.can]),
-        };
+        if (ev) {
+          p.w = {
+            k: s.d.kutular.map((b) => [b.x, b.y, b.vy].map((v) => Math.round(v * 1000) / 1000)),
+            p: s.d.platformlar.map((b) => [Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000]),
+            l: s.d.kollar.map((v) => (v ? 1 : 0)), t: s.d.t,
+          };
+          // Seyrek değişen alanlar yalnız değişince (ve tazeleme için ~1 sn'de bir) gönderilir: paket küçülür, alıcı yoksa eskisini tutar
+          const tazele = simdi - sonTamYayin > 1000;
+          if (tazele) sonTamYayin = simdi;
+          const ekle = <A extends 'a' | 'z' | 'y' | 'bo' | 'ts' | 'cn' | 'ek'>(ad: A, v: NonNullable<NonNullable<Paket['w']>[A]> | undefined) => {
+            if (v === undefined) return;
+            const j = JSON.stringify(v);
+            if (tazele || sonW[ad] !== j) { sonW[ad] = j; p.w![ad] = v; }
+          };
+          ekle('a', s.d.anahtar.map((v) => (v ? 1 : 0)));
+          ekle('z', s.d.terazi.map((v) => Math.round(v * 1000) / 1000));
+          ekle('y', s.d.yanik.map((v) => Math.round(v * 100) / 100));
+          ekle('bo', s.d.bocek.map((b) => (b.olu ? 1 : 0)));
+          ekle('ts', s.d.kutular.map((b) => b.su ?? 0));
+          ekle('ek', s.d.ek);
+          ekle('cn', s.d.canavar.map((c) => [c.n, Math.round(c.x * 1000) / 1000, Math.round(c.y * 1000) / 1000, c.yon, Math.round(c.olcek * 100) / 100, c.dost ? 1 : 0, c.can]));
+        }
         masa.akis(p);
       }
       // Menü/harita/sahne açıkken (oyun durmuşken) sahne örtü altında: ~8 kare/sn çiz, menü tuvallerine yer aç

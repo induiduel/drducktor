@@ -356,29 +356,31 @@ export function mekanizmaKatilar(h: Hazir, d: Dunya, yakin?: Kutu): Kutu[] {
 
 /** Bir kutunun çakıştığı katılar (kendisi hariç). `kar`: karakter (düğme/kol gövdeleri de katı); `yoksay`: o an kayan taşıyıcı */
 function katilar(h: Hazir, d: Dunya, r: Kutu, etkin: Set<string>, haricKutu: number, kutularDahil: boolean, kar = false, yoksay?: Kutu): Kutu[] {
+  // Yalnız r ile kesişenler eklenir (önce hepsini kurup sonra süzmek yerine; sıra ve sonuç aynı, ayırma çok daha az)
   const l: Kutu[] = [];
+  const ekle = (s: Kutu) => { if (kesisir(r, s) && !(yoksay && ayni(s, yoksay))) l.push(s); };
   const x0 = Math.max(0, Math.floor(r.x)), x1 = Math.min(h.g - 1, Math.floor(r.x + r.w - E));
   const y0 = Math.max(0, Math.floor(r.y)), y1 = Math.min(h.y - 1, Math.floor(r.y + r.h - E));
-  if (r.x < 0) l.push({ x: -1, y: r.y, w: 1, h: r.h });
-  if (r.x + r.w > h.g) l.push({ x: h.g, y: r.y, w: 1, h: r.h });
-  if (r.y < 0) l.push({ x: r.x, y: -1, w: r.w, h: 1 });
-  if (r.y + r.h > h.y) l.push({ x: r.x, y: h.y, w: r.w, h: 1 });
+  if (r.x < 0) ekle({ x: -1, y: r.y, w: 1, h: r.h });
+  if (r.x + r.w > h.g) ekle({ x: h.g, y: r.y, w: 1, h: r.h });
+  if (r.y < 0) ekle({ x: r.x, y: -1, w: r.w, h: 1 });
+  if (r.y + r.h > h.y) ekle({ x: r.x, y: h.y, w: r.w, h: 1 });
   for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
     const c = h.hucre[j][i];
-    if (c === '#') l.push({ x: i, y: j, w: 1, h: 1 });
+    if (c === '#') ekle({ x: i, y: j, w: 1, h: 1 });
     else if (c !== ' ') {
-      if (sonduMu(h, d, i, j)) l.push({ x: i, y: j + 0.3, w: 1, h: 0.7 });
-      else if (haricKutu >= 0 && !agirMi(d.kutular[haricKutu])) l.push({ x: i, y: j + YUZME, w: 1, h: 1 - YUZME }); // sandık yüzer
-      else l.push({ x: i, y: j + SIVI_DERIN, w: 1, h: 1 - SIVI_DERIN });
+      if (sonduMu(h, d, i, j)) ekle({ x: i, y: j + 0.3, w: 1, h: 0.7 });
+      else if (haricKutu >= 0 && !agirMi(d.kutular[haricKutu])) ekle({ x: i, y: j + YUZME, w: 1, h: 1 - YUZME }); // sandık yüzer
+      else ekle({ x: i, y: j + SIVI_DERIN, w: 1, h: 1 - SIVI_DERIN });
     }
   }
-  l.push(...ekKatilar(h, d));
-  h.bolum.gecitler.forEach((k, i) => { const kalan = k.h * (1 - (d.gecit[i] ?? 0)); if (kalan > 0.02) l.push({ x: k.x, y: k.y, w: k.w, h: kalan }); });
-  h.bolum.platformlar.forEach((p, i) => { if (d.platformlar[i].vy === undefined) l.push({ x: d.platformlar[i].x, y: d.platformlar[i].y, w: p.w, h: p.h }); });
-  (h.bolum.teraziler || []).forEach((_, i) => l.push(...tablalar(h, d, i)));
-  if (kutularDahil) d.kutular.forEach((k, i) => { if (i !== haricKutu) l.push(kutuKutu(k)); });
-  if (kar) l.push(...mekanizmaKatilar(h, d, r));
-  return l.filter((s) => kesisir(r, s) && !(yoksay && ayni(s, yoksay)));
+  for (const s of ekKatilar(h, d)) ekle(s);
+  h.bolum.gecitler.forEach((k, i) => { const kalan = k.h * (1 - (d.gecit[i] ?? 0)); if (kalan > 0.02) ekle({ x: k.x, y: k.y, w: k.w, h: kalan }); });
+  h.bolum.platformlar.forEach((p, i) => { if (d.platformlar[i].vy === undefined) ekle({ x: d.platformlar[i].x, y: d.platformlar[i].y, w: p.w, h: p.h }); });
+  (h.bolum.teraziler || []).forEach((_, i) => { for (const s of tablalar(h, d, i)) ekle(s); });
+  if (kutularDahil) d.kutular.forEach((k, i) => { if (i !== haricKutu) ekle(kutuKutu(k)); });
+  if (kar) for (const s of mekanizmaKatilar(h, d, r)) ekle(s);
+  return l;
 }
 const ayni = (a: Kutu, b: Kutu) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9 && Math.abs(a.w - b.w) < 1e-9 && Math.abs(a.h - b.h) < 1e-9;
 
