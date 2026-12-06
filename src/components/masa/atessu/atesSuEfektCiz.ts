@@ -17,10 +17,28 @@ function yildizYolu(x: X, r1: number, r2: number, n: number) {
   x.closePath();
 }
 
+/** Yumuşak nokta: renk+iç oran başına bir kez 64×64 hazır görsele çizilir, sonra yalnız drawImage
+ * (300 parçacıkta kare başına 300+ radial gradient yerine). */
+const yumusakBellek = new Map<string, HTMLCanvasElement | OffscreenCanvas>();
+function yumusakGorsel(renk: string, ic: number) {
+  const k = renk + '|' + ic;
+  let g = yumusakBellek.get(k);
+  if (!g) {
+    const B = 64;
+    g = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(B, B) : Object.assign(document.createElement('canvas'), { width: B, height: B });
+    const y = g.getContext('2d') as CanvasRenderingContext2D | null;
+    if (y) {
+      const gr = y.createRadialGradient(B / 2, B / 2, 0, B / 2, B / 2, B / 2);
+      gr.addColorStop(0, renk); gr.addColorStop(ic * 0.6, renk); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      y.fillStyle = gr; y.fillRect(0, 0, B, B);
+    }
+    if (yumusakBellek.size > 200) yumusakBellek.clear();
+    yumusakBellek.set(k, g);
+  }
+  return g;
+}
 function yumusak(x: X, r: number, renk: string, ic = 0.9) {
-  const g = x.createRadialGradient(0, 0, 0, 0, 0, r);
-  g.addColorStop(0, renk); g.addColorStop(ic * 0.6, renk); g.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.fill();
+  x.drawImage(yumusakGorsel(renk, ic), -r, -r, r * 2, r * 2);
 }
 
 /** Tek sözde rastgele (parçacık başına sabit desen) */

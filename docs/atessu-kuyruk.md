@@ -24,7 +24,7 @@ Bütün Ateş ve Su oturumları bu kuyruğa toplandı ve arşivlendi; artık yal
 | A7 | `atessu-yol-haritasi.md` "Sıradakiler" bölümünü güncelle | — | ✅ |
 
 ## Yayın
-Canlı site Hetzner'de (drducktor.com). Yayın: `gelistirme` son commit'inden TEMİZ worktree açılır, `bash scripts/sunucu-yayinla.sh` (betik yerel klasörü rsync'ler; çalışma ağacında başka oturumların yarım değişiklikleri olabilir). Son yayın: 118ebfb (2026-12-06: zorluk eğrisi düzeltmesi; dağılım 32/35/21/13). Not: 18e4971'den beri main'e gönderim de Hetzner'e otomatik yayınlar. GitHub Pages/Edge eski yol.
+Canlı site Hetzner'de (drducktor.com). Yayın: `gelistirme` son commit'inden TEMİZ worktree açılır, `bash scripts/sunucu-yayinla.sh` (betik yerel klasörü rsync'ler; çalışma ağacında başka oturumların yarım değişiklikleri olabilir). Son yayın: 615a80e (2026-12-06: mobil hızlandırma Faz 0). Not: 18e4971'den beri main'e gönderim de Hetzner'e otomatik yayınlar. GitHub Pages/Edge eski yol.
 
 ## Ajanlar
 Tanımlar `.claude/agents/`: `atessu-hata-ayiklayici`, `atessu-gelistirici` (Diyar ve özellik işleri), `atessu-profesyonellestirici` (akış, arayüz, oyun hissi, performans), `atessu-oyuncu` (yalnız oynar ve raporlar).
