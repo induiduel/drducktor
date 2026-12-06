@@ -122,8 +122,9 @@ export class World {
           case 'V': this.bacalar.push(new Baca(px, py, 6)); break;
           case 'C': {
             this.sandiklar.push(new Sandik(px, py));
-            this.elmaslar.push(new Elmas(px - 10, py - 30, Tur.Kor, true));
-            this.elmaslar.push(new Elmas(px + 10, py - 30, Tur.Damla, true));
+            // sandık elmasları açılınca sandığın iki yanına, aynı zemine düşer
+            this.elmaslar.push(new Elmas(px - 10, py, Tur.Kor, true));
+            this.elmaslar.push(new Elmas(px + 10, py, Tur.Damla, true));
             break;
           }
           case 'M': case 'N': { const m = new Canavar(c === 'M' ? 0 : 1); m.ix = px + 1; m.iy = py + TILE - m.h; this.canavarlar.push(m); break; }
@@ -171,6 +172,7 @@ export class World {
       let n = 1; while (x + n < this.gen && this.izgara[y * this.gen + x + n] === h) n++;
       this.havuzlar.push(new Havuz(x * TILE, (x + n) * TILE, y * TILE + SIVI_UST, h));
     }
+    this.elmaslariYerlestir();
     let k = 0, d = 0;
     for (const e of this.elmaslar) if (e.tur === Tur.Kor) k++; else d++;
     this.korElmasTop = k; this.damlaElmasTop = d;
@@ -964,6 +966,43 @@ export class World {
     this.bekleme = 1.3;
     this.bus?.emit(Olay.Olum, c.tur, neden);
     if (neden === 1 || neden === 3) this.bus?.emit(Olay.Buhar, c.x + c.w / 2, c.y + c.h / 2, 1);
+  }
+
+  /**
+   * Fizik kuralı: hiçbir elmas havada asılı kalmaz. Haritadaki her serbest elmas katı zemine düşürülür;
+   * düştüğü yer sıvının içi ya da kıyısıysa (altı ya da yan altı sıvı) en yakın kuru, kıyıdan uzak zemine kaydırılır.
+   */
+  private elmaslariYerlestir(): void {
+    const G = this.gen, Y = this.yuk, iz = this.izgara;
+    const h = (x: number, y: number): number => (x < 0 || y < 0 || x >= G || y >= Y ? Hucre.Kaya : iz[y * G + x]);
+    const dus = (x: number, y: number): number => { while (y < Y - 1 && h(x, y + 1) === Hucre.Bos) y++; return y; };
+    const uygun = (x: number, y: number): boolean => h(x, y) === Hucre.Bos && h(x, y + 1) === Hucre.Kaya
+      && !sivimi(h(x - 1, y + 1)) && !sivimi(h(x + 1, y + 1)) && !sivimi(h(x - 1, y)) && !sivimi(h(x + 1, y));
+    // sandıklar da yerçekimine uyar; içindeki elmaslar sandığın zeminine iner
+    for (const s of this.sandiklar) {
+      const sx = Math.floor(s.x / TILE), sy0 = Math.floor(s.y / TILE), sy = dus(sx, sy0);
+      if (sy === sy0) continue;
+      for (const e of this.elmaslar) if (e.sandikta && Math.abs(e.ix - s.x) <= 10 && e.iy === s.y) e.y = e.iy = sy * TILE;
+      s.y = sy * TILE;
+    }
+    for (const e of this.elmaslar) {
+      if (e.sandikta) continue;
+      const cx = Math.floor(e.ix / TILE);
+      let cy = dus(cx, Math.floor(e.iy / TILE));
+      let nx = cx;
+      if (!uygun(cx, cy)) {
+        for (let r = 1; r < G; r++) {
+          let bulundu = false;
+          for (const sx of [cx - r, cx + r]) {
+            if (sx < 1 || sx >= G - 1 || h(sx, cy) !== Hucre.Bos) continue;
+            const yy = dus(sx, cy);
+            if (uygun(sx, yy)) { nx = sx; cy = yy; bulundu = true; break; }
+          }
+          if (bulundu) break;
+        }
+      }
+      e.x = e.ix = nx * TILE; e.y = e.iy = cy * TILE;
+    }
   }
 
   private sandikGuncelle(dt: number): void {

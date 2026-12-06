@@ -186,7 +186,7 @@ export class Baca {
 export class Sandik {
   acik = false;
   acilma = 0;
-  constructor(readonly x: number, readonly y: number) {}
+  constructor(readonly x: number, public y: number) {}
 }
 
 export class Canavar extends Govde {

@@ -16,9 +16,9 @@ def segA():
     def s(o,P): return [{'k':['git',o+1],'d':['git',o+0.6]},{'k':['atla',o+3.5],'d':['atla',o+3.4]},{'k':['atla',o+6.6],'d':['atla',o+6.5]},{'k':['atla',o+10.8],'d':['atla',o+10.6]},{'k':['git',o+11.6],'d':['git',o+11]}]
     return 12,g,{},s
 def segB():
-    g=bos(12); blok(g,4,8,10,10); blok(g,6,6,11,14,'F'); put(g,10,11,'u'); put(g,1,11,'t'); put(g,9,14,'C')
-    put(g,9,13,'.')
-    def s(o,P): return [{'k':['git',o+0.6],'d':['git',o+1.3]},{'d':['at',1,10]},{'d':['dur',30]},{'k':['git',o+10],'d':['git',o+10.6]},{'k':['git',o+11.4],'d':['git',o+11.8]}]
+    g=bos(12); blok(g,4,8,10,10); blok(g,6,6,11,14,'F'); put(g,10,11,'u'); put(g,1,11,'t'); blok(g,9,9,13,14); put(g,9,12,'C')
+    # sandık önemli ödül: kıyıdan uzak, iki karelik kaide üstünde (zıplamadan alınmaz)
+    def s(o,P): return [{'k':['git',o+0.6],'d':['git',o+1.3]},{'d':['at',1,10]},{'d':['dur',30]},{'k':['git',o+7.6],'d':['git',o+8.0]},{'k':['atla',o+9.4]},{'d':['atla',o+9.5]},{'k':['atla',o+11.4],'d':['atla',o+11.8]}]
     return 12,g,{},s
 def segC():
     g=bos(12); put(g,3,14,'B')

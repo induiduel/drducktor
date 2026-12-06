@@ -335,11 +335,10 @@ export class Sahne {
       const gor = kam.gorunur(e.x - 8, e.y - 20, 48, 56);
       sp.visible = is.visible = gor;
       if (!gor) continue;
-      const b = Math.sin(t * 3 + e.x * 0.1) * 2;
       sp.x = e.x + 16; is.position.set(e.x + 16, e.y + 16);
-      sp.y = e.y + 16 + b - (e.alindi ? (1 - e.sonum) * 14 : 0);
+      sp.y = e.y + 19 - (e.alindi ? (1 - e.sonum) * 14 : 0);
       if (e.cikis < 1 && rastgele() < 0.6) this.yildiz.yay(sp.x, sp.y, 0, 0, 0.4, 0.4, 0xffe080, 0);
-      const ol = 1.2 * (e.alindi ? 1 + (1 - e.sonum) * 0.8 : 1 + Math.sin(t * 5 + e.x) * 0.04);
+      const ol = 1.2 * (e.alindi ? 1 + (1 - e.sonum) * 0.8 : 1 + Math.sin(t * 5 + e.x) * 0.03);
       sp.scale.set(ol); sp.alpha = e.alindi ? e.sonum : 1;
       is.alpha = (0.5 + Math.sin(t * 4 + e.x) * 0.15) * (e.alindi ? e.sonum : 1);
       if (!e.alindi && rastgele() < dt * 0.9) this.yildiz.yay(e.x + 10 + rastgele() * 12, e.y + 8 + rastgele() * 14, 0, 0, 0.45, 0.45 + rastgele() * 0.3, 0xffffff, 0);

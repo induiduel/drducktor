@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { EventBus, Olay } from './core/EventBus';
 import { FIXED_DT } from './core/GameLoop';
 import { ObjectPool } from './entities/ObjectPool';
-import { TILE, Tur } from './entities/Varliklar';
+import { Hucre, TILE, Tur } from './entities/Varliklar';
 import { World } from './entities/World';
 import { BOLUMLER, type BolumTanim } from './levels';
 import { COZUMLER } from './cozumler';
@@ -23,6 +23,27 @@ sina('her bölüm yüklenir ve iki kapısı, iki başlangıcı vardır', () => {
     assert(b.harita.join('').includes('K') && b.harita.join('').includes('D'), b.id);
   }
   assert(BOLUMLER.some((b) => b.karanlik), 'en az bir karanlık bölüm');
+});
+
+sina('yerleşim: elmas ve sandık havada durmaz, sıvının içinde/kıyısında değildir; sandık kaide üstündedir', () => {
+  for (const b of BOLUMLER) {
+    const w = new World(); w.yukle(b);
+    const h = (x: number, y: number) => (x < 0 || y < 0 || x >= w.gen || y >= w.yuk ? Hucre.Kaya : w.izgara[y * w.gen + x]);
+    const sivi = (v: number) => v === Hucre.Lav || v === Hucre.Su || v === Hucre.Zehir;
+    const kiyi = (x: number, y: number) => [-1, 0, 1].some((d) => sivi(h(x + d, y + 1)) || sivi(h(x + d, y)));
+    for (const e of w.elmaslar) {
+      if (e.sandikta) continue;
+      const x = Math.floor(e.ix / TILE), y = Math.floor(e.iy / TILE);
+      assert.equal(h(x, y + 1), Hucre.Kaya, `${b.id}: elmas (${x},${y}) havada`);
+      assert(!kiyi(x, y), `${b.id}: elmas (${x},${y}) sıvıda ya da kıyıda`);
+    }
+    for (const s of w.sandiklar) {
+      const x = Math.floor(s.x / TILE), y = Math.floor(s.y / TILE);
+      assert.equal(h(x, y + 1), Hucre.Kaya, `${b.id}: sandık (${x},${y}) havada`);
+      for (let d = -2; d <= 2; d++) assert(!sivi(h(x + d, y + 1)) && !sivi(h(x + d, y + 2)), `${b.id}: sandık (${x},${y}) sıvıya yakın`);
+      assert([-2, -1, 1, 2].some((d) => h(x + d, y + 1) !== Hucre.Kaya), `${b.id}: sandık (${x},${y}) kaide üstünde değil, kolayca alınır`);
+    }
+  }
 });
 
 sina('her bölüm betikli çözümüyle bitirilir (çözülebilirlik)', () => {

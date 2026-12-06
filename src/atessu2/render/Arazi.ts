@@ -16,6 +16,17 @@ const PARCA = 512; // dünya birimi
 const R = 9; // köşe yarıçapı
 
 /** tam sayı karması (belirlenimci) */
+/** tema paleti: taş üst/alt rengi, harç, yüzey bandı, kenar ışığı ve tema ayrıntısı */
+interface Palet { ust: [number, number, number]; alt: [number, number, number]; harc: string; bant: [number, number, number]; isik: string; ayrinti: 'yosun' | 'oyma' | 'catlak' | 'sarkit' | 'kristal' }
+const PALET: Record<string, Palet> = {
+  orman: { ust: [104, 86, 64], alt: [70, 56, 42], harc: '#3c2e22', bant: [118, 150, 70], isik: 'rgba(220,255,170,0.85)', ayrinti: 'yosun' },
+  tapinak: { ust: [150, 124, 84], alt: [108, 86, 58], harc: '#4e3e28', bant: [214, 178, 118], isik: 'rgba(255,236,190,0.9)', ayrinti: 'oyma' },
+  kuru: { ust: [140, 82, 56], alt: [96, 54, 38], harc: '#45261a', bant: [214, 150, 96], isik: 'rgba(255,214,160,0.85)', ayrinti: 'catlak' },
+  magara: { ust: [86, 92, 108], alt: [56, 60, 74], harc: '#2a2c36', bant: [140, 150, 170], isik: 'rgba(210,225,255,0.8)', ayrinti: 'sarkit' },
+  karanlik: { ust: [74, 62, 92], alt: [46, 38, 60], harc: '#221a2e', bant: [120, 100, 150], isik: 'rgba(200,170,255,0.75)', ayrinti: 'kristal' },
+};
+const rgba = (c: [number, number, number], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
 function kar(x: number, y: number, s = 0): number {
   let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -107,7 +118,8 @@ export class Arazi {
     c.save();
     // dış gölge (kütleyi duvardan ayırır)
     c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 10; c.shadowOffsetY = 3;
-    c.fillStyle = '#4a3428'; c.fill(yol);
+    const P = PALET[w.tanim?.tema ?? 'magara'] ?? PALET.magara;
+    c.fillStyle = P.harc; c.fill(yol);
     c.restore();
 
     c.save();
@@ -122,8 +134,8 @@ export class Arazi {
         const h = kar(k, sy, 2);
         const t = 0.82 + h * 0.3;
         const g = c.createLinearGradient(0, sy * 16, 0, sy * 16 + 16);
-        g.addColorStop(0, `rgb(${(108 * t) | 0},${(80 * t) | 0},${(62 * t) | 0})`);
-        g.addColorStop(1, `rgb(${(74 * t) | 0},${(53 * t) | 0},${(42 * t) | 0})`);
+        g.addColorStop(0, `rgb(${(P.ust[0] * t) | 0},${(P.ust[1] * t) | 0},${(P.ust[2] * t) | 0})`);
+        g.addColorStop(1, `rgb(${(P.alt[0] * t) | 0},${(P.alt[1] * t) | 0},${(P.alt[2] * t) | 0})`);
         c.fillStyle = g;
         c.beginPath(); c.roundRect(x + 0.6, sy * 16 + 0.6, bw - 1.2, 14.8, 2.5); c.fill();
         // kabartma: üst-sol ışık, alt-sağ gölge
@@ -153,9 +165,10 @@ export class Arazi {
       const X = x * T, Y = y * T;
       if (!kaya(x, y - 1) && !sivi(x, y - 1)) {
         const g = c.createLinearGradient(0, Y, 0, Y + 12);
-        g.addColorStop(0, 'rgba(196,140,90,0.95)'); g.addColorStop(0.3, 'rgba(120,84,58,0.55)'); g.addColorStop(1, 'rgba(90,62,44,0)');
+        g.addColorStop(0, rgba(P.bant, 0.95)); g.addColorStop(0.3, rgba(P.bant, 0.45)); g.addColorStop(1, rgba(P.bant, 0));
         c.fillStyle = g; c.fillRect(X - 1, Y, T + 2, 12);
-        c.fillStyle = 'rgba(255,216,165,0.85)'; c.fillRect(X - 1, Y, T + 2, 1.3);
+        c.fillStyle = P.isik; c.fillRect(X - 1, Y, T + 2, 1.3);
+        this.ustAyrinti(c, P, x, y, X, Y);
         for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(255,200,150,0.22)'; c.beginPath(); c.arc(X + kar(x, y, 40 + i) * T, Y + 2.5 + kar(x, y, 50 + i) * 3, 0.7 + kar(x, y, 60 + i), 0, 7); c.fill(); }
       }
       if (!kaya(x, y + 1)) { const g = c.createLinearGradient(0, Y + T - 10, 0, Y + T); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); c.fillStyle = g; c.fillRect(X - 1, Y + T - 10, T + 2, 10); }
@@ -172,6 +185,50 @@ export class Arazi {
       }
     }
     c.restore();
+    // kütlenin dışına taşan ayrıntılar (kırpma dışında): mağara sarkıtları, karanlık kristalleri
+    if (P.ayrinti === 'sarkit' || P.ayrinti === 'kristal') for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (!kaya(x, y)) continue;
+      const X = x * T, Y = y * T;
+      if (P.ayrinti === 'sarkit' && !kaya(x, y + 1) && !sivi(x, y + 1) && y + 1 < w.yuk && kar(x, y, 70) < 0.45) this.sarkit(c, x, y, X, Y);
+      if (P.ayrinti === 'kristal' && !kaya(x, y - 1) && !sivi(x, y - 1) && y > 0 && kar(x, y, 150) < 0.22) {
+        const px = X + 6 + kar(x, y, 151) * 20;
+        c.fillStyle = 'rgba(170,130,255,0.75)'; c.beginPath(); c.moveTo(px - 2.5, Y + 1); c.lineTo(px, Y - 7); c.lineTo(px + 2.5, Y + 1); c.fill();
+        c.fillStyle = 'rgba(235,220,255,0.7)'; c.fillRect(px - 0.5, Y - 5, 1, 4);
+      }
+    }
+  }
+
+  /** üst yüzeyin tema ayrıntısı: yosun sarkıntısı, oyma şerit, kuru çatlak ya da kristal; hücre başına karma ile */
+  private ustAyrinti(c: CanvasRenderingContext2D, P: Palet, x: number, y: number, X: number, Y: number): void {
+    const T = TILE;
+    if (P.ayrinti === 'yosun') {
+      for (let i = 0; i < 5; i++) {
+        const px = X + kar(x, y, 80 + i) * T, uz = 2 + kar(x, y, 90 + i) * 6;
+        c.fillStyle = kar(x, y, 100 + i) < 0.5 ? 'rgba(96,140,52,0.9)' : 'rgba(130,170,70,0.85)';
+        c.beginPath(); c.ellipse(px, Y + 1.5, 3 + kar(x, y, 110 + i) * 3, uz * 0.5 + 1, 0, 0, Math.PI); c.fill();
+      }
+    } else if (P.ayrinti === 'oyma') {
+      c.fillStyle = 'rgba(70,50,28,0.35)'; c.fillRect(X - 1, Y + 6, T + 2, 1);
+      c.fillStyle = 'rgba(255,230,180,0.18)'; c.fillRect(X - 1, Y + 7, T + 2, 1);
+      if ((x & 1) === 0) { c.fillStyle = 'rgba(70,50,28,0.3)'; c.beginPath(); c.arc(X + 16, Y + 6.5, 1.6, 0, 7); c.fill(); }
+    } else if (P.ayrinti === 'catlak') {
+      if (kar(x, y, 120) < 0.5) {
+        c.strokeStyle = 'rgba(50,24,14,0.45)'; c.lineWidth = 0.8; c.beginPath();
+        const a = X + 4 + kar(x, y, 121) * 22; c.moveTo(a, Y + 1); c.lineTo(a + 3, Y + 5); c.lineTo(a + 1, Y + 9); c.moveTo(a + 3, Y + 5); c.lineTo(a + 7, Y + 7); c.stroke();
+      }
+      for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(240,190,130,0.35)'; c.fillRect(X + kar(x, y, 130 + i) * T, Y + 1 + kar(x, y, 140 + i) * 4, 1, 1); }
+    } else {
+      // mağara ve karanlık: ince parıltı benekleri
+      for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(200,215,240,0.25)'; c.beginPath(); c.arc(X + kar(x, y, 160 + i) * T, Y + 3 + kar(x, y, 170 + i) * 4, 1 + kar(x, y, 180 + i), 0, 7); c.fill(); }
+    }
+  }
+
+  /** mağara tavanından sarkan küçük sarkıt (kütleye kaynaşık, kesintisiz) */
+  private sarkit(c: CanvasRenderingContext2D, x: number, y: number, X: number, Y: number): void {
+    const px = X + 6 + kar(x, y, 71) * 20, uz = 6 + kar(x, y, 72) * 9, en = 3 + kar(x, y, 73) * 3;
+    const g = c.createLinearGradient(0, Y + TILE, 0, Y + TILE + uz);
+    g.addColorStop(0, 'rgb(60,64,78)'); g.addColorStop(1, 'rgba(120,130,150,0.9)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(px - en, Y + TILE - 1); c.quadraticCurveTo(px - en * 0.3, Y + TILE + uz * 0.6, px, Y + TILE + uz); c.quadraticCurveTo(px + en * 0.3, Y + TILE + uz * 0.6, px + en, Y + TILE - 1); c.fill();
   }
 
   guncelle(kam: Camera): void {
