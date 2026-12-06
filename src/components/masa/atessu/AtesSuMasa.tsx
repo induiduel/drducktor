@@ -5,7 +5,7 @@
  */
 import { cizimEklentileri, eklentiIsiklari } from './atesSuCizimEklenti';
 import './eklentiler';
-import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
+import { canliCiz, cevreKalite, duraganCiz, temaBul } from './atesSuCevre';
 import { siviCiz, siviKalite } from './atesSuSivi';
 import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
@@ -682,7 +682,7 @@ const hedefBellek = new WeakMap<Hazir, string[]>();
 /** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
  * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
 let cizimHatasi = false;
-siviKalite.dusuk = DOKUNMATIK_CIHAZ; // düşük kalite kademesi: dokunmatik cihaz
+siviKalite.dusuk = DOKUNMATIK_CIHAZ; cevreKalite.dusuk = DOKUNMATIK_CIHAZ; // düşük kalite kademesi: dokunmatik cihaz
 /** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
  * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
 const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D; gen: number; yuk: number }>();

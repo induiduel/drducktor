@@ -338,30 +338,53 @@ function kok(x: CanvasRenderingContext2D, cx: number, j: number, r: R) {
 }
 
 /** Canlı katman: ateşböcekleri, düşen yaprak/kül, damlalar ve ışık hüzmeleri (zamanla oynar, durum tutmaz) */
+/** Kalite: düşük kademede (dokunmatik) ateşböceklerinin üçte biri çizilir */
+export const cevreKalite = { dusuk: false };
+/** Canlı katmanın haritaya bağlı, karelerce değişmeyen kısmı bölüm başına önbellekte:
+ *  hüzme parçalarının kayada kesildiği yerler (0,1 kare adımlı kaymaya göre) ve hazır gradyanlar, damla tavanları. */
+type HuzmeParca = { y0: number; y: number; gr: CanvasGradient };
+const canliBellek = new WeakMap<Hazir, { huzme: Map<number, HuzmeParca | null>; tavan: Map<number, number> }>();
+function canliOnbellek(h: Hazir) {
+  let b = canliBellek.get(h);
+  if (!b) { b = { huzme: new Map(), tavan: new Map() }; canliBellek.set(h, b); }
+  return b;
+}
+
 export function canliCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema, zaman: number) {
-  const G = h.g, Y = h.y, s = zaman / 1000;
+  const G = h.g, Y = h.y, s = zaman / 1000, ob = canliOnbellek(h);
   if (tema !== 'magara') { // ışık hüzmeleri: eğik ışınlar boşlukta ilerler, ilk kayada kesilir (kaya gölge yapar)
     x.save(); x.strokeStyle = r['--a-bocek']; x.lineCap = 'butt'; x.lineWidth = 0.17;
     const egim = 3.3 / Y;
     for (let n = 0; n < Math.max(3, Math.round(G / 8)); n++) {
-      const bx = 3 + n * 7.3 + Math.sin(s * 0.2 + n) * 0.6;
+      const kayma = Math.sin(s * 0.2 + n) * 0.6, bx = 3 + n * 7.3 + kayma;
+      const q = Math.round(kayma * 10); // kesim noktaları 0,1 kare adımlı kaymayla önbellekten (görünür fark yok)
       for (let k = 0; k < 9; k++) {
         const x0 = bx + k * 0.16 + k * 0.02;
-        let y = 0;
-        while (y < Y && h.hucre[Math.floor(y)]?.[Math.floor(x0 + y * egim)] === '#') y += 0.1; // tavandan içeri gir
-        const y0 = y;
-        while (y < Y) { const c = h.hucre[Math.floor(y)]?.[Math.floor(x0 + y * egim)]; if (c === undefined || c === '#') break; y += 0.1; }
-        if (y - y0 < 0.2) continue;
-        const gr = x.createLinearGradient(0, y0, 0, y);
-        const a = (tema === 'orman' ? 0.08 : 0.06) * (1 - Math.abs(k - 4) / 6);
-        gr.addColorStop(0, `rgba(255,250,200,${a})`); gr.addColorStop(1, 'rgba(255,250,200,0)');
-        x.strokeStyle = gr; x.beginPath(); x.moveTo(x0 + y0 * egim, y0); x.lineTo(x0 + y * egim, y); x.stroke();
+        const anah = ((n * 16 + k) * 64 + q + 32) * 2 + (tema === 'orman' ? 1 : 0);
+        let pr = ob.huzme.get(anah);
+        if (pr === undefined) {
+          const xq = 3 + n * 7.3 + q / 10 + k * 0.16 + k * 0.02;
+          let y = 0;
+          while (y < Y && h.hucre[Math.floor(y)]?.[Math.floor(xq + y * egim)] === '#') y += 0.1; // tavandan içeri gir
+          const y0 = y;
+          while (y < Y) { const c = h.hucre[Math.floor(y)]?.[Math.floor(xq + y * egim)]; if (c === undefined || c === '#') break; y += 0.1; }
+          if (y - y0 < 0.2) pr = null;
+          else {
+            const gr = x.createLinearGradient(0, y0, 0, y);
+            const a = (tema === 'orman' ? 0.08 : 0.06) * (1 - Math.abs(k - 4) / 6);
+            gr.addColorStop(0, `rgba(255,250,200,${a})`); gr.addColorStop(1, 'rgba(255,250,200,0)');
+            pr = { y0, y, gr };
+          }
+          ob.huzme.set(anah, pr);
+        }
+        if (!pr) continue;
+        x.strokeStyle = pr.gr; x.beginPath(); x.moveTo(x0 + pr.y0 * egim, pr.y0); x.lineTo(x0 + pr.y * egim, pr.y); x.stroke();
       }
     }
     x.restore();
   }
   // ateşböcekleri / mağarada parıltılar
-  for (let n = 0, son = Math.round(G * 0.6); n < son; n++) {
+  for (let n = 0, son = Math.round(G * 0.6), adimN = cevreKalite.dusuk ? 3 : 1; n < son; n += adimN) {
     const px = (rnd(n, 61) * G + Math.sin(s * (0.3 + rnd(n, 62) * 0.4) + n) * 1.2 + G) % G;
     const py = 1.5 + rnd(n, 63) * (Y - 3) + Math.cos(s * (0.4 + rnd(n, 64) * 0.3) + n * 2) * 0.8;
     const p = 0.4 + 0.6 * Math.max(0, Math.sin(s * 2 + n * 1.7));
@@ -381,7 +404,8 @@ export function canliCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema
     for (let n = 0, son = Math.round(G / 4); n < son; n++) {
       const per = 2.5 + rnd(n, 81) * 3, f = ((s + rnd(n, 82) * per) % per) / per;
       const px = Math.floor(rnd(n, 83) * (G - 2)) + 1.5;
-      let tavan = 0; while (tavan < Y - 1 && dolu(h, Math.floor(px), tavan)) tavan++;
+      let tavan = ob.tavan.get(n);
+      if (tavan === undefined) { tavan = 0; while (tavan < Y - 1 && dolu(h, Math.floor(px), tavan)) tavan++; ob.tavan.set(n, tavan); }
       x.fillStyle = r['--a-su']; x.globalAlpha = 0.7;
       x.beginPath(); x.ellipse(px, tavan + 0.1 + f * f * 6, 0.035, 0.06, 0, 0, 7); x.fill(); x.globalAlpha = 1;
     }
