@@ -190,6 +190,9 @@ function buharPuf(c: C): void {
   for (const [x, y, r] of [[16, 16, 16], [10, 18, 10], [22, 13, 10]] as const) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
 }
 
+/** ateş perdesinde hücre başına yükselen alev dili sayısı */
+const ALEV_DIL = 9;
+
 function atesTaban(c: C): void {
   const g = c.createLinearGradient(0, 0, 0, 10); g.addColorStop(0, '#ffb040'); g.addColorStop(1, '#601808');
   c.fillStyle = g; c.beginPath(); c.roundRect(0.5, 2, 31, 8, 3); c.fill();
@@ -339,10 +342,11 @@ export class DuzenekGorunum {
     for (let y = 0; y < w.yuk; y++) for (let x = 0; x < w.gen; x++) {
       const h = w.hucre(x, y);
       if (h === Hucre.Ates) {
-        const taban = new Sprite(doku('ates_taban')); taban.position.set(x * TILE, y * TILE + 22); taban.alpha = 0.9; k.govde.addChild(taban);
+        // perde sütunu: yalnız en alttaki hücrede kor yatağı; her hücrede sürekli yükselen alev dilleri (komşu hücrelere taşar → tek sütun)
+        const taban = new Sprite(doku('ates_taban')); taban.position.set(x * TILE, y * TILE + 22); taban.alpha = w.hucre(x, y + 1) === Hucre.Ates ? 0 : 0.9; k.govde.addChild(taban);
         const is = new Sprite(doku('isik')); is.anchor.set(0.5); is.tint = 0xff7020; is.width = 80; is.height = 70; is.alpha = 0.5; is.position.set(x * TILE + 16, y * TILE + 16); k.isik.addChild(is);
         this.atesS.push(taban, is);
-        for (let j = 0; j < 3; j++) { const a = new Sprite(doku('alev')); a.anchor.set(0.5, 1); a.blendMode = 'add'; a.tint = j === 1 ? 0xffc040 : 0xff6a20; a.position.set(x * TILE + 7 + j * 9, y * TILE + 32); k.isik.addChild(a); this.atesS.push(a); }
+        for (let j = 0; j < ALEV_DIL; j++) { const a = new Sprite(doku('alev')); a.anchor.set(0.5, 0.85); a.blendMode = 'add'; k.isik.addChild(a); this.atesS.push(a); }
         this.atesHucre.push(y * w.gen + x);
       } else if (h === Hucre.Lav) {
         const s = new Sprite(doku('obsidyen')); s.position.set(x * TILE, y * TILE); s.visible = false; k.sivi.addChild(s); this.obsS.push(s); this.obsHucre.push(y * w.gen + x);
@@ -489,14 +493,21 @@ export class DuzenekGorunum {
       const h = this.atesHucre[i], yanar = w.izgara[h] === Hucre.Ates;
       const x = (h % w.gen) * TILE, y = ((h / w.gen) | 0) * TILE;
       const gor = yanar && kam.gorunur(x - 20, y - 20, TILE + 40, TILE + 40);
-      for (let j = 0; j < 5; j++) this.atesS[i * 5 + j].visible = gor;
+      const n = ALEV_DIL + 2, o = i * n;
+      for (let j = 0; j < n; j++) this.atesS[o + j].visible = gor;
       if (!gor) continue;
-      for (let j = 0; j < 3; j++) {
-        const a = this.atesS[i * 5 + 2 + j];
-        const f = Math.sin(t * (14 + j * 3) + i * 1.7 + j) * 0.18 + Math.sin(t * 7.1 + j) * 0.1;
-        a.scale.set(1.25 - f * 0.4, 1.9 + f * 1.4);
+      for (let j = 0; j < ALEV_DIL; j++) {
+        // her dil kendi evresinde doğar, yükselir, incelir, sararıp kızarır ve söner
+        const tohum = ((j * 0.618 + i * 0.37) % 1);
+        const L = (t * (1.3 + tohum * 0.6) + tohum * 7.3) % 1;
+        const b = Math.sin(L * Math.PI);
+        const a = this.atesS[o + 2 + j];
+        a.x = x + 5 + ((j * 0.414 + tohum) % 1) * 22 + Math.sin(t * 6 + j * 2.1 + i) * 2.5 * L;
+        a.y = y + TILE + 4 - L * 46;
+        a.scale.set(0.5 + b * 1.1 * (1 - L * 0.45), 0.6 + b * 1.5);
+        a.tint = L < 0.3 ? 0xffe07a : L < 0.65 ? 0xff8a2a : 0xd2320e;
+        a.alpha = b * (0.95 - L * 0.35);
       }
-      this.atesS[i * 5 + 1].alpha = 0.45 + Math.sin(t * 9 + i) * 0.08;
       if (rastgele() < dt * 10) this.p.yay(x + 4 + rastgele() * 24, y + 10, (rastgele() - 0.5) * 18, -70 - rastgele() * 60, 0.6, 0.4, 0xffb040, -60);
     }
     // obsidyen (soğumuş lav): soğukluk bitince yeniden lava döner

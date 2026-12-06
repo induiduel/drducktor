@@ -41,6 +41,8 @@ export class Girdi {
   at = false;
 }
 
+/** makara kefelerinin kendi kütlesi (karakter = 1) ve ipin en yüksek hızı */
+const MAKARA_KEFE = 1.2, MAKARA_HIZ = 170;
 const sivimi = (h: number) => h === Hucre.Lav || h === Hucre.Su || h === Hucre.Zehir;
 
 export class World {
@@ -194,7 +196,7 @@ export class World {
     for (let i = 0; i < this.kopruler.length; i++) this.kopruler[i].kalkik = 1;
     for (let i = 0; i < this.halatlar.length; i++) { const h = this.halatlar[i]; h.kopuk = false; h.yanma = 0; h.vy = 0; }
     for (let i = 0; i < this.makaralar.length; i++) { this.makaralar[i].s = 0; this.makaralar[i].v = 0; }
-    for (let i = 0; i < this.carklar.length; i++) { this.carklar[i].p = 0; this.carklar[i].aci = 0; }
+    for (let i = 0; i < this.carklar.length; i++) { this.carklar[i].p = 0; this.carklar[i].w = 0; this.carklar[i].aci = 0; }
     for (let i = 0; i < this.sandiklar.length; i++) { this.sandiklar[i].acik = false; this.sandiklar[i].acilma = 0; }
     for (let i = 0; i < this.canavarlar.length; i++) this.canavarlar[i].sifirla();
     for (let i = 0; i < this.mermiler.length; i++) this.mermiler[i].aktif = false;
@@ -851,17 +853,30 @@ export class World {
     return t;
   }
 
+  /**
+   * Makara (Atwood düzeneği): iki kefe tek ipe bağlı. İvme = g·(mA − mB)/(mA + mB + kefe kütlesi);
+   * ipte sürtünme hızı söndürür, uçlarda ip gerilir ve az geri seker. Eşit yükte hareket kendiliğinden durur.
+   */
   private makaraGuncelle(dt: number): void {
     for (let i = 0; i < this.makaralar.length; i++) {
       const m = this.makaralar[i];
-      const fark = this.yuk2(m.a) - this.yuk2(m.b);
-      const hedef = Math.max(-120, Math.min(120, fark * 75));
-      m.v += (hedef - m.v) * Math.min(1, dt * 3);
+      const ma = this.yuk2(m.a), mb = this.yuk2(m.b);
+      const ivme = (YERCEKIMI * 0.45 * (ma - mb)) / (ma + mb + MAKARA_KEFE);
+      m.v += ivme * dt;
+      // statik sürtünme: dengede ve yavaşsa kilitlenir; değilse hıza orantılı sönüm
+      if (ma === mb && Math.abs(m.v) < 12) m.v = 0;
+      else m.v *= Math.max(0, 1 - dt * 1.6);
+      if (m.v > MAKARA_HIZ) m.v = MAKARA_HIZ; else if (m.v < -MAKARA_HIZ) m.v = -MAKARA_HIZ;
       m.s += m.v * dt;
-      if (m.s > m.menzil) { m.s = m.menzil; m.v = 0; } else if (m.s < -m.menzil) { m.s = -m.menzil; m.v = 0; }
+      if (m.s > m.menzil) { m.s = m.menzil; m.v = m.v > 40 ? -m.v * 0.18 : 0; }
+      else if (m.s < -m.menzil) { m.s = -m.menzil; m.v = m.v < -40 ? -m.v * 0.18 : 0; }
     }
   }
 
+  /**
+   * Çark: dönen kütle. İten karakter tork uygular (hız 1/sn² ile artar, en çok 0.55/sn); bırakılınca
+   * geçidin ağırlığı çarkı yavaşça geri çevirir. Sarılma uçlarında çark durur.
+   */
   private carkGuncelle(dt: number): void {
     for (let i = 0; i < this.carklar.length; i++) {
       const c = this.carklar[i];
@@ -870,8 +885,11 @@ export class World {
         const ch = this.karakterler[k];
         if (ch.canli && this.cakisir(ch, c.x - 6, c.y - 6, TILE + 12, TILE + 6) && Math.abs(this.girdiler[k].eksen) > 0.3) it = 1;
       }
+      if (it) c.w = Math.min(0.55, c.w + dt * 1.6);
+      else c.w = Math.max(-0.12, c.w - dt * (c.w > 0 ? 2.2 : 0.25));
       const once = c.p;
-      c.p = it ? Math.min(1, c.p + dt * 0.5) : Math.max(0, c.p - dt * 0.1);
+      c.p = Math.max(0, Math.min(1, c.p + c.w * dt));
+      if (c.p === 1 || c.p === 0) c.w = c.p === 1 && it ? 0 : c.p === 0 && c.w < 0 ? 0 : c.w;
       c.aci += (c.p - once) * 14;
     }
   }

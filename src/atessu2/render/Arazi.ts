@@ -117,7 +117,7 @@ export class Arazi {
     yol.addPath(ic);
     c.save();
     // dış gölge (kütleyi duvardan ayırır)
-    c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 10; c.shadowOffsetY = 3;
+    c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 6; c.shadowOffsetY = 2;
     const P = PALET[w.tanim?.tema ?? 'magara'] ?? PALET.magara;
     c.fillStyle = P.harc; c.fill(yol);
     c.restore();

@@ -92,7 +92,7 @@ export class Sahne {
     this.parcacik = new Parcaciklar(b.al('nokta'), 900);
     this.duman = new Parcaciklar(b.al('buhar'), 260, true);
     this.yildiz = new Parcaciklar(b.al('yildiz'), 96);
-    this.siviOn.alpha = 0.84;
+    this.siviOn.alpha = 1;
 
     // çevre (gök, paralaks, bitki örtüsü, sis): süs konmayacak hücreler
     const dolu = new Set<number>();
@@ -112,7 +112,7 @@ export class Sahne {
     });
 
     this.kok.addChild(this.cevre.arka, this.dunya);
-    this.dunya.addChild(this.duvar, this.cevre.dunyaArka, this.arkaIsik, this.siviArka, this.ipKatman, this.platKatman, this.zemin, this.duzenek, this.cevre.dunyaOn, this.varlik, this.siviOn, this.onIsik, this.duman.kap, this.parcacik.kap, this.yildiz.kap);
+    this.dunya.addChild(this.duvar, this.cevre.dunyaArka, this.arkaIsik, this.siviArka, this.ipKatman, this.platKatman, this.varlik, this.siviOn, this.zemin, this.duzenek, this.cevre.dunyaOn, this.onIsik, this.duman.kap, this.parcacik.kap, this.yildiz.kap);
     this.kok.addChild(this.cevre.on);
 
     const statik: Container[] = [], sinir: number[] = [];
@@ -133,10 +133,12 @@ export class Sahne {
       const kenar = (w.hucre(x - 1, y) === Hucre.Kaya ? 1 : 0) | (w.hucre(x + 1, y) === Hucre.Kaya ? 2 : 0) | (w.hucre(x, y + 1) === Hucre.Kaya ? 4 : 0);
       const s = new Sprite(b.al(`havuz_${tur}_${ust ? 'ust' : 'ic'}_${kenar}`));
       s.position.set(x * TILE, y * TILE);
+      // sıvı kaya kütlesinin ARKASINDA çizilir: çukuru tam doldurur, kenardan taşmaz; su ve zehir daha saydam
+      s.alpha = h === Hucre.Lav ? 0.88 : 0.6;
       this.siviOn.addChild(s);
       ekleStatik(s, x * TILE, y * TILE, TILE, TILE);
       // havuz dibi: koyu arka
-      const d = new Sprite(Texture.WHITE); d.tint = h === Hucre.Lav ? 0x401004 : h === Hucre.Su ? 0x06142c : 0x0c2408; d.alpha = 0.9;
+      const d = new Sprite(Texture.WHITE); d.tint = h === Hucre.Lav ? 0x401004 : h === Hucre.Su ? 0x06142c : 0x0c2408; d.alpha = h === Hucre.Lav ? 0.85 : 0.45;
       d.position.set(x * TILE, y * TILE + (ust ? SIVI_UST : 0)); d.width = TILE; d.height = TILE - (ust ? SIVI_UST : 0);
       this.siviArka.addChild(d); ekleStatik(d, x * TILE, y * TILE, TILE, TILE);
       if (ust) siviVeri.push(x * TILE, y * TILE, h);
@@ -150,6 +152,7 @@ export class Sahne {
       const tur = h === Hucre.Lav ? 'lav' : h === Hucre.Su ? 'su' : 'zehir';
       const d = new TilingSprite({ texture: b.al('dalga_' + tur), width: n * TILE, height: 14 });
       d.position.set(x * TILE, y * TILE + SIVI_UST - 4);
+      d.alpha = h === Hucre.Lav ? 0.95 : 0.75;
       this.siviOn.addChild(d); this.dalgalar.push(d);
       hizlar.push(h === Hucre.Lav ? 5 : h === Hucre.Su ? 16 : 9);
       ekleStatik(d, x * TILE, y * TILE - 2, n * TILE, 16);

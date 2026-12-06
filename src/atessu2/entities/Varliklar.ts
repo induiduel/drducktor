@@ -173,6 +173,8 @@ export class Makara {
 export class Cark {
   /** 0..1 sarılma */
   p = 0;
+  /** sarılma hızı (1/sn): itme torku hızlandırır, geçidin ağırlığı geri çevirir */
+  w = 0;
   aci = 0;
   constructor(readonly x: number, readonly y: number, readonly gecitler: number[]) {}
 }

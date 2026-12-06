@@ -8,6 +8,7 @@ import { World } from './entities/World';
 import { BOLUMLER, type BolumTanim } from './levels';
 import { COZUMLER } from './cozumler';
 import { oynat } from './senaryo';
+import { erisilebilir, eriselir } from './erisim';
 
 let sayi = 0;
 const sina = (ad: string, fn: () => void) => { try { fn(); sayi++; } catch (e) { console.error('✗', ad); throw e; } };
@@ -42,6 +43,21 @@ sina('yerleşim: elmas ve sandık havada durmaz, sıvının içinde/kıyısında
       assert.equal(h(x, y + 1), Hucre.Kaya, `${b.id}: sandık (${x},${y}) havada`);
       for (let d = -2; d <= 2; d++) assert(!sivi(h(x + d, y + 1)) && !sivi(h(x + d, y + 2)), `${b.id}: sandık (${x},${y}) sıvıya yakın`);
       assert([-2, -1, 1, 2].some((d) => h(x + d, y + 1) !== Hucre.Kaya), `${b.id}: sandık (${x},${y}) kaide üstünde değil, kolayca alınır`);
+    }
+  }
+});
+
+sina('erişim: her elmasa, sandığa, kapıya ve her açık zemine bir karakter ulaşabilir', () => {
+  for (const b of BOLUMLER) {
+    const w = new World(); w.yukle(b);
+    const k = erisilebilir(w, Tur.Kor), d = erisilebilir(w, Tur.Damla);
+    const hucre = (x: number, y: number) => [Math.floor(x / TILE), Math.floor(y / TILE)] as const;
+    for (const e of w.elmaslar) { const [x, y] = hucre(e.ix, e.iy); assert(eriselir(e.tur === Tur.Kor ? k : d, w.gen, x, y), `${b.id}: elmas (${x},${y}) erişilemez`); }
+    for (const s of w.sandiklar) { const [x, y] = hucre(s.x, s.y); assert(eriselir(k, w.gen, x, y) || eriselir(d, w.gen, x, y), `${b.id}: sandık (${x},${y}) erişilemez`); }
+    for (const p of w.kapilar) { const [x, y] = hucre(p.x, p.y); assert(eriselir(p.tur === Tur.Kor ? k : d, w.gen, x, y), `${b.id}: kapı (${x},${y}) erişilemez`); }
+    for (let y = 1; y < w.yuk - 1; y++) for (let x = 1; x < w.gen - 1; x++) {
+      const i = y * w.gen + x;
+      if (w.izgara[i] === Hucre.Bos && w.izgara[i + w.gen] === Hucre.Kaya) assert(k[i] || d[i], `${b.id}: (${x},${y}) zeminine hiçbir karakter ulaşamaz`);
     }
   }
 });
