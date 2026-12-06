@@ -720,7 +720,7 @@ const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D
 function tuvalBilgi(c: HTMLCanvasElement) {
   let b = tuvalBellek.get(c);
   if (!b) {
-    const x = c.getContext('2d', { alpha: false, desynchronized: true });
+    const x = c.getContext('2d', { alpha: false }) /* desynchronized yok: Android'de vsync dışı gösterim düzensiz kare akışı (kasma) yapıyordu */;
     if (!x) return null;
     golgeOlcekle(x); // ışıltı yarıçapı kalite kademesiyle ölçeklenir (atesSuKalite)
     const yeni = { x, gen: c.clientWidth || 1, yuk: c.clientHeight || 1 };
