@@ -16,13 +16,15 @@ const dosya = arg.find((a) => a.endsWith('.jsonl'));
 const sunucu = process.env.SUNUCU || '5.222.66.40';
 const metin = dosya ? fs.readFileSync(dosya, 'utf8')
   : execFileSync('ssh', [`root@${sunucu}`, 'cat /srv/arzuturk/data/atessu-fps.jsonl 2>/dev/null || true'], { encoding: 'utf8', maxBuffer: 64e6 });
+// Kayıtlar istemciden gelir (güvenilmez): uçbirim kaçış dizileri basılmasın diye denetim karakterleri ayıklanır
+const temiz = (v) => v.replace(/[\x00-\x1f\x7f-\x9f]/g, '?').slice(0, 400);
 const sonSaat = Number(deger('--son') || 0), tekOturum = deger('--oturum');
 
 // Aynı oturum 15 sn'de bir birikimli rapor yollar: her oturumun yalnız en son raporu sayılır
 const oturumlar = new Map();
 for (const satir of metin.split('\n')) {
   if (!satir.trim()) continue;
-  let r; try { r = JSON.parse(satir); } catch { continue; }
+  let r; try { r = JSON.parse(satir, (_k, v) => (typeof v === 'string' ? temiz(v) : v)); } catch { continue; }
   if (sonSaat && Date.now() - Date.parse(r.zaman) > sonSaat * 3600e3) continue;
   if (tekOturum && r.oturum !== tekOturum) continue;
   const o = oturumlar.get(r.oturum);
