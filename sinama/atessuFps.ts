@@ -5,12 +5,14 @@
  */
 import '../src/styles/arayuz/jetonlar.css';
 import { oyunCizimi } from '../src/components/masa/atessu/AtesSuMasa';
+import { kaliteAyarla, type Kademe } from '../src/components/masa/atessu/atesSuKalite';
 import { adim, hazirla, yeniDunya } from '../src/services/masa/motor/atesSuFizik';
 import { cozumGirdileri } from '../src/services/masa/motor/atesSuOyna';
 import type { AtesSuBolum } from '../src/services/masa/motor/atesSuBolumler';
 
 const q = new URLSearchParams(location.search);
 const KARE = Number(q.get('kare') || 300), GEN = Number(q.get('gen') || 444), YUK = Number(q.get('yuk') || 259);
+if (q.get('kalite')) kaliteAyarla(q.get('kalite') as Kademe, false);
 const tuval = document.getElementById('t') as HTMLCanvasElement;
 tuval.style.width = GEN + 'px'; tuval.style.height = YUK + 'px';
 

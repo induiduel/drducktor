@@ -1,5 +1,5 @@
 // Ateş ve Su kare süresi ölçümü (Faz 0 "önce ölç"): her bölgeden bir bölüm gerçek çizimle oynatılır.
-//   node scripts/atessu-fps.mjs [--kare 300] [--profil mobil|masaustu|hepsi] [--esik 33] [--json cikti.json]
+//   node scripts/atessu-fps.mjs [--kare 300] [--kalite gorsel|dengeli|performans] [--profil masaustu|mobil|telefon|tablet|hepsi] [--esik 33] [--json cikti.json]
 // Profiller: masaustu (1280×720 çizim alanı, dpr 2) ve mobil (444×259, dpr 1.25, dokunmatik, CPU 4× yavaş: orta/düşük Android).
 // "iş" = bir karede fizik + canlandırma + çizim süresi (ms); kare süresinden farklı olarak ekran yenilemesiyle sınırlı değildir.
 // --esik verilirse herhangi bir bölgede iş p95 > eşik ise çıkış kodu 1 (yayın kapısı olarak kullanılabilir).
@@ -8,14 +8,17 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const arg = (ad, varsay) => { const i = process.argv.indexOf('--' + ad); return i > 0 ? process.argv[i + 1] : varsay; };
-const KARE = Number(arg('kare', 300)), PROFIL = arg('profil', 'hepsi'), ESIK = arg('esik') ? Number(arg('esik')) : null, JSONA = arg('json');
+const KALITE = arg('kalite', ''), // boşsa cihazın varsayılan kademesi
+  KARE = Number(arg('kare', 300)), PROFIL = arg('profil', 'hepsi'), ESIK = arg('esik') ? Number(arg('esik')) : null, JSONA = arg('json');
 const PORT = 5193;
 const PROFILLER = {
   masaustu: { gen: 1280, yuk: 720, dpr: 2, dokun: false, cpu: 1 },
   mobil: { gen: 444, yuk: 259, dpr: 1.25, dokun: true, cpu: 4 },
+  telefon: { gen: 812, yuk: 375, dpr: 3, dokun: true, cpu: 4 }, // yatay telefon, gerçek ekran yoğunluğu
+  tablet: { gen: 1180, yuk: 820, dpr: 2, dokun: true, cpu: 4 },
 };
 
-const vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--logLevel', 'error'], { stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+const vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--bypass-lock', '--logLevel', 'error'], { stdio: ['ignore', 'pipe', 'inherit'], detached: true });
 const kapat = () => { try { process.kill(-vite.pid); } catch { /* zaten kapalı */ } }; // npx + vite süreç grubunu birlikte kapat
 process.on('exit', kapat);
 const adres = `http://localhost:${PORT}/sinama/atessu-fps.html`;
@@ -30,11 +33,11 @@ for (const [ad, p] of Object.entries(PROFILLER)) {
   const sayfa = await bag.newPage();
   sayfa.on('pageerror', (e) => console.error('sayfa hatası:', e.message));
   if (p.cpu > 1) { const cdp = await bag.newCDPSession(sayfa); await cdp.send('Emulation.setCPUThrottlingRate', { rate: p.cpu }); }
-  await sayfa.goto(`${adres}?kare=${KARE}&gen=${p.gen}&yuk=${p.yuk}`);
+  await sayfa.goto(`${adres}?kare=${KARE}&kalite=${KALITE}&gen=${p.gen}&yuk=${p.yuk}`);
   await sayfa.waitForFunction(() => window.__fps, null, { timeout: 30 * 60 * 1000, polling: 1000 });
   const s = await sayfa.evaluate(() => window.__fps);
   hepsi[ad] = s;
-  console.log(`\n■ ${ad} (${p.gen}×${p.yuk} @${p.dpr}${p.cpu > 1 ? `, CPU ${p.cpu}× yavaş` : ''}${p.dokun ? ', dokunmatik' : ''}) — ms`);
+  console.log(`\n■ ${ad}${KALITE ? ' / ' + KALITE : ''} (${p.gen}×${p.yuk} @${p.dpr}${p.cpu > 1 ? `, CPU ${p.cpu}× yavaş` : ''}${p.dokun ? ', dokunmatik' : ''}) — ms`);
   console.log('bölge       bölüm                     çözüm  iş p50  iş p95  fizik p95  çizim p95  kare p95  en çok');
   for (const r of s) {
     const asti = ESIK !== null && r.isP95 > ESIK;

@@ -5,8 +5,9 @@
  */
 import { cizimEklentileri, eklentiIsiklari } from './atesSuCizimEklenti';
 import './eklentiler';
-import { canliCiz, cevreKalite, duraganCiz, temaBul } from './atesSuCevre';
-import { siviCiz, siviKalite } from './atesSuSivi';
+import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
+import { siviCiz } from './atesSuSivi';
+import { golgeOlcekle, kalite } from './atesSuKalite';
 import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
@@ -620,7 +621,7 @@ function animYurut(a: Anim, d: Dunya, dt: number, h?: Hazir) {
     else if (y.adet > o.adet) ef.push(...YAYICI.murekkep(y.x, y.y, Math.random));
   }
   a.cnYedek = once; a.cn = simdi;
-  if (ef.length > EFEKT_EN_COK) ef.splice(0, ef.length - EFEKT_EN_COK);
+  if (ef.length > kalite.efekt) ef.splice(0, ef.length - kalite.efekt); // kademeye göre parçacık tavanı
   a.ef = efektAdimYerinde(ef, dt, h ? (ex, ey) => h.hucre[Math.floor(ey)]?.[Math.floor(ex)] === '#' : undefined);
 }
 
@@ -677,13 +678,10 @@ const jetonCoz = (j: string) => {
   if (v === undefined) { v = getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888'; jetonBellek.set(j, v); }
   return v;
 };
-const EFEKT_EN_COK = DOKUNMATIK_CIHAZ ? 120 : 300; // düşük kademede daha az parçacık
 const hedefBellek = new WeakMap<Hazir, string[]>();
 /** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
  * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
 let cizimHatasi = false;
-const PIKSEL_TAVAN = 1920 * 1080;
-siviKalite.dusuk = DOKUNMATIK_CIHAZ; cevreKalite.dusuk = DOKUNMATIK_CIHAZ; // düşük kalite kademesi: dokunmatik cihaz
 /** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
  * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
 const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D; gen: number; yuk: number }>();
@@ -692,7 +690,7 @@ function tuvalBilgi(c: HTMLCanvasElement) {
   if (!b) {
     const x = c.getContext('2d', { alpha: false, desynchronized: true });
     if (!x) return null;
-    if (DOKUNMATIK_CIHAZ) Object.defineProperty(x, 'shadowBlur', { get: () => 0, set: () => {}, configurable: true });
+    golgeOlcekle(x); // ışıltı yarıçapı kalite kademesiyle ölçeklenir (atesSuKalite)
     const yeni = { x, gen: c.clientWidth || 1, yuk: c.clientHeight || 1 };
     b = yeni;
     tuvalBellek.set(c, yeni);
@@ -712,9 +710,9 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
   const tb = tuvalBilgi(c);
   if (!tb) return;
   const gen = tb.gen, yukE = tb.yuk;
-  // Toplam piksel tavanı (~1920×1080): büyük ekranda dpr 2 tuvali 3,7 milyon piksele çıkarıp dolguyu darboğaz yapıyordu
-  const dprTavan = Math.sqrt(PIKSEL_TAVAN / (gen * yukE));
-  const dpr = Math.max(0.75, Math.min(DOKUNMATIK_CIHAZ ? 1.25 : 2, dprTavan, window.devicePixelRatio || 1) * cozunurluk.k);
+  // Toplam piksel tavanı kademeye göre (atesSuKalite): büyük ekranda dpr 2 tuvali milyonlarca piksele çıkıp dolguyu darboğaz yapıyordu
+  const dprTavan = Math.sqrt(kalite.piksel / (gen * yukE)), cihaz = Math.min(kalite.dprUst, dprTavan, window.devicePixelRatio || 1);
+  const dpr = Math.max(Math.min(kalite.dprAlt, cihaz), cihaz * cozunurluk.k); // uyarlanır çözünürlük kademe tabanının altına inmez
   if (c.width !== Math.round(gen * dpr) || c.height !== Math.round(yukE * dpr)) { c.width = Math.round(gen * dpr); c.height = Math.round(yukE * dpr); }
   const x = tb.x;
   // Kamera: ekranı haritayla doldur (cover), iki karakter yakınsa en çok %15 yaklaş; orta noktayı izle, kenarlarda dur.
@@ -1069,7 +1067,7 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
     const cc = (xx: CanvasRenderingContext2D, oo: typeof o) => canavarCiz(xx, c.id, oo);
     // Vuruş anı tam hızda; geri kalan zamanda canavar 15 kare/sn hazır görselden (kare başına onlarca yol yerine bir drawImage)
     if (o.vurus > 0) yerlestir(x, cc, c.x + w / 2, c.y + hh, boy * c.olcek, o);
-    else yerlestirOnbellekli(x, 'cn' + c.n, c.id + (o.dost ? 'd' : '') + (o.saldiri ? 's' : '') + c.olcek.toFixed(2), cc, c.x + w / 2, c.y + hh, boy * c.olcek, o);
+    else yerlestirOnbellekli(x, 'cn' + c.n, c.id + (o.dost ? 'd' : '') + (o.saldiri ? 's' : '') + c.olcek.toFixed(2), cc, c.x + w / 2, c.y + hh, boy * c.olcek, o, kalite.canavarHz);
   }
   cizimEklentileri(x, 'on', h, d, rf, zaman);
   if (anim?.ef?.length) efektCiz(x, anim.ef, 1, rf);
@@ -1171,18 +1169,17 @@ function lavHucreleri(h: Hazir) {
   if (!l) { l = []; for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L') l.push(i, j); lavBellek.set(h, l); }
   return l;
 }
-/** Karanlık katman yarım çözünürlükte üretilir (yumuşak geçişli olduğu için fark edilmez), sonra büyütülerek kopyalanır */
-const KARANLIK_OLCEK = 0.5;
+/** Karanlık katman kademeye göre tam ya da yarım çözünürlükte üretilir (yumuşak geçişli; yarımda fark edilmez), sonra ölçeklenerek kopyalanır */
 function karanlikCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, W: number, H: number, zaman: number) {
   const o = (karanlikTuval ??= document.createElement('canvas'));
-  const kw = Math.max(1, Math.ceil(W * KARANLIK_OLCEK)), kh = Math.max(1, Math.ceil(H * KARANLIK_OLCEK));
+  const kw = Math.max(1, Math.ceil(W * kalite.karanlik)), kh = Math.max(1, Math.ceil(H * kalite.karanlik));
   if (o.width !== kw || o.height !== kh) { o.width = kw; o.height = kh; }
   const k = o.getContext('2d');
   if (!k) return;
   k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, kw, kh);
   k.fillStyle = d.fener ? 'rgba(6,4,14,0.62)' : 'rgba(6,4,14,0.86)'; k.fillRect(0, 0, kw, kh);
   const m = x.getTransform();
-  k.setTransform(m.a * KARANLIK_OLCEK, m.b * KARANLIK_OLCEK, m.c * KARANLIK_OLCEK, m.d * KARANLIK_OLCEK, m.e * KARANLIK_OLCEK, m.f * KARANLIK_OLCEK);
+  k.setTransform(m.a * kalite.karanlik, m.b * kalite.karanlik, m.c * kalite.karanlik, m.d * kalite.karanlik, m.e * kalite.karanlik, m.f * kalite.karanlik);
   k.globalCompositeOperation = 'destination-out';
   const leke = isikLekesi();
   const isik = (cx: number, cy: number, r: number, guc = 1) => { k.globalAlpha = guc; k.drawImage(leke, cx - r, cy - r, r * 2, r * 2); };
