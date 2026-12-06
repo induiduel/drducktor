@@ -9,6 +9,7 @@ import { canliCiz, duraganCiz, duraganKatman, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
 import { golgeOlcekle, kalite } from './atesSuKalite';
 import { karanlikGL } from './atesSuIsikGL';
+import { fpsKayitAcik, fpsOrnek, fpsRapor } from './atesSuFpsKayit';
 import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
@@ -449,7 +450,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       if (document.hidden) gizliydi = true;
       else if (ark && !oy) gizliydi = true; // yavaş çizim çözünürlük ölçümünü bozmasın; dönünce sıfırlanır
       else if (gizliydi) { gizliydi = false; cozunurlukSifirla(); } else cozunurlukAyarla(simdi - sonCiz);
-      if (perf) perfKare(simdi - sonCiz, tuval.current);
+      if (perf) perfKare(simdi - sonCiz, tuval.current, !oy ? (ark ? 'menü' : 'bekliyor') : 'oynuyor', s.h);
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
       animYurut(anim.a, s.d, dtG, s.h);
@@ -702,17 +703,21 @@ const hedefBellek = new WeakMap<Hazir, string[]>();
 let cizimHatasi = false;
 /** Performans göstergesi (adrese ?perf eklenince): gerçek cihazda kare süresi ve takılmaları görmek için. DOM'a saniyede bir
  *  yazılır (React'e dokunmaz). Gösterir: fps, kare p95, en uzun kare, takılma (>50 ms) sayısı, tuval çözünürlüğü, kademe. */
-const perf = typeof location !== 'undefined' && new URLSearchParams(location.search).has('perf');
-const perfV = { kareler: [] as number[], son: 0, takilma: 0, el: null as HTMLDivElement | null };
-function perfKare(ms: number, c: HTMLCanvasElement | null) {
-  perfV.kareler.push(ms); if (ms > 50) perfV.takilma++;
+const perf = fpsKayitAcik();
+const perfV = { kareler: [] as number[], son: 0, takilma: 0, snTak: 0, el: null as HTMLDivElement | null };
+function perfKare(ms: number, c: HTMLCanvasElement | null, durum: string, h: Hazir) {
+  perfV.kareler.push(ms); if (ms > 50) { perfV.takilma++; perfV.snTak++; }
   const simdi = performance.now();
   if (simdi - perfV.son < 1000) return;
   perfV.son = simdi;
   const l = perfV.kareler.sort((a, b) => a - b); perfV.kareler = [];
   if (!perfV.el) { perfV.el = Object.assign(document.createElement('div'), { style: 'position:fixed;left:4px;top:4px;z-index:99999;font:11px/1.3 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:3px 6px;pointer-events:none;white-space:pre' }); document.body.appendChild(perfV.el); }
   const p95 = l[Math.floor(l.length * 0.95)] || 0, enUzun = l[l.length - 1] || 0;
-  perfV.el.textContent = `${l.length} fps · p95 ${p95.toFixed(1)} · en uzun ${enUzun.toFixed(0)} ms · takılma ${perfV.takilma}\n${c ? `${c.width}×${c.height}` : ''} · ${kalite.kademe} · çöz ${cozunurluk.k.toFixed(2)}`;
+  const mod = document.fullscreenElement ? 'tam ekran' : document.querySelector('.as-kok.is-tam') ? 'sayfa içi tam' : 'normal';
+  fpsOrnek(l.length, p95, enUzun, perfV.snTak, { mod, pencere: `${innerWidth}×${innerHeight}@${devicePixelRatio} ${innerWidth > innerHeight ? 'yatay' : 'dikey'}`, durum, bolum: h.bolum.id, tema: temaBul(h, bolumSira(h.bolum.id)), tuval: c ? `${c.width}×${c.height}` : '', kalite: `${kalite.kademe} k${cozunurluk.k.toFixed(2)}` });
+  perfV.snTak = 0;
+  const oz = fpsRapor().modOzet;
+  perfV.el.textContent = `${l.length} fps · p95 ${p95.toFixed(1)} · en uzun ${enUzun.toFixed(0)} ms · takılma ${perfV.takilma}\n${c ? `${c.width}×${c.height}` : ''} · ${kalite.kademe} · çöz ${cozunurluk.k.toFixed(2)}\n${Object.entries(oz).map(([m, v]) => `${m}: ort ${v.ortFps} fps (${v.sn} sn, ${v.takilmaDk} takılma/dk)`).join('\n')}`;
 }
 /** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
  * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */

@@ -140,3 +140,6 @@
 @media (orientation: landscape) and (max-height: 560px) {
   .as-kok.is-tam .as-ipucu, .as-kok:fullscreen .as-ipucu { top: calc(max(6px, env(safe-area-inset-top)) + 52px); bottom: auto; font-size: .78rem; padding: 4px 12px; }
 }
+/* Tam ekranda tuşlar sahnenin üstünde yarı saydam durur: kendi katmanlarında tutulur ki basılınca (scale) ya da tuval her
+   karede değişince gölge/yarı saydam zemin yeniden boyanmasın; yalnız birleştirilir. */
+.as-kok.is-tam .as-tus, .as-kok:fullscreen .as-tus { will-change: transform; contain: layout paint; }

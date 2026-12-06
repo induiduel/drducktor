@@ -19,7 +19,8 @@
     "sunucu:yayinla": "bash scripts/sunucu-yayinla.sh",
     "uctan": "playwright test",
     "atessu:fps": "node scripts/atessu-fps.mjs",
-    "sunucu:derle": "node scripts/sunucu-derle.mjs"
+    "sunucu:derle": "node scripts/sunucu-derle.mjs",
+    "atessu:fps-rapor": "node scripts/atessu-fps-rapor.mjs"
   },
   "dependencies": {
     "@supabase/realtime-js": "^2.120.0",
