@@ -58,6 +58,34 @@ function gorunumTamamla(g: AtesSuGorunum): AtesSuGorunum {
   return { ...g, sonuclar: g.sonuclar || {}, harita: { ...BOS_HARITA, ...(g.harita || {}) } };
 }
 
+/** Dokunmatik tuş. Modül düzeyinde tanımlı: Sahne içinde tanımlanınca her render'da yeni bileşen türü olur,
+ * React düğmeyi yeniden kurar ve basılı tuş (pointer capture) kaybolurdu (H1). */
+function DokunTus({ kim, bit, etiket, ikon, dokun }: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode; dokun: (kim: Kim, bit: number, bas: boolean) => void }) {
+  return (
+    <button type="button" className={`as-tus is-${kim}`} aria-label={etiket}
+      onPointerDown={(e) => { e.preventDefault(); dokun(kim, bit, true); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* yakalama yoksa bırakınca yine çözülür */ } }}
+      onPointerUp={() => dokun(kim, bit, false)} onPointerCancel={() => dokun(kim, bit, false)} onLostPointerCapture={() => dokun(kim, bit, false)}
+      onContextMenu={(e) => e.preventDefault()}>{ikon}</button>
+  );
+}
+/** Gizli kol: bölgede nereye dokunulursa orada belirir; yana sürükle yürü, yukarı sürükle zıpla. Modül düzeyinde (H1: durum korunur). */
+function DokunKol({ kim, ayarla }: { kim: Kim; ayarla: (kim: Kim, b: number) => void }) {
+  const [top, setTop] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  const bitler = (dx: number, dy: number) => (dx > 16 ? SAG : dx < -16 ? SOL : 0) | (dy < -30 ? YUKARI : dy > 30 ? ASAGI : 0);
+  const uygula = (b: number) => ayarla(kim, b);
+  return (
+    <div className={`as-kol is-${kim}`} role="group" aria-label={`${AD[kim]} kolu: sürükle yürü, yukarı çek zıpla`}
+      onPointerDown={(e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setTop({ x: e.clientX - r.left, y: e.clientY - r.top, dx: 0, dy: 0 }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* yok */ } }}
+      onPointerMove={(e) => { if (!top) return; const r = e.currentTarget.getBoundingClientRect(); const dx = e.clientX - r.left - top.x, dy = e.clientY - r.top - top.y; const n = Math.min(1, 44 / Math.max(1, Math.hypot(dx, dy))); setTop({ ...top, dx: dx * n, dy: dy * n }); uygula(bitler(dx, dy)); }}
+      onPointerUp={() => { setTop(null); uygula(0); }} onPointerCancel={() => { setTop(null); uygula(0); }}
+      onContextMenu={(e) => e.preventDefault()}>
+      {top ? (
+        <span className="as-kol-taban" style={{ left: top.x, top: top.y }}><span className="as-kol-top" style={{ transform: `translate(${top.dx}px, ${top.dy}px)` }} /></span>
+      ) : <span className="as-kol-ipucu">{AD[kim]}: dokun ve sürükle</span>}
+    </div>
+  );
+}
+
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
   const g = useMemo(() => (oda.oyun?.tur === 'atessu' ? gorunumTamamla(oda.oyun as AtesSuGorunum) : null), [oda.oyun]);
   if (!g) return null;
@@ -150,15 +178,34 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const [elmasSay, setElmasSay] = useState(0);
   const [olum, setOlum] = useState<string | null>(null);
   const kok = useRef<HTMLDivElement>(null);
-  const [tam, setTam] = useState(false);
+  // Varsayılan: tam ekran (kullanıcı kapatırsa tercih saklanır). Tarayıcı gerçek tam ekranı yalnız kullanıcı hareketiyle
+  // verdiği için ilk dokunuş/tuşta istenir; iOS Safari gibi desteklemeyenlerde CSS tam ekranı (is-tam) kalır.
+  const [tam, setTam] = useState(() => { try { return localStorage.getItem('atessu-tam') !== '0'; } catch { return true; } });
   const gercekTam = useRef(false);
   useEffect(() => {
-    const f = () => { if (!document.fullscreenElement && gercekTam.current) { gercekTam.current = false; setTam(false); } };
+    const f = () => { if (!document.fullscreenElement && gercekTam.current) { gercekTam.current = false; setTam(false); try { localStorage.setItem('atessu-tam', '0'); } catch { /* yok */ } } };
     document.addEventListener('fullscreenchange', f);
     return () => document.removeEventListener('fullscreenchange', f);
   }, []);
+  useEffect(() => {
+    if (!tam || document.fullscreenElement) return;
+    const iste = () => {
+      kaldir();
+      const el = kok.current;
+      if (!el?.requestFullscreen || document.fullscreenElement) return;
+      el.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+        gercekTam.current = true;
+        return (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape');
+      }).catch(() => undefined);
+    };
+    const kaldir = () => { window.removeEventListener('pointerup', iste, true); window.removeEventListener('keydown', iste, true); };
+    window.addEventListener('pointerup', iste, true);
+    window.addEventListener('keydown', iste, true);
+    return kaldir;
+  }, [tam]);
   /** Tam ekran: oyun her zaman ekranı kaplar (CSS); tarayıcı izin verirse gerçek tam ekrana ve yataya da geçer */
   const tamEkran = () => {
+    try { localStorage.setItem('atessu-tam', tam ? '0' : '1'); } catch { /* yok */ }
     if (tam) {
       setTam(false);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -384,29 +431,9 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     s.dokun[kim] = bas ? s.dokun[kim] | bit : s.dokun[kim] & ~bit;
     if (bas) titret(8);
   };
-  const Tus = ({ kim, bit, etiket, ikon }: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode }) => (
-    <button type="button" className={`as-tus is-${kim}`} aria-label={etiket}
-      onPointerDown={(e) => { e.preventDefault(); dokun(kim, bit, true); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* yakalama yoksa bırakınca yine çözülür */ } }}
-      onPointerUp={() => dokun(kim, bit, false)} onPointerCancel={() => dokun(kim, bit, false)} onLostPointerCapture={() => dokun(kim, bit, false)}
-      onContextMenu={(e) => e.preventDefault()}>{ikon}</button>
-  );
-  /** Gizli kol: bölgede nereye dokunulursa orada belirir; yana sürükle yürü, yukarı sürükle zıpla */
-  const Kol = ({ kim }: { kim: Kim }) => {
-    const [top, setTop] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
-    const bitler = (dx: number, dy: number) => (dx > 16 ? SAG : dx < -16 ? SOL : 0) | (dy < -30 ? YUKARI : dy > 30 ? ASAGI : 0);
-    const uygula = (b: number) => { const s = st.current; const eski = s.dokun[kim]; s.dokun[kim] = b; if ((b & ~eski) !== 0) titret(6); };
-    return (
-      <div className={`as-kol is-${kim}`} role="group" aria-label={`${AD[kim]} kolu: sürükle yürü, yukarı çek zıpla`}
-        onPointerDown={(e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setTop({ x: e.clientX - r.left, y: e.clientY - r.top, dx: 0, dy: 0 }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* yok */ } }}
-        onPointerMove={(e) => { if (!top) return; const r = e.currentTarget.getBoundingClientRect(); const dx = e.clientX - r.left - top.x, dy = e.clientY - r.top - top.y; const n = Math.min(1, 44 / Math.max(1, Math.hypot(dx, dy))); setTop({ ...top, dx: dx * n, dy: dy * n }); uygula(bitler(dx, dy)); }}
-        onPointerUp={() => { setTop(null); uygula(0); }} onPointerCancel={() => { setTop(null); uygula(0); }}
-        onContextMenu={(e) => e.preventDefault()}>
-        {top ? (
-          <span className="as-kol-taban" style={{ left: top.x, top: top.y }}><span className="as-kol-top" style={{ transform: `translate(${top.dx}px, ${top.dy}px)` }} /></span>
-        ) : <span className="as-kol-ipucu">{AD[kim]}: dokun ve sürükle</span>}
-      </div>
-    );
-  };
+  const kolAyarla = (kim: Kim, b: number) => { const s = st.current; const eski = s.dokun[kim]; s.dokun[kim] = b; if ((b & ~eski) !== 0) titret(6); };
+  const Tus = (p: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode }) => <DokunTus {...p} dokun={dokun} />;
+  const Kol = ({ kim }: { kim: Kim }) => <DokunKol kim={kim} ayarla={kolAyarla} />;
   const Atis = (kim: Kim) => <Tus kim={kim} bit={AT} etiket={kim === 'ates' ? 'Kor ateş topu at' : 'Damla su topu at'} ikon={kim === 'ates' ? <Flame size={24} /> : <Droplet size={24} />} />;
   const Kume = ({ kim, tek }: { kim: Kim; tek?: boolean }) => kontrol === 'kol' ? (
     <div className={`as-kume is-kol${tek ? ' is-tek' : ''}`}><Kol kim={kim} /><Tus kim={kim} bit={YUKARI} etiket={`${AD[kim]} zıpla`} ikon={<ArrowUp size={26} />} />{Atis(kim)}</div>
@@ -611,7 +638,17 @@ const jetonCoz = (j: string) => {
   return v;
 };
 const EFEKT_EN_COK = 300;
+/** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
+ * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
+let cizimHatasi = false;
 function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
+  try { cizIc(c, h, d, r, zaman, anim, dt); } catch (e) {
+    const x = c?.getContext('2d');
+    if (x) { x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.globalCompositeOperation = 'source-over'; }
+    if (!cizimHatasi) { cizimHatasi = true; console.error('Ateş ve Su çizim hatası', h.bolum.id, e); }
+  }
+}
+function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
   if (!c) return;
   const gen = c.clientWidth || 1, yukE = c.clientHeight || 1, dpr = Math.max(0.75, Math.min(2, window.devicePixelRatio || 1) * cozunurluk.k);
   if (c.width !== Math.round(gen * dpr) || c.height !== Math.round(yukE * dpr)) { c.width = Math.round(gen * dpr); c.height = Math.round(yukE * dpr); }
@@ -1094,7 +1131,9 @@ function sandik(x: CanvasRenderingContext2D, r: Renk, a: number, b: number, zama
 
 /** Yuvarlak köşeli dikdörtgen yolu */
 function yd(x: CanvasRenderingContext2D, a: number, b: number, w: number, h: number, rr: number) {
-  const q = Math.min(rr, w / 2, h / 2);
+  // Yarıçap hiçbir zaman eksi olmaz: eksi en/boy (ör. tam basılmış düğme) arcTo'yu patlatıp karenin geri kalanını siliyordu
+  if (!(w > 0 && h > 0)) { x.beginPath(); return; }
+  const q = Math.max(0, Math.min(rr, w / 2, h / 2));
   x.beginPath(); x.moveTo(a + q, b); x.arcTo(a + w, b, a + w, b + h, q); x.arcTo(a + w, b + h, a, b + h, q); x.arcTo(a, b + h, a, b, q); x.arcTo(a, b, a + w, b, q); x.closePath();
 }
 

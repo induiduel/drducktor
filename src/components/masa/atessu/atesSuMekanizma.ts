@@ -8,6 +8,8 @@ type R = Record<string, string>;
 type X = CanvasRenderingContext2D;
 
 function yd(x: X, a: number, b: number, w: number, h: number, rr: number) {
+  // Yarıçap hiçbir zaman eksi olmaz: eksi en/boy (ör. tam basılmış düğme) arcTo'yu patlatıp karenin geri kalanını siliyordu
+  if (!(w > 0 && h > 0)) { x.beginPath(); return; }
   const q = Math.max(0, Math.min(rr, w / 2, h / 2));
   x.beginPath(); x.moveTo(a + q, b); x.arcTo(a + w, b, a + w, b + h, q); x.arcTo(a + w, b + h, a, b + h, q); x.arcTo(a, b + h, a, b, q); x.arcTo(a, b, a + w, b, q); x.closePath();
 }

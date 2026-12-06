@@ -2,7 +2,7 @@
  * Büyük adımlarla değişir ki tuval her karede yeniden boyutlanmasın. Düşürmek kareyi kısaltmadıysa (darboğaz çizim
  * değil: yüklü işlemci, kısılan sekme) çözünürlük hemen geri gelir ve bir süre yeniden düşürülmez; yoksa oyun boşuna
  * bulanık kalıyordu (K1/K4 #18). */
-export const cozunurluk = { k: 1, ort: 16.7, sayac: 0, onceki: 0, bekle: 0 };
+export const cozunurluk = { k: 1, ort: 16.7, sayac: 0, onceki: 0, bekle: 0, taban: 0 };
 export function cozunurlukAyarla(kareMs: number, c = cozunurluk) {
   c.ort += (Math.min(100, kareMs) - c.ort) * 0.05;
   if (++c.sayac < 45) return; // ~0.75 sn'de bir karar
@@ -11,10 +11,13 @@ export function cozunurlukAyarla(kareMs: number, c = cozunurluk) {
   if (c.onceki > 0) { // son düşürmenin karşılığı ölçülüyor
     const kazanc = c.ort < c.onceki * 0.85;
     c.onceki = 0;
-    if (!kazanc) { c.k = 1; c.bekle = 40; return; } // ~30 sn düşürme yok
+    // Kazanç yoksa darboğaz çizim değil (ör. iOS düşük güç kipinde 30 fps kısıtı): bu kare süresi "taban" olur ve
+    // kare süresi bu tabanın belirgin üstüne çıkmadıkça bir daha düşürülmez. Eskiden ~30 sn sonra yeniden denenip
+    // tuval sürekli bulanıklaşıp netleşiyordu (H2).
+    if (!kazanc) { c.taban = Math.max(c.taban, c.ort); c.k = 1; c.bekle = 40; return; }
   }
-  if (c.ort > 24 && c.k > 0.55 && c.bekle === 0) { c.onceki = c.ort; c.k = Math.max(0.55, c.k - 0.15); }
+  if (c.ort > Math.max(24, c.taban * 1.3) && c.k > 0.55 && c.bekle === 0) { c.onceki = c.ort; c.k = Math.max(0.55, c.k - 0.15); }
   else if (c.ort < 17.5 && c.k < 1) c.k = Math.min(1, c.k + 0.05);
 }
 /** Sekme yeniden görünür olunca ortalama sıfırlanır: gizliyken ölçülen kısılmış kareler kararı bozmasın. */
-export function cozunurlukSifirla(c = cozunurluk) { c.ort = 16.7; c.sayac = 0; c.onceki = 0; c.k = 1; }
+export function cozunurlukSifirla(c = cozunurluk) { c.ort = 16.7; c.sayac = 0; c.onceki = 0; c.k = 1; } // taban kalır: cihaz aynı

@@ -117,7 +117,7 @@
 .asd.asd .asd-bilgi { border-left: 2px solid var(--a-cizgi); background: rgba(0,0,0,.2); }
 
 /* ---------- Ara sahne + diyalog: RPG diyalog kutusu ---------- */
-.ass-sahne.ass-sahne { background: radial-gradient(ellipse at center, rgba(20,10,30,.92), rgba(0,0,0,.97)); } /* ara sahne oyunu tam örter: alttaki balonlar sızmaz */
+.ass-sahne.ass-sahne { background: radial-gradient(ellipse at center, #140a1e, #000); } /* ara sahne oyunu tam örter: alttaki balonlar sızmaz */
 .ass-sahne.ass-sahne .ass-kutu {
   background: var(--a-tas); border: 0; border-radius: 14px; gap: 10px;
   box-shadow: var(--a-tas-cerceve), 0 30px 80px rgba(0,0,0,.85);
@@ -130,14 +130,14 @@
   --konusan: var(--a-vurgu);
   background: linear-gradient(180deg, rgba(30,22,38,.96), rgba(14,10,20,.96)); color: var(--a-yazi);
   border: 2px solid var(--konusan); border-radius: 10px; padding: 18px 16px 12px;
-  box-shadow: 0 0 0 2px #000, 0 0 18px -2px var(--konusan), 0 8px 20px rgba(0,0,0,.6); top: 14px;
+  box-shadow: 0 0 0 2px #000, 0 0 18px -2px var(--konusan), 0 8px 20px rgba(0,0,0,.6);
 }
 .ass-sahne.ass-sahne .ass-balon::after { background: rgba(14,10,20,.96); border-color: var(--konusan); }
 .ass-sahne.ass-sahne .ass-balon strong {
   position: absolute; top: -12px; left: 12px; padding: 2px 10px; border-radius: 4px; font-family: var(--a-baslik-font); font-size: .78rem;
   background: var(--konusan); color: #120a00 !important; border: 2px solid #000; letter-spacing: .1em; box-shadow: 0 2px 0 #000;
 }
-.ass-sahne.ass-sahne .ass-balon p { font-size: 1.02rem; text-shadow: 0 1px 0 #000; }
+.ass-sahne.ass-sahne .ass-balon p { text-shadow: 0 1px 0 #000; }
 .ass-sahne.ass-sahne .ass-balon.is-kor { --konusan: #ff7a3c; }
 .ass-sahne.ass-sahne .ass-balon.is-damla { --konusan: #4fb2ff; }
 .ass-sahne.ass-sahne .ass-balon.is-ducktor { --konusan: #b38cff; }
@@ -145,6 +145,7 @@
 .ass-sahne.ass-sahne .ass-balon.is-lili { --konusan: #7fd17a; }
 .ass-sahne.ass-sahne .ass-balon.is-isilti { --konusan: #ffe066; }
 .ass-sahne.ass-sahne .ass-balon.is-kuzgun { --konusan: #8c6bff; }
+.ass-sahne.ass-sahne .ass-balon.is-dalga { --konusan: #7fd3ff; } .ass-sahne.ass-sahne .ass-balon.is-kozbaba { --konusan: #ff9a4a; }
 .ass-sahne.ass-sahne .ass-imlec { color: var(--konusan, var(--a-vurgu)); }
 /* eğitim notu: parlayan rün tableti */
 .ass-sahne.ass-sahne .ass-rehber {

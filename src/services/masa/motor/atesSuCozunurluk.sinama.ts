@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { cozunurlukAyarla, cozunurlukSifirla } from '../../../components/masa/atessu/atesSuCozunurluk';
 
-const yeni = () => ({ k: 1, ort: 16.7, sayac: 0, onceki: 0, bekle: 0 });
+const yeni = () => ({ k: 1, ort: 16.7, sayac: 0, onceki: 0, bekle: 0, taban: 0 });
 const kare = (c: ReturnType<typeof yeni>, ms: number, n: number) => { for (let i = 0; i < n; i++) cozunurlukAyarla(ms, c); };
 
 // Çizim darboğazı: düşürünce kare kısalır → düşük çözünürlükte kalır, toparlanınca geri çıkar
@@ -18,7 +18,17 @@ for (let i = 0; i < 45 * 30; i++) { cozunurlukAyarla(33, b); enDusuk = Math.min(
 assert.ok(enDusuk < 1, 'önce denenir');
 assert.equal(b.k, 1, 'kazanç yoksa tam çözünürlükte kalır');
 
+// 30 fps kısıtlı cihaz (H2): uzun süre boyunca yalnız bir kez denenir, sonra hiç düşmez (salınım yok)
+const s30 = yeni();
+let dusus = 0, onceK = 1;
+for (let i = 0; i < 45 * 400; i++) { cozunurlukAyarla(33, s30); if (s30.k < onceK) dusus++; onceK = s30.k; }
+assert.equal(dusus, 1, '30 fps cihazda çözünürlük tekrar tekrar düşürülmez');
+// ama sonradan gerçekten ağırlaşırsa (taban × 1,3 üstü) yine denenir
+let dustu = false;
+for (let i = 0; i < 45 * 80; i++) { cozunurlukAyarla(60, s30); if (s30.k < 1) dustu = true; }
+assert.ok(dustu, 'yük belirgin artınca yeniden denenir');
+
 // Sekme dönüşü: sıfırlanır
 b.k = 0.55; b.ort = 90; cozunurlukSifirla(b);
 assert.equal(b.k, 1); assert.equal(b.ort, 16.7);
-console.log('uyarlanır çözünürlük: 5 sınama geçti');
+console.log('uyarlanır çözünürlük: 7 sınama geçti');

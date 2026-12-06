@@ -42,3 +42,12 @@ export function muzikDur() {
   if (calan) { calan.pause(); calan = null; }
   calanParca = null;
 }
+
+/** Sekme gizlenince (başka sekme, telefon kilidi, uygulama değişimi) müzik duraklar; geri gelince kaldığı yerden sürer (H3). */
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!calan) return;
+    if (document.hidden) calan.pause();
+    else if (sesAyar.muzik && istenen === calanParca) void calan.play().catch(() => undefined);
+  });
+}
