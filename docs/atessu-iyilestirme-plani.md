@@ -83,3 +83,13 @@ Her yeni ya da yeniden tasarlanan bölüm, birleştirmeden önce:
 
 ## 7. Önerilen sıra
 1. ~~H1–H3~~ ✅; sırada: her bölümü her mekanizma durumuyla sahte tuvalde çizen bir sınama (eksi yarıçap / NaN yakalar) → 2. Mobil düzen: H4, H5, dvh/safe-area, dikey ekran → 3. Performans §3 Y maddeleri + ölçüm kapısı → 4. Kayan kamera + geniş harita altyapısı → 5. Kısa/boş bölümlerin yeniden tasarımı (§6 listesiyle) → 6. Arayüz §4 ve ses → 7. Yan bölüm tekillik + yeni dinamikler.
+
+
+## Performans ölçümü (`npm run atessu:fps`)
+`scripts/atessu-fps.mjs` her bölgeden bir bölümü kayıtlı çözümüyle `sinama/atessu-fps.html` sayfasında gerçek oyun çizimiyle oynatır
+(başsız Chromium, sunucu gerekmez). "İş" = bir karede fizik + canlandırma + çizim süresi. `--esik 16` ile yayın kapısı olur.
+
+2026-12-06 (Faz 0–2 sonrası, af82f72):
+- **Mobil** (444×259 @1,25, CPU 4× yavaş, dokunmatik kademe): iş p95 ortanca **8,3 ms**, en kötü 13,1 ms (Akıntı) → tüm bölgeler 60 fps bütçesinde (16,7 ms).
+- **Masaüstü** (1280×720 @2 = 2560×1440 piksel): iş p95 ortanca 16,8 ms, en kötü 23,8 ms (Derinlik). Başsız Chromium GPU'suz
+  (yazılımla boyar), bu yüzden büyük tuvalde dolgu ölçüme biner; gerçek masaüstü GPU'sunda daha düşük olmalı. Fizik her yerde ≤ 0,6 ms.

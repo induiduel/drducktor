@@ -18,6 +18,7 @@
     "edge:yayinla": "npm run edge:paketle && node --env-file=gizli/.env scripts/edge-yayinla.mjs",
     "sunucu:yayinla": "bash scripts/sunucu-yayinla.sh",
     "uctan": "playwright test",
+    "atessu:fps": "node scripts/atessu-fps.mjs",
     "sunucu:derle": "node scripts/sunucu-derle.mjs"
   },
   "dependencies": {
