@@ -12,7 +12,7 @@
  */
 import { CANAVARLAR } from '../../../services/masa/motor/atesSuCanavar';
 import type { CizOpt, Cizici } from './atesSuCizOrtak';
-import { elips, golge, hale, kirp } from './atesSuCizOrtak';
+import { elips, golge, hale, kirp, yolAl } from './atesSuCizOrtak';
 
 type X = CanvasRenderingContext2D;
 
@@ -58,7 +58,7 @@ function rd(x: X, cx: number, cy: number, r: number, ...renk: string[]) {
 }
 /** dolgu + kalın kontur */
 function s(x: X, d: string, dolgu: string | CanvasGradient, kalin = L) {
-  const p = new Path2D(d);
+  const p = yolAl(d);
   x.fillStyle = dolgu; x.fill(p);
   x.strokeStyle = out(); x.lineWidth = kalin; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(p);
 }
@@ -68,7 +68,7 @@ function e(x: X, cx: number, cy: number, rx: number, ry: number, dolgu: string |
   if (kontur) { x.strokeStyle = out(); x.lineWidth = L; x.stroke(); }
 }
 function yol(x: X, d: string, dolgu?: string | CanvasGradient, cz?: string, kalin = 2) {
-  const p = new Path2D(d);
+  const p = yolAl(d);
   if (dolgu) { x.fillStyle = dolgu; x.fill(p); }
   if (cz) { x.strokeStyle = cz; x.lineWidth = kalin; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(p); }
 }
@@ -411,7 +411,7 @@ const aynaIkizi: Cizici = (x, o) => {
   x.save(); x.globalAlpha *= 0.35; x.translate(sn(t * 7) * 3, 0); yol(x, gov, c('#b7c8ff')); x.restore();
   s(x, gov, dk(x, -98, 0, '#ffffff', '#c6ccd8', '#8b93a8', '#e6eaf2', '#6c7590'));
   // kayan parıltı bantları
-  x.save(); x.clip(new Path2D(gov));
+  x.save(); x.clip(yolAl(gov));
   for (let i = 0; i < 2; i++) {
     const p = ((t * 0.6 + i * 0.5) % 1) * 160 - 60;
     x.save(); x.translate(p - 40, -50); x.rotate(-0.5);
@@ -457,7 +457,7 @@ const magmaOrdegi: Cizici = (x, o) => {
   const gov = 'M-46 -38 C-50 -66 -20 -74 4 -70 C30 -66 46 -52 44 -30 C42 -10 20 -6 -6 -6 C-34 -6 -44 -18 -46 -38 Z';
   s(x, gov, rd(x, -4, -40, 60, '#5a2a22', '#2c1210', '#140606'));
   // parlayan çatlaklar
-  x.save(); x.clip(new Path2D(gov));
+  x.save(); x.clip(yolAl(gov));
   const pa = 0.75 + sn(t * 5) * 0.25;
   x.globalAlpha *= pa;
   for (const d of ['M-40 -40 L-26 -46 L-18 -36 L-4 -42 L8 -30 L24 -36', 'M-30 -20 L-16 -24 L-8 -14 L10 -18 L20 -12', 'M-20 -62 L-14 -52 L-2 -58 L12 -50 L30 -54', 'M26 -60 L32 -46 L40 -44']) {

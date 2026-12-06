@@ -14,6 +14,7 @@ Durum: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor. Öncelik: **Y** yüksek, **O
 | H1 dokunmatik `Tus`/`Kol` modül düzeyine taşındı (`DokunTus`, `DokunKol`): yeniden render'da düğme yeniden kurulmuyor, kolun durumu korunuyor | ✅ |
 | H2 uyarlanır çözünürlük: kazançsız düşürmeden sonra kare süresi "taban" olur, ×1,3 aşılmadıkça yeniden düşürülmez (salınım bitti); sınama eklendi | ✅ |
 | H3 sekme gizlenince müzik duraklar, dönünce sürer | ✅ |
+| H4/H5 mobil düzen: cover bölümün %12'sinden fazlasını gizleyecekse (dikey her zaman, 812×375 yatay) bölüm sığdırılır, yakınlaşma kapanır — kapılar artık HUD altında kesilmiyor, yanlardaki boşluk tuşlara kalıyor; dikeyde bölüm üstte, altında "yan çevir" ipucu ve ipucu bandı; yatayda ipucu bandı tuşları örtmesin diye HUD altına; ana/ara menü alçak yatay ekranda iki sütun (H4b) | ✅ 375×812, 812×375, 1280×800'de denendi |
 
 ## 1. Hatalar
 | # | Hata | Kanıt | Öncelik |
@@ -21,9 +22,9 @@ Durum: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor. Öncelik: **Y** yüksek, **O
 | H1 | `Kol` ve `Tus` bileşenleri render içinde tanımlı → her üst render'da yeniden kurulur; elmas alınınca sürükleme kolu donar, basılı tuş bırakılmış sayılır | `AtesSuMasa.tsx` (~406, ~413) | ✅ |
 | H2 | Uyarlanır çözünürlük 30 fps'e kısılmış cihazda (iOS düşük güç) her ~30 sn düşür/yükselt döngüsüne girer → tuval bulanıklaşıp netleşir | `atesSuCozunurluk.ts:14-17` | ✅ |
 | H3 | Sekme gizlenince (`visibilitychange`) müzik sürer; iki cihazda karşı taraf "durdu" görür, bildirim yok | `atesSuSes.ts`, `AtesSuMasa.tsx` | ✅ |
-| H4 | 812×375 yatay ekranda HUD çakışması (başlık/duraklat/çipler); kırılım noktaları tutarsız (520 vs 560px) | `atessu.css:46`, `AtesSuHarita.tsx:163` | **Y** |
-| H4b | 812×375'te ana menü ve duraklat menüsü dikeyde taşıyor (başlık ve alt satır kesik) | `atessu-menu.css` | **Y** |
-| H5 | Dikey ekranda tuval çok küçük, ipucu bandı alanın yarısını kapatıyor | `atessu.css:20` | **Y** |
+| H4 | 812×375 yatay ekranda HUD çakışması (başlık/duraklat/çipler); kırılım noktaları tutarsız (520 vs 560px) | `atessu.css:46`, `AtesSuHarita.tsx:163` | ✅ |
+| H4b | 812×375'te ana menü ve duraklat menüsü dikeyde taşıyor (başlık ve alt satır kesik) | `atessu-menu.css` | ✅ |
+| H5 | Dikey ekranda tuval çok küçük, ipucu bandı alanın yarısını kapatıyor | `atessu.css:20` | ✅ |
 | H6 | Sahne/defter tuvallerinde DPR yok → retinada bulanık | `AtesSuSahne.tsx`, `AtesSuDefter.tsx:110` | O |
 | H7 | Tema değişince menü/harita/defter/sahne renk önbellekleri tazelenmez | `AtesSuMenu.tsx:150`, `AtesSuHarita.tsx:180,488`, `AtesSuDefter.tsx:66` | D |
 | H8 | Uzak oyuncu ara değeri hızı doğrudan yazıyor → konum zıplaması | `AtesSuMasa.tsx:283-303` | O |

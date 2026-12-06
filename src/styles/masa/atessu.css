@@ -123,6 +123,20 @@
 }
 @keyframes as-ipucu-dik { 0% { opacity: 0; } 5%, 88% { opacity: 1; } 100% { opacity: .35; } }
 /* Oyun sahnesi harita/menü/bölüm sonu açıkken kararır, dönünce yumuşakça aydınlanır */
-.as-sahne { transition: filter .35s ease-out; }
-.as-kok.is-arkada .as-sahne { filter: brightness(.35) saturate(.7); transition-duration: .15s; }
-@media (prefers-reduced-motion: reduce) { .as-sahne { transition: none; } }
+/* Tam katman filtresi yerine ucuz siyah örtü (tablet GPU yükü) */
+.as-sahne::before { content: ''; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s ease-out; }
+.as-kok.is-arkada .as-sahne::before { opacity: .62; transition-duration: .15s; }
+@media (prefers-reduced-motion: reduce) { .as-sahne::before { transition: none; } }
+
+/* Dikey tam ekran (H5): tuval bölümün tamamını üstte gösterir (ciz: contain); altında çevirme ipucu, ipucu bandı tuvalin hemen altında */
+@media (orientation: portrait) {
+  .as-kok.is-tam .as-sahne::after, .as-kok:fullscreen .as-sahne::after { content: '⟲ Daha büyük görmek için telefonu yan çevir'; position: absolute; left: 50%; bottom: auto;
+    top: calc(56px + min(100vw, 100dvh) * 14 / 24 + 16px); transform: translateX(-50%); white-space: nowrap; font-size: .78rem; color: var(--a-yazi-3); pointer-events: none; }
+  .as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { margin-bottom: 0; }
+  .as-kok.is-tam .as-ipucu, .as-kok:fullscreen .as-ipucu { position: absolute; top: calc(56px + 100vw * 14 / 24 + 40px); bottom: auto; left: 8px; right: 8px; transform: none;
+    max-width: none; border-radius: 12px; font-size: .82rem; animation: as-ipucu-dik 9s ease forwards; }
+}
+/* Yatay tam ekran: ipucu bandı alttaki dokunmatik tuşları örtüyordu (H4) → HUD'un hemen altına */
+@media (orientation: landscape) and (max-height: 560px) {
+  .as-kok.is-tam .as-ipucu, .as-kok:fullscreen .as-ipucu { top: calc(max(6px, env(safe-area-inset-top)) + 52px); bottom: auto; font-size: .78rem; padding: 4px 12px; }
+}

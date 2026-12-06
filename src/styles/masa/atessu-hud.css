@@ -15,7 +15,7 @@
 /* ortak taş yüzey */
 .as-madalyon, .as-levha, .as-hud-dugme {
   background: linear-gradient(180deg, rgba(36, 29, 46, .78), rgba(18, 14, 24, .78));
-  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  /* backdrop-filter kaldırıldı: canlı tuval üstünde her kare yeniden bulanıklaştırıyordu */
   box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 0 2px rgba(138,106,62,.85), inset 0 1px 0 rgba(255,220,160,.14), 0 4px 10px rgba(0,0,0,.35);
   color: #f3e6c8;
 }

@@ -235,8 +235,9 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   }, [dokunmatik]);
 
   // Değişmeyen çağrılar için güncel değerler
-  const canli = useRef({ g, benimler, evMi, oynuyor });
-  canli.current = { g, benimler, evMi, oynuyor };
+  const arkada = !!(haritaAcik || ekran || bitis || !acilis.bitti);
+  const canli = useRef({ g, benimler, evMi, oynuyor, arkada });
+  canli.current = { g, benimler, evMi, oynuyor, arkada };
 
   const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>>; tec: string }>(null!);
   const anahtar = `${g.bolum}:${g.deneme}:${yuklu ? 1 : 0}`;
@@ -348,8 +349,10 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     gozlem.observe(document.documentElement, { attributes: true, attributeFilter: ['data-arayuz'] });
     const tur = (simdi: number) => {
       raf = requestAnimationFrame(tur);
-      const s = st.current, { g: gg, benimler: bm, evMi: ev, oynuyor: oy } = canli.current;
-      birikim = Math.min(0.25, birikim + (simdi - son) / 1000); son = simdi;
+      const s = st.current, { g: gg, benimler: bm, evMi: ev, oynuyor: oy, arkada: ark } = canli.current;
+      // Yakalama tavanı: karede en çok 3 fizik adımı (ölüm sarmalı yok); gizliyken hiç adım yok
+      if (document.hidden) { birikim = 0; son = simdi; return; }
+      birikim = Math.min(ADIM * 3, birikim + (simdi - son) / 1000); son = simdi;
       const girdi = (kim: Kim) => {
         const kl = s.klavye[kim];
         return (kl | (kl >> 8) | s.dokun[kim]) & GIRDI_MASKE;
@@ -406,7 +409,10 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         };
         masa.akis(p);
       }
+      // Menü/harita/sahne açıkken (oyun durmuşken) sahne örtü altında: ~8 kare/sn çiz, menü tuvallerine yer aç
+      if (ark && !oy && simdi - sonCiz < 125) return;
       if (document.hidden) gizliydi = true;
+      else if (ark && !oy) gizliydi = true; // yavaş çizim çözünürlük ölçümünü bozmasın; dönünce sıfırlanır
       else if (gizliydi) { gizliydi = false; cozunurlukSifirla(); } else cozunurlukAyarla(simdi - sonCiz);
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
@@ -644,6 +650,22 @@ const EFEKT_EN_COK = 300;
 /** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
  * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
 let cizimHatasi = false;
+/** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
+ * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
+const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D; gen: number; yuk: number }>();
+function tuvalBilgi(c: HTMLCanvasElement) {
+  let b = tuvalBellek.get(c);
+  if (!b) {
+    const x = c.getContext('2d', { alpha: false, desynchronized: true });
+    if (!x) return null;
+    if (DOKUNMATIK_CIHAZ) Object.defineProperty(x, 'shadowBlur', { get: () => 0, set: () => {}, configurable: true });
+    const yeni = { x, gen: c.clientWidth || 1, yuk: c.clientHeight || 1 };
+    b = yeni;
+    tuvalBellek.set(c, yeni);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { yeni.gen = c.clientWidth || 1; yeni.yuk = c.clientHeight || 1; }).observe(c);
+  }
+  return b;
+}
 function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
   try { cizIc(c, h, d, r, zaman, anim, dt); } catch (e) {
     const x = c?.getContext('2d');
@@ -653,18 +675,26 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
 }
 function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
   if (!c) return;
-  const gen = c.clientWidth || 1, yukE = c.clientHeight || 1, dpr = Math.max(0.75, Math.min(DOKUNMATIK_CIHAZ ? 1.25 : 2, window.devicePixelRatio || 1) * cozunurluk.k);
+  const tb = tuvalBilgi(c);
+  if (!tb) return;
+  const gen = tb.gen, yukE = tb.yuk, dpr = Math.max(0.75, Math.min(DOKUNMATIK_CIHAZ ? 1.25 : 2, window.devicePixelRatio || 1) * cozunurluk.k);
   if (c.width !== Math.round(gen * dpr) || c.height !== Math.round(yukE * dpr)) { c.width = Math.round(gen * dpr); c.height = Math.round(yukE * dpr); }
-  const x = c.getContext('2d', { alpha: false, desynchronized: true });
-  if (!x) return;
+  const x = tb.x;
   // Kamera: ekranı haritayla doldur (cover), iki karakter yakınsa en çok %15 yaklaş; orta noktayı izle, kenarlarda dur.
   // Yakınlaşma yavaş ve kare hızından bağımsız süzülür; küçük yayılım değişimleri ölü bölgede yutulur (kamera "nefes almaz").
   const W = c.width, H = c.height;
   const merkez = (k: Kim) => ({ x: d[k].x + KAR_G / 2, y: d[k].y + KAR_Y / 2 });
   const a1 = merkez('ates'), a2 = merkez('su');
-  const temel = Math.max(H / h.y, W / h.g);
+  // Dikey ekran (en < boy): "cover" bölümün ~%70'ini kesiyordu (H5). Dikeyde bölümün tamamı sığar (contain), üstte durur;
+  // altta kalan alan dokunmatik tuşlarındır.
+  // Yatay telefonda (ör. 812×375) da cover üst sıraları — kapıları — HUD'un altında kesiyordu (H4). Cover bölümün %12'sinden
+  // fazlasını gizleyecekse bölüm sığdırılır; yanlarda kalan boşluk dokunmatik tuşlarındır.
+  const dikey = W < H;
+  const kaplaK = Math.max(H / h.y, W / h.g), sigK = Math.min(H / h.y, W / h.g);
+  const sigdir = dikey || kaplaK / sigK > 1.12;
+  const temel = sigdir ? sigK : kaplaK;
   const yayilim = Math.max(Math.abs(a1.x - a2.x) / (W / temel), Math.abs(a1.y - a2.y) / (H / temel));
-  const hamZ = 1 + ZOOM_EK * (1 - Math.min(1, Math.max(0, (yayilim - 0.3) / 0.35)));
+  const hamZ = sigdir ? 1 : 1 + ZOOM_EK * (1 - Math.min(1, Math.max(0, (yayilim - 0.3) / 0.35))); // dikeyde yakınlaşma yok: bölüm hep tam görünür
   const kam = anim?.kam || { x: (a1.x + a2.x) / 2, y: (a1.y + a2.y) / 2, z: 1, hz: 1 };
   if (anim) {
     if (Math.abs(hamZ - kam.hz) > ZOOM_EK * 0.3 || hamZ === 1 || hamZ === 1 + ZOOM_EK) kam.hz = hamZ; // ölü bölge
@@ -674,8 +704,8 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
   }
   const K = temel * kam.z, vw = W / K, vh = H / K;
   const x0 = vw >= h.g ? (h.g - vw) / 2 : Math.max(0, Math.min(h.g - vw, kam.x - vw / 2));
-  const y0 = vh >= h.y ? (h.y - vh) / 2 : Math.max(0, Math.min(h.y - vh, kam.y - vh / 2));
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = r['--a-kaya']; x.fillRect(0, 0, W, H);
+  const y0 = vh >= h.y ? (dikey ? -Math.min((vh - h.y) / 2, 56 * (W / gen) / K) : (h.y - vh) / 2) : Math.max(0, Math.min(h.y - vh, kam.y - vh / 2));
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = sigdir ? r['--a-magara'] : r['--a-kaya']; x.fillRect(0, 0, W, H);
   x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
   x.lineJoin = 'round';
   // Çevre: saklanan durağan katman (gök, silüetler, dokulu kayalar, süsler) + canlı katman

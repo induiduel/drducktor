@@ -33,8 +33,16 @@ export type Boya = string | CanvasGradient | CanvasPattern;
 export type Cizici = (x: CanvasRenderingContext2D, o: CizOpt) => void;
 
 /** SVG yol dizesini doldur/çiz */
+const yolBellek = new Map<string, Path2D>();
+/** Path2D önbelleği: aynı SVG dizesi her karede yeniden ayrıştırılmaz */
+export function yolAl(d: string): Path2D {
+  let p = yolBellek.get(d);
+  if (!p) { if (yolBellek.size > 4000) yolBellek.clear(); p = new Path2D(d); yolBellek.set(d, p); }
+  return p;
+}
+
 export function yol(x: CanvasRenderingContext2D, d: string, dolgu?: Boya, cizgi?: Boya, kalin = 2) {
-  const p = new Path2D(d);
+  const p = yolAl(d);
   if (dolgu) { x.fillStyle = dolgu; x.fill(p); }
   if (cizgi) { x.strokeStyle = cizgi; x.lineWidth = kalin; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(p); }
 }

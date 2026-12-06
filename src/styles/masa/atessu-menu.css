@@ -128,3 +128,13 @@
   .asm-ikili { display: none; }
   .asm-baslik h1, .asm-baslik h2 { font-size: 1.4rem; }
 }
+/* Yatay telefon (H4b): kart dikeyde sığmıyordu (başlık ve alt satır kesik) → iki sütun: solda başlık, sağda menü */
+@media (orientation: landscape) and (max-height: 520px) {
+  .asm-kart { width: min(780px, 100%); display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 1.5fr); column-gap: 20px; row-gap: 6px; align-items: center;
+    max-height: calc(100dvh - 16px); }
+  .asm-kart > * { grid-column: 2; }
+  .asm-kart > .asm-baslik { grid-column: 1; grid-row: 1 / span 20; align-self: center; text-align: center; }
+  .asm-kart .asm-dugme { min-height: 44px; padding: 6px 14px; }
+  .asm-kart .asm-dugme small { display: none; }
+  .asm-satir { padding: 2px 0; }
+}
