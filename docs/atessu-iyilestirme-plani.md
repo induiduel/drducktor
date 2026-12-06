@@ -93,3 +93,4 @@ Her yeni ya da yeniden tasarlanan bölüm, birleştirmeden önce:
 - **Mobil** (444×259 @1,25, CPU 4× yavaş, dokunmatik kademe): iş p95 ortanca **8,3 ms**, en kötü 13,1 ms (Akıntı) → tüm bölgeler 60 fps bütçesinde (16,7 ms).
 - **Masaüstü** (1280×720 @2 = 2560×1440 piksel): iş p95 ortanca 16,8 ms, en kötü 23,8 ms (Derinlik). Başsız Chromium GPU'suz
   (yazılımla boyar), bu yüzden büyük tuvalde dolgu ölçüme biner; gerçek masaüstü GPU'sunda daha düşük olmalı. Fizik her yerde ≤ 0,6 ms.
+- Toplam piksel tavanı (1920×1080) sonrası **masaüstü**: iş p95 ortanca **11,8 ms**, en kötü 15,8 ms (Mezarlık) → tüm bölgeler 60 fps bütçesinde.

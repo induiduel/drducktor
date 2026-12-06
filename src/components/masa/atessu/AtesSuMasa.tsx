@@ -682,6 +682,7 @@ const hedefBellek = new WeakMap<Hazir, string[]>();
 /** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
  * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
 let cizimHatasi = false;
+const PIKSEL_TAVAN = 1920 * 1080;
 siviKalite.dusuk = DOKUNMATIK_CIHAZ; cevreKalite.dusuk = DOKUNMATIK_CIHAZ; // düşük kalite kademesi: dokunmatik cihaz
 /** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
  * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
@@ -710,7 +711,10 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
   if (!c) return;
   const tb = tuvalBilgi(c);
   if (!tb) return;
-  const gen = tb.gen, yukE = tb.yuk, dpr = Math.max(0.75, Math.min(DOKUNMATIK_CIHAZ ? 1.25 : 2, window.devicePixelRatio || 1) * cozunurluk.k);
+  const gen = tb.gen, yukE = tb.yuk;
+  // Toplam piksel tavanı (~1920×1080): büyük ekranda dpr 2 tuvali 3,7 milyon piksele çıkarıp dolguyu darboğaz yapıyordu
+  const dprTavan = Math.sqrt(PIKSEL_TAVAN / (gen * yukE));
+  const dpr = Math.max(0.75, Math.min(DOKUNMATIK_CIHAZ ? 1.25 : 2, dprTavan, window.devicePixelRatio || 1) * cozunurluk.k);
   if (c.width !== Math.round(gen * dpr) || c.height !== Math.round(yukE * dpr)) { c.width = Math.round(gen * dpr); c.height = Math.round(yukE * dpr); }
   const x = tb.x;
   // Kamera: ekranı haritayla doldur (cover), iki karakter yakınsa en çok %15 yaklaş; orta noktayı izle, kenarlarda dur.

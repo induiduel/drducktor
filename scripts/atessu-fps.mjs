@@ -15,8 +15,8 @@ const PROFILLER = {
   mobil: { gen: 444, yuk: 259, dpr: 1.25, dokun: true, cpu: 4 },
 };
 
-const vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--logLevel', 'error'], { stdio: ['ignore', 'pipe', 'inherit'] });
-const kapat = () => { try { vite.kill(); } catch { /* */ } };
+const vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--logLevel', 'error'], { stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+const kapat = () => { try { process.kill(-vite.pid); } catch { /* zaten kapalı */ } }; // npx + vite süreç grubunu birlikte kapat
 process.on('exit', kapat);
 const adres = `http://localhost:${PORT}/sinama/atessu-fps.html`;
 for (let i = 0; ; i++) { try { if ((await fetch(adres)).ok) break; } catch { /* henüz açılmadı */ } if (i > 120) throw new Error('vite açılmadı'); await new Promise((r) => setTimeout(r, 500)); }
