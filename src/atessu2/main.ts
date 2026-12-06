@@ -104,7 +104,10 @@ function betikYenile(): void { world.sifirla(); betik = new BetikOynatici(world,
 function gerekenOlcek(): number {
   const r = cerceve.getBoundingClientRect();
   const k = new Camera(); k.boyut(r.width, r.height);
-  // 1,5× üstörnekleme: yakınlaşma ve büyütülen karakterlerde de keskin kalır
+  // masaüstünde 1,5× üstörnekleme: yakınlaşma ve büyütülen karakterlerde de keskin kalır.
+  // Dokunmatik cihazlarda tuval belleği sınırlıdır (iOS ~250–380 MB): sınır aşılırsa atlas boş çizilir ve
+  // karakterler görünmez olur. Bu yüzden orada yakınlaşma payı kadar örnekle ve üst sınırı düşük tut.
+  if (dokunmatikMi()) return Math.min(3.5, Math.max(1.25, k.taban * dpr() * 1.5));
   return Math.min(6, Math.max(1.5, k.taban * dpr() * 1.5));
 }
 
@@ -113,7 +116,9 @@ function sahneKur(): void {
   baker?.yokEt();
   const olcek = gerekenOlcek();
   const enBuyuk = Math.min(8192, (app.renderer as unknown as { texture?: { maxTextureSize?: number } }).texture?.maxTextureSize ?? 4096) || 4096;
-  baker = new TextureBaker(olcek, Math.min(4096, enBuyuk));
+  const gl = (app.renderer as unknown as { gl?: unknown }).gl;
+  const webgl1 = !!gl && typeof WebGL2RenderingContext !== 'undefined' && !(gl instanceof WebGL2RenderingContext);
+  baker = new TextureBaker(olcek, Math.min(4096, enBuyuk), webgl1);
   bakerOlcek = olcek;
   gorselleriEkle(baker, world.tanim!);
   tekilleriEkle(baker, !!world.tanim!.karanlik);

@@ -11,6 +11,7 @@ import { CanvasSource, Container, Sprite, Texture } from 'pixi.js';
 import { Hucre, TILE } from '../entities/Varliklar';
 import type { World } from '../entities/World';
 import type { Camera } from './Camera';
+import { tuvalBirak } from './TextureBaker';
 
 const PARCA = 512; // dünya birimi
 const R = 9; // köşe yarıçapı
@@ -240,6 +241,6 @@ export class Arazi {
 
   yokEt(): void {
     this.kap.destroy({ children: true });
-    for (const k of this.kaynaklar) k.destroy();
+    for (const k of this.kaynaklar) tuvalBirak(k);
   }
 }

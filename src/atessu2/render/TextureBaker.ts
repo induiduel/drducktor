@@ -10,6 +10,17 @@ export type Cizici = (c: CanvasRenderingContext2D, w: number, h: number) => void
 
 interface Bekleyen { ad: string; w: number; h: number; ciz: Cizici; pw: number; ph: number; x: number; y: number; sayfa: number }
 
+/**
+ * Kaynağı yok eder ve tuvalini 0×0 yapar: mobil Safari/Chrome tuval belleğini çöp toplayıcıyı beklemeden hemen geri verir.
+ * Bırakılmazsa döndürme/tam ekranda sahne yeniden kurulunca eski atlaslar birikir, tuval bellek sınırı aşılır ve
+ * yeni tuvaller sessizce BOŞ çizilir (mobilde Kor ile Damla görünmez olur).
+ */
+export function tuvalBirak(k: CanvasSource): void {
+  const t = k.resource as HTMLCanvasElement | undefined;
+  k.destroy();
+  if (t && 'width' in t) { t.width = 0; t.height = 0; }
+}
+
 const PAY = 3; // cihaz pikseli: süzgeç taşmasına karşı aralık
 
 export class TextureBaker {
@@ -18,7 +29,8 @@ export class TextureBaker {
   readonly dokular = new Map<string, Texture>();
 
   /** olcek: bir dünya birimine düşen cihaz pikseli (zum 1'de, tam DPR) */
-  constructor(readonly olcek: number, private readonly enBuyuk = 4096) {}
+  /** ikiKuvveti: yalnız WebGL1'de gerekir (NPOT mipmap yok); WebGL2/WebGPU'da sayfa gerektiği kadar uzun olur, boşa bellek harcanmaz */
+  constructor(readonly olcek: number, private readonly enBuyuk = 4096, private readonly ikiKuvveti = false) {}
 
   ekle(ad: string, w: number, h: number, ciz: Cizici): void {
     this.bekleyen.push({ ad, w, h, ciz, pw: Math.ceil(w * this.olcek), ph: Math.ceil(h * this.olcek), x: 0, y: 0, sayfa: 0 });
@@ -57,8 +69,10 @@ export class TextureBaker {
     for (let s = 0; s <= sayfa; s++) {
       const tuval = document.createElement('canvas');
       tuval.width = gen;
-      // yükseklik 2'nin kuvvetine yuvarlanır (eski sürücülerde mipmap güvenliği)
-      let yk = 256; while (yk < sayfaYuk[s]) yk *= 2;
+      // WebGL1: yükseklik 2'nin kuvvetine (mipmap güvenliği); değilse 64'ün katına (2100 px için 4096 açmak 30 MB israftır)
+      let yk = 256;
+      if (this.ikiKuvveti) while (yk < sayfaYuk[s]) yk *= 2;
+      else yk = Math.max(64, Math.ceil(sayfaYuk[s] / 64) * 64);
       tuval.height = Math.min(gen, yk);
       const c = tuval.getContext('2d')!;
       for (const b of sirali) {
@@ -87,7 +101,7 @@ export class TextureBaker {
 
   yokEt(): void {
     for (const t of this.dokular.values()) t.destroy(false);
-    for (const k of this.kaynaklar) k.destroy();
+    for (const k of this.kaynaklar) tuvalBirak(k);
     this.dokular.clear();
     this.kaynaklar.length = 0;
   }
