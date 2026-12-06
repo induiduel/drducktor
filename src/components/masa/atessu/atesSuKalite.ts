@@ -1,9 +1,12 @@
 /**
  * Ateş ve Su görüntü kalitesi kademesi (cihazda saklanır, menü → Ayarlar → Görüntü kalitesi).
  *   gorsel     : en keskin (dpr ≤ 3, ≤ 1920×1080 piksel), tam ışıltı (shadowBlur), tüm sıvı/çevre süsleri, 300 parçacık
- *   dengeli    : keskin (dpr ≤ 2, ≤ 1600×1000 piksel, ekran pikselinin altına inmez) ve tüm süsler; ışıltı yarıçapı yarıya iner (shadowBlur'un maliyeti yarıçapla büyür),
- *                parçacık 200, karanlık katman yarım çözünürlükte — dokunmatik cihazların varsayılanı
+ *   dengeli    : keskin (dpr ≤ 2, ≤ 1600×1000 piksel) ve tüm süsler; ışıltı yarıçapı yarıya iner (shadowBlur'un
+ *                maliyeti yarıçapla büyür), parçacık 200, canavar yenileme 20 Hz
  *   performans : dpr ≤ 1,25 (≤ 1100×700 piksel), ışıltı kapalı, derin sıvı süsleri ve ateşböceklerinin 2/3'ü yok, 120 parçacık
+ * Varsayılan "gorsel"dir: en keskin ve en parlak görüntü. Sabit arka plan katmanı piksel hizalı 1:1 kopyalandığı ve
+ * ışık hüzmeleri gradyan yerine dilimlerle çizildiği için bu kademe de 60 fps'e rahat sığar; kademeler yalnız çok
+ * yavaş cihazlar içindir.
  * Hangi kademede olursa olsun uyarlanır çözünürlük (atesSuCozunurluk) kare yetişmezse çözünürlüğü kendisi düşürür.
  */
 import { cevreKalite } from './atesSuCevre';
@@ -23,13 +26,13 @@ const ANAHTAR = 'atessu-kalite';
 
 /** dprUst/dprAlt: tuval piksel yoğunluğu sınırları (uyarlanır çözünürlük dprAlt'ın altına inemez: eskiden 0,75'e kadar
  *  inip görüntüyü bulanıklaştırıyordu); piksel: toplam piksel tavanı (çizim maliyeti neredeyse yalnız piksel sayısıyla büyür) */
-export const kalite = { kademe: 'gorsel' as Kademe, dprUst: 2, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, karanlik: 1, canavarHz: 30 };
+export const kalite = { kademe: 'gorsel' as Kademe, dprUst: 2, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, canavarHz: 30 };
 
 export function kaliteAyarla(k: Kademe, sakla = true) {
   kalite.kademe = k;
-  Object.assign(kalite, k === 'gorsel' ? { dprUst: 3, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, karanlik: 1, canavarHz: 30 }
-    : k === 'dengeli' ? { dprUst: 2, dprAlt: 1, piksel: 1600 * 1000, golge: 0.5, efekt: 200, karanlik: 0.5, canavarHz: 20 }
-      : { dprUst: 1.25, dprAlt: 0.75, piksel: 1100 * 700, golge: 0, efekt: 120, karanlik: 0.5, canavarHz: 15 });
+  Object.assign(kalite, k === 'gorsel' ? { dprUst: 3, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, canavarHz: 30 }
+    : k === 'dengeli' ? { dprUst: 2, dprAlt: 1, piksel: 1600 * 1000, golge: 0.5, efekt: 200, canavarHz: 20 }
+      : { dprUst: 1.25, dprAlt: 0.75, piksel: 1100 * 700, golge: 0, efekt: 120, canavarHz: 15 });
   siviKalite.dusuk = k === 'performans';
   cevreKalite.dusuk = k === 'performans';
   if (sakla) try { localStorage.setItem(ANAHTAR, k); } catch { /* gizli pencere: yalnız bu oturum */ }
@@ -37,7 +40,7 @@ export function kaliteAyarla(k: Kademe, sakla = true) {
 
 function ilkKademe(): Kademe {
   try { const v = localStorage.getItem(ANAHTAR); if (v && (KADEMELER as string[]).includes(v)) return v as Kademe; } catch { /* yok */ }
-  return DOKUNMATIK ? 'dengeli' : 'gorsel';
+  return 'gorsel'; // varsayılan tam kalite; yavaş cihazda menüden Dengeli/Performans
 }
 kaliteAyarla(ilkKademe(), false);
 

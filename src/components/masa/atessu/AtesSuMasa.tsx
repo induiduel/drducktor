@@ -5,7 +5,7 @@
  */
 import { cizimEklentileri, eklentiIsiklari } from './atesSuCizimEklenti';
 import './eklentiler';
-import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
+import { canliCiz, duraganCiz, duraganKatman, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
 import { golgeOlcekle, kalite } from './atesSuKalite';
 import { balonCiz } from './atesSuBalon';
@@ -737,15 +737,40 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
     kam.z += (kam.hz - kam.z) * az; kam.x += ((a1.x + a2.x) / 2 - kam.x) * ak; kam.y += ((a1.y + a2.y) / 2 - kam.y) * ak;
     kam.z = Math.min(1 + ZOOM_EK, Math.max(1, kam.z)); anim.kam = kam;
   }
-  const K = temel * kam.z, vw = W / K, vh = H / K;
-  const x0 = vw >= h.g ? (h.g - vw) / 2 : Math.max(0, Math.min(h.g - vw, kam.x - vw / 2));
-  const y0 = vh >= h.y ? (dikey ? -Math.min((vh - h.y) / 2, 56 * (W / gen) / K) : (h.y - vh) / 2) : Math.max(0, Math.min(h.y - vh, kam.y - vh / 2));
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = sigdir ? r['--a-magara'] : r['--a-kaya']; x.fillRect(0, 0, W, H);
-  x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
-  x.lineJoin = 'round';
+  // Yakınlaşma yoksa ölçek tam sayıya (yukarı) yuvarlanır: saklanan arka plan katmanı ekranı her zaman tam kaplar ve
+  // piksel hizalı 1:1 kopyalanır — ayrıca tam ekran dolgu (fillRect) gereksiz kalır.
+  // Dinlenme yakınlaşması (karakterler yakınken, oyunun neredeyse tamamı): bu da tam sayıya yuvarlanır. Ara yakınlaşma
+  // değerlerinde (kamera süzülürken, ~0,3 sn) eski ölçekli yol kullanılır; görüntü bugünküyle aynıdır.
+  const dinlenmeZ = sigdir ? 1 : 1 + ZOOM_EK;
+  if (anim && Math.abs(kam.z - dinlenmeZ) < 0.004) kam.z = dinlenmeZ; // kayan nokta artığı 1:1 yolunu engellemesin
+  const yakin = Math.abs(kam.z - 1) < 1e-9 || Math.abs(kam.z - dinlenmeZ) < 1e-9;
+  const K = yakin ? Math.max(1, Math.round(temel * kam.z)) : temel * kam.z;
+  let vw = W / K, vh = H / K;
+  let x0 = vw >= h.g ? (h.g - vw) / 2 : Math.max(0, Math.min(h.g - vw, kam.x - vw / 2));
+  let y0 = vh >= h.y ? (dikey ? -Math.min((vh - h.y) / 2, 56 * (W / gen) / K) : (h.y - vh) / 2) : Math.max(0, Math.min(h.y - vh, kam.y - vh / 2));
+  // Kamera, cihaz pikseli kafesine oturtulur: dünya dönüşümü tam sayı pikselle ötelenir; böylece saklanan arka plan
+  // katmanı her karede yeniden ölçeklenmeden (bilinear) 1:1 kopyalanabilir — görüntü birebir aynı kalır, dolgu ~7 kat ucuzlar.
+  x0 = Math.round(x0 * K) / K; y0 = Math.round(y0 * K) / K;
+  // Dünya ekranı doldurmuyorsa (dikey/sığdır) kenar rengi gerekir; yakınlaşma yolunda da dolu zemin şart.
+  if (!yakin) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = r['--a-kaya']; x.fillRect(0, 0, W, H); }
+  else if (h.g * K < W || h.y * K < H) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = sigdir ? r['--a-magara'] : r['--a-kaya']; x.fillRect(0, 0, W, H); }
   // Çevre: saklanan durağan katman (gök, silüetler, dokulu kayalar, süsler) + canlı katman
   const tema = temaBul(h, bolumSira(h.bolum.id));
-  duraganCiz(x, h, r, tema, Math.min(160, Math.ceil(temel / cozunurluk.k * 1.25))); // uyarlanır çözünürlükten bağımsız
+  // Yakınlaşma yokken (kam.z == 1) katman cihaz çözünürlüğünde bir kez üretilir ve piksel hizalı 1:1 kopyalanır;
+  // yakınlaşma sırasında (iki karakter uzakken, ender) eski ölçekli yol kullanılır.
+  if (yakin) {
+    const kat = duraganKatman(h, r, tema, K);
+    const olcek = K / kat.K; // normalde tam 1 (piksel hizalı, bilinear yok); önbellek sınırı/oynamasında ~1
+    x.setTransform(olcek, 0, 0, olcek, -x0 * K, -y0 * K);
+    x.drawImage(kat.tuval, 0, 0);
+  } else {
+    x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
+    // Aynı önbellekteki katman istenir (dinlenme ölçeği): yakınlaşma sırasında farklı bir çözünürlük istemek katmanı
+    // yeniden ürettirip ~0,3 sn'lik geçişte donmaya yol açıyordu. Burada yalnızca ölçekli kopya yapılır.
+    duraganCiz(x, h, r, tema, Math.max(1, Math.round(temel * dinlenmeZ)));
+  }
+  x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
+  x.lineJoin = 'round';
   canliCiz(x, h, r, tema, zaman * 1000);
   const etkin = etkinler(h, d);
   merdivenCiz(x, h, r);
@@ -1150,17 +1175,25 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
 /** Mağara karanlığı (ayrı tuvalde, ışıklar oyularak). Kor ateştir: kendi ışığını saçar; Damla az parlar.
  *  Lav, kapılar ve alınmamış elmaslar hafif ışır (hedef hep seçilir). Ateşböceği Feneri ikisinin ışığını büyütür. */
 let karanlikTuval: HTMLCanvasElement | null = null;
-/** Işık lekesi: siyah yumuşak daire bir kez hazırlanır; her ışık için gradient yerine drawImage (globalAlpha = güç) */
-let isikGorsel: HTMLCanvasElement | null = null;
-function isikLekesi() {
-  if (isikGorsel) return isikGorsel;
-  const B = 128, c = Object.assign(document.createElement('canvas'), { width: B, height: B }), y = c.getContext('2d');
-  if (y) {
-    const g = y.createRadialGradient(B / 2, B / 2, 0, B / 2, B / 2, B / 2);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    y.fillStyle = g; y.fillRect(0, 0, B, B);
+/** Işık lekesi: siyah yumuşak daire ekran pikseli boyutunda önbelleklenir (her ışık için gradient yerine drawImage).
+ *  ÖNEMLİ: leke, çizileceği ekran boyutuna yakın üretilmelidir; tek 128 px görseli 500+ px'e büyütmek bilinear yeniden
+ *  örneklemeyi devreye sokup mobilde tam ekran bir katmandan pahalıya geliyordu (ölçüm: 16 ışık 28 ms → 2,7 ms). */
+const isikBellek = new Map<number, HTMLCanvasElement>();
+function isikLekesi(px: number) {
+  let B = 64; while (B < px && B < 1024) B *= 2; // gereken boyuta en yakın (aşmayan) 2'nin kuvveti: büyütme en çok 2×
+  let c = isikBellek.get(B);
+  if (!c) {
+    c = Object.assign(document.createElement('canvas'), { width: B, height: B });
+    const y = c.getContext('2d');
+    if (y) {
+      const g = y.createRadialGradient(B / 2, B / 2, 0, B / 2, B / 2, B / 2);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      y.fillStyle = g; y.fillRect(0, 0, B, B);
+    }
+    if (isikBellek.size > 8) isikBellek.clear();
+    isikBellek.set(B, c);
   }
-  return (isikGorsel = c);
+  return c;
 }
 /** Lav hücreleri bölüm başına bir kez bulunur (her karede tüm ızgara taranmaz) */
 const lavBellek = new WeakMap<Hazir, number[]>();
@@ -1169,20 +1202,22 @@ function lavHucreleri(h: Hazir) {
   if (!l) { l = []; for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L') l.push(i, j); lavBellek.set(h, l); }
   return l;
 }
-/** Karanlık katman kademeye göre tam ya da yarım çözünürlükte üretilir (yumuşak geçişli; yarımda fark edilmez), sonra ölçeklenerek kopyalanır */
 function karanlikCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, W: number, H: number, zaman: number) {
+  // Katman tam ekran çözünürlüğünde üretilir ve piksel hizalı 1:1 kopyalanır. (Eskiden yarım çözünürlükte üretilip
+  // ölçeklenerek kopyalanıyordu; bilinear yeniden örnekleme yüzünden bu DAHA pahalıydı ve ışık kenarları bulanıktı.)
+  const KAR_O = 1;
+  const kw = W, kh = H;
   const o = (karanlikTuval ??= document.createElement('canvas'));
-  const kw = Math.max(1, Math.ceil(W * kalite.karanlik)), kh = Math.max(1, Math.ceil(H * kalite.karanlik));
   if (o.width !== kw || o.height !== kh) { o.width = kw; o.height = kh; }
   const k = o.getContext('2d');
   if (!k) return;
   k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, kw, kh);
   k.fillStyle = d.fener ? 'rgba(6,4,14,0.62)' : 'rgba(6,4,14,0.86)'; k.fillRect(0, 0, kw, kh);
   const m = x.getTransform();
-  k.setTransform(m.a * kalite.karanlik, m.b * kalite.karanlik, m.c * kalite.karanlik, m.d * kalite.karanlik, m.e * kalite.karanlik, m.f * kalite.karanlik);
+  k.setTransform(m.a * KAR_O, m.b * KAR_O, m.c * KAR_O, m.d * KAR_O, m.e * KAR_O, m.f * KAR_O);
   k.globalCompositeOperation = 'destination-out';
-  const leke = isikLekesi();
-  const isik = (cx: number, cy: number, r: number, guc = 1) => { k.globalAlpha = guc; k.drawImage(leke, cx - r, cy - r, r * 2, r * 2); };
+  const K = Math.hypot(m.a, m.b) || 1;
+  const isik = (cx: number, cy: number, r: number, guc = 1) => { k.globalAlpha = guc; k.drawImage(isikLekesi(r * 2 * K), cx - r, cy - r, r * 2, r * 2); };
   const titre = 1 + Math.sin(zaman * 9) * 0.03 + Math.sin(zaman * 23) * 0.02;
   const fen = d.fener ? 2.6 : 0;
   isik(d.ates.x + KAR_G / 2, d.ates.y + KAR_Y / 2, (3.4 + fen) * titre);

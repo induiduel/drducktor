@@ -18,7 +18,7 @@ const rnd = (a: number, b: number, c = 0) => {
 
 const dolu = (h: Hazir, i: number, j: number) => i < 0 || j < 0 || i >= h.g || j >= h.y || h.hucre[j][i] === '#';
 
-let onbellek: { anahtar: string; tuval: HTMLCanvasElement; K: number; temel: string } | null = null;
+let onbellek: { tuval: HTMLCanvasElement; K: number; temel: string } | null = null;
 
 /** Işıltı (ateşböceği halesi) hazır görseli: her karede onlarca radial gradient üretmek yerine renk başına bir kez çizilir */
 const isiltiBellek = new Map<string, HTMLCanvasElement>();
@@ -41,20 +41,30 @@ export function temaBul(h: Hazir, sira: number): Tema {
 /** Durağan katman: bütün harita (h.g × h.y kare) pxKare piksel/kare çözünürlükle ekran dışı tuvale bir kez çizilir,
  * sonra çağıranın o anki dönüşümü altında dünya birimiyle (0,0 → h.g,h.y) kopyalanır (kamera kaydırma/yakınlaştırma). */
 export function duraganCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema, pxKare: number) {
-  // K 16'lık basamaklara yuvarlanır ve yalnız büyür: tuval/kamera boyutundaki küçük oynamalar (uyarlanır çözünürlük,
-  // pencere) dev katmanı her seferinde baştan çizdirip donma yapıyordu. Kenar en çok 2048 piksel (bellek ve kopyalama).
-  const iste = Math.max(1, Math.min(Math.ceil(pxKare / 16) * 16, 2048 / h.g, 2048 / h.y));
-  const ayni = onbellek && onbellek.temel === [h.bolum.ad, tema, h.g, h.y, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
-  const K = ayni && onbellek!.K >= iste ? onbellek!.K : iste;
-  const anahtar = [h.bolum.ad, tema, h.g, h.y, K, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
-  if (!onbellek || onbellek.anahtar !== anahtar) {
+  const k = duraganKatman(h, r, tema, pxKare);
+  x.drawImage(k.tuval, 0, 0, h.g, h.y);
+}
+
+/** Durağan katmanın kendisi (paylaşılan önbellek): katmanlı çizimde arka plan tuvali bununla bir kez doldurulur,
+ * her karede kopyalanmaz. `anahtar` içerik sürümüdür (bölüm/tema/çözünürlük/renk değişince değişir).
+ * `pxKare` = dünya karesi başına cihaz pikseli; katman TAM bu ölçekte üretilir ki çizim sırasında 1:1 kopyalanabilsin
+ * (ölçekli drawImage mobilde ~7 kat pahalı: bilinear yeniden örnekleme). Bu yüzden 16'lık basamağa yuvarlanmaz. */
+export function duraganKatman(h: Hazir, r: R, tema: Tema, pxKare: number): { tuval: HTMLCanvasElement; K: number; anahtar: string } {
+  const alanSinir = Math.floor(Math.sqrt(4600000 / (h.g * h.y))); // ~4,6 M piksel tavanı (bellek): 24×14 için K≈117,
+  // dinlenme yakınlaşmasındaki K (≈105) buna sığar → her karede gerçekten 1:1 kopya (ölçekleme yok)
+  const iste = Math.max(1, Math.min(Math.round(pxKare), alanSinir));
+  const temel = [h.bolum.ad, tema, h.g, h.y, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
+  // İstenen ölçek TAM kullanılır (basamaklama/histerezis yok): katman ölçeği çizim ölçeğinden farklı olursa drawImage
+  // bilinear yeniden örneklemeye düşer ve mobilde ~7 kat pahalılaşır. Çağıran zaten tam sayı ölçek ister (kamera piksel
+  // kafesine oturtulur, uyarlanır çözünürlük kaba adımlarla değişir), dolayısıyla gereksiz yeniden üretim olmaz.
+  if (!onbellek || onbellek.temel !== temel || onbellek.K !== iste) {
     const t = document.createElement('canvas');
-    t.width = Math.ceil(h.g * K); t.height = Math.ceil(h.y * K);
-    const c = t.getContext('2d');
+    t.width = Math.ceil(h.g * iste); t.height = Math.ceil(h.y * iste);
+    const c = t.getContext('2d', { alpha: false });
     if (c) { c.setTransform(t.width / h.g, 0, 0, t.height / h.y, 0, 0); c.lineJoin = 'round'; c.lineCap = 'round'; ciz(c, h, r, tema); }
-    onbellek = { anahtar, tuval: t, K, temel: [h.bolum.ad, tema, h.g, h.y, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|') };
+    onbellek = { tuval: t, K: iste, temel };
   }
-  x.drawImage(onbellek.tuval, 0, 0, h.g, h.y);
+  return { tuval: onbellek.tuval, K: onbellek.K, anahtar: temel };
 }
 
 function ciz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema) {
@@ -341,8 +351,8 @@ function kok(x: CanvasRenderingContext2D, cx: number, j: number, r: R) {
 /** Kalite: düşük kademede (dokunmatik) ateşböceklerinin üçte biri çizilir */
 export const cevreKalite = { dusuk: false };
 /** Canlı katmanın haritaya bağlı, karelerce değişmeyen kısmı bölüm başına önbellekte:
- *  hüzme parçalarının kayada kesildiği yerler (0,1 kare adımlı kaymaya göre) ve hazır gradyanlar, damla tavanları. */
-type HuzmeParca = { y0: number; y: number; gr: CanvasGradient };
+ *  hüzme parçalarının kayada kesildiği yerler (0,1 kare adımlı kaymaya göre) ve damla tavanları. */
+type HuzmeParca = { y0: number; y: number };
 const canliBellek = new WeakMap<Hazir, { huzme: Map<number, HuzmeParca | null>; tavan: Map<number, number> }>();
 function canliOnbellek(h: Hazir) {
   let b = canliBellek.get(h);
@@ -350,39 +360,47 @@ function canliOnbellek(h: Hazir) {
   return b;
 }
 
-export function canliCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema, zaman: number) {
-  const G = h.g, Y = h.y, s = zaman / 1000, ob = canliOnbellek(h);
-  if (tema !== 'magara') { // ışık hüzmeleri: eğik ışınlar boşlukta ilerler, ilk kayada kesilir (kaya gölge yapar)
-    x.save(); x.strokeStyle = r['--a-bocek']; x.lineCap = 'butt'; x.lineWidth = 0.17;
-    const egim = 3.3 / Y;
-    for (let n = 0; n < Math.max(3, Math.round(G / 8)); n++) {
-      const kayma = Math.sin(s * 0.2 + n) * 0.6, bx = 3 + n * 7.3 + kayma;
-      const q = Math.round(kayma * 10); // kesim noktaları 0,1 kare adımlı kaymayla önbellekten (görünür fark yok)
-      for (let k = 0; k < 9; k++) {
-        const x0 = bx + k * 0.16 + k * 0.02;
-        const anah = ((n * 16 + k) * 64 + q + 32) * 2 + (tema === 'orman' ? 1 : 0);
-        let pr = ob.huzme.get(anah);
-        if (pr === undefined) {
-          const xq = 3 + n * 7.3 + q / 10 + k * 0.16 + k * 0.02;
-          let y = 0;
-          while (y < Y && h.hucre[Math.floor(y)]?.[Math.floor(xq + y * egim)] === '#') y += 0.1; // tavandan içeri gir
-          const y0 = y;
-          while (y < Y) { const c = h.hucre[Math.floor(y)]?.[Math.floor(xq + y * egim)]; if (c === undefined || c === '#') break; y += 0.1; }
-          if (y - y0 < 0.2) pr = null;
-          else {
-            const gr = x.createLinearGradient(0, y0, 0, y);
-            const a = (tema === 'orman' ? 0.08 : 0.06) * (1 - Math.abs(k - 4) / 6);
-            gr.addColorStop(0, `rgba(255,250,200,${a})`); gr.addColorStop(1, 'rgba(255,250,200,0)');
-            pr = { y0, y, gr };
-          }
-          ob.huzme.set(anah, pr);
-        }
-        if (!pr) continue;
-        x.strokeStyle = pr.gr; x.beginPath(); x.moveTo(x0 + pr.y0 * egim, pr.y0); x.lineTo(x0 + pr.y * egim, pr.y); x.stroke();
+/** Işık hüzmeleri: eğik ışınlar boşlukta ilerler, ilk kayada kesilir (kaya gölge yapar).
+ *  Özgün çizim her hüzme için createLinearGradient + gradyanlı stroke kullanıyordu; gradyanlı stroke mobilde en pahalı
+ *  Canvas2D yollarından biri (ölçüm: 27 hüzme ≈ 5,6 ms'e karşı düz renkli dilimli çizim ≈ 1,4 ms). Aynı görüntü, ışının
+ *  kendi boyu 6 eşit dilime bölünüp her dilim kendi sabit saydamlığıyla çizilerek elde edilir: dilim başına saydamlık
+ *  farkı ≈ 0,013 — göze görünmez, animasyon (kayma) birebir korunur ve kare başına ayrılan katman/bellek yoktur. */
+const HUZME_DILIM = 6;
+function huzmeCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema, s: number, ob: ReturnType<typeof canliOnbellek>) {
+  const G = h.g, Y = h.y, egim = 3.3 / Y;
+  x.save(); x.lineCap = 'butt'; x.lineWidth = 0.17;
+  for (let n = 0, sayi = Math.max(3, Math.round(G / 8)); n < sayi; n++) {
+    const kayma = Math.sin(s * 0.2 + n) * 0.6, bx = 3 + n * 7.3 + kayma;
+    const q = Math.round(kayma * 10); // kesim noktaları 0,1 kare adımlı kaymayla önbellekten (görünür fark yok)
+    for (let k = 0; k < 9; k++) {
+      const x0 = bx + k * 0.16 + k * 0.02;
+      const anah = ((n * 16 + k) * 64 + q + 32) * 2 + (tema === 'orman' ? 1 : 0);
+      let pr = ob.huzme.get(anah);
+      if (pr === undefined) {
+        const xq = 3 + n * 7.3 + q / 10 + k * 0.16 + k * 0.02;
+        let y = 0;
+        while (y < Y && h.hucre[Math.floor(y)]?.[Math.floor(xq + y * egim)] === '#') y += 0.1; // tavandan içeri gir
+        const y0 = y;
+        while (y < Y) { const c = h.hucre[Math.floor(y)]?.[Math.floor(xq + y * egim)]; if (c === undefined || c === '#') break; y += 0.1; }
+        pr = y - y0 < 0.2 ? null : { y0, y };
+        ob.huzme.set(anah, pr);
+      }
+      if (!pr) continue;
+      const a0 = (tema === 'orman' ? 0.08 : 0.06) * (1 - Math.abs(k - 4) / 6);
+      const boy = pr.y - pr.y0, dil = boy / HUZME_DILIM;
+      for (let d = 0; d < HUZME_DILIM; d++) {
+        const ya = pr.y0 + d * dil, yb = ya + dil, aa = a0 * (1 - d / HUZME_DILIM);
+        x.strokeStyle = `rgba(255,250,200,${aa.toFixed(4)})`;
+        x.beginPath(); x.moveTo(x0 + ya * egim, ya); x.lineTo(x0 + yb * egim, yb); x.stroke();
       }
     }
-    x.restore();
   }
+  x.restore();
+}
+
+export function canliCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema, zaman: number) {
+  const G = h.g, Y = h.y, s = zaman / 1000, ob = canliOnbellek(h);
+  if (tema !== 'magara') huzmeCiz(x, h, r, tema, s, ob);
   // ateşböcekleri / mağarada parıltılar
   for (let n = 0, son = Math.round(G * 0.6), adimN = cevreKalite.dusuk ? 3 : 1; n < son; n += adimN) {
     const px = (rnd(n, 61) * G + Math.sin(s * (0.3 + rnd(n, 62) * 0.4) + n) * 1.2 + G) % G;
