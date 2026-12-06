@@ -233,12 +233,12 @@
 .asa-boru { stroke: rgba(160,220,190,.18); stroke-width: 6; }
 .asa-ot { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: .75; }
 .asa-cicek { opacity: .9; }
-.asa-kristal { fill: #9be3ff; opacity: .55; filter: drop-shadow(0 0 4px #9be3ff); animation: asa-yanip 4s ease-in-out infinite; }
+.asa-kristal { fill: #9be3ff; opacity: .55; filter: drop-shadow(0 0 4px #9be3ff); animation: asa-yanip 4s ease-in-out infinite; will-change: opacity; } /* kendi katmanı: gölge her karede yeniden hesaplanmaz */
 .asa.is-lab .asa-kristal { fill: #9effc7; filter: drop-shadow(0 0 4px #9effc7); }
 .asa-kus { fill: none; stroke: rgba(20,20,20,.6); stroke-width: 1.6; stroke-linecap: round; animation: asa-uc 14s linear infinite; }
 .asa-balik path { fill: #ffb070; opacity: .8; }
 .asa-balik { animation: asa-yuz 12s ease-in-out infinite; }
-.asa-bocek { fill: #ffe9a0; filter: drop-shadow(0 0 3px #ffd36a); animation: asa-yanip 3s ease-in-out infinite; }
+.asa-bocek { fill: #ffe9a0; filter: drop-shadow(0 0 3px #ffd36a); animation: asa-yanip 3s ease-in-out infinite; will-change: opacity; }
 .asa.is-kor .asa-bocek { fill: #ff9a4a; }
 .asa-bulut { fill: rgba(0,0,0,.14); filter: blur(18px); animation: asa-bulut 40s linear infinite; }
 @keyframes asa-akis { to { stroke-dashoffset: -56; } }

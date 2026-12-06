@@ -72,17 +72,33 @@ function DokunTus({ kim, bit, etiket, ikon, dokun }: { kim: Kim; bit: number; et
 }
 /** Gizli kol: bölgede nereye dokunulursa orada belirir; yana sürükle yürü, yukarı sürükle zıpla. Modül düzeyinde (H1: durum korunur). */
 function DokunKol({ kim, ayarla }: { kim: Kim; ayarla: (kim: Kim, b: number) => void }) {
-  const [top, setTop] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  // Sürükleme React durumu olmadan izlenir: parmak her kıpırdadığında (telefonda saniyede 60–240 kez) React yeniden çizimi ve
+  // getBoundingClientRect (zorunlu yerleşim hesabı) ana iş parçacığını meşgul edip oyunu takıltıyordu. Artık React yalnız
+  // dokunuş başlayıp bitince çalışır; topuz doğrudan stil ile kayar, kutu konumu dokunuş başında bir kez okunur.
+  const [taban, setTaban] = useState<{ x: number; y: number } | null>(null);
+  const bas = useRef<{ x: number; y: number; sol: number; ust: number; bit: number } | null>(null);
+  const topuz = useRef<HTMLSpanElement>(null);
   const bitler = (dx: number, dy: number) => (dx > 16 ? SAG : dx < -16 ? SOL : 0) | (dy < -30 ? YUKARI : dy > 30 ? ASAGI : 0);
-  const uygula = (b: number) => ayarla(kim, b);
+  const birak = () => { bas.current = null; setTaban(null); ayarla(kim, 0); };
   return (
     <div className={`as-kol is-${kim}`} role="group" aria-label={`${AD[kim]} kolu: sürükle yürü, yukarı çek zıpla`}
-      onPointerDown={(e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setTop({ x: e.clientX - r.left, y: e.clientY - r.top, dx: 0, dy: 0 }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* yok */ } }}
-      onPointerMove={(e) => { if (!top) return; const r = e.currentTarget.getBoundingClientRect(); const dx = e.clientX - r.left - top.x, dy = e.clientY - r.top - top.y; const n = Math.min(1, 44 / Math.max(1, Math.hypot(dx, dy))); setTop({ ...top, dx: dx * n, dy: dy * n }); uygula(bitler(dx, dy)); }}
-      onPointerUp={() => { setTop(null); uygula(0); }} onPointerCancel={() => { setTop(null); uygula(0); }}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        bas.current = { x, y, sol: r.left, ust: r.top, bit: 0 }; setTaban({ x, y });
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* yok */ }
+      }}
+      onPointerMove={(e) => {
+        const b = bas.current; if (!b) return;
+        const dx = e.clientX - b.sol - b.x, dy = e.clientY - b.ust - b.y, n = Math.min(1, 44 / Math.max(1, Math.hypot(dx, dy)));
+        if (topuz.current) topuz.current.style.transform = `translate(${dx * n}px, ${dy * n}px)`;
+        const bit = bitler(dx, dy);
+        if (bit !== b.bit) { b.bit = bit; ayarla(kim, bit); } // yalnız yön değişince
+      }}
+      onPointerUp={birak} onPointerCancel={birak}
       onContextMenu={(e) => e.preventDefault()}>
-      {top ? (
-        <span className="as-kol-taban" style={{ left: top.x, top: top.y }}><span className="as-kol-top" style={{ transform: `translate(${top.dx}px, ${top.dy}px)` }} /></span>
+      {taban ? (
+        <span className="as-kol-taban" style={{ left: taban.x, top: taban.y }}><span ref={topuz} className="as-kol-top" /></span>
       ) : <span className="as-kol-ipucu">{AD[kim]}: dokun ve sürükle</span>}
     </div>
   );
