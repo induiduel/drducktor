@@ -16,10 +16,20 @@ export const enum Olay {
   Kapida, // a: Kor kapıda (0/1), b: Damla kapıda (0/1)
   Etkin, // dokunmatik tek kişi kipinde yönetilen karakter: a = tür
   Fps, // a: ortalama kare/sn
+  Sicrama, // a: x, b: y, c: sıvı türü (Hucre) — bir gövde sıvıya girdi/çıktı
+  Buhar, // a: x, b: y, c: güç 0..1 — ateş+su teması, söndürme
+  Atis, // a: tür (0 Kor ateş topu, 1 Damla su balonu)
+  Patlama, // a: x, b: y, c: mermi türü
+  Tutustu, // a: x, b: y — tahta/halat yanmaya başladı
+  Sondu, // a: x, b: y — yanan şey söndü
+  Kul, // a: x, b: y — yanan şey kül oldu
+  Sandik, // a: x, b: y — sandık açıldı
+  Aritildi, // a: x, b: y — canavar arındı
+  Yandi, // a: x, b: y — meşale yandı
   Sayi,
 }
 
-export type Dinleyici = (a: number, b: number) => void;
+export type Dinleyici = (a: number, b: number, c: number) => void;
 
 export class EventBus {
   private readonly dinleyiciler: Dinleyici[][] = [];
@@ -29,8 +39,8 @@ export class EventBus {
   on(olay: Olay, fn: Dinleyici): void {
     this.dinleyiciler[olay].push(fn);
   }
-  emit(olay: Olay, a = 0, b = 0): void {
+  emit(olay: Olay, a = 0, b = 0, c = 0): void {
     const l = this.dinleyiciler[olay];
-    for (let i = 0; i < l.length; i++) l[i](a, b);
+    for (let i = 0; i < l.length; i++) l[i](a, b, c);
   }
 }

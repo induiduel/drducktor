@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 const arg = (ad, varsay) => { const i = process.argv.indexOf('--' + ad); return i > 0 ? process.argv[i + 1] : varsay; };
 const KARE = Number(arg('kare', 600)), PROFIL = arg('profil', 'hepsi'), ESIK = arg('esik') ? Number(arg('esik')) : null, JSONA = arg('json');
 const PORT = 5196;
-const BOLUM_SAYISI = 4;
+const BOLUM_SAYISI = 10;
 const PROFILLER = {
   masaustu: { gen: 1280, yuk: 720, dpr: 2, dokun: false, cpu: 1 },
   mobil: { gen: 444, yuk: 259, dpr: 1.25, dokun: true, cpu: 4 },

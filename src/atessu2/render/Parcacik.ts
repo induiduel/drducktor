@@ -22,8 +22,9 @@ export class Parcaciklar {
   private readonly etkin: Int32Array;
   private etkinSayi = 0;
 
-  constructor(doku: Texture, kapasite = 384) {
-    this.kap.blendMode = 'add';
+  /** duman kipi: normal karışım, parçacık ömrü boyunca büyür, sürüklenirken yavaşlar, saydamlaşır */
+  constructor(doku: Texture, kapasite = 384, private readonly duman = false) {
+    this.kap.blendMode = duman ? 'normal' : 'add';
     this.havuz = new ObjectPool(kapasite, () => {
       const s = new Sprite(doku);
       s.anchor.set(0.5);
@@ -71,8 +72,15 @@ export class Parcaciklar {
       v[o] += v[o + 2] * dt; v[o + 1] += v[o + 3] * dt;
       const t = v[o + 4] / v[o + 5];
       s.position.set(v[o], v[o + 1]);
-      s.alpha = t < 0.3 ? t / 0.3 : 1;
-      s.scale.set(v[o + 6] * (0.4 + t * 0.6));
+      if (this.duman) {
+        const sn = 1 - dt * 1.6; v[o + 2] *= sn; v[o + 3] *= sn;
+        s.alpha = (t > 0.85 ? (1 - t) / 0.15 : t / 0.85) * 0.6;
+        s.scale.set(v[o + 6] * (0.45 + (1 - t) * 1.2));
+        s.rotation += dt * 0.6;
+      } else {
+        s.alpha = t < 0.3 ? t / 0.3 : 1;
+        s.scale.set(v[o + 6] * (0.4 + t * 0.6));
+      }
     }
   }
 

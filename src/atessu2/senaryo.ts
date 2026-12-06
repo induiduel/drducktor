@@ -6,13 +6,14 @@
  *   ['dur', kare]       kıpırdamadan bekle
  *   ['bas', kare, yon]  yon yönüne itmeyi kare boyunca sürdür (kol çekme, kutu itme)
  *   ['plat', i, y]      i. platformun üst kenarı y'ye gelene dek bekle
+ *   ['at', yon, kare]   yon'a dön, atışı kare boyunca doldur, bırak (eğik atış)
  */
 import { FIXED_DT } from './core/GameLoop';
 import type { World } from './entities/World';
 import { TILE, type Karakter } from './entities/Varliklar';
 import type { Girdi } from './entities/World';
 
-export type Komut = ['git', number] | ['atla', number] | ['dur', number] | ['bas', number, number] | ['plat', number, number] | null;
+export type Komut = ['git', number] | ['atla', number] | ['dur', number] | ['bas', number, number] | ['plat', number, number] | ['at', number, number] | null;
 export interface Adim { k?: Komut; d?: Komut; en?: number }
 
 class Yurutucu {
@@ -23,6 +24,7 @@ class Yurutucu {
   /** girdiyi ayarlar */
   adim(w: World, c: Karakter, g: Girdi, kom: Komut): void {
     g.eksen = 0;
+    g.at = false;
     const zOnce = g.zipla;
     g.zipla = false;
     if (!kom || this.bitti) { this.bitti = true; return; }
@@ -48,6 +50,10 @@ class Yurutucu {
       }
       case 'dur': if (this.sayac >= kom[1]) this.bitti = true; break;
       case 'bas': g.eksen = kom[2]; if (this.sayac >= kom[1]) this.bitti = true; break;
+      case 'at':
+        if (this.sayac === 1) c.yon = kom[1];
+        if (this.sayac <= kom[2]) g.at = true; else if (this.sayac > kom[2] + 20) this.bitti = true;
+        break;
       case 'plat': if (Math.abs(w.platformlar[kom[1]].y / TILE - kom[2]) < 0.05) this.bitti = true; break;
     }
   }

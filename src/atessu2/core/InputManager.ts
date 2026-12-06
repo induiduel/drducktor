@@ -1,5 +1,5 @@
 /**
- * Girdi: klavye (Kor: A/D + W, Damla: ←/→ + ↑) ve Pointer Events ile dokunmatik kumanda.
+ * Girdi: klavye (Kor: A/D + W zıpla + S atış, Damla: ←/→ + ↑ zıpla + ↓ atış; atış basılı tutulunca güçlenir) ve Pointer Events ile dokunmatik kumanda.
  * Dokunmatikte iki kip: "tek" (tek kişi; ⇄ ile yönetilen karakter değişir) ve "iki" (ekranın iki yanında iki küme).
  * Olay işleyicileri benzetimin girdi nesnelerine doğrudan yazar; benzetim adımı yalnız okur.
  * Not: DOM olayları sıcak yol değildir (oyun döngüsü dışında, kullanıcı dokundukça çalışır).
@@ -11,8 +11,9 @@ const ESIK = 0.18;
 const YARICAP = 38;
 
 export class InputManager {
-  /** klavye: [oyuncu*3 + 0 sol, 1 sağ, 2 zıpla] */
-  private readonly tus = new Uint8Array(6);
+  /** klavye: [oyuncu*4 + 0 sol, 1 sağ, 2 zıpla, 3 atış] */
+  private readonly tus = new Uint8Array(8);
+  private readonly dokAt = new Uint8Array(2);
   private readonly dokEksen = new Float32Array(2);
   private readonly dokZip = new Uint8Array(2);
   private readonly oncekiZip = new Uint8Array(2);
@@ -26,14 +27,14 @@ export class InputManager {
   constructor(private readonly w: World, private readonly bus: EventBus) {
     window.addEventListener('keydown', (e) => this.klavye(e, 1));
     window.addEventListener('keyup', (e) => this.klavye(e, 0));
-    window.addEventListener('blur', () => { this.tus.fill(0); this.dokEksen.fill(0); this.dokZip.fill(0); this.uygula(); });
+    window.addEventListener('blur', () => { this.tus.fill(0); this.dokEksen.fill(0); this.dokZip.fill(0); this.dokAt.fill(0); this.uygula(); });
   }
 
   private klavye(e: KeyboardEvent, d: number): void {
     let i = -1;
     switch (e.code) {
-      case 'KeyA': i = 0; break; case 'KeyD': i = 1; break; case 'KeyW': i = 2; break;
-      case 'ArrowLeft': i = 3; break; case 'ArrowRight': i = 4; break; case 'ArrowUp': i = 5; break;
+      case 'KeyA': i = 0; break; case 'KeyD': i = 1; break; case 'KeyW': i = 2; break; case 'KeyS': i = 3; break;
+      case 'ArrowLeft': i = 4; break; case 'ArrowRight': i = 5; break; case 'ArrowUp': i = 6; break; case 'ArrowDown': i = 7; break;
       case 'Escape': case 'KeyP': if (d && !e.repeat) this.onDuraklat?.(); return;
       case 'KeyR': if (d && !e.repeat) this.onYeniden?.(); return;
       default: return;
@@ -79,10 +80,17 @@ export class InputManager {
       const zb = () => { this.dokZip[o] = 0; zipla.classList.remove('basili'); this.uygula(); };
       zipla.addEventListener('pointerup', zb);
       zipla.addEventListener('pointercancel', zb);
+      const at = kok.querySelector<HTMLElement>(`[data-at="${o}"]`);
+      if (at) {
+        at.addEventListener('pointerdown', (e) => { e.preventDefault(); this.dokunmatikVar = true; at.setPointerCapture(e.pointerId); this.dokAt[o] = 1; at.classList.add('basili'); this.uygula(); });
+        const ab = () => { this.dokAt[o] = 0; at.classList.remove('basili'); this.uygula(); };
+        at.addEventListener('pointerup', ab);
+        at.addEventListener('pointercancel', ab);
+      }
     }
     kok.querySelector<HTMLElement>('[data-degistir]')!.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.dokEksen.fill(0); this.dokZip.fill(0); this.uygula();
+      this.dokEksen.fill(0); this.dokZip.fill(0); this.dokAt.fill(0); this.uygula();
       this.etkin = 1 - this.etkin;
       this.bus.emit(Olay.Etkin, this.etkin);
       this.uygula();
@@ -104,11 +112,13 @@ export class InputManager {
   uygula(): void {
     for (let p = 0; p < 2; p++) {
       const g = this.w.girdiler[p];
-      let eksen = this.tus[p * 3 + 1] - this.tus[p * 3];
-      let zip = this.tus[p * 3 + 2] === 1;
+      let eksen = this.tus[p * 4 + 1] - this.tus[p * 4];
+      let zip = this.tus[p * 4 + 2] === 1;
+      let at = this.tus[p * 4 + 3] === 1;
       // dokunmatik kaynağı: iki kipte o = p; tek kipte yalnız etkin karakter 0. kümeyi kullanır
       const o = this.tekKisi ? (p === this.etkin ? 0 : -1) : p;
-      if (o >= 0) { eksen += this.dokEksen[o]; zip = zip || this.dokZip[o] === 1; }
+      if (o >= 0) { eksen += this.dokEksen[o]; zip = zip || this.dokZip[o] === 1; at = at || this.dokAt[o] === 1; }
+      g.at = at;
       g.eksen = eksen > 1 ? 1 : eksen < -1 ? -1 : eksen;
       const z = zip ? 1 : 0;
       if (z && !this.oncekiZip[p]) g.ziplaBasildi = true;
@@ -118,7 +128,7 @@ export class InputManager {
   }
 
   sifirla(): void {
-    this.tus.fill(0); this.dokEksen.fill(0); this.dokZip.fill(0); this.oncekiZip.fill(0);
+    this.tus.fill(0); this.dokEksen.fill(0); this.dokZip.fill(0); this.dokAt.fill(0); this.oncekiZip.fill(0);
     this.uygula();
   }
 }

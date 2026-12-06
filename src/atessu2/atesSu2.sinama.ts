@@ -43,7 +43,7 @@ sina('her bölüm betikli çözümüyle bitirilir (çözülebilirlik)', () => {
 });
 
 const kucuk = (harita: string[], ek: Partial<BolumTanim> = {}): World => {
-  const w = new World(); w.yukle({ id: 's', ad: 's', hikaye: '', harita, ...ek }); return w;
+  const w = new World(); w.yukle({ id: 's', ad: 's', hikaye: '', tema: 'magara', harita, ...ek }); return w;
 };
 
 sina('Kor suda, Damla lavda, ikisi de zehirde söner; kendi sıvısında yaşar', () => {
@@ -91,11 +91,89 @@ sina('düğme grubunu etkinleştirir, platform hedefe gider; kol açık tutar', 
 
 sina('kutu itilir ve döşemeye dayanınca durur', () => {
   const w = kucuk(['########', '#KB...D#', '########']);
-  const x0 = w.kutular[0].x;
+  const x0 = w.cisimler[0].x;
   w.girdiler[0].eksen = 1;
   adim(w, 120);
-  assert(w.kutular[0].x > x0 + 40, 'kutu itildi');
-  assert(w.kutular[0].x + w.kutular[0].w <= 7 * TILE + 0.01, 'duvara dayandı');
+  assert(w.cisimler[0].x > x0 + 40, 'kutu itildi');
+  assert(w.cisimler[0].x + w.cisimler[0].w <= 7 * TILE + 0.01, 'duvara dayandı');
+});
+
+sina('sıvı fiziği: tahta kutu suda yüzer, taş blok batar; Damla suda yüzer, Kor lavda yüzer', () => {
+  const w = kucuk(['##########', '#K.B..T.D#', '#..SSSSS.#', '#..SSSSS.#', '##########']);
+  const kutu = w.cisimler[0], tas = w.cisimler[1];
+  kutu.x = kutu.px = 4 * TILE; tas.x = tas.px = 6 * TILE;
+  adim(w, 240);
+  const yuzey = 2 * TILE + 7;
+  assert(kutu.batma > 0.05 && kutu.batma < 0.9, `kutu kısmen batık yüzer (batma ${kutu.batma.toFixed(2)})`);
+  assert(Math.abs(kutu.y + kutu.h * (1 - kutu.batma) - yuzey) < 14, 'kutu yüzeyde');
+  assert(tas.y + tas.h > 4 * TILE - 2, 'taş dibe batar');
+  const w2 = kucuk(['########', '#K....D#', '#.LL.SS#', '#.LL.SS#', '########']);
+  w2.kor.x = w2.kor.px = 2 * TILE + 5; w2.damla.x = w2.damla.px = 5 * TILE + 5;
+  adim(w2, 180);
+  assert(w2.kor.canli && w2.kor.batma > 0.3, 'Kor lavda yüzer');
+  assert(w2.damla.canli && w2.damla.batma > 0.3, 'Damla suda yüzer');
+  // kulaç: zıplayınca yüzeye doğru çıkar
+  const y0 = w2.damla.y;
+  w2.girdiler[1].zipla = true; w2.girdiler[1].ziplaBasildi = true; adim(w2, 6);
+  assert(w2.damla.y < y0 - 3, 'kulaç yukarı iter');
+});
+
+sina('eğik atış: ateş topu parabol çizer, yere düşer; güç dolumla artar', () => {
+  const menzil = (kare: number): number => {
+    const bos = '#' + '.'.repeat(38) + '#';
+    const w = kucuk(['#'.repeat(40), bos, bos, bos, bos, bos, bos, bos, '#K' + '.'.repeat(36) + 'D#', '#'.repeat(40)]);
+    w.girdiler[0].at = true; adim(w, kare); w.girdiler[0].at = false; adim(w, 1);
+    const m = w.mermiler.find((q) => q.aktif)!;
+    assert(m, 'mermi atıldı');
+    const y0 = m.y;
+    let enUst = m.y, sonX = m.x, n = 0;
+    while (m.aktif && n++ < 600) { sonX = m.x; enUst = Math.min(enUst, m.y); adim(w, 1); }
+    assert(enUst < y0 - 20, 'yukarı doğru yay çizer');
+    assert(sonX > w.kor.x + 40, 'ileri gider');
+    return sonX;
+  };
+  const kisa = menzil(2), uzun = menzil(50);
+  assert(uzun > kisa + 60, `dolu atış daha uzağa gider (${kisa.toFixed(0)} < ${uzun.toFixed(0)})`);
+});
+
+sina('ateş topu kutuyu tutuşturur, yanan kutu kül olur; su balonu ateş perdesini söndürür', () => {
+  const w = kucuk(['############', '#..........#', '#K....B...D#', '############']);
+  w.girdiler[0].at = true; adim(w, 8); w.girdiler[0].at = false;
+  adim(w, 60);
+  assert(w.cisimler[0].yanma > 0 || !w.cisimler[0].aktif, 'kutu tutuştu');
+  adim(w, 260);
+  assert(!w.cisimler[0].aktif, 'kutu yanıp kül oldu');
+  const w2 = kucuk(['##########', '#........#', '#D...F..K#', '##########']);
+  w2.damla.yon = 1;
+  w2.girdiler[1].at = true; adim(w2, 4); w2.girdiler[1].at = false;
+  adim(w2, 90);
+  assert.equal(w2.hucre(5, 2), 0, 'ateş perdesi söndü');
+});
+
+sina('buhar bacası yukarı taşır; makarada ağır kefe iner', () => {
+  const w = kucuk(['########', '#......#', '#......#', '#......#', '#......#', '#......#', '#K.V..D#', '########']);
+  w.kor.x = w.kor.px = 3 * TILE + 5;
+  adim(w, 90);
+  assert(w.kor.y < 4 * TILE, `buhar Kor'u kaldırdı (y ${(w.kor.y / TILE).toFixed(1)})`);
+  const w2 = kucuk(['##########', '#........#', '#........#', '#........#', '#.K....D.#', '##########'], { makaralar: [{ ax: 2, ay: 3, bx: 6, by: 3, w: 2, menzil: 1, ustY: 1 }] });
+  w2.kor.x = w2.kor.px = 2 * TILE + 5; w2.kor.y = w2.kor.py = 2 * TILE;
+  adim(w2, 120);
+  assert(w2.makaralar[0].s > 10, 'Kor\'un bastığı kefe indi');
+  assert(w2.platformlar[w2.makaralar[0].b].y < 3 * TILE - 10, 'öbür kefe kalktı');
+});
+
+sina('sınama bölümleri: her bölümde bütün düzenekler gerçekten çalışır', () => {
+  for (const b of BOLUMLER.filter((x) => x.id.startsWith('sinama'))) {
+    const bus = new EventBus(); const say = new Map<number, number>();
+    for (const o of [Olay.Aritildi, Olay.Kul, Olay.Sandik, Olay.Kol, Olay.Dugme, Olay.Buhar, Olay.Atis]) bus.on(o, () => say.set(o, (say.get(o) ?? 0) + 1));
+    const w = new World(bus); w.yukle(b);
+    let cark = 0, makara = 0, kopru = false;
+    oynat(w, COZUMLER[b.id], () => { cark = Math.max(cark, w.carklar[0].p); makara = Math.max(makara, Math.abs(w.makaralar[0].s)); if (w.kopruler[0].kalkik < 0.1) kopru = true; });
+    assert.equal(w.durum, 2, b.id);
+    for (const [o, ad] of [[Olay.Aritildi, 'canavar arınması'], [Olay.Kul, 'halat yanması'], [Olay.Sandik, 'sandık'], [Olay.Kol, 'kol'], [Olay.Dugme, 'düğme/plaka'], [Olay.Buhar, 'buhar'], [Olay.Atis, 'atış']] as const) assert((say.get(o) ?? 0) > 0, `${b.id}: ${ad} yok`);
+    assert(cark > 0.5 && makara > 32 && kopru && w.halatlar[0].kopuk, `${b.id}: çark/makara/köprü/halat`);
+    assert(!w.izgara.includes(5), `${b.id}: ateş perdesi sönmedi`);
+  }
 });
 
 sina('sabit adım: aynı girdi aynı sonucu verir (belirlenimci)', () => {

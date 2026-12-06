@@ -54,11 +54,17 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 4px; margin: 0 1px; bo
 
 /* dokunmatik kumanda */
 #dokunmatik { position: absolute; inset: 0; pointer-events: none; }
-#dokunmatik .cubuk, #dokunmatik .zipla, #dokunmatik .degistir { position: absolute; pointer-events: auto; touch-action: none; }
+#dokunmatik .cubuk, #dokunmatik .zipla, #dokunmatik .at, #dokunmatik .degistir { position: absolute; pointer-events: auto; touch-action: none; }
 .cubuk { width: clamp(96px, 26vmin, 150px); aspect-ratio: 1; bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); border: 2px solid rgba(255,255,255,0.16); display: grid; place-items: center; }
 .topuz { width: 44%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,0.32); box-shadow: 0 2px 8px rgba(0,0,0,0.4); will-change: transform; }
 .zipla { width: clamp(64px, 17vmin, 100px); aspect-ratio: 1; bottom: max(18px, env(safe-area-inset-bottom)); border-radius: 50%; padding: 0; font-size: 1.4em; background: rgba(255,255,255,0.10); border: 2px solid rgba(255,255,255,0.2); }
 .zipla.basili { background: rgba(255,255,255,0.28); }
+.at { width: clamp(52px, 13vmin, 78px); aspect-ratio: 1; border-radius: 50%; padding: 0; font-size: 1.1em; color: #ffd9a0; background: rgba(255,140,60,0.16); border: 2px solid rgba(255,170,90,0.35); bottom: calc(max(18px, env(safe-area-inset-bottom)) + clamp(64px, 17vmin, 100px) + 12px); }
+.at.basili { background: rgba(255,170,90,0.42); }
+#dokunmatik.tek [data-at="0"] { right: calc(max(20px, env(safe-area-inset-right)) + clamp(6px, 2vmin, 11px)); }
+#dokunmatik.tek [data-at="1"] { display: none; }
+#dokunmatik.iki [data-at="0"] { left: calc(max(10px, env(safe-area-inset-left)) + clamp(96px, 26vmin, 150px) + 10px + clamp(6px, 2vmin, 11px)); }
+#dokunmatik.iki [data-at="1"] { right: calc(max(10px, env(safe-area-inset-right)) + clamp(96px, 26vmin, 150px) + 10px + clamp(6px, 2vmin, 11px)); color: #bfe6ff; background: rgba(76,160,255,0.16); border-color: rgba(120,190,255,0.35); }
 .degistir { bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); border-radius: 999px; padding: 8px 14px; background: rgba(0,0,0,0.4); display: flex; gap: 6px; align-items: center; }
 #hud-etkin { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 #hud-etkin[data-etkin="kor"] { background: var(--kor); box-shadow: 0 0 8px var(--kor); }

@@ -3,7 +3,7 @@
  * çözünürlüğüne ölçekler. Gradyan, parıltı (shadowBlur) ve gölgeler burada bir kez hesaplanır.
  */
 import type { BolumTanim } from '../levels';
-import { TILE } from '../entities/Varliklar';
+import { SIVI_UST, TILE } from '../entities/Varliklar';
 import type { TextureBaker } from './TextureBaker';
 
 /** belirlenimci küçük rastgele (yalnız pişirmede) */
@@ -71,17 +71,26 @@ function kaya(c: CanvasRenderingContext2D, m: number, v: number, sivi = false): 
   c.restore();
 }
 
-function siviHucre(c: CanvasRenderingContext2D, tur: string, m: number): void {
-  kaya(c, m | 1, 0, true);
+/** havuz hücresi: yüzey hücresinde üst SIVI_UST birim boş; derinlere doğru koyulaşan, ışık hüzmeli sıvı */
+function havuzHucre(c: CanvasRenderingContext2D, tur: string, ust: boolean, kenar = 0): void {
   const [a, b, d, e] = SIVI[tur];
-  const g = c.createLinearGradient(0, 0, 0, 13);
-  g.addColorStop(0, b); g.addColorStop(0.45, d); g.addColorStop(1, e);
-  c.fillStyle = g; c.fillRect(-1, 1, TILE + 2, 12);
-  c.fillStyle = a; c.globalAlpha = 0.85; c.fillRect(-1, 1, TILE + 2, 1.6); c.globalAlpha = 1;
-  const r = tohum(tur.length * 13 + m);
-  for (let i = 0; i < 5; i++) { c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.ellipse(r() * TILE, 4 + r() * 6, 1.5 + r() * 2.5, 0.8, 0, 0, 7); c.fill(); }
-  const k = c.createLinearGradient(0, 11, 0, 16); k.addColorStop(0, 'rgba(0,0,0,0.45)'); k.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = k; c.fillRect(-1, 13, TILE + 2, 4);
+  const y0 = ust ? SIVI_UST : 0;
+  const g = c.createLinearGradient(0, y0, 0, TILE);
+  if (ust) { g.addColorStop(0, b); g.addColorStop(0.3, d); g.addColorStop(1, e); } else { g.addColorStop(0, d); g.addColorStop(1, e); }
+  c.fillStyle = g; c.fillRect(-1, y0, TILE + 2, TILE - y0 + 1);
+  const r = tohum(tur.length * 7 + (ust ? 1 : 2));
+  // ışık hüzmeleri ve asılı kabarcık/parıltılar
+  c.save(); c.globalAlpha = tur === 'lav' ? 0.22 : 0.14; c.fillStyle = a;
+  for (let i = 0; i < 2; i++) { const x = r() * TILE; c.beginPath(); c.moveTo(x, y0); c.lineTo(x + 5, y0); c.lineTo(x + 1, TILE); c.lineTo(x - 3, TILE); c.closePath(); c.fill(); }
+  c.restore();
+  for (let i = 0; i < 6; i++) { c.fillStyle = tur === 'lav' ? 'rgba(255,230,120,0.35)' : 'rgba(255,255,255,0.22)'; c.beginPath(); c.arc(r() * TILE, y0 + 3 + r() * (TILE - y0 - 4), 0.6 + r() * 1.2, 0, 7); c.fill(); }
+  if (tur === 'lav') { c.strokeStyle = 'rgba(120,20,0,0.5)'; c.lineWidth = 1; for (let i = 0; i < 2; i++) { c.beginPath(); const y = y0 + 6 + r() * 14; c.moveTo(0, y); c.bezierCurveTo(10, y + 4, 22, y - 4, 32, y + 1); c.stroke(); } }
+  if (ust) { c.fillStyle = a; c.globalAlpha = 0.9; c.fillRect(-1, y0, TILE + 2, 1.4); c.globalAlpha = 1; }
+  // kaya duvarına değen kenarlar: iç gölge, yüzeyde kıvrılan menisküs, dipte koyulaşma (sert dikdörtgen geçişi yumuşatır)
+  const ic = (x0: number, x1: number) => { const k = c.createLinearGradient(x0, 0, x1, 0); k.addColorStop(0, 'rgba(0,0,0,0.55)'); k.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = k; c.fillRect(Math.min(x0, x1), y0, 8, TILE - y0 + 1); };
+  if (kenar & 1) { ic(0, 8); if (ust) { c.strokeStyle = a; c.globalAlpha = 0.85; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0.6, y0 - 2.2); c.quadraticCurveTo(1.5, y0 + 0.6, 7, y0 + 0.7); c.stroke(); c.globalAlpha = 1; } }
+  if (kenar & 2) { ic(TILE, TILE - 8); if (ust) { c.strokeStyle = a; c.globalAlpha = 0.85; c.lineWidth = 1.2; c.beginPath(); c.moveTo(TILE - 0.6, y0 - 2.2); c.quadraticCurveTo(TILE - 1.5, y0 + 0.6, TILE - 7, y0 + 0.7); c.stroke(); c.globalAlpha = 1; } }
+  if (kenar & 4) { const k = c.createLinearGradient(0, TILE - 9, 0, TILE); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(0,0,0,0.5)'); c.fillStyle = k; c.fillRect(-1, TILE - 9, TILE + 2, 10); }
 }
 
 function radyal(c: CanvasRenderingContext2D, w: number, h: number, duraklar: [number, string][]): void {
@@ -226,7 +235,7 @@ function platform(c: CanvasRenderingContext2D, w: number, h: number): void {
 /** bir bölümün bütün dokularını baker'a ekler (yalnız kurulumda) */
 export function gorselleriEkle(b: TextureBaker, t: BolumTanim): void {
   for (let m = 0; m < 16; m++) for (let v = 0; v < 3; v++) b.ekle(`kaya_${m}_${v}`, TILE, TILE, (c) => kaya(c, m, v));
-  for (const tur of ['lav', 'su', 'zehir']) for (const m of [0, 2, 8, 10]) b.ekle(`sivi_${tur}_${m}`, TILE, TILE, (c) => siviHucre(c, tur, m | 4));
+  for (const tur of ['lav', 'su', 'zehir']) for (let k = 0; k < 8; k++) { b.ekle(`havuz_${tur}_ust_${k}`, TILE, TILE, (c) => havuzHucre(c, tur, true, k)); b.ekle(`havuz_${tur}_ic_${k}`, TILE, TILE, (c) => havuzHucre(c, tur, false, k)); }
   b.ekle('kor', 34, 44, (c) => kor(c));
   b.ekle('damla', 34, 44, (c) => damla(c));
   b.ekle('alev', 14, 20, (c, w, h) => alev(c, w, h));

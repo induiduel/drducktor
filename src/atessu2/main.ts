@@ -11,6 +11,9 @@ import { BOLUMLER } from './levels';
 import { COZUMLER } from './cozumler';
 import { Camera } from './render/Camera';
 import { gorselleriEkle, tekilleriEkle } from './render/Gorseller';
+import { cevreDokulariEkle } from './render/Cevre';
+import { duzenekDokulariEkle } from './render/Duzenekler';
+import { eskiGorselleriEkle } from './render/EskiGorseller';
 import { Sahne } from './render/Sahne';
 import { TextureBaker } from './render/TextureBaker';
 import { BetikOynatici } from './senaryo';
@@ -110,13 +113,33 @@ function sahneKur(): void {
   bakerOlcek = olcek;
   gorselleriEkle(baker, world.tanim!);
   tekilleriEkle(baker, !!world.tanim!.karanlik);
+  eskiGorselleriEkle(baker);
+  duzenekDokulariEkle(baker, world);
+  cevreDokulariEkle(baker, world.tanim!.tema);
   baker.pisir();
   sahne = new Sahne(app, world, baker);
   const r = cerceve.getBoundingClientRect();
   sahne.kur(r.width, r.height, dpr());
 }
 
-bus.on(Olay.Olum, (tur) => { sahne?.olumEfekti(tur); bildir(tur === Tur.Kor ? 'Kor söndü! Suya değmemeli.' : 'Damla buharlaştı! Lava değmemeli.', 1100); });
+const OLUM_SOZ: Record<number, [string, string]> = {
+  1: ['Kor suya düştü ve söndü!', 'Damla lava düştü ve buharlaştı!'],
+  2: ['Kor zehre bulandı!', 'Damla zehre karıştı!'],
+  3: ['Kor yandı… ama nasıl?', 'Damla ateş perdesinde buharlaştı! Önce su balonuyla söndür.'],
+  4: ['Canavar Kor\'u yakaladı! Ateş topuyla arındır.', 'Canavar Damla\'yı yakaladı! Su balonuyla arındır.'],
+  5: ['Kor boşluğa düştü!', 'Damla boşluğa düştü!'],
+};
+bus.on(Olay.Olum, (tur, neden) => { sahne?.olumEfekti(tur); bildir((OLUM_SOZ[neden] ?? OLUM_SOZ[1])[tur === Tur.Kor ? 0 : 1], 1400); });
+bus.on(Olay.Sicrama, (x, y, h) => sahne?.sicrama(x, y, h));
+bus.on(Olay.Buhar, (x, y, g) => sahne?.buhar(x, y, g));
+bus.on(Olay.Patlama, (x, y, t) => sahne?.patlama(x, y, t));
+bus.on(Olay.Tutustu, (x, y) => sahne?.tutustu(x, y));
+bus.on(Olay.Sondu, (x, y) => sahne?.sondu(x, y));
+bus.on(Olay.Kul, (x, y) => sahne?.kul(x, y));
+bus.on(Olay.Sandik, (x, y) => { sahne?.sandik(x, y); bildir('Sandık açıldı!', 900); });
+bus.on(Olay.Aritildi, (x, y) => { sahne?.aritildi(x, y); bildir('Canavar arındı, artık dost!', 1000); });
+bus.on(Olay.Yandi, (x, y) => sahne?.yandi(x, y));
+bus.on(Olay.Atis, (tur, x, y) => sahne?.atis(tur, x, y));
 bus.on(Olay.Zipla, (tur) => sahne?.tozEfekti(tur));
 bus.on(Olay.Yeniden, () => sahne?.yenidenBasla());
 bus.on(Olay.Bitti, (sure, elmas) => {
