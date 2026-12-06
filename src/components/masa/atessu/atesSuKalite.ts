@@ -24,15 +24,16 @@ export const KADEME_ACIKLAMA: Record<Kademe, string> = {
 const DOKUNMATIK = typeof window !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
 const ANAHTAR = 'atessu-kalite';
 
-/** dprUst/dprAlt: tuval piksel yoğunluğu sınırları (uyarlanır çözünürlük dprAlt'ın altına inemez: eskiden 0,75'e kadar
+/** karanlik: WebGL mağara karanlığı katmanının çözünürlüğü (yumuşak geçişli; yarımda fark edilmez).
+ *  dprUst/dprAlt: tuval piksel yoğunluğu sınırları (uyarlanır çözünürlük dprAlt'ın altına inemez: eskiden 0,75'e kadar
  *  inip görüntüyü bulanıklaştırıyordu); piksel: toplam piksel tavanı (çizim maliyeti neredeyse yalnız piksel sayısıyla büyür) */
-export const kalite = { kademe: 'gorsel' as Kademe, dprUst: 2, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, canavarHz: 30 };
+export const kalite = { kademe: 'gorsel' as Kademe, dprUst: 2, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, canavarHz: 30, karanlik: 1 };
 
 export function kaliteAyarla(k: Kademe, sakla = true) {
   kalite.kademe = k;
-  Object.assign(kalite, k === 'gorsel' ? { dprUst: 3, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, canavarHz: 30 }
-    : k === 'dengeli' ? { dprUst: 2, dprAlt: 1, piksel: 1600 * 1000, golge: 0.5, efekt: 200, canavarHz: 20 }
-      : { dprUst: 1.25, dprAlt: 0.75, piksel: 1100 * 700, golge: 0, efekt: 120, canavarHz: 15 });
+  Object.assign(kalite, k === 'gorsel' ? { dprUst: 3, dprAlt: 1, piksel: 1920 * 1080, golge: 1, efekt: 300, canavarHz: 30, karanlik: 1 }
+    : k === 'dengeli' ? { dprUst: 2, dprAlt: 1, piksel: 1600 * 1000, golge: 0.5, efekt: 200, canavarHz: 20, karanlik: 0.5 }
+      : { dprUst: 1.25, dprAlt: 0.75, piksel: 1100 * 700, golge: 0, efekt: 120, canavarHz: 15, karanlik: 0.5 });
   siviKalite.dusuk = k === 'performans';
   cevreKalite.dusuk = k === 'performans';
   if (sakla) try { localStorage.setItem(ANAHTAR, k); } catch { /* gizli pencere: yalnız bu oturum */ }

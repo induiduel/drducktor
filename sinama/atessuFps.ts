@@ -26,7 +26,7 @@ for (const [yol, b] of Object.entries(dosyalar).sort(([a], [c]) => a.localeCompa
 const yuzdelik = (l: number[], p: number) => { const s = [...l].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
 const kareBekle = () => new Promise<number>((r) => requestAnimationFrame(r));
 
-type Sonuc = { bolge: string; bolum: string; cozum: boolean; p50: number; p95: number; enCok: number; fizikP95: number; cizP95: number; isP50: number; isP95: number; fps: number };
+type Sonuc = { bolge: string; bolum: string; cozum: boolean; p50: number; p95: number; enCok: number; fizikP95: number; cizP95: number; isP50: number; isP95: number; fps: number; isEnCok: number; takilma: number };
 async function olc(ad: string, id: string, b: AtesSuBolum): Promise<Sonuc> {
   const h = hazirla(b), d = yeniDunya(h), renk = oyunCizimi.renkOku(), anim = oyunCizimi.yeniAnim();
   const girdi = cozumGirdileri(b);
@@ -47,13 +47,15 @@ async function olc(ad: string, id: string, b: AtesSuBolum): Promise<Sonuc> {
     onceki = simdi;
   }
   const p50 = yuzdelik(toplam, 0.5);
-  return { bolge: ad, bolum: id, cozum: !!girdi, p50, p95: yuzdelik(toplam, 0.95), enCok: Math.max(...toplam), fizikP95: yuzdelik(fizik, 0.95), cizP95: yuzdelik(ciz, 0.95), isP50: yuzdelik(is, 0.5), isP95: yuzdelik(is, 0.95), fps: 1000 / p50 };
+  return { bolge: ad, bolum: id, cozum: !!girdi, p50, p95: yuzdelik(toplam, 0.95), enCok: Math.max(...toplam), fizikP95: yuzdelik(fizik, 0.95), cizP95: yuzdelik(ciz, 0.95), isP50: yuzdelik(is, 0.5), isP95: yuzdelik(is, 0.95), isEnCok: Math.max(...is), takilma: is.filter((v) => v > 50).length, fps: 1000 / p50 };
 }
 
 (async () => {
   const sonuc: Sonuc[] = [];
   const o = document.getElementById('o')!;
+  const yalniz = q.get('bolge');
   for (const [ad, [id, b]] of bolge) {
+    if (yalniz && ad !== yalniz) continue;
     try { sonuc.push(await olc(ad, id, b)); } catch (e) { console.error(ad, e); }
     o.textContent = sonuc.map((s) => `${s.bolge.padEnd(10)} p50 ${s.p50.toFixed(1)} p95 ${s.p95.toFixed(1)} ms`).join('\n');
   }

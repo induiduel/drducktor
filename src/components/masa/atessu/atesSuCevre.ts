@@ -18,7 +18,10 @@ const rnd = (a: number, b: number, c = 0) => {
 
 const dolu = (h: Hazir, i: number, j: number) => i < 0 || j < 0 || i >= h.g || j >= h.y || h.hucre[j][i] === '#';
 
-let onbellek: { tuval: HTMLCanvasElement; K: number; temel: string } | null = null;
+/** Durağan katman önbelleği: aynı bölüm için en çok iki ölçek (en son kullanılan önde) */
+const katmanlar: { tuval: HTMLCanvasElement; K: number; temel: string }[] = [];
+let bekleyen = { K: 0, sayac: 0 };
+const DOKUNMATIK = typeof window !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
 
 /** Işıltı (ateşböceği halesi) hazır görseli: her karede onlarca radial gradient üretmek yerine renk başına bir kez çizilir */
 const isiltiBellek = new Map<string, HTMLCanvasElement>();
@@ -50,21 +53,29 @@ export function duraganCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Te
  * `pxKare` = dünya karesi başına cihaz pikseli; katman TAM bu ölçekte üretilir ki çizim sırasında 1:1 kopyalanabilsin
  * (ölçekli drawImage mobilde ~7 kat pahalı: bilinear yeniden örnekleme). Bu yüzden 16'lık basamağa yuvarlanmaz. */
 export function duraganKatman(h: Hazir, r: R, tema: Tema, pxKare: number): { tuval: HTMLCanvasElement; K: number; anahtar: string } {
-  const alanSinir = Math.floor(Math.sqrt(4600000 / (h.g * h.y))); // ~4,6 M piksel tavanı (bellek): 24×14 için K≈117,
-  // dinlenme yakınlaşmasındaki K (≈105) buna sığar → her karede gerçekten 1:1 kopya (ölçekleme yok)
+  // Piksel tavanı (bellek): dokunmatikte ~3 M (iOS tuval belleği sınırlı; iki katman saklanır), masaüstünde ~4,6 M
+  const alanSinir = Math.floor(Math.sqrt((DOKUNMATIK ? 3000000 : 4600000) / (h.g * h.y)));
   const iste = Math.max(1, Math.min(Math.round(pxKare), alanSinir));
   const temel = [h.bolum.ad, tema, h.g, h.y, r['--a-gok'], r['--a-kaya'], r['--a-magara']].join('|');
-  // İstenen ölçek TAM kullanılır (basamaklama/histerezis yok): katman ölçeği çizim ölçeğinden farklı olursa drawImage
-  // bilinear yeniden örneklemeye düşer ve mobilde ~7 kat pahalılaşır. Çağıran zaten tam sayı ölçek ister (kamera piksel
-  // kafesine oturtulur, uyarlanır çözünürlük kaba adımlarla değişir), dolayısıyla gereksiz yeniden üretim olmaz.
-  if (!onbellek || onbellek.temel !== temel || onbellek.K !== iste) {
-    const t = document.createElement('canvas');
-    t.width = Math.ceil(h.g * iste); t.height = Math.ceil(h.y * iste);
-    const c = t.getContext('2d', { alpha: false });
-    if (c) { c.setTransform(t.width / h.g, 0, 0, t.height / h.y, 0, 0); c.lineJoin = 'round'; c.lineCap = 'round'; ciz(c, h, r, tema); }
-    onbellek = { tuval: t, K: iste, temel };
+  if (katmanlar.length && katmanlar[0].temel !== temel) { katmanlar.length = 0; bekleyen = { K: 0, sayac: 0 }; }
+  const tam = katmanlar.find((k) => k.K === iste);
+  if (tam) { katmanlar.splice(katmanlar.indexOf(tam), 1); katmanlar.unshift(tam); return { tuval: tam.tuval, K: tam.K, anahtar: temel }; }
+  // TAKILMA ÖNLEMİ: katmanı baştan üretmek mobilde yüzlerce ms sürer (donma). Ölçek değişince (yakınlaşma 1 ↔ 1,15, uyarlanır
+  // çözünürlük adımı) önce eldeki katman ölçekli kopyalanır; aynı ölçek ~0,5 sn (30 kare) istenmeye devam ederse o ölçekte
+  // bir kez üretilir ve saklanır. En çok iki ölçek saklanır: iki dinlenme yakınlaşması arasında gidip gelmek yeniden üretmez.
+  const elde = katmanlar[0];
+  if (elde) {
+    if (bekleyen.K !== iste) bekleyen = { K: iste, sayac: 0 };
+    if (++bekleyen.sayac < 30) return { tuval: elde.tuval, K: elde.K, anahtar: temel };
   }
-  return { tuval: onbellek.tuval, K: onbellek.K, anahtar: temel };
+  const t = document.createElement('canvas');
+  t.width = Math.ceil(h.g * iste); t.height = Math.ceil(h.y * iste);
+  const c = t.getContext('2d', { alpha: false });
+  if (c) { c.setTransform(t.width / h.g, 0, 0, t.height / h.y, 0, 0); c.lineJoin = 'round'; c.lineCap = 'round'; ciz(c, h, r, tema); }
+  katmanlar.unshift({ tuval: t, K: iste, temel });
+  if (katmanlar.length > 2) { const at = katmanlar.pop()!; at.tuval.width = at.tuval.height = 0; } // belleği hemen bırak
+  bekleyen = { K: 0, sayac: 0 };
+  return { tuval: t, K: iste, anahtar: temel };
 }
 
 function ciz(x: CanvasRenderingContext2D, h: Hazir, r: R, tema: Tema) {

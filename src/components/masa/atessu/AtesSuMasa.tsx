@@ -8,6 +8,7 @@ import './eklentiler';
 import { canliCiz, duraganCiz, duraganKatman, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
 import { golgeOlcekle, kalite } from './atesSuKalite';
+import { karanlikGL } from './atesSuIsikGL';
 import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
@@ -1202,34 +1203,50 @@ function lavHucreleri(h: Hazir) {
   if (!l) { l = []; for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L') l.push(i, j); lavBellek.set(h, l); }
   return l;
 }
+/** Görünür ışıklar ekran pikselinde (WebGL yolu için; ekran dışındakiler ayıklanır) */
+let glIsik = new Float32Array(256);
 function karanlikCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, W: number, H: number, zaman: number) {
-  // Katman tam ekran çözünürlüğünde üretilir ve piksel hizalı 1:1 kopyalanır. (Eskiden yarım çözünürlükte üretilip
-  // ölçeklenerek kopyalanıyordu; bilinear yeniden örnekleme yüzünden bu DAHA pahalıydı ve ışık kenarları bulanıktı.)
-  const KAR_O = 1;
-  const kw = W, kh = H;
+  const m = x.getTransform();
+  const titre = 1 + Math.sin(zaman * 9) * 0.03 + Math.sin(zaman * 23) * 0.02;
+  const fen = d.fener ? 2.6 : 0;
+  // Işık listesi bir kez kurulur; WebGL yolu (tek gölgelendirici geçişi) ve Canvas2D yolu aynı listeyi kullanır
+  const liste: number[] = isikListe; liste.length = 0;
+  const ekle = (cx: number, cy: number, r: number, guc = 1) => liste.push(cx, cy, r, guc);
+  ekle(d.ates.x + KAR_G / 2, d.ates.y + KAR_Y / 2, (3.4 + fen) * titre);
+  ekle(d.su.x + KAR_G / 2, d.su.y + KAR_Y / 2, 2.1 + fen);
+  const lav = lavHucreleri(h);
+  for (let n = 0; n < lav.length; n += 2) { const i = lav[n], j = lav[n + 1]; if (!sonduMu(h, d, i, j)) ekle(i + 0.5, j + 0.6, 1.4 * titre, 0.7); }
+  for (const kim of ['ates', 'su'] as Kim[]) { const p = h.kapilar[kim]; if (p) ekle(p.x + 0.5, p.y, 1.6, 0.8); }
+  for (let i = 0; i < h.elmaslar.length; i++) if (!d.elmas[i]) { const e = h.elmaslar[i]; ekle(e.x + 0.5, e.y + 0.5, 0.9, 0.6); }
+  for (const l of eklentiIsiklari(h, d)) ekle(l.x, l.y, l.r * titre, 0.9); // eklenti ışıkları (ör. fener balığı)
+  const alfa = d.fener ? 0.62 : 0.86;
+  // WebGL: ışıklar cihaz pikseline çevrilir, ekranı kesmeyenler atılır
+  const K = Math.hypot(m.a, m.b) || 1;
+  let n = 0;
+  if (glIsik.length < liste.length) glIsik = new Float32Array(liste.length * 2);
+  for (let i = 0; i < liste.length; i += 4) {
+    const px = m.a * liste[i] + m.c * liste[i + 1] + m.e, py = m.b * liste[i] + m.d * liste[i + 1] + m.f, pr = liste[i + 2] * K;
+    if (px + pr < 0 || py + pr < 0 || px - pr > W || py - pr > H) continue;
+    glIsik[n * 4] = px; glIsik[n * 4 + 1] = py; glIsik[n * 4 + 2] = pr; glIsik[n * 4 + 3] = liste[i + 3]; n++;
+  }
+  const gl = karanlikGL(glIsik, n, alfa, W, H, kalite.karanlik);
+  if (gl) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(gl, 0, 0, W, H); x.restore(); return; }
+  // Canvas2D yolu (WebGL yoksa): karanlık katmana her ışık destination-out ile oyulur
+  // (Dengeli/Performans kademede yarım çözünürlükte üretilip ölçekli kopyalanır: oyulan piksel dörtte bire iner)
+  const ko = kalite.karanlik, kw = Math.max(1, Math.round(W * ko)), kh = Math.max(1, Math.round(H * ko));
   const o = (karanlikTuval ??= document.createElement('canvas'));
   if (o.width !== kw || o.height !== kh) { o.width = kw; o.height = kh; }
   const k = o.getContext('2d');
   if (!k) return;
   k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, kw, kh);
-  k.fillStyle = d.fener ? 'rgba(6,4,14,0.62)' : 'rgba(6,4,14,0.86)'; k.fillRect(0, 0, kw, kh);
-  const m = x.getTransform();
-  k.setTransform(m.a * KAR_O, m.b * KAR_O, m.c * KAR_O, m.d * KAR_O, m.e * KAR_O, m.f * KAR_O);
+  k.fillStyle = `rgba(6,4,14,${alfa})`; k.fillRect(0, 0, kw, kh);
+  k.setTransform(m.a * ko, m.b * ko, m.c * ko, m.d * ko, m.e * ko, m.f * ko);
   k.globalCompositeOperation = 'destination-out';
-  const K = Math.hypot(m.a, m.b) || 1;
-  const isik = (cx: number, cy: number, r: number, guc = 1) => { k.globalAlpha = guc; k.drawImage(isikLekesi(r * 2 * K), cx - r, cy - r, r * 2, r * 2); };
-  const titre = 1 + Math.sin(zaman * 9) * 0.03 + Math.sin(zaman * 23) * 0.02;
-  const fen = d.fener ? 2.6 : 0;
-  isik(d.ates.x + KAR_G / 2, d.ates.y + KAR_Y / 2, (3.4 + fen) * titre);
-  isik(d.su.x + KAR_G / 2, d.su.y + KAR_Y / 2, 2.1 + fen);
-  const lav = lavHucreleri(h);
-  for (let n = 0; n < lav.length; n += 2) { const i = lav[n], j = lav[n + 1]; if (!sonduMu(h, d, i, j)) isik(i + 0.5, j + 0.6, 1.4 * titre, 0.7); }
-  for (const kim of ['ates', 'su'] as Kim[]) { const p = h.kapilar[kim]; if (p) isik(p.x + 0.5, p.y, 1.6, 0.8); }
-  for (let i = 0; i < h.elmaslar.length; i++) if (!d.elmas[i]) { const e = h.elmaslar[i]; isik(e.x + 0.5, e.y + 0.5, 0.9, 0.6); }
-  for (const l of eklentiIsiklari(h, d)) isik(l.x, l.y, l.r * titre, 0.9); // eklenti ışıkları (ör. fener balığı)
+  for (let i = 0; i < liste.length; i += 4) { const r = liste[i + 2]; k.globalAlpha = liste[i + 3]; k.drawImage(isikLekesi(r * 2 * K * ko), liste[i] - r, liste[i + 1] - r, r * 2, r * 2); }
   k.globalAlpha = 1;
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0, W, H); x.restore();
 }
+const isikListe: number[] = [];
 
 /** Ahşap sandık: kalın çerçeve, çapraz destek, tahta damarları, metal köşelikler ve perçinler */
 function sandik(x: CanvasRenderingContext2D, r: Renk, a: number, b: number, zaman: number) {

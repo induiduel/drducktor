@@ -462,6 +462,7 @@ export const MALZEME_CIZ: Record<string, Cizici> = {
 
 /* ------------------------------------------------------------ iksirler ------------------------------------------------------------ */
 
+let yildizSise: Path2D | null = null;
 /** Şişe gövdesi (boyun hariç), boynun alt ucu y=-58 civarı */
 function siseYolu(sise: Iksir['sise']): { govde: Path2D; boyunY: number; ust: number; alt: number } {
   switch (sise) {
@@ -470,6 +471,7 @@ function siseYolu(sise: Iksir['sise']): { govde: Path2D; boyunY: number; ust: nu
     case 'kalp':
       return { govde: yolAl('M-8 -64 L-8 -56 C-14 -60 -36 -60 -36 -38 C-36 -20 -14 -8 0 0 C14 -8 36 -20 36 -38 C36 -60 14 -60 8 -56 L8 -64 Z'), boyunY: -64, ust: -56, alt: 0 };
     case 'yildiz': {
+      if (yildizSise) return { govde: yildizSise, boyunY: -66, ust: -58, alt: -2 }; // sabit yol: bir kez kurulur
       const p = new Path2D();
       p.moveTo(-8, -66); p.lineTo(-8, -56);
       const cx = 0, cy = -30;
@@ -479,6 +481,7 @@ function siseYolu(sise: Iksir['sise']): { govde: Path2D; boyunY: number; ust: nu
         p.lineTo(cx + Math.cos(a + Math.PI / 10) * r * (i % 2 ? 1 : 1.1), cy + Math.sin(a + Math.PI / 10) * r);
       }
       p.lineTo(8, -56); p.lineTo(8, -66); p.closePath();
+      yildizSise = p;
       return { govde: p, boyunY: -66, ust: -58, alt: -2 };
     }
     default:

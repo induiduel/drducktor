@@ -38,13 +38,15 @@ for (const [ad, p] of Object.entries(PROFILLER)) {
   const s = await sayfa.evaluate(() => window.__fps);
   hepsi[ad] = s;
   console.log(`\n■ ${ad}${KALITE ? ' / ' + KALITE : ''} (${p.gen}×${p.yuk} @${p.dpr}${p.cpu > 1 ? `, CPU ${p.cpu}× yavaş` : ''}${p.dokun ? ', dokunmatik' : ''}) — ms`);
-  console.log('bölge       bölüm                     çözüm  iş p50  iş p95  fizik p95  çizim p95  kare p95  en çok');
+  console.log('bölge       bölüm                     çözüm  iş p50  iş p95  fizik p95  çizim p95  kare p95  en çok  iş en çok  >50ms');
   for (const r of s) {
     const asti = ESIK !== null && r.isP95 > ESIK;
     if (asti) kotu++;
-    console.log(`${r.bolge.padEnd(11)} ${r.bolum.slice(0, 25).padEnd(25)} ${r.cozum ? 'var  ' : 'yok  '}  ${r.isP50.toFixed(1).padStart(6)}  ${r.isP95.toFixed(1).padStart(6)}  ${r.fizikP95.toFixed(2).padStart(9)}  ${r.cizP95.toFixed(1).padStart(9)}  ${r.p95.toFixed(1).padStart(8)}  ${r.enCok.toFixed(0).padStart(6)}${asti ? '  ✗ eşik' : ''}`);
+    console.log(`${r.bolge.padEnd(11)} ${r.bolum.slice(0, 25).padEnd(25)} ${r.cozum ? 'var  ' : 'yok  '}  ${r.isP50.toFixed(1).padStart(6)}  ${r.isP95.toFixed(1).padStart(6)}  ${r.fizikP95.toFixed(2).padStart(9)}  ${r.cizP95.toFixed(1).padStart(9)}  ${r.p95.toFixed(1).padStart(8)}  ${r.enCok.toFixed(0).padStart(6)}  ${r.isEnCok.toFixed(0).padStart(9)}  ${String(r.takilma).padStart(5)}${asti ? '  ✗ eşik' : ''}`);
   }
   const is = s.map((r) => r.isP95).sort((a, b) => a - b);
+  const tak = s.reduce((a, r) => a + r.takilma, 0);
+  console.log(`takılma (>50 ms iş): ${tak} kare, en uzun ${Math.max(...s.map((r) => r.isEnCok)).toFixed(0)} ms`);
   console.log(`özet: iş p95 ortanca ${is[Math.floor(is.length / 2)]?.toFixed(1)} ms, en kötü ${is.at(-1)?.toFixed(1)} ms (${s.find((r) => r.isP95 === is.at(-1))?.bolge})`);
   await bag.close();
 }
