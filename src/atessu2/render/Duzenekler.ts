@@ -504,9 +504,9 @@ export class DuzenekGorunum {
         const a = this.atesS[o + 2 + j];
         a.x = x + 5 + ((j * 0.414 + tohum) % 1) * 22 + Math.sin(t * 6 + j * 2.1 + i) * 2.5 * L;
         a.y = y + TILE + 4 - L * 46;
-        a.scale.set(0.5 + b * 1.1 * (1 - L * 0.45), 0.6 + b * 1.5);
-        a.tint = L < 0.3 ? 0xffe07a : L < 0.65 ? 0xff8a2a : 0xd2320e;
-        a.alpha = b * (0.95 - L * 0.35);
+        a.scale.set(0.9 + b * 1.7 * (1 - L * 0.4), 0.8 + b * 1.6);
+        a.tint = L < 0.25 ? 0xffc850 : L < 0.6 ? 0xff7a20 : 0xc02808;
+        a.alpha = b * (0.72 - L * 0.3);
       }
       if (rastgele() < dt * 10) this.p.yay(x + 4 + rastgele() * 24, y + 10, (rastgele() - 0.5) * 18, -70 - rastgele() * 60, 0.6, 0.4, 0xffb040, -60);
     }

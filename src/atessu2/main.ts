@@ -2,6 +2,7 @@
  * Ateş ve Su 2 — giriş. PixiJS v8 (WebGL2; ?webgpu ile WebGPU) tuvali, sabit adımlı döngü, HTML HUD/menüler.
  * Ölçüm kipi: ?olc=<kare>&bolum=<sıra> bölümü betikli çözümüyle oynatır, sonuçları window.__fps'e yazar.
  */
+import './uyumluluk';
 import { Application } from 'pixi.js';
 import { EventBus, Olay } from './core/EventBus';
 import { GameLoop, type DonguHedef } from './core/GameLoop';
@@ -118,6 +119,7 @@ function sahneKur(): void {
   cevreDokulariEkle(baker, world.tanim!.tema);
   baker.pisir();
   sahne = new Sahne(app, world, baker);
+  kumandaPayi();
   const r = cerceve.getBoundingClientRect();
   sahne.kur(r.width, r.height, dpr());
 }
@@ -176,6 +178,13 @@ function goster(ad: 'menu' | 'duraklat' | 'bitis' | null): void {
   const oyunda = ad === null || ad === 'duraklat';
   $('hud').hidden = !(oyunda || ad === 'bitis');
   $('dokunmatik').hidden = !(ad === null && dokunmatikMi());
+  kumandaPayi();
+}
+/** dokunmatik kumanda görünürken kamera dünyayı kumandanın üstüne iter (karakterler çubuğun altında kalmaz) */
+function kumandaPayi(): void {
+  if (!sahne) return;
+  const c = $('dokunmatik').hidden ? null : document.querySelector('#dokunmatik .cubuk');
+  sahne.kamera.altPay = c ? c.getBoundingClientRect().height * 0.75 + 12 : 0;
 }
 const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)').matches;
 
@@ -245,6 +254,7 @@ new ResizeObserver(() => {
   if (!app.renderer || r.width < 2) return;
   app.renderer.resize(r.width, r.height, dpr());
   sahne?.boyut(r.width, r.height);
+  kumandaPayi();
   // ölçek belirgin değiştiyse (döndürme, tam ekran) dokular yeni çözünürlükte yeniden pişirilir
   clearTimeout(boyutZaman);
   boyutZaman = window.setTimeout(() => { if (sahne && Math.abs(gerekenOlcek() / bakerOlcek - 1) > 0.12) sahneKur(); }, 250);

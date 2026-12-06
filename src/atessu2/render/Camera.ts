@@ -14,6 +14,8 @@ export class Camera {
   private sarsGuc = 0;
   private sarsT = 0;
   sx = 0; sy = 0;
+  /** ekranın altında dokunmatik kumandanın kapladığı yükseklik (CSS px): dünya bu payın üstünde kalacak biçimde yukarı itilir */
+  altPay = 0;
   /** görünen dünya dikdörtgeni (culling) */
   sol = 0; ust = 0; sag = 0; alt = 0;
 
@@ -54,7 +56,8 @@ export class Camera {
   private sinirla(dg: number, dy: number): void {
     const yg = this.ekranGen / this.olcek / 2, yy = this.ekranYuk / this.olcek / 2;
     this.x = dg <= yg * 2 ? dg / 2 : Math.min(dg - yg, Math.max(yg, this.x));
-    this.y = dy <= yy * 2 ? dy / 2 : Math.min(dy - yy, Math.max(yy, this.y));
+    const pay = this.altPay / this.olcek;
+    this.y = dy + pay <= yy * 2 ? (dy + pay) / 2 : Math.min(dy + pay - yy, Math.max(yy, this.y));
   }
 
   private dikdortgen(): void {
