@@ -433,6 +433,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       if (document.hidden) gizliydi = true;
       else if (ark && !oy) gizliydi = true; // yavaş çizim çözünürlük ölçümünü bozmasın; dönünce sıfırlanır
       else if (gizliydi) { gizliydi = false; cozunurlukSifirla(); } else cozunurlukAyarla(simdi - sonCiz);
+      if (perf) perfKare(simdi - sonCiz, tuval.current);
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
       animYurut(anim.a, s.d, dtG, s.h);
@@ -683,6 +684,20 @@ const hedefBellek = new WeakMap<Hazir, string[]>();
 /** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
  * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
 let cizimHatasi = false;
+/** Performans göstergesi (adrese ?perf eklenince): gerçek cihazda kare süresi ve takılmaları görmek için. DOM'a saniyede bir
+ *  yazılır (React'e dokunmaz). Gösterir: fps, kare p95, en uzun kare, takılma (>50 ms) sayısı, tuval çözünürlüğü, kademe. */
+const perf = typeof location !== 'undefined' && new URLSearchParams(location.search).has('perf');
+const perfV = { kareler: [] as number[], son: 0, takilma: 0, el: null as HTMLDivElement | null };
+function perfKare(ms: number, c: HTMLCanvasElement | null) {
+  perfV.kareler.push(ms); if (ms > 50) perfV.takilma++;
+  const simdi = performance.now();
+  if (simdi - perfV.son < 1000) return;
+  perfV.son = simdi;
+  const l = perfV.kareler.sort((a, b) => a - b); perfV.kareler = [];
+  if (!perfV.el) { perfV.el = Object.assign(document.createElement('div'), { style: 'position:fixed;left:4px;top:4px;z-index:99999;font:11px/1.3 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:3px 6px;pointer-events:none;white-space:pre' }); document.body.appendChild(perfV.el); }
+  const p95 = l[Math.floor(l.length * 0.95)] || 0, enUzun = l[l.length - 1] || 0;
+  perfV.el.textContent = `${l.length} fps · p95 ${p95.toFixed(1)} · en uzun ${enUzun.toFixed(0)} ms · takılma ${perfV.takilma}\n${c ? `${c.width}×${c.height}` : ''} · ${kalite.kademe} · çöz ${cozunurluk.k.toFixed(2)}`;
+}
 /** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
  * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
 const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D; gen: number; yuk: number }>();

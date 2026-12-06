@@ -13,6 +13,7 @@ import type { AtesSuBolum } from '../src/services/masa/motor/atesSuBolumler';
 const q = new URLSearchParams(location.search);
 const KARE = Number(q.get('kare') || 300), GEN = Number(q.get('gen') || 444), YUK = Number(q.get('yuk') || 259);
 if (q.get('kalite')) kaliteAyarla(q.get('kalite') as Kademe, false);
+const BOSALT = q.has('bosalt'); // GPU'suz ölçümde rasteri iş süresine kat
 const tuval = document.getElementById('t') as HTMLCanvasElement;
 tuval.style.width = GEN + 'px'; tuval.style.height = YUK + 'px';
 
@@ -26,11 +27,11 @@ for (const [yol, b] of Object.entries(dosyalar).sort(([a], [c]) => a.localeCompa
 const yuzdelik = (l: number[], p: number) => { const s = [...l].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
 const kareBekle = () => new Promise<number>((r) => requestAnimationFrame(r));
 
-type Sonuc = { bolge: string; bolum: string; cozum: boolean; p50: number; p95: number; enCok: number; fizikP95: number; cizP95: number; isP50: number; isP95: number; fps: number; isEnCok: number; takilma: number };
+type Sonuc = { bolge: string; bolum: string; cozum: boolean; p50: number; p95: number; enCok: number; fizikP95: number; cizP95: number; isP50: number; isP95: number; fps: number; isEnCok: number; takilma: number; ilk: number[] };
 async function olc(ad: string, id: string, b: AtesSuBolum): Promise<Sonuc> {
   const h = hazirla(b), d = yeniDunya(h), renk = oyunCizimi.renkOku(), anim = oyunCizimi.yeniAnim();
   const girdi = cozumGirdileri(b);
-  const toplam: number[] = [], fizik: number[] = [], ciz: number[] = [], is: number[] = [];
+  const toplam: number[] = [], fizik: number[] = [], ciz: number[] = [], is: number[] = [], ilk: number[] = [];
   let onceki = await kareBekle();
   const x = tuval.getContext('2d');
   for (let k = 0; k < KARE + 20; k++) {
@@ -40,14 +41,15 @@ async function olc(ad: string, id: string, b: AtesSuBolum): Promise<Sonuc> {
     const t1 = performance.now();
     oyunCizimi.animYurut(anim, d, 1 / 60, h);
     oyunCizimi.ciz(tuval, h, d, renk, t1 / 1000, anim, 1 / 60);
-    x?.getImageData(0, 0, 1, 1); // GPU kuyruğunu boşalt: çizim süresi gerçek olsun
+    if (BOSALT) x?.getImageData(0, 0, 1, 1); // yalnız GPU'suz kipte: çizim süresi gerçek olsun (GPU'da geri okuma kendisi duraklatır)
     const t2 = performance.now();
     const simdi = await kareBekle();
+    if (k < 5) ilk.push(t2 - t0); // açılış kareleri: katman/önbellek üretimi (takılma kaynağı)
     if (k >= 20) { fizik.push(t1 - t0); ciz.push(t2 - t1); is.push(t2 - t0); toplam.push(simdi - onceki); } // ilk 20 kare ısınma (önbellekler)
     onceki = simdi;
   }
   const p50 = yuzdelik(toplam, 0.5);
-  return { bolge: ad, bolum: id, cozum: !!girdi, p50, p95: yuzdelik(toplam, 0.95), enCok: Math.max(...toplam), fizikP95: yuzdelik(fizik, 0.95), cizP95: yuzdelik(ciz, 0.95), isP50: yuzdelik(is, 0.5), isP95: yuzdelik(is, 0.95), isEnCok: Math.max(...is), takilma: is.filter((v) => v > 50).length, fps: 1000 / p50 };
+  return { bolge: ad, bolum: id, cozum: !!girdi, p50, p95: yuzdelik(toplam, 0.95), enCok: Math.max(...toplam), fizikP95: yuzdelik(fizik, 0.95), cizP95: yuzdelik(ciz, 0.95), isP50: yuzdelik(is, 0.5), isP95: yuzdelik(is, 0.95), isEnCok: Math.max(...is), takilma: is.filter((v) => v > 50).length, ilk, fps: 1000 / p50 };
 }
 
 (async () => {

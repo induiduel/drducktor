@@ -94,3 +94,9 @@ Her yeni ya da yeniden tasarlanan bölüm, birleştirmeden önce:
 - **Masaüstü** (1280×720 @2 = 2560×1440 piksel): iş p95 ortanca 16,8 ms, en kötü 23,8 ms (Derinlik). Başsız Chromium GPU'suz
   (yazılımla boyar), bu yüzden büyük tuvalde dolgu ölçüme biner; gerçek masaüstü GPU'sunda daha düşük olmalı. Fizik her yerde ≤ 0,6 ms.
 - Toplam piksel tavanı (1920×1080) sonrası **masaüstü**: iş p95 ortanca **11,8 ms**, en kötü 15,8 ms (Mezarlık) → tüm bölgeler 60 fps bütçesinde.
+
+- **GPU ile ölçüm** (2026-12-06; betik artık varsayılan olarak donanım GPU'su kullanır, telefonlar da Canvas'ı GPU ile çizer;
+  eski GPU'suz ölçüm `--gpusuz`): Görsel kademede telefon (812×375 @3) ve tablet (1180×820 @2), CPU 4× yavaş: karede ana iş
+  parçacığı işi p95 ortanca **2,1 ms**, en kötü 3,2 ms; kare süresi her bölgede 16,7 ms (60 fps). Sürekli çizim darboğaz değil;
+  gerçek cihazdaki donmalar tek seferlik işlerden: katman/tuval yeniden üretimi, yakınlaşmada görsel önbellek yeniden ayırma,
+  takılmaların çözünürlüğü düşürüp yeni takılma doğurması (hepsi giderildi). Gerçek cihazda ölçmek için oyun adresine `?perf`.

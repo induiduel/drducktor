@@ -86,8 +86,10 @@ type OnbellekGorsel = { c: HTMLCanvasElement | OffscreenCanvas; anahtar: string;
 const onbellek = new Map<string | number, OnbellekGorsel>();
 const SX = 120, SU = 200, SA = 50;
 export function yerlestirOnbellekli(x: CanvasRenderingContext2D, kimlik: string | number, anahtar: string, c: Cizici, cx: number, cy: number, boy: number, o: CizOpt, hz = 15) {
-  const m = x.getTransform(), olc = Math.hypot(m.a, m.b) * boy / 100; // çizici birimi başına piksel
-  const gen = Math.ceil(SX * 2 * olc), yuk = Math.ceil((SU + SA) * olc);
+  const m = x.getTransform();
+  // Görsel boyutu 32 piksellik basamaklara oturtulur: kamera yakınlaşırken her karede her canavar için yeni tuval ayrılıp
+  // (bellek çöpü + GPU doku yüklemesi) takılma yapıyordu. Basamak içinde aynı tuval kullanılır, drawImage hedefe ölçekler.
+  const gen = Math.ceil(SX * 2 * Math.hypot(m.a, m.b) * boy / 100 / 32) * 32, olc = gen / (SX * 2), yuk = Math.ceil((SU + SA) * olc);
   if (gen < 2 || yuk < 2 || gen * yuk > 512 * 512) { yerlestir(x, c, cx, cy, boy, o); return; }
   const kare = Math.floor(o.t * hz), tamAnahtar = anahtar + '|' + gen + 'x' + yuk + '|' + (o.yon ?? 1);
   let g = onbellek.get(kimlik);

@@ -28,7 +28,12 @@ let dustu = false;
 for (let i = 0; i < 45 * 80; i++) { cozunurlukAyarla(60, s30); if (s30.k < 1) dustu = true; }
 assert.ok(dustu, 'yük belirgin artınca yeniden denenir');
 
+// Tek tük takılmalar (her 30 karede bir 120 ms) çözünürlüğü düşürmez
+const t = yeni();
+for (let i = 0; i < 45 * 60; i++) cozunurlukAyarla(i % 30 === 0 ? 120 : 15, t);
+assert.equal(t.k, 1, 'ara sıra takılma çözünürlüğü düşürmez');
+
 // Sekme dönüşü: sıfırlanır
 b.k = 0.55; b.ort = 90; cozunurlukSifirla(b);
 assert.equal(b.k, 1); assert.equal(b.ort, 16.7);
-console.log('uyarlanır çözünürlük: 7 sınama geçti');
+console.log('uyarlanır çözünürlük: 8 sınama geçti');

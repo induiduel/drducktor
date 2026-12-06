@@ -4,7 +4,10 @@
  * bulanık kalıyordu (K1/K4 #18). */
 export const cozunurluk = { k: 1, ort: 16.7, sayac: 0, onceki: 0, bekle: 0, taban: 0 };
 export function cozunurlukAyarla(kareMs: number, c = cozunurluk) {
-  c.ort += (Math.min(100, kareMs) - c.ort) * 0.05;
+  // Tek tük takılmalar (çöp toplama, ağ, ses) ortalamayı şişirip çözünürlüğü düşürmesin: örnek, ortalamanın 1,6 katı + 4 ms ile
+  // kırpılır. Sürekli yavaşlıkta ortalama yine (birkaç adımda) gerçek değere çıkar. Eskiden birkaç takılma çözünürlüğü
+  // düşürüyor, tuval yeniden ayrılıp arka plan katmanı yeniden üretiliyor, bu da yeni takılma doğuruyordu (kısır döngü).
+  c.ort += (Math.min(100, kareMs, c.ort * 1.6 + 4) - c.ort) * 0.05;
   if (++c.sayac < 45) return; // ~0.75 sn'de bir karar
   c.sayac = 0;
   if (c.bekle > 0) c.bekle--;
