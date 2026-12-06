@@ -7,6 +7,7 @@ import { Container, RenderTexture, Sprite, Texture, TilingSprite, type Applicati
 import { Hucre, PlatTur, SIVI_UST, Surucu, TILE, Tur, type Karakter } from '../entities/Varliklar';
 import type { World } from '../entities/World';
 import { Camera, GORUS_GEN, GORUS_YUK } from './Camera';
+import { Arazi } from './Arazi';
 import { Cevre } from './Cevre';
 import { DuzenekGorunum } from './Duzenekler';
 import { KARAKTER_DONGU, KARAKTER_KARE, KAR_AYAK, KAR_KUTU } from './EskiGorseller';
@@ -32,6 +33,7 @@ export class Sahne {
   private readonly siviArka = new Container();
   private readonly ipKatman = new Container();
   private cevre!: Cevre;
+  private arazi!: Arazi;
   private duz!: DuzenekGorunum;
   private duman!: Parcaciklar;
   private yildiz!: Parcaciklar;
@@ -117,21 +119,14 @@ export class Sahne {
     const ekleStatik = (s: Container, x: number, y: number, gw: number, gh: number) => { statik.push(s); sinir.push(x, y, gw, gh); };
 
     // döşeme
-    // kaya kenarı yalnız kayaya bitişikse kapalı: sıvıya bakan kenar da yuvarlatılıp gölgelenir (havuz oyulmuş görünür)
-    const kati = (x: number, y: number) => { const h = w.hucre(x, y); return h === Hucre.Kaya; };
+    this.arazi = new Arazi(w, Math.min(b.olcek, 2.25));
+    this.zemin.addChild(this.arazi.kap);
     const sivi = (h: number) => h === Hucre.Lav || h === Hucre.Su || h === Hucre.Zehir;
     const siviVeri: number[] = [];
     for (let y = 0; y < w.yuk; y++) for (let x = 0; x < w.gen; x++) {
       const h = w.hucre(x, y);
       if (h === Hucre.Bos || h === Hucre.Ates) continue;
-      if (h === Hucre.Kaya) {
-        const m = (kati(x, y - 1) || sivi(w.hucre(x, y - 1)) ? 1 : 0) | (kati(x + 1, y) ? 2 : 0) | (kati(x, y + 1) ? 4 : 0) | (kati(x - 1, y) ? 8 : 0);
-        const s = new Sprite(b.al(`kaya_${m}_${(x * 7 + y * 13) % 3}`));
-        s.position.set(x * TILE, y * TILE);
-        this.zemin.addChild(s);
-        ekleStatik(s, x * TILE, y * TILE, TILE, TILE);
-        continue;
-      }
+      if (h === Hucre.Kaya) continue; // kaya kütlesi Arazi'de tek parça pişirilir
       // sıvı: içine girilen havuz; ön katmanda yarı saydam (batan gövde içinden görünür)
       const tur = h === Hucre.Lav ? 'lav' : h === Hucre.Su ? 'su' : 'zehir';
       const ust = !sivi(w.hucre(x, y - 1));
@@ -301,6 +296,7 @@ export class Sahne {
 
     for (let i = 0; i < this.dalgalar.length; i++) { const d = this.dalgalar[i]; d.tilePosition.x += this.dalgaHiz[i] * dt * (i % 2 ? 1 : -1); }
     this.cevre.guncelle(t, dt, kam);
+    this.arazi.guncelle(kam);
     for (let i = 0; i < this.sallanan.length; i++) { const sp = this.sallanan[i]; sp.rotation = Math.sin(t * 1.3 + sp.x * 0.07) * 0.05; }
     for (let i = 0; i < this.susIsik.length; i++) { const g = this.susIsik[i]; g.alpha = 0.45 + Math.sin(t * 1.7 + g.x * 0.13) * 0.12; }
     const mn = this.mantarlar;
@@ -527,6 +523,7 @@ export class Sahne {
 
   yokEt(): void {
     this.cevre.yokEt();
+    this.arazi.yokEt();
     this.app.stage.removeChild(this.kok);
     this.kok.destroy({ children: true });
     this.isikKap.destroy({ children: true });

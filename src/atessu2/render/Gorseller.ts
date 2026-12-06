@@ -23,54 +23,6 @@ const SIVI: Record<string, [string, string, string, string]> = {
   zehir: ['#efffc0', '#a8ff5a', '#4cc22a', '#1d5a12'],
 };
 
-/** kaya döşemesi: m = komşu kaya maskesi (1 üst, 2 sağ, 4 alt, 8 sol), v = çeşit */
-function kaya(c: CanvasRenderingContext2D, m: number, v: number, sivi = false): void {
-  const r = tohum(m * 31 + v * 977 + 7);
-  const T = TILE;
-  const g = c.createLinearGradient(0, 0, 0, T);
-  g.addColorStop(0, '#5a4234'); g.addColorStop(1, '#3e2c24');
-  c.fillStyle = g; c.fillRect(-1, -1, T + 2, T + 2);
-  // taş örgüsü
-  c.strokeStyle = 'rgba(10,5,3,0.55)'; c.lineWidth = 1;
-  const kay = v % 2 ? 8 : 0;
-  for (let sira = 0; sira < 2; sira++) {
-    const y = sira * 16;
-    c.beginPath(); c.moveTo(-1, y + 0.5); c.lineTo(T + 1, y + 0.5); c.stroke();
-    const ox = (sira % 2 ? 16 : 0) + kay;
-    for (let x = ox % 32; x < T; x += 32) { c.beginPath(); c.moveTo(x + 0.5, y); c.lineTo(x + 0.5, y + 16); c.stroke(); }
-    c.fillStyle = 'rgba(255,210,170,0.05)'; c.fillRect(-1, y + 1, T + 2, 2);
-  }
-  for (let i = 0; i < 16; i++) {
-    c.fillStyle = r() < 0.5 ? 'rgba(255,220,190,0.06)' : 'rgba(0,0,0,0.18)';
-    const s = 0.8 + r() * 1.8;
-    c.fillRect(r() * T, r() * T, s, s);
-  }
-  if (r() < 0.45) { c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 0.8; c.beginPath(); let x = 6 + r() * 20, y = 4 + r() * 10; c.moveTo(x, y); for (let i = 0; i < 3; i++) { x += (r() - 0.5) * 10; y += 3 + r() * 5; c.lineTo(x, y); } c.stroke(); }
-  if (r() < 0.18) { c.strokeStyle = 'rgba(255,120,40,0.35)'; c.lineWidth = 0.7; c.beginPath(); const y = 18 + r() * 10; c.moveTo(2, y); c.quadraticCurveTo(16, y + (r() - 0.5) * 8, 30, y + (r() - 0.5) * 6); c.stroke(); }
-  // açık kenarlar
-  const ust = !(m & 1), sag = !(m & 2), alt = !(m & 4), sol = !(m & 8);
-  if (ust && !sivi) {
-    const k = c.createLinearGradient(0, 0, 0, 9);
-    k.addColorStop(0, 'rgba(214,150,95,0.95)'); k.addColorStop(0.25, 'rgba(150,98,64,0.7)'); k.addColorStop(1, 'rgba(120,80,55,0)');
-    c.fillStyle = k; c.fillRect(-1, 0, T + 2, 9);
-    c.fillStyle = 'rgba(255,214,160,0.9)'; c.fillRect(-1, 0, T + 2, 1.2);
-    // ufak çakıllar
-    for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,200,150,0.25)'; c.beginPath(); c.arc(4 + r() * 24, 2.5 + r() * 2, 0.8 + r(), 0, 7); c.fill(); }
-  }
-  if (alt) { const k = c.createLinearGradient(0, T - 8, 0, T); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(0,0,0,0.55)'); c.fillStyle = k; c.fillRect(-1, T - 8, T + 2, 9); }
-  if (sol) { const k = c.createLinearGradient(0, 0, 6, 0); k.addColorStop(0, 'rgba(190,130,90,0.45)'); k.addColorStop(1, 'rgba(190,130,90,0)'); c.fillStyle = k; c.fillRect(0, 0, 6, T); }
-  if (sag) { const k = c.createLinearGradient(T - 6, 0, T, 0); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(0,0,0,0.45)'); c.fillStyle = k; c.fillRect(T - 6, 0, 6, T); }
-  // yuvarlak köşeler
-  c.save(); c.globalCompositeOperation = 'destination-out';
-  const R = 5;
-  const kose = (x: number, y: number, ax: number, ay: number) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + ax * R, y); c.arcTo(x, y, x, y + ay * R, R); c.lineTo(x, y + ay * R); c.closePath(); c.fill(); c.fillRect(Math.min(x, x - ax), Math.min(y, y - ay), 1, 1); };
-  if (ust && sol && !sivi) kose(0, 0, 1, 1);
-  if (ust && sag && !sivi) kose(T, 0, -1, 1);
-  if (alt && sol) kose(0, T, 1, -1);
-  if (alt && sag) kose(T, T, -1, -1);
-  c.restore();
-}
-
 /** havuz hücresi: yüzey hücresinde üst SIVI_UST birim boş; derinlere doğru koyulaşan, ışık hüzmeli sıvı */
 function havuzHucre(c: CanvasRenderingContext2D, tur: string, ust: boolean, kenar = 0): void {
   const [a, b, d, e] = SIVI[tur];
@@ -234,7 +186,6 @@ function platform(c: CanvasRenderingContext2D, w: number, h: number): void {
 
 /** bir bölümün bütün dokularını baker'a ekler (yalnız kurulumda) */
 export function gorselleriEkle(b: TextureBaker, t: BolumTanim): void {
-  for (let m = 0; m < 16; m++) for (let v = 0; v < 3; v++) b.ekle(`kaya_${m}_${v}`, TILE, TILE, (c) => kaya(c, m, v));
   for (const tur of ['lav', 'su', 'zehir']) for (let k = 0; k < 8; k++) { b.ekle(`havuz_${tur}_ust_${k}`, TILE, TILE, (c) => havuzHucre(c, tur, true, k)); b.ekle(`havuz_${tur}_ic_${k}`, TILE, TILE, (c) => havuzHucre(c, tur, false, k)); }
   b.ekle('kor', 34, 44, (c) => kor(c));
   b.ekle('damla', 34, 44, (c) => damla(c));
