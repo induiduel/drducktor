@@ -6,7 +6,7 @@
 import { cizimEklentileri, eklentiIsiklari } from './atesSuCizimEklenti';
 import './eklentiler';
 import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
-import { siviCiz } from './atesSuSivi';
+import { siviCiz, siviKalite } from './atesSuSivi';
 import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
@@ -661,11 +661,12 @@ const jetonCoz = (j: string) => {
   if (v === undefined) { v = getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888'; jetonBellek.set(j, v); }
   return v;
 };
-const EFEKT_EN_COK = 300;
+const EFEKT_EN_COK = DOKUNMATIK_CIHAZ ? 120 : 300; // düşük kademede daha az parçacık
 const hedefBellek = new WeakMap<Hazir, string[]>();
 /** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
  * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
 let cizimHatasi = false;
+siviKalite.dusuk = DOKUNMATIK_CIHAZ; // düşük kalite kademesi: dokunmatik cihaz
 /** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
  * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
 const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D; gen: number; yuk: number }>();
@@ -1131,29 +1132,51 @@ function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: 
 /** Mağara karanlığı (ayrı tuvalde, ışıklar oyularak). Kor ateştir: kendi ışığını saçar; Damla az parlar.
  *  Lav, kapılar ve alınmamış elmaslar hafif ışır (hedef hep seçilir). Ateşböceği Feneri ikisinin ışığını büyütür. */
 let karanlikTuval: HTMLCanvasElement | null = null;
+/** Işık lekesi: siyah yumuşak daire bir kez hazırlanır; her ışık için gradient yerine drawImage (globalAlpha = güç) */
+let isikGorsel: HTMLCanvasElement | null = null;
+function isikLekesi() {
+  if (isikGorsel) return isikGorsel;
+  const B = 128, c = Object.assign(document.createElement('canvas'), { width: B, height: B }), y = c.getContext('2d');
+  if (y) {
+    const g = y.createRadialGradient(B / 2, B / 2, 0, B / 2, B / 2, B / 2);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    y.fillStyle = g; y.fillRect(0, 0, B, B);
+  }
+  return (isikGorsel = c);
+}
+/** Lav hücreleri bölüm başına bir kez bulunur (her karede tüm ızgara taranmaz) */
+const lavBellek = new WeakMap<Hazir, number[]>();
+function lavHucreleri(h: Hazir) {
+  let l = lavBellek.get(h);
+  if (!l) { l = []; for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L') l.push(i, j); lavBellek.set(h, l); }
+  return l;
+}
+/** Karanlık katman yarım çözünürlükte üretilir (yumuşak geçişli olduğu için fark edilmez), sonra büyütülerek kopyalanır */
+const KARANLIK_OLCEK = 0.5;
 function karanlikCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, W: number, H: number, zaman: number) {
   const o = (karanlikTuval ??= document.createElement('canvas'));
-  if (o.width !== W || o.height !== H) { o.width = W; o.height = H; }
+  const kw = Math.max(1, Math.ceil(W * KARANLIK_OLCEK)), kh = Math.max(1, Math.ceil(H * KARANLIK_OLCEK));
+  if (o.width !== kw || o.height !== kh) { o.width = kw; o.height = kh; }
   const k = o.getContext('2d');
   if (!k) return;
-  k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, W, H);
-  k.fillStyle = d.fener ? 'rgba(6,4,14,0.62)' : 'rgba(6,4,14,0.86)'; k.fillRect(0, 0, W, H);
-  k.setTransform(x.getTransform());
+  k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, kw, kh);
+  k.fillStyle = d.fener ? 'rgba(6,4,14,0.62)' : 'rgba(6,4,14,0.86)'; k.fillRect(0, 0, kw, kh);
+  const m = x.getTransform();
+  k.setTransform(m.a * KARANLIK_OLCEK, m.b * KARANLIK_OLCEK, m.c * KARANLIK_OLCEK, m.d * KARANLIK_OLCEK, m.e * KARANLIK_OLCEK, m.f * KARANLIK_OLCEK);
   k.globalCompositeOperation = 'destination-out';
-  const isik = (cx: number, cy: number, r: number, guc = 1) => {
-    const g = k.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, `rgba(0,0,0,${guc})`); g.addColorStop(0.55, `rgba(0,0,0,${guc * 0.75})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-    k.fillStyle = g; k.fillRect(cx - r, cy - r, r * 2, r * 2);
-  };
+  const leke = isikLekesi();
+  const isik = (cx: number, cy: number, r: number, guc = 1) => { k.globalAlpha = guc; k.drawImage(leke, cx - r, cy - r, r * 2, r * 2); };
   const titre = 1 + Math.sin(zaman * 9) * 0.03 + Math.sin(zaman * 23) * 0.02;
   const fen = d.fener ? 2.6 : 0;
   isik(d.ates.x + KAR_G / 2, d.ates.y + KAR_Y / 2, (3.4 + fen) * titre);
   isik(d.su.x + KAR_G / 2, d.su.y + KAR_Y / 2, 2.1 + fen);
-  for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L' && !sonduMu(h, d, i, j)) isik(i + 0.5, j + 0.6, 1.4 * titre, 0.7);
+  const lav = lavHucreleri(h);
+  for (let n = 0; n < lav.length; n += 2) { const i = lav[n], j = lav[n + 1]; if (!sonduMu(h, d, i, j)) isik(i + 0.5, j + 0.6, 1.4 * titre, 0.7); }
   for (const kim of ['ates', 'su'] as Kim[]) { const p = h.kapilar[kim]; if (p) isik(p.x + 0.5, p.y, 1.6, 0.8); }
-  h.elmaslar.forEach((e, i) => { if (!d.elmas[i]) isik(e.x + 0.5, e.y + 0.5, 0.9, 0.6); });
+  for (let i = 0; i < h.elmaslar.length; i++) if (!d.elmas[i]) { const e = h.elmaslar[i]; isik(e.x + 0.5, e.y + 0.5, 0.9, 0.6); }
   for (const l of eklentiIsiklari(h, d)) isik(l.x, l.y, l.r * titre, 0.9); // eklenti ışıkları (ör. fener balığı)
-  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0); x.restore();
+  k.globalAlpha = 1;
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0, W, H); x.restore();
 }
 
 /** Ahşap sandık: kalın çerçeve, çapraz destek, tahta damarları, metal köşelikler ve perçinler */

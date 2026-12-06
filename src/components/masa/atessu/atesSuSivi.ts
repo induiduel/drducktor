@@ -16,6 +16,20 @@ const rnd = (a: number, b: number, c = 0) => {
 };
 
 const YUZEY = 0.3;
+
+/** Kalite: düşük kademede (dokunmatik) derin hücrelerin süsleri ve derinlik damarları çizilmez; yalnız gövde + yüzey */
+export const siviKalite = { dusuk: false };
+/** İçinde sıvı olan satırlar bölüm başına bir kez bulunur: sıvısız satırlar her karede taranmaz */
+const satirBellek = new WeakMap<Hazir, number[]>();
+function siviSatirlari(h: Hazir) {
+  let l = satirBellek.get(h);
+  if (!l) {
+    l = [];
+    for (let j = 0; j < h.y; j++) if (h.hucre[j].some((c) => c === 'L' || c === 'W' || c === 'Z')) l.push(j);
+    satirBellek.set(h, l);
+  }
+  return l;
+}
 const ADIM = 0.125;
 
 /** Dalga yüksekliği (dünya x'ine bağlı → komşu hücrelerde kesintisiz) */
@@ -35,7 +49,7 @@ export function siviCiz(x: CanvasRenderingContext2D, h: Hazir, r: R, zaman: numb
     return c === 'L' || c === 'W' || c === 'Z' ? c : null;
   };
   x.save();
-  for (let j = 0; j < h.y; j++) {
+  for (const j of siviSatirlari(h)) {
     let i = 0;
     while (i < h.g) {
       const t = sivi(i, j);
@@ -72,6 +86,7 @@ function parca(x: CanvasRenderingContext2D, t: Tur, a: number, b: number, j: num
   x.globalAlpha = t === 'W' ? 0.72 : t === 'L' ? 0.9 : 0.8;
   x.fill();
   // ikinci ton katmanı (derinlikte hareketli damarlar)
+  if (!siviKalite.dusuk) {
   x.globalAlpha = t === 'W' ? 0.18 : 0.22;
   x.fillStyle = t === 'L' ? r['--a-bag-2'] : '#FFFFFF';
   for (let wx = a; wx < b; wx += 0.5) {
@@ -79,6 +94,7 @@ function parca(x: CanvasRenderingContext2D, t: Tur, a: number, b: number, j: num
     const vy = j + 0.55 + Math.sin(s * 0.8 + k * 1.3) * 0.12;
     const vx = wx + 0.25 + Math.sin(s * 0.6 + k) * 0.12;
     x.beginPath(); x.ellipse(vx, vy, 0.18, t === 'L' ? 0.05 : 0.025, Math.sin(k) * 0.3, 0, 7); x.fill();
+  }
   }
 
   if (!ustDolu) {
@@ -112,8 +128,8 @@ function parca(x: CanvasRenderingContext2D, t: Tur, a: number, b: number, j: num
     }
   }
 
-  // hücre başına süs parçacıkları
-  for (let i = a; i < b; i++) {
+  // hücre başına süs parçacıkları (düşük kademede yalnız yüzey hücrelerinde)
+  if (!(siviKalite.dusuk && ustDolu)) for (let i = a; i < b; i++) {
     if (t === 'W') suSus(x, i, j, ustDolu, s, yuz);
     else if (t === 'L') lavSus(x, i, j, ustDolu, r, s, yuz);
     else zehirSus(x, i, j, ustDolu, r, s, yuz);
