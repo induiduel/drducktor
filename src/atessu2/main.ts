@@ -297,6 +297,16 @@ cevrimici.onSifirla = (b) => {
   world.sifirla(); sahne?.yenidenBasla(); cevrimici.oyunKur(world);
   goster(null); dongu.baslat();
 };
+cevrimici.onMola = (acik, ad) => {
+  if (!cevrimici.oyunda) return;
+  if (acik) {
+    dongu.durdur();
+    bildir(`${ad} sekmeden ayrıldı; oyun bekliyor…`, 4000);
+  } else if ($('menu').hidden && $('bitis').hidden && !document.hidden) {
+    dongu.baslat();
+    bildir('Arkadaşın geri döndü; devam!', 1600);
+  }
+};
 cevrimici.onAyril = (mesaj) => {
   if (!cevrimici.oyunda && bolumNo < 0) return;
   dongu.durdur(); cevrimici.oyunBitir();

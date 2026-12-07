@@ -14,10 +14,12 @@ import type { Ag } from './ag';
 
 export const BIT = { SOL: 1, SAG: 2, ZIP: 4, AT: 8, ZIP_BAS: 16 } as const;
 
-/** ağ gecikmesine göre ileri gönderilecek tik sayısı: tek yön gecikme + 1 emniyet */
+/**
+ * Yedek gecikme hesabı (sunucu ortak değeri göndermezse): kilit adımda A→B yolu
+ * kendi ping'imizin yalnız yarısı değil, iki tek yönün toplamıdır. Güvenli tarafta kal.
+ */
 export function gecikmeHesapla(pingMs: number): number {
-  const kare = pingMs / 2 / (FIXED_DT * 1000);
-  return Math.max(2, Math.min(6, Math.ceil(kare) + 1));
+  return Math.max(3, Math.min(10, Math.ceil(pingMs / (FIXED_DT * 1000)) + 1));
 }
 
 export function bitOku(g: Girdi): number {
@@ -75,9 +77,10 @@ export class Ortak {
 
   onSenkronBozuldu: (() => void) | null = null;
 
-  constructor(private readonly ag: Ag, ben: number, pingMs = 0) {
+  constructor(private readonly ag: Ag, ben: number, pingMs = 0, gecikme = 0) {
     this.ben = ben === 1 ? 1 : 0;
-    this.gecikme = gecikmeHesapla(pingMs);
+    // sunucu iki oyuncu için TEK gecikme gönderir: iki taraf aynı tamponu kullanır
+    this.gecikme = gecikme > 0 ? Math.max(3, Math.min(12, Math.round(gecikme))) : gecikmeHesapla(pingMs);
   }
 
   /** sunucudan gelen karşı oyuncu girdisi */
@@ -102,7 +105,6 @@ export class Ortak {
     this.uzak.clear();
     this.gonderilen = -1;
     this.yerelHash.clear();
-    this.gecikme = gecikmeHesapla(this.ag.ping);
     // ilk tiklerin girdisi henüz yok: nötr gönder
     for (let t = 0; t < this.gecikme; t++) this.gonder(t, 0);
     // dünyanın canlı girdisi bizim koltuğumuz dışında kullanılmasın

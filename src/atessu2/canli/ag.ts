@@ -26,10 +26,11 @@ export class Ag {
 
   onDurum: ((d: AgDurum) => void) | null = null;
   onOda: ((o: OdaDurum | null) => void) | null = null;
-  onBasla: ((bolum: number) => void) | null = null;
-  onSifirla: ((bolum: number) => void) | null = null;
+  onBasla: ((bolum: number, gecikme: number) => void) | null = null;
+  onSifirla: ((bolum: number, gecikme: number) => void) | null = null;
   onAyrildi: ((ad: string) => void) | null = null;
   onHata: ((mesaj: string) => void) | null = null;
+  onMola: ((acik: boolean, ad: string) => void) | null = null;
   onTik: ((koltuk: number, tick: number, bit: number) => void) | null = null;
   onHash: ((koltuk: number, tick: number, hash: number) => void) | null = null;
 
@@ -82,6 +83,8 @@ export class Ag {
   hazir(h: boolean): void { this.kontrol({ t: 'hazir', hazir: h }); }
   basla(): void { this.kontrol({ t: 'basla' }); }
   sifirlaIste(): void { this.kontrol({ t: 'sifirla' }); }
+  /** sekme arka planda: iki taraf da beklesin */
+  mola(acik: boolean): void { this.kontrol({ t: 'mola', acik }); }
   lobiyeDon(): void { this.kontrol({ t: 'lobi' }); }
 
   /** tik gönder: [1][tick u32][bit] */
@@ -145,11 +148,15 @@ export class Ag {
       }
       case 'basla': {
         this.durumAyarla('oyunda');
-        this.onBasla?.(Number(m.bolum) || 0);
+        this.onBasla?.(Number(m.bolum) || 0, Number(m.gecikme) || 0);
         return;
       }
       case 'sifirla': {
-        this.onSifirla?.(Number(m.bolum) || 0);
+        this.onSifirla?.(Number(m.bolum) || 0, Number(m.gecikme) || 0);
+        return;
+      }
+      case 'mola': {
+        this.onMola?.(!!m.acik, String(m.ad || 'Arkadaşın'));
         return;
       }
       case 'ayrildi': {
@@ -164,7 +171,11 @@ export class Ag {
       }
       case 'pong': {
         const z = Number(m.z) || 0;
-        if (z === this.pingSira) this.ping = Math.max(0, Math.round(performance.now() - this.pingBaslangic));
+        if (z === this.pingSira) {
+          this.ping = Math.max(0, Math.round(performance.now() - this.pingBaslangic));
+          // sunucu ortak girdi gecikmesini iki oyuncunun ping'iyle hesaplar
+          this.kontrol({ t: 'pingDeger', ms: this.ping });
+        }
         return;
       }
       default: return;

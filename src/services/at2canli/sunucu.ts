@@ -24,8 +24,8 @@ const EN_COK_ODA = 500;
 const BOS_ODA_MS = 30 * 60_000;
 const EN_COK_PAKET = 1024;
 
-export interface At2Oyuncu { ws: any; ad: string; hazir: boolean; son: number; sayac: number; pencere: number }
-export interface At2Oda { kod: string; oyuncular: At2Oyuncu[]; bolum: number; basladi: boolean; guncel: number }
+export interface At2Oyuncu { ws: any; ad: string; hazir: boolean; son: number; sayac: number; pencere: number; pingMs: number }
+export interface At2Oda { kod: string; oyuncular: At2Oyuncu[]; bolum: number; basladi: boolean; guncel: number; mola: number }
 
 const temiz = (s: unknown, n: number) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 
@@ -114,10 +114,10 @@ export class At2Canli {
           if (this.odalar.size >= EN_COK_ODA) return this.yolla(ws, { t: 'hata', mesaj: 'Şu an çok yoğun; birazdan dene.' });
           let kod = kodUret();
           while (this.odalar.has(kod)) kod = kodUret();
-          oda = { kod, oyuncular: [], bolum: 0, basladi: false, guncel: simdi };
+          oda = { kod, oyuncular: [], bolum: 0, basladi: false, guncel: simdi, mola: 0 };
           this.odalar.set(kod, oda);
         }
-        const oyuncu: At2Oyuncu = { ws, ad, hazir: false, son: simdi, sayac: 0, pencere: simdi };
+        const oyuncu: At2Oyuncu = { ws, ad, hazir: false, son: simdi, sayac: 0, pencere: simdi, pingMs: 0 };
         oda.oyuncular.push(oyuncu);
         oda.guncel = simdi;
         bag = { oda, oyuncu };
@@ -134,6 +134,10 @@ export class At2Canli {
       if (++o.sayac > 20) return;
       switch (m.t) {
         case 'ping': return this.yolla(ws, { t: 'pong', z: Number(m.z) || 0, s: simdi });
+        case 'pingDeger':
+          // istemcinin kendi ölçtüğü gidiş-dönüş süresi: ortak gecikme hesabında kullanılır
+          o.pingMs = Math.max(0, Math.min(2000, Number(m.ms) || 0));
+          return;
         case 'hazir':
           o.hazir = !!m.hazir;
           oda.guncel = simdi;
@@ -148,14 +152,23 @@ export class At2Canli {
         case 'basla': {
           if (oda.oyuncular[0] !== o) return;
           if (oda.oyuncular.length < 2) return this.yolla(ws, { t: 'hata', mesaj: 'İkinci oyuncu bekleniyor.' });
-          oda.basladi = true; oda.guncel = simdi;
-          for (const k of oda.oyuncular) this.yolla(k.ws, { t: 'basla', bolum: oda.bolum });
+          oda.basladi = true; oda.guncel = simdi; oda.mola = 0;
+          const g = this.gecikme(oda);
+          for (const k of oda.oyuncular) this.yolla(k.ws, { t: 'basla', bolum: oda.bolum, gecikme: g });
           return;
         }
         case 'sifirla': {
           if (oda.oyuncular[0] !== o) return;
+          oda.guncel = simdi; oda.mola = 0;
+          const g = this.gecikme(oda);
+          for (const k of oda.oyuncular) this.yolla(k.ws, { t: 'sifirla', bolum: oda.bolum, gecikme: g });
+          return;
+        }
+        case 'mola': {
+          // biri sekmeden ayrıldığında iki taraf da bekler (kilit adımda tek taraf ilerlemesin)
+          oda.mola = m.acik ? Date.now() : 0;
           oda.guncel = simdi;
-          for (const k of oda.oyuncular) this.yolla(k.ws, { t: 'sifirla', bolum: oda.bolum });
+          for (const k of oda.oyuncular) if (k !== o) this.yolla(k.ws, { t: 'mola', acik: !!m.acik, ad: o.ad });
           return;
         }
         case 'lobi': {
@@ -173,6 +186,17 @@ export class At2Canli {
 
     ws.on('close', () => this.ayril(ws));
     ws.on('error', () => { /* close izler */ });
+  }
+
+  /**
+   * Ortak girdi gecikmesi (tik): A→sunucu + sunucu→B yolunun tamamı kilit adımda beklenir.
+   * İki istemcinin ping'i TOPLANIR (tek bir oyuncunun ping'i yolun yalnız yarısıdır) ve emniyet payı eklenir.
+   */
+  private gecikme(oda: At2Oda): number {
+    const ms = oda.oyuncular.map((o) => (o.pingMs > 0 ? o.pingMs : 90));
+    const yol = (ms[0] + (ms[1] ?? ms[0])) / 2; // iki tek yönün toplamı ≈ (pingA + pingB) / 2
+    const kare = 1000 / 60;
+    return Math.max(3, Math.min(10, Math.ceil(yol / kare) + 1));
   }
 
   private karsi(oda: At2Oda, gonderen: At2Oyuncu, veri: Buffer): void {
@@ -206,6 +230,7 @@ export class At2Canli {
     if (!oda.oyuncular.length) { this.odalar.delete(oda.kod); return; }
     // kalan oyuncu oda kurucusu olur; yarım kalan oyun lobiye döner
     oda.basladi = false;
+    oda.mola = 0;
     this.odaYayin(oda);
   }
 }

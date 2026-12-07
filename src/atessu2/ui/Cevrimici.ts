@@ -20,6 +20,8 @@ const zorluk = (i: number) => zorlukAd[BOLUM_TARIFLERI[i]?.zorluk ?? 'orta'] ?? 
 export class Cevrimici {
   readonly ag = new Ag();
   private ortak: Ortak | null = null;
+  /** sunucunun iki oyuncu için verdiği ortak girdi gecikmesi (tik) */
+  gecikme = 0;
   private pingZaman = 0;
   private otoDenendi = false;
 
@@ -27,6 +29,8 @@ export class Cevrimici {
   onSifirla: ((bolum: number) => void) | null = null;
   /** oyun sırasında rakip ayrıldı/bağlantı koptu */
   onAyril: ((mesaj: string) => void) | null = null;
+  /** karşı oyuncu sekmeden ayrıldı/geri döndü */
+  onMola: ((acik: boolean, ad: string) => void) | null = null;
 
   constructor() {
     const ad = $<HTMLInputElement>('cv-ad');
@@ -44,8 +48,9 @@ export class Cevrimici {
     $('cv-basla').addEventListener('click', () => this.ag.basla());
 
     this.ag.onOda = (o) => { this.odaCiz(o); if (o) { this.oyunBasladi(o.basladi); } };
-    this.ag.onBasla = (b) => { this.onBasla?.(b); };
-    this.ag.onSifirla = (b) => { this.onSifirla?.(b); };
+    this.ag.onBasla = (b, g) => { this.gecikme = g; this.onBasla?.(b); };
+    this.ag.onSifirla = (b, g) => { this.gecikme = g; this.onSifirla?.(b); };
+    this.ag.onMola = (acik, ad) => this.onMola?.(acik, ad);
     this.ag.onAyrildi = (ad) => {
       if (this.ortak) {
         this.oyunBitir();
@@ -84,7 +89,7 @@ export class Cevrimici {
 
   /** bölüm başlarken: kilit adım denetleyicisini kur */
   oyunKur(world: World): void {
-    this.ortak = new Ortak(this.ag, this.ag.ben, this.ag.ping);
+    this.ortak = new Ortak(this.ag, this.ag.ben, this.ag.ping, this.gecikme);
     this.ortak.onSenkronBozuldu = () => this.uyari('Senkron bozuldu; oda kurucusu "Baştan başla" ile yenilesin.');
     this.ortak.basla(world);
     this.pingCiz();
@@ -111,6 +116,11 @@ export class Cevrimici {
   }
 
   /** oyun içi "baştan başla": yalnız oda kurucusu isteyebilir */
+  /** sekme görünürlüğü: karşı tarafa bekle/devam bildir */
+  mola(acik: boolean): void {
+    if (this.ortak) this.ag.mola(acik);
+  }
+
   yenidenIste(): void {
     if (this.ag.sunucuMu) this.ag.sifirlaIste();
     else this.uyari('Bölümü oda kurucusu baştan başlatır.');
@@ -125,7 +135,8 @@ export class Cevrimici {
     el.classList.toggle('kotu', p > 140);
     const h = $('hud-canli');
     if (h.hidden) return;
-    h.textContent = p > 0 ? `${p} ms` : '…';
+    h.textContent = p > 0 ? `${p} ms${this.gecikme > 0 ? ` · ${this.gecikme} tik` : ''}` : '…';
+    h.title = `Çevrimiçi oda${this.gecikme > 0 ? ` · girdi gecikmesi ${this.gecikme} tik` : ''}`;
   }
 
   /* ---------------------------------------------------------------- */
