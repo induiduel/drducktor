@@ -393,7 +393,7 @@ sina('elBaslat', () => {
   assert.equal(a, JSON.stringify(yediliMotor.elBaslat({ oyuncular: [{ id: 'a' }, { id: 'b' }], elNo: 1, baslayan: 0, rng: tohumlu(7) })), 'tohumla yinelenebilir');
   assert.notEqual(a, JSON.stringify(yediliMotor.elBaslat({ oyuncular: [{ id: 'a' }, { id: 'b' }], elNo: 1, baslayan: 0, rng: tohumlu(8) })));
   assert.throws(() => yediliMotor.elBaslat({ oyuncular: [{ id: 'a' }], elNo: 1, baslayan: 0, rng: rng0 }));
-  assert.deepEqual([yediliMotor.tur, yediliMotor.min, yediliMotor.max, takimMotor.tur], ['yedili', 2, 6, 'takim']);
+  assert.deepEqual([yediliMotor.tur, yediliMotor.min, yediliMotor.max, takimMotor.tur], ['yedili', 2, 8, 'takim']);
 });
 /** Açık (kime'siz) olayda yalnız masaya inen taşlar bulunabilir */
 const acikTaslar = (ol: Olay[]): number[] => ol.filter((o) => o.kime === undefined).flatMap((o) => {
