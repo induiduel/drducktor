@@ -620,7 +620,7 @@ const TEST15 = kuleKur({
   ],
 });
 const TEST16 = kuleKur({
-  id: 'test16', ad: 'Sandık Köprüsü', tema: 'kuru', zorluk: 'zor',
+  id: 'test16', ad: 'Sandık Geçidi', tema: 'kuru', zorluk: 'zor',
   ipucu: 'Sandık bu kez çapraz kattaki plakaya itilecek; köprü inmeden ikinci kule açılmaz.',
   gen: 54, yuk: 26, zG: 22, zM: 13, zT: 6,
   xL0: 8, xR0: 46, xL1: 14, xR1: 40, xA: 49, xB: 17, xC: 43, xD: 18, siviTur: 'S', ekKatilar: [{ x: 27, y: 7, w: 5, h: 6 }],
