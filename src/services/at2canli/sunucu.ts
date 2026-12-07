@@ -209,7 +209,7 @@ export class At2Canli {
       kod: oda.kod,
       bolum: oda.bolum,
       basladi: oda.basladi,
-      oyuncular: oda.oyuncular.map((o) => ({ ad: o.ad, hazir: o.hazir })),
+      oyuncular: oda.oyuncular.map((o) => ({ ad: o.ad, hazir: o.hazir, ping: o.pingMs })),
     };
     oda.oyuncular.forEach((o, i) => this.yolla(o.ws, { ...durum, ben: i, sunucu: i === 0 }));
   }

@@ -198,7 +198,7 @@ export class Cevrimici {
       const ben = i === oda.ben;
       const ik = `<span class="canli-rol ${i === 0 ? 'kor' : 'damla'}">${simge(ikon[i])}</span>`;
       if (o) {
-        html += `<div class="canli-oyuncu${ben ? ' ben' : ''}">${ik}<div class="canli-oyuncu-yazi"><b>${this.kacis(o.ad)}</b><small>${rol[i]}${ben ? ' · sen' : ''}</small></div><span class="canli-hazir ${o.hazir ? 'evet' : ''}">${o.hazir ? 'Hazır' : 'Bekliyor'}</span></div>`;
+        html += `<div class="canli-oyuncu${ben ? ' ben' : ''}">${ik}<div class="canli-oyuncu-yazi"><b>${this.kacis(o.ad)}</b><small>${rol[i]}${ben ? ' · sen' : ''}${o.ping ? ` · ${o.ping} ms` : ''}</small></div><span class="canli-hazir ${o.hazir ? 'evet' : ''}">${o.hazir ? 'Hazır' : 'Bekliyor'}</span></div>`;
       } else {
         html += `<div class="canli-oyuncu bos">${ik}<div class="canli-oyuncu-yazi"><b>Bekleniyor…</b><small>${rol[i]} · oda koduyla katıl</small></div></div>`;
       }

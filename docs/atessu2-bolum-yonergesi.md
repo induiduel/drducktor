@@ -108,8 +108,9 @@ Yeni bir bulmaca mekaniği gerekirse `src/atessu2/tasarim/parcalar.ts` dosyasın
 - İstemci: `src/atessu2/canli/ag.ts` (taşıma) + `src/atessu2/canli/ortak.ts` (kilit adım).
   Her istemci aynı bölüm verisini ve aynı girdileri aynı sırayla uygular; ağdan yalnız 1 baytlık girdi geçer.
   Girdi bitleri: 1 sol · 2 sağ · 4 zıpla · 8 atış · 16 zıplama kenarı.
-- Gecikme: ping'e göre 2–6 tik ileri gönderim (`gecikmeHesapla`). İki taraf da birebir aynı durumu görür.
+- Gecikme: sunucu iki oyuncunun ping'ini TOPLAR (A→sunucu + sunucu→B) ve iki tarafa TEK ortak değer (3–14 tik) gönderir. Eskiden her istemci yalnız kendi ping'inin yarısını kullanıyordu; bu, sürekli takılmaya ve girdilerin sonradan oynamasına yol açıyordu.
   Her 120 tikte kaba durum özeti karşılaştırılır; fark varsa oda kurucusu "Baştan başla" ile yeniler.
 - Bölüm seçimi ve başlatma oda kurucusundadır; iki oyuncu da hazır olunca başlar.
+- Sekme gizlenince istemci `mola` gönderir; iki taraf da bekler, sekme dönünce birlikte sürer.
   Menü → Çevrimiçi sekmesi; `?oda=KOD` bağlantısı doğrudan odaya sokar.
 - Çevrimiçi modda tüccar/çeşme etkileşimi kapalıdır (yerel duraklatma iki tarafın senkronunu bozar).

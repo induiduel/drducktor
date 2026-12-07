@@ -7,7 +7,7 @@
  *
  * Bu sınıf saf taşımadır: oda yaşam döngüsü, ping ve tik olayları. Oyun mantığı `ortak.ts`.
  */
-export interface OdaOyuncu { ad: string; hazir: boolean }
+export interface OdaOyuncu { ad: string; hazir: boolean; ping?: number }
 export interface OdaDurum { kod: string; bolum: number; basladi: boolean; oyuncular: OdaOyuncu[]; ben: number; sunucu: boolean }
 export type AgDurum = 'kapali' | 'baglaniyor' | 'lobide' | 'oyunda' | 'hata';
 
