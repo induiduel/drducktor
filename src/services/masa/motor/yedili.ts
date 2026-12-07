@@ -88,11 +88,12 @@ const tamSayi = (x: unknown): x is number => typeof x === 'number' && Number.isI
 
 function motorYap(tur: 'yedili' | 'takim'): Motor {
   return {
-    tur, min: 2, max: 6,
+    tur, min: 2, max: tur === 'yedili' ? 8 : 6,
 
     elBaslat({ oyuncular, elNo, baslayan, rng, ayar }) {
       const n = oyuncular.length;
-      if (n < 2 || n > 6) throw new Error('Oyuncu sayısı 2–6 olmalı.');
+      const enCok = tur === 'yedili' ? 8 : 6;
+      if (n < 2 || n > enCok) throw new Error(`Oyuncu sayısı 2–${enCok} olmalı.`);
       const deste = karistir(tasSeti(), rng);
       const elTas = tur === 'takim' ? takimElTas(n, ayar?.tasSayisi) : EL_TAS;
       const d: YediliDurum = {
