@@ -1153,7 +1153,11 @@ body.diyalog-acik #dokunmatik { display: none; }
   -webkit-user-select: text;
   user-select: text;
 }
-.canli-ad input { letter-spacing: 0.02em; text-transform: none; font-family: var(--yazi-aile); font-weight: 700; }
+.canli-ad input {
+  /* .ayar-satir input kuralı anahtar gizlemek için 1px/opacity:0 yapar; ad alanı görünür olmalı */
+  position: static; width: auto; height: auto; opacity: 1; pointer-events: auto;
+  letter-spacing: 0.02em; text-transform: none; font-family: var(--yazi-aile); font-weight: 700;
+}
 .canli-ad input::placeholder, .canli-katil-satir input::placeholder { color: var(--yazi-3); }
 .canli-ad input:focus-visible, .canli-katil-satir input:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 1px; }
 
