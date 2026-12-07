@@ -472,7 +472,18 @@ $('ayar-yeniden').addEventListener('click', () => { if (!aktifBolum()) return; c
 $('ayar-menu').addEventListener('click', () => { if (aktifBolum()) menuyeDon(); });
 $('tus-tekrar').addEventListener('click', () => { const b = ozelBolum; if (b) baslatOzel(b); else baslat(bolumNo); });
 $('tus-sonraki').addEventListener('click', () => baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)));
-document.addEventListener('visibilitychange', () => { if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && aktifBolum() && !OLC) duraklat(); });
+document.addEventListener('visibilitychange', () => {
+  if (cevrimici.oyunda) {
+    // çevrimiçi: sekme gizlenince karşı tarafa mola bildir; iki oyun da bekler
+    if (document.hidden) { cevrimici.mola(true); dongu.durdur(); }
+    else {
+      cevrimici.mola(false);
+      if ($('menu').hidden && $('bitis').hidden) dongu.baslat();
+    }
+    return;
+  }
+  if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && aktifBolum() && !OLC) duraklat();
+});
 // dokunmatik ilk dokunuşta kumanda görünür
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !girdi.dokunmatikVar) { girdi.dokunmatikVar = true; if ($('menu').hidden && $('duraklat').hidden && $('bitis').hidden) $('dokunmatik').hidden = false; } }, { passive: true });
 
