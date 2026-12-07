@@ -14,7 +14,7 @@ echo "› Gönderiliyor → $SUNUCU"
 rsync -az --delete --no-links \
   --exclude node_modules --exclude .git --exclude .github --exclude gizli --exclude data \
   --exclude '.env' --exclude '.env.*' --exclude '*.key' --exclude '*.pem' \
-  --exclude supabase/.temp --exclude tsconfig.tsbuildinfo --exclude .claude \
+  --exclude supabase/.temp --exclude tsconfig.tsbuildinfo --exclude .claude --exclude ates-ve-su \
   ./ "$SUNUCU:/srv/yayin-gelen/"
 
 echo "› Sunucuda yayın"
