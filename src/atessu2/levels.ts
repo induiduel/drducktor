@@ -22,6 +22,10 @@ export interface BolumTanim {
   harita: string[];
   platformlar?: PlatformTanim[];
   plakalar?: { x: number; y: number; grup: number }[];
+  /** düğmeler (kare birimi): tek karakter basabilir, basılı tutuldukça etkin */
+  dugmeler?: { x: number; y: number; grup: number }[];
+  /** kollar (kare birimi): yürüyerek çevrilir; kalici ise bir kez açılınca kapanmaz */
+  kollar?: { x: number; y: number; grup: number; kalici?: boolean }[];
   kopruler?: { x: number; y: number; uz: number; yon: 1 | -1; grup: number }[];
   halatlar?: { ax: number; ay: number; x: number; y: number; w: number }[];
   makaralar?: { ax: number; ay: number; bx: number; by: number; w: number; menzil: number; ustY: number }[];

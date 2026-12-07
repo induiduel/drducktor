@@ -98,6 +98,17 @@ export class HaritaSahne {
   private taban = 1;
   private zaman = 0;
   private sonSecili = -1;
+  /** yolu en son hangi açık-durak sayısıyla çizdik (seçim değişince yolu yeniden kurmayız) */
+  private sonYolAcik = -1;
+  /** erişilebilir düğmelerin son yazılan ekran konumları: kamera dururken DOM'a hiç yazılmaz */
+  private dugmeX = new Float32Array(0);
+  private dugmeY = new Float32Array(0);
+  private dugmeGorunur = new Uint8Array(0);
+  private dugmeCamX = NaN;
+  private dugmeCamY = NaN;
+  private dugmeZoom = NaN;
+  private dugmeW = -1;
+  private dugmeH = -1;
   private sisIlk = true;
   private gorunur = true;
   private yok = false;
@@ -159,8 +170,16 @@ export class HaritaSahne {
     this.app.ticker.add(this.adim);
     this.app.ticker.maxFPS = 60;
     this.gorunurKontrol();
+    this.adim();
     this.basla = performance.now();
-    (window as unknown as { __haritaSahne?: HaritaSahne }).__haritaSahne = this;
+    // bütün dokuları ve ilk kareyi yükleme ekranı AÇIKKEN hazırla: shader/doku yüklemesi
+    // harita göründükten sonra 0.3–0.5 sn'lik donma olarak hissedilmesin.
+    try {
+      const dokuSistemi = this.app.renderer.texture as unknown as { initSource?: (k: CanvasSource) => void };
+      for (const kaynak of this.kaynakListesi) dokuSistemi.initSource?.(kaynak);
+      this.app.render();
+      this.app.render();
+    } catch { /* çizici hazır değilse normal ilk kareye bırak */ }
   }
 
   /* ───────────────────────────── dokular ───────────────────────────── */
@@ -355,7 +374,9 @@ export class HaritaSahne {
     this.yolNoktalar = this.yolOrnekle(duzen.duraklar);
     this.duraklariYerlestir();
     this.bolgeleriDokula();
+    this.seciliYol = this.yolNoktalar.slice(0, this.kacNokta(this.durum.acik));
     this.yolCiz();
+    this.sonYolAcik = this.durum.acik;
     this.parcaciklariKur();
   }
 
@@ -626,6 +647,8 @@ export class HaritaSahne {
     cizTaslar(tum, false);
     cizTaslar(acik, true);
 
+    this.kopruleriCiz();
+
     // açılmış yolda gezinen ışıklar
     if (acik.length > 8) {
       for (let i = 0; i < 36; i++) {
@@ -634,6 +657,68 @@ export class HaritaSahne {
         s.scale.set(0.16); s.alpha = 0.8;
         this.yolKat.addChild(s);
         this.yolIsik.push(s);
+      }
+    }
+  }
+
+  /** bölgeler arasındaki boşlukları halatlı ahşap köprülerle bağla (yol havada asılı kalmasın) */
+  private kopruleriCiz(): void {
+    if (this.duraklar.length < 2) return;
+    const g = new Graphics();
+    this.yolKat.addChild(g);
+    const tum = this.yolNoktalar;
+    for (let i = 1; i < this.duraklar.length; i++) {
+      const a = this.duraklar[i - 1], b = this.duraklar[i];
+      if (a.bolge === b.bolge) continue;
+      const x0 = a.x + 34, x1 = b.x - 34;
+      const nokta = tum.filter((p) => p.x >= x0 && p.x <= x1);
+      if (nokta.length < 4) continue;
+      const n = nokta.length;
+      // gölge
+      g.moveTo(nokta[0].x, nokta[0].y + 9);
+      for (let k = 1; k < n; k++) g.lineTo(nokta[k].x, nokta[k].y + 9);
+      g.stroke({ width: 38, color: 0x000000, alpha: 0.45, cap: 'round', join: 'round' });
+      // halat korkuluklar
+      for (const yan of [-16, 16]) {
+        g.moveTo(nokta[0].x, nokta[0].y + yan);
+        for (let k = 1; k < n; k++) g.lineTo(nokta[k].x, nokta[k].y + yan);
+        g.stroke({ width: 2.4, color: 0x3a2a1a, alpha: 0.95, cap: 'round', join: 'round' });
+        g.moveTo(nokta[0].x, nokta[0].y + yan - 1);
+        for (let k = 1; k < n; k++) g.lineTo(nokta[k].x, nokta[k].y + yan - 1);
+        g.stroke({ width: 0.9, color: 0xb08a5a, alpha: 0.5, cap: 'round' });
+      }
+      // ahşap plakalar
+      let birikim = 0;
+      for (let k = 1; k < n; k++) {
+        const p = nokta[k], q = nokta[k - 1];
+        const dx = p.x - q.x, dy = p.y - q.y, uz = Math.hypot(dx, dy);
+        birikim += uz;
+        if (birikim < 8.5) continue;
+        birikim = 0;
+        const nx = -dy / (uz || 1), ny = dx / (uz || 1);
+        const yari = 15, kal = 3.2;
+        const renk = k % 2 ? 0x8a6038 : 0x75502c;
+        g.poly([
+          p.x - nx * yari - dx / (uz || 1) * kal, p.y - ny * yari - dy / (uz || 1) * kal,
+          p.x + nx * yari - dx / (uz || 1) * kal, p.y + ny * yari - dy / (uz || 1) * kal,
+          p.x + nx * yari + dx / (uz || 1) * kal, p.y + ny * yari + dy / (uz || 1) * kal,
+          p.x - nx * yari + dx / (uz || 1) * kal, p.y - ny * yari + dy / (uz || 1) * kal,
+        ]).fill({ color: renk, alpha: 0.98 });
+        g.poly([
+          p.x - nx * yari, p.y - ny * yari,
+          p.x + nx * yari, p.y + ny * yari,
+          p.x + nx * yari, p.y + ny * yari + 2.2,
+          p.x - nx * yari, p.y - ny * yari + 2.2,
+        ]).fill({ color: 0x2a1a0e, alpha: 0.5 });
+        if (k % 4 === 0) {
+          g.circle(p.x + nx * (yari - 1), p.y + ny * (yari - 1), 1.4).fill({ color: 0x3a2818, alpha: 0.9 });
+          g.circle(p.x - nx * (yari - 1), p.y - ny * (yari - 1), 1.4).fill({ color: 0x3a2818, alpha: 0.9 });
+        }
+      }
+      // giriş/çıkış kazıkları
+      for (const p of [nokta[0], nokta[n - 1]]) {
+        g.circle(p.x, p.y, 3.4).fill({ color: 0x3a2a18, alpha: 0.95 });
+        g.circle(p.x, p.y - 1, 1.3).fill({ color: 0xc89a62, alpha: 0.5 });
       }
     }
   }
@@ -837,7 +922,10 @@ export class HaritaSahne {
     this.durakDurumlari();
     this.bolgeleriDokula();
     this.seciliYol = this.yolNoktalar.slice(0, this.kacNokta(durum.acik));
-    if (this.yolNoktalar.length) this.yolCiz();
+    if (this.yolNoktalar.length && this.sonYolAcik !== durum.acik) {
+      this.sonYolAcik = durum.acik;
+      this.yolCiz();
+    }
     this.dugmeDurumlari();
     this.canvas.setAttribute('aria-label', `Dünya haritası: ${HARITA_BOLGELERI.length} bölge, ${this.duraklar.length} durak. Sürükleyerek gez, tekerlekle yakınlaş.`);
   }
@@ -904,14 +992,42 @@ export class HaritaSahne {
   }
 
   private dugmeKonumlari(): void {
+    const n = this.durakGorunum.length;
+    if (this.dugmeX.length !== n) {
+      this.dugmeX = new Float32Array(n).fill(NaN);
+      this.dugmeY = new Float32Array(n).fill(NaN);
+      this.dugmeGorunur = new Uint8Array(n).fill(2); // 2 = henüz yazılmadı
+      this.dugmeCamX = NaN;
+      this.dugmeCamY = NaN;
+      this.dugmeZoom = NaN;
+      this.dugmeW = -1;
+      this.dugmeH = -1;
+    }
+    // kamera 0.15 px'ten az oynadıysa düğme katmanı yerinde kalır (süzülme sırasında gereksiz yazım yok)
+    if (Math.abs(this.camX - this.dugmeCamX) < 0.15 && Math.abs(this.camY - this.dugmeCamY) < 0.15
+      && Math.abs(this.zoom - this.dugmeZoom) < 0.001 && this.w === this.dugmeW && this.h === this.dugmeH) return;
+    this.dugmeCamX = this.camX;
+    this.dugmeCamY = this.camY;
+    this.dugmeZoom = this.zoom;
+    this.dugmeW = this.w;
+    this.dugmeH = this.h;
     const yarimW = this.w / 2, yarimH = this.h / 2;
-    for (let i = 0; i < this.durakGorunum.length; i++) {
+    for (let i = 0; i < n; i++) {
       const g = this.durakGorunum[i], d = this.duraklar[i];
-      const sx = (d.x - this.camX) * this.zoom + yarimW;
-      const sy = (d.y - this.camY) * this.zoom + yarimH;
+      const sx = Math.round((d.x - this.camX) * this.zoom + yarimW);
+      const sy = Math.round((d.y - this.camY) * this.zoom + yarimH);
       const gorunur = sx > -50 && sx < this.w + 50 && sy > -50 && sy < this.h + 50;
-      g.dugme.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      g.dugme.style.visibility = gorunur ? 'visible' : 'hidden';
+      const gv = gorunur ? 1 : 0;
+      if (gv !== this.dugmeGorunur[i]) {
+        g.dugme.style.visibility = gorunur ? 'visible' : 'hidden';
+        this.dugmeGorunur[i] = gv;
+      }
+      if (!gorunur) continue;
+      if (sx !== this.dugmeX[i] || sy !== this.dugmeY[i]) {
+        g.dugme.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+        this.dugmeX[i] = sx;
+        this.dugmeY[i] = sy;
+      }
     }
   }
 

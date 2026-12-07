@@ -151,8 +151,8 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
 
     // düşen ada gölgesi: boşlukta süzülen kütle hissi
     c.save();
-    yolu();
     c.translate(0, UÇURUM + 26);
+    yolu();
     c.shadowColor = 'rgba(2,5,10,0.62)';
     c.shadowBlur = 44;
     c.shadowOffsetY = 20;
@@ -162,8 +162,8 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
 
     // uçurum gövdesi (önce aşağı kaydırılmış kütle, sonra üst yüzey üstünü örter)
     c.save();
-    yolu();
     c.translate(0, UÇURUM);
+    yolu();
     const ucurum = c.createLinearGradient(0, 0, 0, h);
     ucurum.addColorStop(0, karis(palet.koyu, palet.ana, 0.35));
     ucurum.addColorStop(0.35, palet.koyu);
@@ -198,8 +198,8 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
 
     // uçurumdan sarkan kökler / buz sarkıtları / kristaller: adaya üçüncü boyut verir
     c.save();
-    yolu();
     c.translate(0, UÇURUM);
+    yolu();
     c.clip();
     for (let i = 0; i < 14; i++) {
       const x = ara(r, 6, w - 6);
@@ -238,13 +238,18 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
     c.clip();
     zeminDokusu(c, w, h, palet, r, g.duraklar, g.gorsel);
     c.restore();
-    // kıyı kenarı: ince ışık + iç gölge
+    // kıyı kenarı: ince ışık + iç gölge (alt kenar uçuruma geçer, orada çizgi olmaz)
+    c.save();
+    c.beginPath();
+    c.rect(-pad, -pad, w + pad * 2, h + pad - 1.6);
+    c.clip();
     c.lineWidth = 3.2;
     c.strokeStyle = rgba(palet.acik, 0.66);
     yolu(); c.stroke();
     c.lineWidth = 1.2;
     c.strokeStyle = rgba('#ffffff', 0.16);
     yolu(); c.stroke();
+    c.restore();
     c.save();
     yolu();
     c.clip();
@@ -380,6 +385,101 @@ function kaya(c: CanvasRenderingContext2D, x: number, y: number, boy: number, r:
     const n1 = nk[(i + 1) % nk.length];
     c.beginPath(); c.moveTo(x, y); c.lineTo((n0[0] + n1[0]) / 2, (n0[1] + n1[1]) / 2); c.stroke();
   });
+  c.restore();
+}
+
+/** kanyon masası: katmanlı yan yüzü ve kırık üst düzlemiyle zeminden yükselen yassı kaya kütlesi */
+function mesa(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, r: Rng, p: HaritaPalet): void {
+  const nk = yumusakElips(c, x, y, rx, ry, r, 0.16);
+  const der = Math.max(9, ry * 0.5); // yan yüz yüksekliği
+  const yanNk = nk.map(([px, py]) => [px, py + der] as [number, number]);
+  c.save();
+  // zemine yayılan yumuşak gölge (sağ-alt): kütleyi oturtur, havada yüzdürmez
+  const gol = c.createRadialGradient(x + rx * 0.22, y + ry * 0.55 + der * 0.7, 0, x + rx * 0.22, y + ry * 0.55 + der * 0.7, rx * 1.2);
+  gol.addColorStop(0, rgba(p.koyu, 0.4));
+  gol.addColorStop(0.6, rgba(p.koyu, 0.16));
+  gol.addColorStop(1, rgba(p.koyu, 0));
+  c.fillStyle = gol;
+  c.beginPath(); c.ellipse(x + rx * 0.22, y + ry * 0.62 + der, rx * 1.2, ry * 1.02, 0, 0, 7); c.fill();
+
+  // yan gövde: üstte aydınlık, altta koyu; katman ve erozyon olukları
+  kapaliYol(c, yanNk);
+  const yan = c.createLinearGradient(0, y - ry * 0.2, 0, y + ry + der);
+  yan.addColorStop(0, karis(p.ana, p.koyu, 0.28));
+  yan.addColorStop(0.55, karis(p.ana, p.koyu, 0.72));
+  yan.addColorStop(1, karis(p.koyu, '#000000', 0.2));
+  c.fillStyle = yan; c.fill();
+  c.save();
+  kapaliYol(c, yanNk); c.clip();
+  for (let i = 0; i < 4; i++) {
+    const ly = y + ry * 0.2 + ((i + 1) * der) / 4.2;
+    c.strokeStyle = rgba(karis(p.acik, p.ana, 0.5), 0.16);
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(x - rx * 0.95, ly);
+    for (let k = 1; k <= 6; k++) {
+      const lx = x - rx * 0.95 + (k * rx * 1.9) / 6;
+      c.lineTo(lx, ly + Math.sin(k * 1.7 + i * 2.1) * 1.7);
+    }
+    c.stroke();
+  }
+  for (let i = 0; i < 8; i++) {
+    const kx = x + ara(r, -rx * 0.85, rx * 0.85);
+    c.strokeStyle = rgba('#000000', ara(r, 0.12, 0.24));
+    c.lineWidth = ara(r, 0.9, 2.4);
+    c.beginPath(); c.moveTo(kx, y);
+    c.quadraticCurveTo(kx + ara(r, -4, 4), y + der * 0.6, kx + ara(r, -7, 7), y + ry + der); c.stroke();
+  }
+  c.restore();
+
+  // üst yüzey: zemine yakın, üst-soldan ışık alan taş düzlemi
+  c.save();
+  kapaliYol(c, nk);
+  const ust = c.createLinearGradient(x - rx, y - ry, x + rx * 0.7, y + ry);
+  ust.addColorStop(0, karis(p.acik, '#ffd9a0', 0.2));
+  ust.addColorStop(0.5, karis(p.acik, p.ana, 0.28));
+  ust.addColorStop(1, karis(p.ana, p.koyu, 0.18));
+  c.fillStyle = ust; c.fill();
+  c.save();
+  c.clip();
+  // kırık üst düzlem: ana çatlaklar, dallar ve taş benekleri
+  for (let i = 0; i < 3; i++) {
+    let sx = x + ara(r, -rx * 0.55, rx * 0.55), sy = y + ara(r, -ry * 0.5, ry * 0.2);
+    c.strokeStyle = rgba(p.koyu, ara(r, 0.28, 0.45));
+    c.lineWidth = ara(r, 0.9, 1.6);
+    c.beginPath(); c.moveTo(sx, sy);
+    for (let k = 0; k < 3; k++) {
+      sx += ara(r, -14, 14); sy += ara(r, 4, 12);
+      c.lineTo(sx, sy);
+      if (r() < 0.55) {
+        c.moveTo(sx, sy);
+        c.lineTo(sx + ara(r, -12, 12), sy + ara(r, 4, 10));
+        c.moveTo(sx, sy);
+      }
+    }
+    c.stroke();
+  }
+  for (let i = 0; i < 16; i++) {
+    c.fillStyle = rgba(r() < 0.5 ? p.koyu : '#ffe0b0', ara(r, 0.1, 0.3));
+    c.beginPath(); c.arc(x + ara(r, -rx * 0.85, rx * 0.85), y + ara(r, -ry * 0.8, ry * 0.8), ara(r, 0.6, 2.1), 0, 7); c.fill();
+  }
+  c.restore();
+  // koyu kenar hacim verir; üst-solda ince ışık yayı
+  c.strokeStyle = rgba(karis(p.koyu, p.ana, 0.3), 0.85);
+  c.lineWidth = 1.8;
+  kapaliYol(c, nk); c.stroke();
+  c.strokeStyle = rgba('#ffe6b8', 0.42);
+  c.lineWidth = 1.1;
+  c.beginPath(); c.ellipse(x, y, rx * 0.97, ry * 0.97, 0, Math.PI * 1.02, Math.PI * 1.62); c.stroke();
+  c.restore();
+
+  // taban molozu: masa ayaklarında ufalanmış kaya parçaları
+  for (let i = 0; i < 8; i++) {
+    const a = ara(r, Math.PI * 0.08, Math.PI * 0.92);
+    const px = x + Math.cos(a) * rx * ara(r, 0.78, 1.06);
+    const py = y + Math.sin(a) * ry * ara(r, 0.55, 0.95) + der;
+    kaya(c, px, py, ara(r, 2.4, 5.6), r, p);
+  }
   c.restore();
 }
 
@@ -521,6 +621,14 @@ function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
       }
     }
     c.stroke();
+  }
+  // büyük kanyon masaları: adanın kimliğini taşıyan kaya kütleleri
+  for (let i = 0; i < Math.round(7 * k); i++) {
+    const ust = r() < 0.5;
+    const x = ara(r, 40, w - 40);
+    const y = ust ? ara(r, 26, 94) : ara(r, 306, 370);
+    if (yakin(x, y, 116)) continue;
+    mesa(c, x, y, ara(r, 34, 88), ara(r, 18, 42), r, p);
   }
   // kaya platoları
   for (let i = 0; i < Math.round(9 * k); i++) {

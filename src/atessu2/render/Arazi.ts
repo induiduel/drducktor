@@ -41,7 +41,7 @@ export class Arazi {
 
   constructor(private readonly w: World, cozunurluk: number) {
     const gen = w.gen * TILE, yuk = w.yuk * TILE;
-    const kaya = (x: number, y: number) => x < 0 || y < 0 || x >= w.gen || y >= w.yuk || w.hucre(x, y) === Hucre.Kaya;
+    const kaya = (x: number, y: number) => x < 0 || y < 0 || x >= w.gen || y >= w.yuk || (w.hucre(x, y) === Hucre.Kaya && !w.dis(x, y));
     const sivi = (x: number, y: number) => { const h = x < 0 || y < 0 || x >= w.gen || y >= w.yuk ? 0 : w.hucre(x, y); return h === Hucre.Lav || h === Hucre.Su || h === Hucre.Zehir; };
     // açık havaya uzaklık (hücre), en çok 6
     const uz = new Uint8Array(w.gen * w.yuk).fill(255);

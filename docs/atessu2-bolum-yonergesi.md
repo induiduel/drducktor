@@ -1,5 +1,9 @@
 # Ateş ve Su 2 — Bölüm tasarım yönergesi (ajanlar için)
 
+> **Yeni nesil bölümler (Test sekmesi, senaryo şeması):** Bu belge 50 bölümlük ana kampanyanın
+> parça sistemini anlatır. Dikey/çapraz, senaryodan derlenen 20 serbest test bölümü ve yeni
+> bölüm üretim standardı için bkz. [`atessu2-bolum-tasarim-kurallari.md`](./atessu2-bolum-tasarim-kurallari.md).
+
 Bu yönerge, bir yapay zekâ ajanının **az token harcayarak, hatasız ve çözülebilir** bölüm eklemesi içindir.
 Izgara elle çizilmez: bölüm, sınanmış **parçaların** (bulmaca yapı taşları) sırasıdır. Her parça kendi ızgarasını,
 düzeneklerini ve **çözüm betiğini** taşır. Bu yüzden derlenen her bölüm baştan çözülebilir ve betikle kanıtlanır.

@@ -131,7 +131,7 @@ export class Kol {
   acik = false;
   /** -1..1 kol açısı canlandırması */
   aci = -1;
-  constructor(readonly x: number, readonly y: number, readonly grup: number) {}
+  constructor(readonly x: number, readonly y: number, readonly grup: number, readonly kalici = false) {}
 }
 
 export class Elmas {

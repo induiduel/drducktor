@@ -69,8 +69,9 @@ class Yurutucu {
 
 const yk = new Yurutucu(), yd = new Yurutucu();
 
-/** betiği oynatır; her adımın sonunda izle çağrılır. Dünya bitince (durum 2) ya da biri ölünce durur. */
-export function oynat(w: World, betik: Adim[], izle?: (i: number) => void): void {
+/** betiği oynatır; her adımın sonunda izle çağrılır. Dünya bitince (durum 2) ya da biri ölünce durur.
+ *  kuyruk=false: bölüm sonu bekleme karelerini atla (adım adım hata ayıklama). */
+export function oynat(w: World, betik: Adim[], izle?: (i: number) => void, kuyruk = true): void {
   for (let i = 0; i < betik.length; i++) {
     const a = betik[i];
     yk.basla(); yd.basla(); yk.sonYon = 0; yd.sonYon = 0;
@@ -85,6 +86,7 @@ export function oynat(w: World, betik: Adim[], izle?: (i: number) => void): void
     izle?.(i);
     if (w.durum !== 0) break;
   }
+  if (!kuyruk) return;
   // bitiş bekleme süresi (kapıda 0.6 sn)
   for (let f = 0; f < 60 && w.durum === 0; f++) { w.girdiler[0].eksen = 0; w.girdiler[1].eksen = 0; w.guncelle(FIXED_DT); }
 }

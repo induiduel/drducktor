@@ -9,6 +9,8 @@ import { BOLUMLER, type BolumTanim } from './levels';
 import { COZUMLER } from './cozumler';
 import { oynat } from './senaryo';
 import { erisilebilir, eriselir } from './erisim';
+import { TEST_SENARYOLARI } from './tasarim/senaryolar';
+import { denetleSenaryo } from './tasarim/senaryoDenetim';
 import { HARITA_BOLGELERI, haritaDuzeni } from './harita';
 import { PARCALAR } from './tasarim/parcalar';
 import { derle, zorlukPuani, ZORLUK_ARALIK } from './tasarim/derle';
@@ -341,4 +343,20 @@ sina('harita: her bölüm tam bir kez bir bölgede, sırası bölüm sırasıyla
   const { duraklar } = haritaDuzeni();
   for (let i = 1; i < duraklar.length; i++) assert(duraklar[i].x > duraklar[i - 1].x);
 });
+sina('test bölümleri: 20 serbest senaryo, 3+ kat, çapraz doğuş/kapı ve betikli çözüm', () => {
+  assert.equal(TEST_SENARYOLARI.length, 20);
+  const ids = new Set<string>();
+  for (const s of TEST_SENARYOLARI) {
+    assert(!ids.has(s.id), `yinelenen test id: ${s.id}`); ids.add(s.id);
+    assert(s.katlar.length >= 3, `${s.id}: 3+ katman yok`);
+    const ky = Math.sign(s.baslangic.kor[0] - s.kapilar.kor[0]);
+    const dy = Math.sign(s.baslangic.damla[0] - s.kapilar.damla[0]);
+    assert(ky !== 0 && dy !== 0 && ky !== dy, `${s.id}: doğuş/kapı çapraz değil`);
+    const d = denetleSenaryo(s);
+    assert(d.tamam, `${s.id}: ${d.hatalar.join(' · ')}`);
+    assert(d.olcum.grup >= 4, `${s.id}: düzenek derinliği ${d.olcum.grup} < 4`);
+    assert(d.olcum.donus >= 4, `${s.id}: oyun kurucu değişimi ${d.olcum.donus} < 4`);
+  }
+});
+
 console.log(`${sayi} sınama geçti`);

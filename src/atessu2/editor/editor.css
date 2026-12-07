@@ -140,6 +140,13 @@
 .at-secim-ad { margin: 0 0 7px; font-weight: 700; font-size: 13px; }
 .at-secim-ad small { color: var(--yazi-3); font-weight: 500; font-size: 10.5px; }
 .at-ozellikler { display: flex; flex-direction: column; gap: 5px; }
+.at-toplu { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 4px 0 7px; }
+.at-mini { display: flex; flex-direction: column; gap: 2px; color: var(--yazi-3); font: 600 9.5px var(--yazi-aile); text-transform: uppercase; letter-spacing: 0.03em; }
+.at-mini input, .at-mini select { height: 26px; width: 100%; padding: 0 5px; border-radius: 6px; border: 1px solid var(--cizgi); background: var(--alan); color: var(--yazi); font: 600 11px var(--mono); }
+.at-btn-sira { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+.at-btn-sira .at-kucuk { flex: 1 1 auto; font-size: 10.5px; padding: 0 5px; }
+.at-btn-sira .at-dugme.at-sil { flex: 1 1 100%; margin-top: 4px; }
+.at-kutu .at-kucuk:disabled { opacity: 0.45; cursor: default; }
 .at-ozellik, .at-alt-ozellik { display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 7px; }
 .at-ozellik > span { color: var(--yazi-3); font: 600 11px var(--yazi-aile); overflow: hidden; text-overflow: ellipsis; }
 .at-ozellik input, .at-ozellik select {

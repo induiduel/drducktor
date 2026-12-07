@@ -9,6 +9,7 @@ import { GameLoop, type DonguHedef } from './core/GameLoop';
 import { InputManager } from './core/InputManager';
 import { World } from './entities/World';
 import { BOLUMLER, type BolumTanim } from './levels';
+import { TEST_BOLUMLERI } from './testBolumleri';
 import { Atolye } from './editor/Atolye';
 import './editor/editor.css';
 import { COZUMLER } from './cozumler';
@@ -57,8 +58,10 @@ let bakerOlcek = 0;
 let bolumNo = -1;
 /** atölyeden gelen geçici bölüm (kayda ve harita ilerlemesine karışmaz) */
 let ozelBolum: BolumTanim | null = null;
+/** serbest test bölümü sırası (-1: kapalı) */
+let testNo = -1;
 let atolye: Atolye | null = null;
-const aktifBolum = (): BolumTanim | null => ozelBolum ?? (bolumNo >= 0 ? BOLUMLER[bolumNo] : null);
+const aktifBolum = (): BolumTanim | null => ozelBolum ?? (testNo >= 0 ? TEST_BOLUMLERI[testNo] : null) ?? (bolumNo >= 0 ? BOLUMLER[bolumNo] : null);
 let betik: BetikOynatici | null = null;
 const dpr = () => window.devicePixelRatio || 1;
 
@@ -118,6 +121,7 @@ function baslatOzel(t: BolumTanim): void {
   diyalog.gizle();
   ozelBolum = t;
   bolumNo = -1;
+  testNo = -1;
   world.iksir = null;
   world.yukle(t);
   girdi.sifirla();
@@ -127,6 +131,31 @@ function baslatOzel(t: BolumTanim): void {
   $('hud-can').hidden = world.canEnCok <= 1;
   canCiz(world.canEnCok);
   goster(null);
+  dongu.baslat();
+}
+
+/** serbest test bölümü: kayıt, ödül ve harita ilerlemesine dokunmaz */
+function baslatTest(i: number): void {
+  if (i < 0 || i >= TEST_BOLUMLERI.length) return;
+  diyalog.gizle();
+  ozelBolum = null;
+  bolumNo = -1;
+  testNo = i;
+  const t = TEST_BOLUMLERI[i];
+  world.iksir = null;
+  world.yukle(t);
+  girdi.sifirla();
+  $('hud-ad').textContent = `Test ${i + 1}. ${t.ad}`;
+  $('hud-iksir').hidden = true;
+  sahneKur();
+  $('hud-can').hidden = world.canEnCok <= 1;
+  canCiz(world.canEnCok);
+  goster(null);
+  document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Test bölümü tamamlandı!';
+  document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Test listesine dön';
+  $('tus-bitis-lobi').hidden = true;
+  $('tus-bitis-bolumler').hidden = false;
+  $('tus-sonraki').hidden = false;
   dongu.baslat();
 }
 
@@ -203,6 +232,22 @@ bus.on(Olay.Yara, (tur, kalan, enCok) => {
 bus.on(Olay.Bitti, (sure, elmas) => {
   sahne?.bitisEfekti();
   if (OLC) { betikYenile(); return; }
+  if (testNo >= 0) {
+    const biten = testNo;
+    const top = world.korElmasTop + world.damlaElmasTop;
+    setTimeout(() => {
+      dongu.durdur();
+      $('bitis-ozet').textContent = `Süre ${sureYaz(sure)} · Elmas ${elmas}/${top}`;
+      $('bitis-ganimet').textContent = '';
+      document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Test bölümü tamamlandı!';
+      document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Test listesine dön';
+      $('tus-sonraki').hidden = biten + 1 >= TEST_BOLUMLERI.length;
+      $('tus-bitis-lobi').hidden = true;
+      $('tus-bitis-bolumler').hidden = false;
+      goster('bitis');
+    }, 900);
+    return;
+  }
   if (ozelBolum) {
     ozelBolum = null;
     dongu.durdur();
@@ -292,7 +337,7 @@ function kumandaPayi(): void {
 }
 const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)').matches;
 
-const menu = new Menu(kayit, { oyna: (i) => baslat(i), kaydet });
+const menu = new Menu(kayit, { oyna: (i) => baslat(i), oynaTest: (i) => baslatTest(i), kaydet });
 menu.onSekme = (ad) => { if (ad === 'canli') cevrimici.ac(); };
 
 /* ---------- çevrimiçi mola (sekme/pencere görünürlüğü) ---------- */
@@ -383,6 +428,7 @@ function dokunmatikKip(): void {
 function baslat(i: number): void {
   diyalog.gizle();
   ozelBolum = null;
+  testNo = -1;
   bolumNo = i;
   const t = BOLUMLER[i];
   world.iksir = OLC ? null : ic(kayit.canta);
@@ -398,6 +444,7 @@ function baslat(i: number): void {
   canCiz(world.canEnCok);
   goster(null);
   document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Harita parçası bulundu!';
+  document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Haritaya dön';
   $('tus-sonraki').hidden = false;
   $('tus-bitis-lobi').hidden = true;
   $('tus-bitis-bolumler').hidden = false;
@@ -414,6 +461,7 @@ function baslat(i: number): void {
 function canliBaslat(bolum: number): void {
   if (bolum < 0 || bolum >= BOLUMLER.length) return;
   diyalog.gizle();
+  testNo = -1;
   bolumNo = bolum;
   const t = BOLUMLER[bolum];
   world.iksir = null;
@@ -474,6 +522,11 @@ $('tus-bastan').addEventListener('click', () => {
 });
 const menuyeDon = () => {
   dongu.durdur();
+  if (testNo >= 0) {
+    testNo = -1;
+    menuKur('test'); goster('menu');
+    return;
+  }
   if (ozelBolum) {
     ozelBolum = null;
     goster('menu');
@@ -489,8 +542,8 @@ $('tus-bitis-lobi').addEventListener('click', () => { dongu.durdur(); cevrimici.
 // Ayarlar sekmesindeki bölüm eylemleri
 $('ayar-yeniden').addEventListener('click', () => { if (!aktifBolum()) return; const b = ozelBolum; world.sifirla(); sahne?.yenidenBasla(); if (b) baslatOzel(b); else baslat(bolumNo); });
 $('ayar-menu').addEventListener('click', () => { if (aktifBolum()) menuyeDon(); });
-$('tus-tekrar').addEventListener('click', () => { const b = ozelBolum; if (b) baslatOzel(b); else baslat(bolumNo); });
-$('tus-sonraki').addEventListener('click', () => baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)));
+$('tus-tekrar').addEventListener('click', () => { if (testNo >= 0) { baslatTest(testNo); return; } const b = ozelBolum; if (b) baslatOzel(b); else baslat(bolumNo); });
+$('tus-sonraki').addEventListener('click', () => { if (testNo >= 0) { baslatTest(Math.min(TEST_BOLUMLERI.length - 1, testNo + 1)); return; } baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)); });
 let sonGizli = document.hidden;
 const gorunurlukUygula = (): void => {
   if (document.hidden === sonGizli) return;

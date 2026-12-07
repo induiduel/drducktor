@@ -147,7 +147,12 @@ export class World {
           case 'M': case 'N': { const m = new Canavar(c === 'M' ? 0 : 1); m.ix = px + 1; m.iy = py + TILE - m.h; this.canavarlar.push(m); break; }
           case '1': case '2': case '3': case '4': this.dugmeler.push(new Dugme(px, py, c.charCodeAt(0) - 48, false)); break;
           case '5': case '6': case '7': case '8': this.kollar.push(new Kol(px, py, c.charCodeAt(0) - 52)); break;
-          case '.': break;
+          case '.':
+            break;
+          case 'x':
+            // dış/boşluk: fiziksel olarak kaya gibi katı, çizimde görünmez
+            h = Hucre.Kaya;
+            break;
           default: throw new Error(`${t.id}: bilinmeyen hücre '${c}' (${x},${y})`);
         }
         this.izgara[y * this.gen + x] = h;
@@ -155,6 +160,8 @@ export class World {
     }
     this.izgaraIlk = this.izgara.slice();
     for (const p of t.plakalar ?? []) this.dugmeler.push(new Dugme(p.x * TILE, p.y * TILE, p.grup, true));
+    for (const d of t.dugmeler ?? []) this.dugmeler.push(new Dugme(d.x * TILE, d.y * TILE, d.grup, false));
+    for (const k of t.kollar ?? []) this.kollar.push(new Kol(k.x * TILE, k.y * TILE, k.grup, !!k.kalici));
     const platEkle = (x: number, y: number, w: number, h: number, grup: number, tur: PlatTur, surucu: Surucu, bx = x, by = y, hiz = 96): number => {
       const pl = new Platform(w, h, grup, tur);
       pl.ax = x; pl.ay = y; pl.bx = bx; pl.by = by; pl.surucu = surucu; pl.hiz = hiz;
@@ -271,6 +278,11 @@ export class World {
   hucre(x: number, y: number): number {
     if (x < 0 || x >= this.gen || y < 0 || y >= this.yuk) return Hucre.Kaya;
     return this.izgara[y * this.gen + x];
+  }
+
+  /** dış/boşluk hücresi: fiziksel olarak kaya, çizimde görünmez */
+  dis(x: number, y: number): boolean {
+    return x >= 0 && y >= 0 && x < this.gen && y < this.yuk && this.tanim?.harita[y]?.[x] === 'x';
   }
 
   /** hücre katı mı (kaya ya da obsidyene dönmüş lav) */
@@ -1041,8 +1053,8 @@ export class World {
       for (let j = 0; j < 2; j++) {
         const c = this.karakterler[j];
         if (!c.canli || !this.cakisir(c, k.x + 4, k.y + 6, TILE - 8, TILE - 6)) continue;
-        if (c.vx > 40 && !k.acik) { k.acik = true; this.bus?.emit(Olay.Kol, k.grup, 1); }
-        else if (c.vx < -40 && k.acik) { k.acik = false; this.bus?.emit(Olay.Kol, k.grup, 0); }
+        if (Math.abs(c.vx) > 40 && !k.acik) { k.acik = true; this.bus?.emit(Olay.Kol, k.grup, 1); }
+        else if (c.vx < -40 && k.acik && !k.kalici) { k.acik = false; this.bus?.emit(Olay.Kol, k.grup, 0); }
       }
       const hedef = k.acik ? 1 : -1;
       k.aci += (hedef - k.aci) * Math.min(1, dt * 12);

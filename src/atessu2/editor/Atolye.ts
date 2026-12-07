@@ -65,10 +65,13 @@ interface AtolyeAyari {
 }
 
 const DEPO = 'atessu2.atolye.v1';
+/** serbest tuval üst sınırı: fırça dışarı çizdikçe harita bu sınıra kadar büyür */
+const MAKS_GEN = 600;
+const MAKS_YUK = 200;
 const TEMA_ADI: Record<Tema, string> = { orman: 'Orman', magara: 'Mağara', kuru: 'Kuru', tapinak: 'Tapınak', karanlik: 'Karanlık' };
 const TEMA_RENK: Record<Tema, string> = { orman: '#2f6b45', magara: '#4b3f6b', kuru: '#7a4a2a', tapinak: '#6b5a2f', karanlik: '#1d1a2c' };
 const TILE_RENK: Record<string, string> = {
-  '#': '#3a2c26', '.': 'transparent', L: '#c8441c', S: '#1f6fa8', Z: '#4f8d35', F: '#ff7a2f',
+  '#': '#3a2c26', '.': 'transparent', x: 'transparent', L: '#c8441c', S: '#1f6fa8', Z: '#4f8d35', F: '#ff7a2f',
   K: '#ff8f3c', D: '#58c9ff', r: '#ffb257', b: '#7fdcff', f: '#d97a2c', d: '#58b6df',
   t: '#ffcf6b', u: '#6a5a48', B: '#9a6a3d', T: '#7c7c7c', k: '#8a5a32', C: '#c9974a',
   V: '#9aa7a8', M: '#9c5bcf', N: '#cf5b96', '1': '#e0b34a', '2': '#e0b34a', '3': '#e0b34a', '4': '#e0b34a',
@@ -81,6 +84,8 @@ const FIRCALAR: Firca[] = [
   /* zemin */
   { id: 'kaya', ad: 'Kaya', grup: 'Zemin', simge: '█', ch: '#', tur: 'boya' },
   { id: 'bos', ad: 'Boşluk', grup: 'Zemin', simge: '·', ch: '.', tur: 'boya' },
+  { id: 'sinir', ad: 'Sınır duvarı', grup: 'Sınır', simge: '◼', renk: '#6b4a38', ch: '#', tur: 'boya', ipucu: 'Oynanabilir alanın dış sınırını fırçayla çiz. Karakterler bu duvardan geçemez.' },
+  { id: 'dis', ad: 'Dış (görünmez)', grup: 'Sınır', simge: '▢', renk: '#6b5a4a', ch: 'x', tur: 'boya', ipucu: 'Katı ama görünmez dış alan. Oynanabilir alanın dışını bununla doldur; harita dört köşe görünmez.' },
   { id: 'lav', ad: 'Lav', grup: 'Sıvı', simge: '≈', ch: 'L', tur: 'boya' },
   { id: 'su', ad: 'Su', grup: 'Sıvı', simge: '💧', ch: 'S', tur: 'boya' },
   { id: 'zehir', ad: 'Zehir', grup: 'Sıvı', simge: '☠', ch: 'Z', tur: 'boya' },
@@ -213,13 +218,25 @@ export class Atolye {
   private readonly ayar: AtolyeAyari;
   private bolum: OzelBolum = yeniBolum();
   private kitaplik: OzelBolum[] = [];
-  private secim: Secim | null = null;
+  private secimler: Secim[] = [];
+  /** alan aracıyla seçilen hücreler: "x,y" anahtarları */
+  private hucreSecim = new Set<string>();
   private fircaId = 'kaya';
-  private arac: 'boya' | 'silgi' | 'sec' = 'boya';
+  private arac: 'boya' | 'silgi' | 'sec' | 'alan' = 'boya';
+  /** fırça başına “yeni nesne” varsayılanları */
+  private fircaVarsayilan: Record<string, Record<string, unknown>> = {};
+  private ornekOnbellek = new Map<string, { yol: string; nesne: Record<string, unknown> }>();
+  private pano: { tur: string; nesne: Record<string, unknown> }[] | null = null;
+  private panoHucre: { x: number; y: number; ch: string }[] | null = null;
+  private sessiz = false;
+  private sonYol = '';
+  private alanBas: [number, number] | null = null;
+  private alanSon: [number, number] | null = null;
+  private alanEkle = false;
   private zoom = 1;
   private panX = 24;
   private panY = 24;
-  private surukle: 'boya' | 'silgi' | 'kaydir' | null = null;
+  private surukle: 'boya' | 'silgi' | 'kaydir' | 'sec' | 'alan' | null = null;
   private sonHucre: [number, number] | null = null;
   private imlec: [number, number] | null = null;
   private yigin: string[] = [];
@@ -250,6 +267,7 @@ export class Atolye {
     this.fircalariCiz();
     this.formDoldur();
     this.nesneCiz();
+    this.fircaAyariCiz();
     this.listeCiz();
     this.kitaplikCiz();
     this.boyutlandir();
@@ -263,6 +281,7 @@ export class Atolye {
     document.body.classList.add('atolye-acik');
     this.formDoldur();
     this.nesneCiz();
+    this.fircaAyariCiz();
     this.listeCiz();
     this.kitaplikCiz();
     this.boyutlandir();
@@ -333,7 +352,11 @@ export class Atolye {
           <div class="at-arac">
             <button class="at-kucuk secik" data-tool="boya">Boya</button>
             <button class="at-kucuk" data-tool="silgi">Silgi</button>
-            <button class="at-kucuk" data-tool="sec">Seç</button>
+            <button class="at-kucuk" data-tool="sec" title="Nesne seç · Shift ile çoklu seç · sürükleyerek alan seç">Nesne</button>
+            <button class="at-kucuk" data-tool="alan" title="Hücre alanı seç: doldur, sil, kopyala">Alan</button>
+            <span class="at-ayrac"></span>
+            <button class="at-kucuk" data-e="tumu" title="Bütün nesneleri seç (Ctrl+A)">Tümü</button>
+            <button class="at-kucuk" data-e="secimi-sil" title="Seçilen nesneleri ve hücreleri sil (Delete)">Seçileni sil</button>
             <span class="at-ayrac"></span>
             <button class="at-kucuk" data-e="geri" title="Geri al (Ctrl+Z)">↶</button>
             <button class="at-kucuk" data-e="ileri" title="İleri al (Ctrl+Y)">↷</button>
@@ -343,15 +366,46 @@ export class Atolye {
             <button class="at-kucuk" data-e="buyut">+</button>
             <button class="at-kucuk" data-e="sigdir">Sığdır</button>
             <span class="at-ayrac"></span>
-            <label class="at-boyut">G <input id="at-gen" type="number" min="8" max="300" step="1"></label>
-            <label class="at-boyut">Y <input id="at-yuk" type="number" min="6" max="80" step="1"></label>
+            <label class="at-boyut">G <input id="at-gen" type="number" min="8" max="600" step="1" title="Genişlik. Harita dışına boyarsan kendiliğinden büyür."></label>
+            <label class="at-boyut">Y <input id="at-yuk" type="number" min="6" max="200" step="1" title="Yükseklik. Harita dışına boyarsan kendiliğinden büyür."></label>
             <button class="at-kucuk" data-e="boyut">Uygula</button>
           </div>
           <div class="at-tuval-kap"><canvas id="at-tuval" tabindex="0" aria-label="Bölüm ızgarası"></canvas></div>
           <div class="at-altbilgi"><span id="at-imlec"></span><span id="at-dogrulama"></span></div>
         </main>
         <aside class="at-yan">
-          <section class="at-kutu"><h3>Seçili</h3><div id="at-nesne"><p class="at-bos">Sol: fırça seç · sürükle: boya · sağ tık: sil · tekerlek: yakınlaş · Alt+sürükle: kaydır.</p></div></section>
+          <section class="at-kutu"><h3>Fırça ayarları</h3><div id="at-firca-ayari"></div></section>
+          <section class="at-kutu"><h3>Toplu araçlar <span id="at-secim-sayi" class="at-rozet">0</span></h3>
+            <div class="at-toplu">
+              <label class="at-mini">Adet <input id="at-adet" type="number" min="1" max="80" value="3"></label>
+              <label class="at-mini">Yön <select id="at-toplu-yon"><option value="h">Yatay</option><option value="v">Dikey</option></select></label>
+              <label class="at-mini">Aralık <input id="at-aralik" type="number" min="0" max="20" value="1"></label>
+            </div>
+            <div class="at-btn-sira">
+              <button class="at-kucuk" data-e="toplu-ekle" title="İmlecin olduğu yerden seçili fırçayla çoğalt">İmleçten ekle</button>
+              <button class="at-kucuk" data-e="alan-doldur" title="Seçili alanı fırçayla doldur">Alanı doldur</button>
+            </div>
+            <div class="at-btn-sira">
+              <button class="at-kucuk" data-e="secim-kopyala" title="Seçileni kopyala (Ctrl+C)">Kopyala</button>
+              <button class="at-kucuk" data-e="secim-yapistir" title="Panodan yapıştır (Ctrl+V)">Yapıştır</button>
+              <button class="at-kucuk" data-e="cogalt" title="Seçileni bir kare sağa/aşağı çoğalt">Çoğalt</button>
+            </div>
+            <div class="at-btn-sira">
+              <button class="at-kucuk" data-e="secimi-sil">Seçileni sil</button>
+              <button class="at-kucuk" data-e="secimi-temizle">Seçimi temizle</button>
+            </div>
+          </section>
+          <section class="at-kutu"><h3>Sınır</h3>
+            <p class="at-bos">Harita dışına boyarsan tuval o yöne doğru kendiliğinden büyür. Görünür sınırı “Sınır duvarı” ile çiz; sonra dışını gizle. Gizlenen dış alan görünmez ama katıdır; harita artık dört köşe görünmez.</p>
+            <div class="at-btn-sira">
+              <button class="at-kucuk" data-e="sinir-cerceve" title="Haritanın dört kenarını kaya ile çevir">Dış çerçeve</button>
+              <button class="at-kucuk" data-e="sinir-alan" title="Seçili alanın yalnız kenarlarını kaya yap">Alanın çevresi</button>
+            </div>
+            <div class="at-btn-sira">
+              <button class="at-kucuk" data-e="sinir-doldur" title="Seçili alanın dışını ya da kapalı duvarın dışını görünmez sınıra çevir">Dışını gizle</button>
+            </div>
+          </section>
+          <section class="at-kutu"><h3>Seçili <span id="at-secili-sayi" class="at-rozet" hidden>0</span></h3><div id="at-nesne"><p class="at-bos">Sol: fırça seç · sürükle: boya · sağ tık: sil · tekerlek: yakınlaş · Alt+sürükle: kaydır.</p></div></section>
           <section class="at-kutu"><h3>Bölümdeki nesneler <span id="at-sayi" class="at-rozet">0</span></h3><div id="at-liste"></div></section>
           <section class="at-kutu at-kitaplik-kutu"><h3>Kitaplık</h3><div id="at-kitaplik"></div></section>
         </aside>
@@ -373,17 +427,40 @@ export class Atolye {
 
   get gen(): number { return this.bolum.harita[0]?.length ?? 0; }
   get yuk(): number { return this.bolum.harita.length; }
+  /** geriye dönük kolaylık: birincil seçim; atama tek seçime indirger */
+  private get secim(): Secim | null { return this.secimler[0] ?? null; }
+  private set secim(v: Secim | null) { this.secimler = v ? [v] : []; }
 
   /** fırça yardımcısı: diziye yeni düzenek ekler (mekanik alanları “mekanik.ad” ile) */
   ekle(yol: string, veri: Record<string, unknown>): void {
     const dizi = yol.startsWith('mekanik.')
       ? mekanikDizi(this.bolum, yol.slice(8))
       : (((this.bolum as unknown as Record<string, Record<string, unknown>[]>)[yol] ??= []));
+    const f = FIRCA_HARITA.get(this.fircaId);
+    const varsayilan = f ? this.fircaVarsayilan[f.id] : undefined;
+    if (varsayilan) Object.assign(veri, varsayilan);
     dizi.push(veri);
+    this.sonYol = yol;
+    if (this.sessiz) return;
     this.secim = { tur: yol, nesne: veri, dizi, etiket: this.etiket(yol) };
     this.kirli(); this.nesneCiz(); this.listeCiz();
     // çizimi bir sonraki karede tazele
     requestAnimationFrame(() => this.ciz());
+  }
+
+  private secimEkle(s: Secim, ekle: boolean): void {
+    const i = this.secimler.findIndex((x) => x.nesne === s.nesne && x.tur === s.tur);
+    if (ekle) {
+      if (i >= 0) this.secimler.splice(i, 1);
+      else this.secimler.push(s);
+    } else this.secimler = [s];
+    this.nesneCiz(); this.listeCiz(); this.ciz();
+  }
+
+  private secimlerTemizle(): void {
+    this.secimler = [];
+    this.hucreSecim.clear();
+    this.nesneCiz(); this.listeCiz(); this.ciz();
   }
 
   private olaylar(): void {
@@ -399,12 +476,13 @@ export class Atolye {
       this.fircaId = b.dataset.f!;
       if (this.arac !== 'boya') this.aracSec('boya');
       this.fircalariCiz();
+      this.fircaAyariCiz();
     });
     this.kok.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-e]');
       if (b) { void this.eylem(b.dataset.e!); return; }
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tool]');
-      if (t) { this.aracSec(t.dataset.tool as 'boya' | 'silgi' | 'sec'); return; }
+      if (t) { this.aracSec(t.dataset.tool as 'boya' | 'silgi' | 'sec' | 'alan'); return; }
       const n = (e.target as HTMLElement).closest<HTMLElement>('[data-nesne]');
       if (n) { this.nesneSec(n.dataset.nesne!, Number(n.dataset.i)); return; }
       const k = (e.target as HTMLElement).closest<HTMLElement>('[data-kitap]');
@@ -430,15 +508,22 @@ export class Atolye {
     if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); void this.eylem(e.shiftKey ? 'ileri' : 'geri'); return; }
     if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); void this.eylem('ileri'); return; }
     if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); void this.eylem('kaydet'); return; }
-    if (e.key === 'Delete' || e.key === 'Backspace') { if (this.secim) { e.preventDefault(); this.silSecim(); } return; }
-    if (e.key === 'Escape') { if (this.secim) { this.secim = null; this.nesneCiz(); this.ciz(); } else this.kapat(); return; }
+    if (ctrl && e.key.toLowerCase() === 'a') { e.preventDefault(); void this.eylem('tumu'); return; }
+    if (ctrl && e.key.toLowerCase() === 'c') { e.preventDefault(); this.secimiKopyala(); return; }
+    if (ctrl && e.key.toLowerCase() === 'v') { e.preventDefault(); this.yapistir(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (this.secim || this.hucreSecim.size) { e.preventDefault(); this.secimiSil(); } return; }
+    if (e.key === 'Escape') { if (this.secim || this.hucreSecim.size) this.secimlerTemizle(); else this.kapat(); return; }
     if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); this.aracSec(this.arac === 'sec' ? 'boya' : 'sec'); return; }
     const yon = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (yon && this.secim) {
       e.preventDefault();
-      const n = this.secim.nesne;
-      n.x = Number(n.x ?? 0) + yon[0];
-      n.y = Number(n.y ?? 0) + yon[1];
+      this.yigin.push(JSON.stringify(this.bolum));
+      const gorulen = new Set<object>();
+      for (const s of this.secimler) {
+        if (gorulen.has(s.nesne)) continue;
+        gorulen.add(s.nesne);
+        this.nesneKaydir(s.nesne, yon[0], yon[1]);
+      }
       this.kirli(); this.nesneCiz(); this.ciz();
     }
   }
@@ -459,6 +544,17 @@ export class Atolye {
       case 'buyut': this.yakinlastir(1.15); break;
       case 'sigdir': this.sigdir(); break;
       case 'boyut': this.boyutUygula(); break;
+      case 'tumu': this.tumunuSec(); break;
+      case 'secimi-sil': this.secimiSil(); break;
+      case 'secimi-temizle': this.secimlerTemizle(); break;
+      case 'secim-kopyala': this.secimiKopyala(); break;
+      case 'secim-yapistir': this.yapistir(); break;
+      case 'cogalt': this.cogalt(); break;
+      case 'toplu-ekle': this.topluEkle(); break;
+      case 'alan-doldur': this.alanDoldur(); break;
+      case 'sinir-cerceve': this.sinirCerceve(); break;
+      case 'sinir-alan': this.sinirAlan(); break;
+      case 'sinir-doldur': this.sinirDoldur(); break;
       case 'kapat': this.kapat(); break;
     }
   }
@@ -592,10 +688,10 @@ export class Atolye {
     if (!kap.children.length) kap.innerHTML = '<p class="at-bos">Eşleşen fırça yok.</p>';
   }
 
-  private aracSec(a: 'boya' | 'silgi' | 'sec'): void {
+  private aracSec(a: 'boya' | 'silgi' | 'sec' | 'alan'): void {
     this.arac = a;
     this.kok.querySelectorAll<HTMLElement>('[data-tool]').forEach((b) => b.classList.toggle('secik', b.dataset.tool === a));
-    this.tuval.style.cursor = a === 'sec' ? 'default' : a === 'silgi' ? 'crosshair' : 'crosshair';
+    this.tuval.style.cursor = a === 'sec' ? 'default' : 'crosshair';
   }
 
   /* ------------------------------ çizim ------------------------------ */
@@ -610,7 +706,7 @@ export class Atolye {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  private hucreBoyu(): number { return Math.max(9, Math.min(46, 26 * this.zoom)); }
+  private hucreBoyu(): number { return Math.max(2, Math.min(46, 26 * this.zoom)); }
 
   private dunyaX(ekranX: number, cs: number): number { return Math.floor((ekranX - this.panX) / cs); }
   private dunyaY(ekranY: number, cs: number): number { return Math.floor((ekranY - this.panY) / cs); }
@@ -619,7 +715,7 @@ export class Atolye {
     const kap = this.kok.querySelector('.at-tuval-kap') as HTMLElement;
     const r = kap.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    this.zoom = Math.max(0.35, Math.min(1.6, Math.min((r.width - 48) / (this.gen * 26), (r.height - 48) / (this.yuk * 26))));
+    this.zoom = Math.max(0.05, Math.min(1.6, Math.min((r.width - 48) / (this.gen * 26), (r.height - 48) / (this.yuk * 26))));
     const cs = this.hucreBoyu();
     this.panX = Math.max(8, (r.width - this.gen * cs) / 2);
     this.panY = Math.max(8, (r.height - this.yuk * cs) / 2);
@@ -631,7 +727,7 @@ export class Atolye {
     const r = kap.getBoundingClientRect();
     const mx = r.width / 2, my = r.height / 2;
     const eski = this.hucreBoyu();
-    this.zoom = Math.max(0.25, Math.min(3.2, this.zoom * k));
+    this.zoom = Math.max(0.05, Math.min(3.2, this.zoom * k));
     const yeni = this.hucreBoyu();
     this.panX = mx - (mx - this.panX) * (yeni / eski);
     this.panY = my - (my - this.panY) * (yeni / eski);
@@ -644,7 +740,7 @@ export class Atolye {
     const mx = e.clientX - r.left, my = e.clientY - r.top;
     const eski = this.hucreBoyu();
     const k = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-    this.zoom = Math.max(0.25, Math.min(3.2, this.zoom * k));
+    this.zoom = Math.max(0.05, Math.min(3.2, this.zoom * k));
     const yeni = this.hucreBoyu();
     this.panX = mx - (mx - this.panX) * (yeni / eski);
     this.panY = my - (my - this.panY) * (yeni / eski);
@@ -678,9 +774,6 @@ export class Atolye {
     ctx.globalAlpha = 1;
 
     // ızgara sınırı
-    ctx.fillStyle = '#120d0b';
-    ctx.fillRect(this.panX, this.panY, this.gen * cs, this.yuk * cs);
-
     const x0 = Math.max(0, this.dunyaX(0, cs) - 1);
     const x1 = Math.min(this.gen - 1, this.dunyaX(G, cs) + 1);
     const y0 = Math.max(0, this.dunyaY(0, cs) - 1);
@@ -689,37 +782,80 @@ export class Atolye {
 
     for (let y = y0; y <= y1; y++) {
       const satir = this.bolum.harita[y] ?? '';
-      for (let x = x0; x <= x1; x++) this.hucreCiz(ctx, satir[x] ?? '.', x, y, cs, sal);
+      for (let x = x0; x <= x1; x++) {
+        const c = satir[x] ?? '.';
+        if (c === 'x') continue; // dış: oyun motorunda görünmez
+        ctx.fillStyle = '#120d0b';
+        ctx.fillRect(this.panX + x * cs, this.panY + y * cs, cs, cs);
+        this.hucreCiz(ctx, c, x, y, cs, sal);
+      }
     }
 
     // nesneler
     for (const n of this.nesneler()) if (n.gorunur) this.nesneCizTuval(ctx, n, cs);
 
-    // ızgara çizgileri
+    // ızgara çizgileri: yalnız görünür (dış olmayan) hücrelerde
     if (cs >= 12) {
       ctx.strokeStyle = 'rgba(255, 235, 220, 0.055)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = x0; x <= x1 + 1; x++) { const px = this.panX + x * cs + 0.5; ctx.moveTo(px, this.panY + y0 * cs); ctx.lineTo(px, this.panY + (y1 + 1) * cs); }
-      for (let y = y0; y <= y1 + 1; y++) { const py = this.panY + y * cs + 0.5; ctx.moveTo(this.panX + x0 * cs, py); ctx.lineTo(this.panX + (x1 + 1) * cs, py); }
+      const gorunur = (x: number, y: number) => {
+        if (x < 0 || y < 0 || x >= this.gen || y >= this.yuk) return false;
+        return (this.bolum.harita[y]?.[x] ?? '.') !== 'x';
+      };
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (!gorunur(x, y)) continue;
+          const px = this.panX + x * cs + 0.5, py = this.panY + y * cs + 0.5;
+          ctx.moveTo(px, py); ctx.lineTo(px + cs, py);
+          ctx.moveTo(px, py); ctx.lineTo(px, py + cs);
+          if (!gorunur(x + 1, y)) { ctx.moveTo(px + cs, py); ctx.lineTo(px + cs, py + cs); }
+          if (!gorunur(x, y + 1)) { ctx.moveTo(px, py + cs); ctx.lineTo(px + cs, py + cs); }
+        }
+      }
       ctx.stroke();
     }
 
-    // seçim
-    if (this.secim) {
-      const n = this.nesneler().find((k) => k.nesne === this.secim!.nesne);
-      if (n && n.gorunur) {
-        ctx.strokeStyle = '#ffb257';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
-        ctx.strokeRect(this.panX + n.bx * cs, this.panY + n.by * cs, Math.max(cs, n.bw * cs), Math.max(cs, n.bh * cs));
-        ctx.setLineDash([]);
-      } else if (this.secim.tur === 'hucre') {
-        const x = Number(this.secim.nesne.x), y = Number(this.secim.nesne.y);
-        ctx.strokeStyle = '#ffb257';
-        ctx.lineWidth = 2;
+    // seçim: hücre alanı
+    if (this.hucreSecim.size) {
+      ctx.fillStyle = 'rgba(255, 178, 87, 0.16)';
+      ctx.strokeStyle = '#ffb257';
+      ctx.lineWidth = 1.5;
+      for (const anahtar of this.hucreSecim) {
+        const [x, y] = anahtar.split(',').map(Number);
+        ctx.fillRect(this.panX + x * cs, this.panY + y * cs, cs, cs);
         ctx.strokeRect(this.panX + x * cs + 1, this.panY + y * cs + 1, cs - 2, cs - 2);
       }
+    }
+    // seçim: nesneler
+    if (this.secimler.length) {
+      const secili = new Set(this.secimler.map((s) => s.nesne));
+      ctx.strokeStyle = '#ffb257';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      for (const n of this.nesneler()) {
+        if (!secili.has(n.nesne) || !n.gorunur) continue;
+        ctx.strokeRect(this.panX + n.bx * cs, this.panY + n.by * cs, Math.max(cs, n.bw * cs), Math.max(cs, n.bh * cs));
+      }
+      ctx.setLineDash([]);
+      const tek = this.secimler.length === 1 ? this.secim : null;
+      if (tek?.tur === 'hucre') {
+        const x = Number(tek.nesne.x), y = Number(tek.nesne.y);
+        ctx.strokeRect(this.panX + x * cs + 1, this.panY + y * cs + 1, cs - 2, cs - 2);
+      }
+    }
+    // sürükleyerek alan seçimi
+    if (this.alanBas && this.alanSon) {
+      const [x0, y0] = this.alanBas, [x1, y1] = this.alanSon;
+      const bx = Math.min(x0, x1), by = Math.min(y0, y1);
+      const bw = Math.abs(x1 - x0) + 1, bh = Math.abs(y1 - y0) + 1;
+      ctx.fillStyle = 'rgba(88, 201, 255, 0.14)';
+      ctx.strokeStyle = '#58c9ff';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.fillRect(this.panX + bx * cs, this.panY + by * cs, bw * cs, bh * cs);
+      ctx.strokeRect(this.panX + bx * cs, this.panY + by * cs, bw * cs, bh * cs);
+      ctx.setLineDash([]);
     }
 
     // imleç
@@ -730,10 +866,7 @@ export class Atolye {
       ctx.strokeRect(this.panX + x * cs + 1, this.panY + y * cs + 1, cs - 2, cs - 2);
     }
 
-    // harita sınırı
-    ctx.strokeStyle = '#5a4030';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(this.panX, this.panY, this.gen * cs, this.yuk * cs);
+    // harita sınırı yalnız görünür alanın çevresinde, hücre ızgarasından gelir
     ctx.restore();
     const z = this.kok.querySelector('#at-zoom');
     if (z) z.textContent = '%' + Math.round(this.zoom * 100);
@@ -742,7 +875,7 @@ export class Atolye {
   private hucreCiz(ctx: CanvasRenderingContext2D, c: string, x: number, y: number, cs: number, sal: number): void {
     const px = this.panX + x * cs, py = this.panY + y * cs;
     const h = Math.max(4, cs * 0.14);
-    if (c === '.') return;
+    if (c === '.' || c === 'x') return;
     if (c === 'L' || c === 'S' || c === 'Z') {
       const renk = c === 'L' ? ['#e05a24', '#8f2d10'] : c === 'S' ? ['#3fa9e0', '#174c78'] : ['#6cad45', '#2e5a24'];
       const g = ctx.createLinearGradient(px, py, px, py + cs);
@@ -891,12 +1024,19 @@ export class Atolye {
     this.tuval.setPointerCapture(e.pointerId);
     this.tuval.focus();
     const [x, y] = this.hucreKonum(e);
-    if (e.button === 1 || e.button === 2 || (e.button === 0 && (e.altKey || e.shiftKey))) {
+    this.alanEkle = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (e.button === 1 || (e.button === 0 && e.altKey)) {
       this.surukle = 'kaydir';
       this.baslangicSurukle = { x: e.clientX, y: e.clientY, panX: this.panX, panY: this.panY };
       return;
     }
-    if (this.arac === 'sec') { this.hucreSec(x, y); return; }
+    if (this.arac === 'sec' || this.arac === 'alan') {
+      this.surukle = this.arac;
+      this.alanBas = [x, y];
+      this.alanSon = [x, y];
+      this.ciz();
+      return;
+    }
     this.yigin.push(JSON.stringify(this.bolum));
     if (this.yigin.length > 50) this.yigin.shift();
     this.ileriYigin = [];
@@ -912,12 +1052,17 @@ export class Atolye {
     const bilgi = this.kok.querySelector('#at-imlec');
     if (bilgi) {
       const c = !disarida ? (this.bolum.harita[y]?.[x] ?? '.') : '—';
-      const ad = disarida ? 'dışarıda' : c === '#' ? 'Kaya' : c === '.' ? 'Boşluk' : c === 'L' ? 'Lav' : c === 'S' ? 'Su' : c === 'Z' ? 'Zehir' : c === 'F' ? 'Ateş perdesi' : c;
-      bilgi.textContent = disarida ? 'Izgara dışı' : `${x}, ${y} · ${ad}`;
+      const ad = disarida ? 'dışarıda' : c === '#' ? 'Kaya' : c === 'x' ? 'Dış (görünmez)' : c === '.' ? 'Boşluk' : c === 'L' ? 'Lav' : c === 'S' ? 'Su' : c === 'Z' ? 'Zehir' : c === 'F' ? 'Ateş perdesi' : c;
+      bilgi.textContent = disarida ? 'Izgara dışı · boyarsan harita büyür' : `${x}, ${y} · ${ad}`;
     }
     if (this.surukle === 'kaydir' && this.baslangicSurukle) {
       this.panX = this.baslangicSurukle.panX + (e.clientX - this.baslangicSurukle.x);
       this.panY = this.baslangicSurukle.panY + (e.clientY - this.baslangicSurukle.y);
+      this.ciz();
+      return;
+    }
+    if (this.surukle === 'sec' || this.surukle === 'alan') {
+      this.alanSon = [x, y];
       this.ciz();
       return;
     }
@@ -929,21 +1074,49 @@ export class Atolye {
 
   private tuvalBitir(e: PointerEvent): void {
     try { this.tuval.releasePointerCapture(e.pointerId); } catch { /* zaten bırakıldı */ }
+    const [x, y] = this.hucreKonum(e);
+    if (this.surukle === 'sec' && this.alanBas) {
+      const [bx, by] = this.alanBas;
+      if (bx === x && by === y) this.hucreSec(x, y, this.alanEkle);
+      else this.alanNesneSec(this.alanEkle);
+    } else if (this.surukle === 'alan' && this.alanBas) {
+      this.alanHucreSec(this.alanEkle);
+    }
     this.surukle = null;
     this.sonHucre = null;
     this.baslangicSurukle = null;
+    this.alanBas = null;
+    this.alanSon = null;
+    this.ciz();
   }
 
   private boya(x: number, y: number): void {
+    if (this.arac === 'silgi' || this.surukle === 'silgi') {
+      if (x >= 0 && y >= 0 && x < this.gen && y < this.yuk) this.hucreYaz(x, y, '.');
+      return;
+    }
+    // serbest tuval: harita dışına boya → harita o yöne doğru büyür
+    [x, y] = this.haritaBuyutNokta(x, y);
     if (x < 0 || y < 0 || x >= this.gen || y >= this.yuk) return;
-    if (this.arac === 'silgi' || this.surukle === 'silgi') { this.hucreYaz(x, y, '.'); return; }
     const f = FIRCA_HARITA.get(this.fircaId);
     if (!f) return;
     if (f.tur === 'boya' && f.ch) this.hucreYaz(x, y, f.ch);
-    else if (f.tur === 'nesne') { f.kur?.(this, x, y); this.kirli(); this.listeCiz(); this.nesneCiz(); }
+    else if (f.tur === 'nesne') {
+      f.kur?.(this, x, y);
+      const dizi = this.diziBul(this.sonYol);
+      const n = dizi?.[dizi.length - 1] as Record<string, unknown> | undefined;
+      if (n) this.nesneKaplamaBuyut(n);
+      this.kirli(); this.listeCiz(); this.nesneCiz();
+    }
   }
 
-  private hucreYaz(x: number, y: number, c: string): void {
+  private hucreYaz(x: number, y: number, c: string, sessiz = false): void {
+    if (x < 0 || y < 0 || x >= this.gen || y >= this.yuk) {
+      // silme işlemi haritayı büyütmez; yalnızca boyama dışarı taşarsa büyüt
+      if (c === '.') return;
+      [x, y] = this.haritaBuyutNokta(x, y);
+    }
+    if (x < 0 || y < 0 || x >= this.gen || y >= this.yuk) return;
     if (c === 'K' || c === 'D') {
       const eski = c === 'K' ? 'K' : 'D';
       for (let yy = 0; yy < this.yuk; yy++) this.bolum.harita[yy] = this.bolum.harita[yy].split('').map((k) => (k === eski ? '.' : k)).join('');
@@ -951,28 +1124,81 @@ export class Atolye {
     const satir = this.bolum.harita[y].split('');
     satir[x] = c;
     this.bolum.harita[y] = satir.join('');
-    this.kirli();
+    if (!sessiz) this.kirli();
   }
 
   /* ------------------------------ seçim / nesne ------------------------------ */
-  private hucreSec(x: number, y: number): void {
+  private hucreSec(x: number, y: number, ekle = false): void {
     for (const n of this.nesneler()) {
       if (n.gorunur && x >= n.bx && x < n.bx + Math.max(1, n.bw) && y >= n.by && y < n.by + Math.max(1, n.bh)) {
-        this.secim = { tur: n.tur, nesne: n.nesne, dizi: n.dizi, etiket: n.etiket };
-        this.nesneCiz(); this.listeCiz(); this.ciz();
+        if (!ekle) this.hucreSecim.clear();
+        this.secimEkle({ tur: n.tur, nesne: n.nesne, dizi: n.dizi, etiket: n.etiket }, ekle);
         return;
       }
     }
     if (x < 0 || y < 0 || x >= this.gen || y >= this.yuk) return;
+    if (!ekle) this.hucreSecim.clear();
     const c = this.bolum.harita[y][x];
     this.secim = { tur: 'hucre', nesne: { x, y, ch: c }, dizi: [], etiket: 'Hücre' };
-    this.nesneCiz(); this.ciz();
+    this.nesneCiz(); this.listeCiz(); this.ciz();
+  }
+
+  private alanDikdortgen(): [number, number, number, number] {
+    const [x0, y0] = this.alanBas ?? [0, 0];
+    const [x1, y1] = this.alanSon ?? [x0, y0];
+    const bx = Math.max(0, Math.min(x0, x1)), by = Math.max(0, Math.min(y0, y1));
+    const ex = Math.min(this.gen - 1, Math.max(x0, x1)), ey = Math.min(this.yuk - 1, Math.max(y0, y1));
+    return [bx, by, Math.max(1, ex - bx + 1), Math.max(1, ey - by + 1)];
+  }
+
+  private alanDikdortgenBuyut(): [number, number, number, number] {
+    const [x0, y0] = this.alanBas ?? [0, 0];
+    const [x1, y1] = this.alanSon ?? [x0, y0];
+    const [bx, by, ex, ey] = this.haritaAralikBuyut(x0, y0, x1, y1);
+    return [bx, by, Math.max(1, ex - bx + 1), Math.max(1, ey - by + 1)];
+  }
+
+  private alanHucreSec(ekle: boolean): void {
+    const [bx, by, bw, bh] = this.alanDikdortgenBuyut();
+    if (!ekle) this.hucreSecim.clear();
+    for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) this.hucreSecim.add(x + ',' + y);
+    this.secimler = [];
+    this.nesneCiz(); this.listeCiz(); this.ciz();
+  }
+
+  private alanNesneSec(ekle: boolean): void {
+    const [bx, by, bw, bh] = this.alanDikdortgenBuyut();
+    const bulunan: Secim[] = [];
+    for (const n of this.nesneler()) {
+      if (!n.gorunur) continue;
+      const nx = n.bx, ny = n.by, nw = Math.max(1, n.bw), nh = Math.max(1, n.bh);
+      if (nx < bx + bw && nx + nw > bx && ny < by + bh && ny + nh > by) bulunan.push({ tur: n.tur, nesne: n.nesne, dizi: n.dizi, etiket: n.etiket });
+    }
+    if (!ekle) this.secimler = [];
+    for (const s of bulunan) if (!this.secimler.some((x) => x.nesne === s.nesne && x.tur === s.tur)) this.secimler.push(s);
+    this.hucreSecim.clear();
+    this.nesneCiz(); this.listeCiz(); this.ciz();
+    if (!bulunan.length) this.bildir('Bu alanda nesne yok. Hücre seçmek için “Alan” aracını kullan.', 2200);
+  }
+
+  private tumunuSec(): void {
+    this.hucreSecim.clear();
+    const gorulen = new Set<object>();
+    this.secimler = [];
+    for (const n of this.nesneler()) {
+      if (!n.gorunur || gorulen.has(n.nesne)) continue;
+      gorulen.add(n.nesne);
+      this.secimler.push({ tur: n.tur, nesne: n.nesne, dizi: n.dizi, etiket: n.etiket });
+    }
+    this.nesneCiz(); this.listeCiz(); this.ciz();
+    this.bildir(`${this.secimler.length} nesne seçildi.`, 1400);
   }
 
   private nesneSec(tur: string, i: number): void {
     const dizi = this.diziBul(tur);
     const n = dizi?.[i];
     if (!n) return;
+    this.hucreSecim.clear();
     this.secim = { tur, nesne: n, dizi, etiket: this.etiket(tur) };
     this.nesneCiz(); this.listeCiz(); this.ciz();
   }
@@ -1035,9 +1261,342 @@ export class Atolye {
     return d;
   }
 
+  /* ------------------------------ toplu işlemler ------------------------------ */
+  private nesneKaydir(n: Record<string, unknown>, dx: number, dy: number): void {
+    for (const k of ['x', 'ax', 'bx', 'min']) if (typeof n[k] === 'number') n[k] = Number(n[k]) + dx;
+    for (const k of ['y', 'ay', 'by', 'ust', 'alt']) if (typeof n[k] === 'number') n[k] = Number(n[k]) + dy;
+    const g = n.gecit as Record<string, unknown> | undefined;
+    if (g && typeof g === 'object') this.nesneKaydir(g, dx, dy);
+  }
+
+  private secimiKopyala(): void {
+    if (this.secimler.length) {
+      this.pano = this.secimler.map((s) => ({ tur: s.tur, nesne: kopyala(s.nesne) }));
+      this.panoHucre = null;
+      this.bildir(`${this.pano.length} nesne kopyalandı. “Yapıştır” ile bırak.`, 2200);
+    } else if (this.hucreSecim.size) {
+      this.panoHucre = [...this.hucreSecim].map((a) => { const [x, y] = a.split(',').map(Number); return { x, y, ch: this.bolum.harita[y]?.[x] ?? '.' }; });
+      this.pano = null;
+      this.bildir(`${this.panoHucre.length} hücre kopyalandı.`, 1800);
+    } else this.bildir('Önce nesne ya da alan seç.', 1600);
+  }
+
+  private yapistir(): void {
+    if (!this.pano && !this.panoHucre) { this.bildir('Pano boş. Önce “Kopyala” ya da Ctrl+C.', 1800); return; }
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    if (this.panoHucre) {
+      const hedef = this.imlec ? [this.imlec[0], this.imlec[1]] : [1, 1];
+      const minX = Math.min(...this.panoHucre.map((h) => h.x)), minY = Math.min(...this.panoHucre.map((h) => h.y));
+      const maxX = Math.max(...this.panoHucre.map((h) => h.x)), maxY = Math.max(...this.panoHucre.map((h) => h.y));
+      const [ax, ay] = this.haritaAralikBuyut(hedef[0], hedef[1], hedef[0] + maxX - minX, hedef[1] + maxY - minY);
+      hedef[0] = ax; hedef[1] = ay;
+      for (const h of this.panoHucre) this.hucreYaz(hedef[0] + h.x - minX, hedef[1] + h.y - minY, h.ch, true);
+      this.hucreSecim = new Set(this.panoHucre.map((h) => `${hedef[0] + h.x - minX},${hedef[1] + h.y - minY}`));
+      this.secimler = [];
+      this.kirli(); this.nesneCiz(); this.ciz();
+      return;
+    }
+    if (!this.pano) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of this.pano) {
+      for (const k of ['x', 'ax', 'bx', 'min']) if (typeof p.nesne[k] === 'number') { minX = Math.min(minX, Number(p.nesne[k])); maxX = Math.max(maxX, Number(p.nesne[k])); }
+      for (const k of ['y', 'ay', 'by', 'ust', 'alt']) if (typeof p.nesne[k] === 'number') { minY = Math.min(minY, Number(p.nesne[k])); maxY = Math.max(maxY, Number(p.nesne[k])); }
+    }
+    const hedef = this.imlec ? [this.imlec[0], this.imlec[1]] : [minX + 1, minY + 1];
+    if (Number.isFinite(minX) && Number.isFinite(maxX) && Number.isFinite(minY) && Number.isFinite(maxY)) {
+      const [ax, ay] = this.haritaAralikBuyut(hedef[0], hedef[1], hedef[0] + maxX - minX, hedef[1] + maxY - minY);
+      hedef[0] = ax; hedef[1] = ay;
+    }
+    const dx = Number.isFinite(minX) ? hedef[0] - minX : 1;
+    const dy = Number.isFinite(minY) ? hedef[1] - minY : 1;
+    const yeni: Secim[] = [];
+    for (const p of this.pano) {
+      const nesne = kopyala(p.nesne);
+      this.nesneKaydir(nesne, dx, dy);
+      this.nesneKaplamaBuyut(nesne);
+      const dizi = this.diziBul(p.tur);
+      if (!dizi) continue;
+      dizi.push(nesne);
+      yeni.push({ tur: p.tur, nesne, dizi, etiket: this.etiket(p.tur) });
+    }
+    this.secimler = yeni;
+    this.hucreSecim.clear();
+    this.kirli(); this.nesneCiz(); this.listeCiz(); this.ciz();
+    this.bildir(`${yeni.length} nesne yapıştırıldı.`, 1800);
+  }
+
+  private cogalt(): void {
+    if (!this.secimler.length) { this.bildir('Çoğaltmak için nesne seç.', 1600); return; }
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    const yeni: Secim[] = [];
+    const gorulen = new Set<object>();
+    for (const s of this.secimler) {
+      if (gorulen.has(s.nesne)) continue;
+      gorulen.add(s.nesne);
+      const nesne = kopyala(s.nesne);
+      this.nesneKaydir(nesne, 1, 1);
+      this.nesneKaplamaBuyut(nesne);
+      const dizi = this.diziBul(s.tur);
+      if (!dizi) continue;
+      dizi.push(nesne);
+      yeni.push({ tur: s.tur, nesne, dizi, etiket: s.etiket });
+    }
+    this.secimler = yeni;
+    this.kirli(); this.nesneCiz(); this.listeCiz(); this.ciz();
+    this.bildir(`${yeni.length} nesne çoğaltıldı.`, 1600);
+  }
+
+  private secimiSil(): void {
+    if (!this.secimler.length && !this.hucreSecim.size) { this.bildir('Silinecek bir şey seç.', 1600); return; }
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    const gorulen = new Set<object>();
+    for (const s of this.secimler) {
+      if (s.tur === 'hucre' || gorulen.has(s.nesne)) continue;
+      gorulen.add(s.nesne);
+      const i = s.dizi.indexOf(s.nesne);
+      if (i >= 0) s.dizi.splice(i, 1);
+    }
+    for (const a of this.hucreSecim) { const [x, y] = a.split(',').map(Number); this.hucreYaz(x, y, '.', true); }
+    this.secimler = [];
+    this.hucreSecim.clear();
+    this.kirli(); this.nesneCiz(); this.listeCiz(); this.ciz();
+  }
+
+  private topluEkle(): void {
+    if (!this.imlec) { this.bildir('Önce tuvale gel; ekleme imlecin olduğu yerden başlar.', 2400); return; }
+    const f = FIRCA_HARITA.get(this.fircaId);
+    if (!f) return;
+    const adet = Math.max(1, Math.min(80, Math.round(Number((this.kok.querySelector('#at-adet') as HTMLInputElement).value) || 1)));
+    const aralik = Math.max(0, Math.min(20, Math.round(Number((this.kok.querySelector('#at-aralik') as HTMLInputElement).value) || 0)));
+    const yon = (this.kok.querySelector('#at-toplu-yon') as HTMLSelectElement).value;
+    const adim = aralik + 1;
+    const [x0, y0] = this.imlec;
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    const yeni: Secim[] = [];
+    if (f.tur === 'boya' && f.ch) {
+      for (let i = 0; i < adet; i++) this.hucreYaz(x0 + (yon === 'h' ? i * adim : 0), y0 + (yon === 'v' ? i * adim : 0), f.ch, true);
+    } else if (f.tur === 'nesne') {
+      const eskiSessiz = this.sessiz;
+      this.sessiz = true;
+      for (let i = 0; i < adet; i++) {
+        let nx = x0 + (yon === 'h' ? i * adim : 0);
+        let ny = y0 + (yon === 'v' ? i * adim : 0);
+        [nx, ny] = this.haritaBuyutNokta(nx, ny);
+        f.kur?.(this, nx, ny);
+        const dizi = this.diziBul(this.sonYol);
+        if (dizi?.length) {
+          const nesne = dizi[dizi.length - 1] as Record<string, unknown>;
+          this.nesneKaplamaBuyut(nesne);
+          yeni.push({ tur: this.sonYol, nesne, dizi, etiket: this.etiket(this.sonYol) });
+        }
+      }
+      this.sessiz = eskiSessiz;
+      this.secimler = yeni;
+    }
+    this.kirli(); this.nesneCiz(); this.listeCiz(); this.ciz();
+    this.bildir(`${adet} ${f.ad} eklendi.`, 1800);
+  }
+
+  private alanDoldur(): void {
+    if (!this.hucreSecim.size) { this.bildir('Önce “Alan” aracıyla bir dikdörtgen seç.', 2400); return; }
+    const f = FIRCA_HARITA.get(this.fircaId);
+    if (!f) return;
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    const hucreler = [...this.hucreSecim].map((a) => a.split(',').map(Number) as [number, number]);
+    if (f.tur === 'boya' && f.ch) {
+      for (const [x, y] of hucreler) this.hucreYaz(x, y, f.ch, true);
+    } else if (f.tur === 'nesne') {
+      const eskiSessiz = this.sessiz;
+      this.sessiz = true;
+      const yeni: Secim[] = [];
+      for (const [x, y] of hucreler.slice(0, 500)) {
+        f.kur?.(this, x, y);
+        const dizi = this.diziBul(this.sonYol);
+        if (dizi?.length) {
+          const nesne = dizi[dizi.length - 1] as Record<string, unknown>;
+          this.nesneKaplamaBuyut(nesne);
+          yeni.push({ tur: this.sonYol, nesne, dizi, etiket: this.etiket(this.sonYol) });
+        }
+      }
+      this.sessiz = eskiSessiz;
+      this.secimler = yeni;
+    }
+    this.hucreSecim.clear();
+    this.kirli(); this.nesneCiz(); this.listeCiz(); this.ciz();
+    this.bildir(`Alan ${f.ad} ile dolduruldu.`, 1800);
+  }
+
+  /* ------------------------------ sınır araçları ------------------------------ */
+  private sinirCerceve(): void {
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    const G = this.gen, Y = this.yuk;
+    let kenardaBaslangic = false;
+    for (let y = 0; y < Y; y++) {
+      const satir = this.bolum.harita[y].split('');
+      if (y === 0 || y === Y - 1) {
+        if (/[KDfd]/.test(satir.join(''))) kenardaBaslangic = true;
+        this.bolum.harita[y] = '#'.repeat(G);
+      } else {
+        if ('KDfd'.includes(satir[0]) || 'KDfd'.includes(satir[G - 1])) kenardaBaslangic = true;
+        satir[0] = '#'; satir[G - 1] = '#';
+        this.bolum.harita[y] = satir.join('');
+      }
+    }
+    this.kirli(); this.ciz();
+    this.bildir(kenardaBaslangic ? 'Dış çerçeve çizildi. Kenarda kalan başlangıç/kapılar için içeriye yeni yer aç.' : 'Dış çerçeve kayayla çizildi.', 2600);
+  }
+
+  private sinirAlan(): void {
+    if (!this.hucreSecim.size) { this.bildir('Önce “Alan” aracıyla çevresini çizeceğin dikdörtgeni seç.', 2400); return; }
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    const [bx, by, bw, bh] = this.alanDikdortgen();
+    for (let x = bx; x < bx + bw; x++) { this.hucreYaz(x, by, '#', true); this.hucreYaz(x, by + bh - 1, '#', true); }
+    for (let y = by; y < by + bh; y++) { this.hucreYaz(bx, y, '#', true); this.hucreYaz(bx + bw - 1, y, '#', true); }
+    this.kirli(); this.ciz();
+    this.bildir(`Seçili alanın çevresi çizildi (${bw}×${bh}).`, 2000);
+  }
+
+  private sinirDoldur(): void {
+    const G = this.gen, Y = this.yuk;
+    if (this.hucreSecim.size) {
+      // seçili alan oynanabilir bölge kabul edilir; dışı kaya olur
+      this.yigin.push(JSON.stringify(this.bolum));
+      this.ileriYigin = [];
+      const [bx, by, bw, bh] = this.alanDikdortgen();
+      for (let y = 0; y < Y; y++) {
+        const satir = this.bolum.harita[y].split('');
+        for (let x = 0; x < G; x++) if (x < bx || x >= bx + bw || y < by || y >= by + bh) satir[x] = 'x';
+        this.bolum.harita[y] = satir.join('');
+      }
+      this.hucreSecim.clear();
+      this.secimler = [];
+      this.kirli(); this.nesneCiz(); this.ciz();
+      this.bildir('Seçili alanın dışı görünmez sınıra çevrildi.', 2400);
+      return;
+    }
+    // seçim yoksa: harita kenarından başlayıp boşlukları kaya ile doldur (kapalı duvar gerekir)
+    const dolu: boolean[] = new Array(G * Y).fill(false);
+    const kuyruk: number[] = [];
+    const bas = (x: number, y: number) => {
+      const i = y * G + x;
+      if (dolu[i] || this.bolum.harita[y][x] !== '.') return;
+      dolu[i] = true; kuyruk.push(i);
+    };
+    for (let x = 0; x < G; x++) { bas(x, 0); bas(x, Y - 1); }
+    for (let y = 0; y < Y; y++) { bas(0, y); bas(G - 1, y); }
+    let n = 0;
+    while (kuyruk.length) {
+      const i = kuyruk.pop()!; n++;
+      const x = i % G, y = (i / G) | 0;
+      if (x > 0) bas(x - 1, y);
+      if (x + 1 < G) bas(x + 1, y);
+      if (y > 0) bas(x, y - 1);
+      if (y + 1 < Y) bas(x, y + 1);
+    }
+    if (!n) { this.bildir('Dışarıda boş alan kalmamış.', 1600); return; }
+    let bos = 0;
+    for (let y = 0; y < Y; y++) for (let x = 0; x < G; x++) if (this.bolum.harita[y][x] === '.') bos++;
+    if (bos > 40 && n > bos * 0.85 && !confirm('Duvarlar kapalı görünmüyor. Bu işlem haritanın neredeyse bütün boş alanını görünmez sınıra çevirecek. Devam edilsin mi?')) return;
+    this.yigin.push(JSON.stringify(this.bolum));
+    this.ileriYigin = [];
+    // dolu dizisindeki işaretleri gerçek ızgaraya uygula
+    for (let y = 0; y < Y; y++) {
+      const satir = this.bolum.harita[y].split('');
+      for (let x = 0; x < G; x++) if (dolu[y * G + x]) satir[x] = 'x';
+      this.bolum.harita[y] = satir.join('');
+    }
+    this.kirli(); this.ciz();
+    this.bildir(`${n} dış boşluk görünmez yapıldı. Görünür kenar için sınırı kaya ile çiz.`, 2800);
+  }
+
+  /* ------------------------------ fırça varsayılanları ------------------------------ */
+  private fircaOrnek(f: Firca): { yol: string; nesne: Record<string, unknown> } | null {
+    if (f.tur !== 'nesne' || !f.kur) return null;
+    const onbellek = this.ornekOnbellek.get(f.id);
+    if (onbellek) return onbellek;
+    const yedek = this.bolum;
+    const eskiSessiz = this.sessiz;
+    const eskiYol = this.sonYol;
+    try {
+      this.bolum = kopyala(this.bolum);
+      this.sessiz = true;
+      this.sonYol = '';
+      f.kur(this, 4, 4);
+      const dizi = this.sonYol ? this.diziBul(this.sonYol) : undefined;
+      const nesne = dizi?.[dizi.length - 1];
+      if (!this.sonYol || !nesne) return null;
+      const sonuc = { yol: this.sonYol, nesne: kopyala(nesne) };
+      this.ornekOnbellek.set(f.id, sonuc);
+      return sonuc;
+    } finally {
+      this.bolum = yedek;
+      this.sessiz = eskiSessiz;
+      this.sonYol = eskiYol;
+    }
+  }
+
+  private fircaAyariCiz(): void {
+    const kap = this.kok.querySelector('#at-firca-ayari') as HTMLElement;
+    if (!kap) return;
+    const f = FIRCA_HARITA.get(this.fircaId);
+    kap.innerHTML = '';
+    if (!f) return;
+    if (f.tur !== 'nesne') {
+      kap.innerHTML = `<p class="at-secim-ad">${f.ad}</p><p class="at-bos">Hücre fırçası. “Toplu araçlar” ile Adet / Aralık kullanarak satır boyunca boya.</p>`;
+      return;
+    }
+    const ornek = this.fircaOrnek(f);
+    if (!ornek) { kap.innerHTML = '<p class="at-bos">Bu fırçanın ayarı yok.</p>'; return; }
+    const varsayilan = this.fircaVarsayilan[f.id] ?? {};
+    const p = document.createElement('p');
+    p.className = 'at-secim-ad';
+    p.innerHTML = `${f.ad} <small>yeni eklenenler</small>`;
+    kap.appendChild(p);
+    const kutu = document.createElement('div');
+    kutu.className = 'at-ozellikler';
+    for (const k of Object.keys(ornek.nesne)) {
+      const ornekDeger = ornek.nesne[k];
+      if (typeof ornekDeger === 'object') continue;
+      const deger = varsayilan[k] ?? ornekDeger;
+      const l = document.createElement('label');
+      l.className = 'at-ozellik';
+      l.innerHTML = `<span>${k}</span>`;
+      let inp: HTMLInputElement;
+      if (typeof ornekDeger === 'boolean') { inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!deger; }
+      else if (typeof ornekDeger === 'number') { inp = document.createElement('input'); inp.type = 'number'; inp.step = '1'; inp.value = String(deger); }
+      else { inp = document.createElement('input'); inp.type = 'text'; inp.value = String(deger ?? ''); }
+      inp.addEventListener('change', () => {
+        const v = typeof ornekDeger === 'boolean' ? inp.checked : typeof ornekDeger === 'number' ? Number(inp.value) : inp.value;
+        this.fircaVarsayilan[f.id] = { ...(this.fircaVarsayilan[f.id] ?? {}), [k]: v };
+        this.bildir(`“${f.ad}” varsayılanı güncellendi.`, 1400);
+      });
+      l.appendChild(inp);
+      kutu.appendChild(l);
+    }
+    kap.appendChild(kutu);
+    if (Object.keys(varsayilan).length) {
+      const sifirla = document.createElement('button');
+      sifirla.className = 'at-kucuk';
+      sifirla.textContent = 'Varsayılanı sıfırla';
+      sifirla.onclick = () => { delete this.fircaVarsayilan[f.id]; this.fircaAyariCiz(); };
+      kap.appendChild(sifirla);
+    }
+  }
+
   private nesneCiz(): void {
     const kap = this.kok.querySelector('#at-nesne') as HTMLElement;
-    if (!this.secim) { kap.innerHTML = '<p class="at-bos">Sol: fırça seç · sürükle: boya · sağ tık: sil · tekerlek: yakınlaş · Alt+sürükle: kaydır.</p>'; return; }
+    const sayi = this.kok.querySelector('#at-secili-sayi') as HTMLElement;
+    if (sayi) { sayi.hidden = this.secimler.length < 2; sayi.textContent = String(this.secimler.length); }
+    const secimSayi = this.kok.querySelector('#at-secim-sayi') as HTMLElement;
+    if (secimSayi) secimSayi.textContent = String(this.secimler.length + this.hucreSecim.size);
+    if (!this.secim) { kap.innerHTML = '<p class="at-bos">Sol: fırça seç · sürükle: boya · sağ tık: sil · tekerlek: yakınlaş · Alt+sürükle: kaydır. Harita dışına boyarsan tuval büyür. Çoklu seçim için Shift+tık ya da “Nesne” aracıyla sürükle.</p>'; return; }
     kap.innerHTML = '';
     const n = this.secim.nesne;
     if (this.secim.tur === 'hucre') {
@@ -1047,12 +1606,20 @@ export class Atolye {
       (kap.querySelector('[data-e="hucre-sil"]') as HTMLButtonElement).onclick = () => { this.yigin.push(JSON.stringify(this.bolum)); this.hucreYaz(x, y, '.'); this.secim = null; this.nesneCiz(); this.ciz(); };
       return;
     }
+    const cok = this.secimler.length > 1;
+    const ayniTur = this.secimler.every((s) => s.tur === this.secim!.tur);
     const bas = document.createElement('p');
     bas.className = 'at-secim-ad';
-    bas.innerHTML = `${this.secim.etiket} <small>${this.secim.tur}</small>`;
+    bas.innerHTML = cok ? `${this.secimler.length} nesne seçili <small>${ayniTur ? this.secim.etiket : 'farklı türler'}</small>` : `${this.secim.etiket} <small>${this.secim.tur}</small>`;
     kap.appendChild(bas);
+    if (cok && !ayniTur) {
+      const uyari = document.createElement('p');
+      uyari.className = 'at-bos';
+      uyari.textContent = 'Farklı türler seçili. Özellikleri düzenlemek için aynı türden nesneler seç; yine de silebilir, kopyalayabilir veya taşıyabilirsin.';
+      kap.appendChild(uyari);
+    }
     const alanlar = Object.keys(n).filter((k) => k !== 'gecit' && typeof n[k] !== 'object');
-    const cizAlan = (host: HTMLElement, anahtar: string, deger: unknown, nesne: Record<string, unknown>) => {
+    const cizAlan = (host: HTMLElement, anahtar: string, deger: unknown, nesne: Record<string, unknown>, coklu: boolean) => {
       const l = document.createElement('label');
       l.className = 'at-ozellik';
       l.innerHTML = `<span>${anahtar}</span>`;
@@ -1064,12 +1631,16 @@ export class Atolye {
       } else {
         inp = document.createElement('input'); inp.type = 'text'; inp.value = String(deger ?? '');
       }
+      if (coklu) inp.title = 'Değişiklik aynı türden bütün seçili nesnelere uygulanır.';
       inp.addEventListener('change', () => {
         this.yigin.push(JSON.stringify(this.bolum));
         this.ileriYigin = [];
-        if (typeof deger === 'boolean') nesne[anahtar] = (inp as HTMLInputElement).checked;
-        else if (typeof deger === 'number') nesne[anahtar] = Number(inp.value);
-        else nesne[anahtar] = inp.value;
+        let yeni: unknown;
+        if (typeof deger === 'boolean') yeni = (inp as HTMLInputElement).checked;
+        else if (typeof deger === 'number') yeni = Number(inp.value);
+        else yeni = inp.value;
+        nesne[anahtar] = yeni;
+        if (coklu) for (const s of this.secimler) if (s.tur === this.secim!.tur && s.nesne !== nesne && anahtar in s.nesne) s.nesne[anahtar] = yeni;
         this.kirli(); this.listeCiz(); this.ciz();
       });
       l.appendChild(inp);
@@ -1077,31 +1648,31 @@ export class Atolye {
     };
     const kutu = document.createElement('div');
     kutu.className = 'at-ozellikler';
-    for (const k of alanlar) cizAlan(kutu, k, n[k], n);
+    for (const k of alanlar) cizAlan(kutu, k, n[k], n, cok && ayniTur);
     if (n.gecit && typeof n.gecit === 'object') {
       const alt = document.createElement('div');
       alt.className = 'at-alt-ozellik';
       alt.innerHTML = '<p class="at-grup">Geçit</p>';
       const g = n.gecit as Record<string, unknown>;
-      for (const k of Object.keys(g)) cizAlan(alt, k, g[k], g);
+      for (const k of Object.keys(g)) cizAlan(alt, k, g[k], g, false);
       kutu.appendChild(alt);
     }
     kap.appendChild(kutu);
+    const islem = document.createElement('div');
+    islem.className = 'at-btn-sira';
     const sil = document.createElement('button');
     sil.className = 'at-dugme at-sil';
-    sil.textContent = 'Nesneyi sil';
-    sil.onclick = () => this.silSecim();
-    kap.appendChild(sil);
-  }
-
-  private silSecim(): void {
-    if (!this.secim || this.secim.tur === 'hucre') return;
-    this.yigin.push(JSON.stringify(this.bolum));
-    this.ileriYigin = [];
-    const i = this.secim.dizi.indexOf(this.secim.nesne);
-    if (i >= 0) this.secim.dizi.splice(i, 1);
-    this.secim = null;
-    this.kirli(); this.nesneCiz(); this.listeCiz(); this.ciz();
+    sil.textContent = cok ? 'Seçilenleri sil' : 'Nesneyi sil';
+    sil.onclick = () => this.secimiSil();
+    islem.appendChild(sil);
+    if (cok) {
+      const kopya = document.createElement('button');
+      kopya.className = 'at-kucuk';
+      kopya.textContent = 'Çoğalt';
+      kopya.onclick = () => this.cogalt();
+      islem.appendChild(kopya);
+    }
+    kap.appendChild(islem);
   }
 
   private listeCiz(): void {
@@ -1116,19 +1687,117 @@ export class Atolye {
     (this.kok.querySelector('#at-sayi') as HTMLElement).textContent = String(liste.length);
     if (!liste.length) { kap.innerHTML = '<p class="at-bos">Henüz düzenek yok. Soldaki “Düzenek / Platform / Mekanik” fırçalarıyla ekle.</p>'; return; }
     kap.innerHTML = '';
-    liste.forEach((n, i) => {
+    const secili = new Set(this.secimler.map((s) => s.nesne));
+    liste.forEach((n) => {
       const b = document.createElement('button');
-      b.className = 'at-liste-satir' + (this.secim?.nesne === n.nesne ? ' secik' : '');
+      b.className = 'at-liste-satir' + (secili.has(n.nesne) ? ' secik' : '');
       b.dataset.nesne = n.tur; b.dataset.i = String(n.dizi.indexOf(n.nesne));
       b.innerHTML = `<span class="at-liste-nokta" style="background:${n.renk}"></span><span>${n.etiket}</span><small>${n.gorunur ? `${n.bx}, ${n.by}` : 'genel'}</small>`;
       kap.appendChild(b);
     });
   }
 
+  /* ------------------------------ serbest tuval ------------------------------ */
+  /** Haritayı sol/üst/alt/sağ yönünde büyütür; eski içerik ve nesneler kaydırılır. */
+  private haritaYenidenBoyutla(G: number, Y: number, sol: number, ust: number): void {
+    const eskiG = this.gen, eskiY = this.yuk;
+    if (G === eskiG && Y === eskiY) return;
+    const yeni: string[] = [];
+    for (let y = 0; y < Y; y++) {
+      const satir = new Array<string>(G).fill('.');
+      const eski = this.bolum.harita[y - ust] ?? '';
+      for (let x = 0; x < eskiG; x++) {
+        const c = eski[x] ?? '.';
+        if (c !== '.') satir[sol + x] = c;
+      }
+      yeni.push(satir.join(''));
+    }
+    const cs = this.hucreBoyu();
+    if (sol) this.panX -= sol * cs;
+    if (ust) this.panY -= ust * cs;
+    this.bolum.harita = yeni;
+    if (sol || ust) {
+      if (this.imlec) this.imlec = [this.imlec[0] + sol, this.imlec[1] + ust];
+      if (this.sonHucre) this.sonHucre = [this.sonHucre[0] + sol, this.sonHucre[1] + ust];
+      if (this.alanBas) this.alanBas = [this.alanBas[0] + sol, this.alanBas[1] + ust];
+      if (this.alanSon) this.alanSon = [this.alanSon[0] + sol, this.alanSon[1] + ust];
+      if (this.hucreSecim.size) {
+        this.hucreSecim = new Set([...this.hucreSecim].map((a) => {
+          const [x, y] = a.split(',').map(Number);
+          return `${x + sol},${y + ust}`;
+        }));
+      }
+      const diziler: (Record<string, unknown>[] | undefined)[] = [
+        this.bolum.platformlar as unknown as Record<string, unknown>[],
+        this.bolum.plakalar as unknown as Record<string, unknown>[],
+        this.bolum.kopruler as unknown as Record<string, unknown>[],
+        this.bolum.halatlar as unknown as Record<string, unknown>[],
+        this.bolum.makaralar as unknown as Record<string, unknown>[],
+        this.bolum.carklar as unknown as Record<string, unknown>[],
+        this.bolum.etkilesimler as unknown as Record<string, unknown>[],
+      ];
+      const M = (this.bolum.mekanik ?? {}) as Record<string, Record<string, unknown>[]>;
+      diziler.push(...Object.values(M));
+      for (const dizi of diziler) for (const n of dizi ?? []) this.nesneKaydir(n, sol, ust);
+    }
+    const gi = this.kok.querySelector('#at-gen') as HTMLInputElement | null;
+    const yi = this.kok.querySelector('#at-yuk') as HTMLInputElement | null;
+    if (gi) gi.value = String(G);
+    if (yi) yi.value = String(Y);
+  }
+
+  /** Verilen hücre dışarıdaysa haritayı gerektiği kadar büyütüp yeni koordinatını döndürür. */
+  private haritaBuyutNokta(x: number, y: number): [number, number] {
+    if (x >= 0 && y >= 0 && x < this.gen && y < this.yuk) return [x, y];
+    const sol = x < 0 ? -x : 0;
+    const ust = y < 0 ? -y : 0;
+    const sag = x >= this.gen ? x - this.gen + 1 : 0;
+    const alt = y >= this.yuk ? y - this.yuk + 1 : 0;
+    const G = Math.min(MAKS_GEN, this.gen + sol + sag);
+    const Y = Math.min(MAKS_YUK, this.yuk + ust + alt);
+    if (G === this.gen && Y === this.yuk) return [x, y];
+    this.haritaYenidenBoyutla(G, Y, sol, ust);
+    return [x + sol, y + ust];
+  }
+
+  /** Dikdörtgen seçim haritanın dışına taşıyorsa haritayı büyütür; düzeltilmiş sınırları döndürür. */
+  private haritaAralikBuyut(x0: number, y0: number, x1: number, y1: number): [number, number, number, number] {
+    const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+    const minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+    const sol = minX < 0 ? -minX : 0;
+    const ust = minY < 0 ? -minY : 0;
+    const sag = maxX >= this.gen ? maxX - this.gen + 1 : 0;
+    const alt = maxY >= this.yuk ? maxY - this.yuk + 1 : 0;
+    if (!sol && !ust && !sag && !alt) return [minX, minY, maxX, maxY];
+    const G = Math.min(MAKS_GEN, this.gen + sol + sag);
+    const Y = Math.min(MAKS_YUK, this.yuk + ust + alt);
+    if (G === this.gen && Y === this.yuk) return [minX, minY, maxX, maxY];
+    this.haritaYenidenBoyutla(G, Y, sol, ust);
+    return [minX + sol, minY + ust, maxX + sol, maxY + ust];
+  }
+
+  /** Yeni yerleştirilen nesnenin genişliği haritanın dışına taşıyorsa sağa/aşağı büyüt. */
+  private nesneKaplamaBuyut(n: Record<string, unknown>): void {
+    let maxX = -Infinity, maxY = -Infinity;
+    const xs = ['x', 'ax', 'bx'].filter((k) => typeof n[k] === 'number').map((k) => Number(n[k]));
+    const ys = ['y', 'ay', 'by', 'ust', 'alt'].filter((k) => typeof n[k] === 'number').map((k) => Number(n[k]));
+    for (const x of xs) maxX = Math.max(maxX, x);
+    for (const y of ys) maxY = Math.max(maxY, y);
+    const w = [n.w, n.uz].find((v) => typeof v === 'number');
+    const h = [n.h, n.boy].find((v) => typeof v === 'number');
+    if (typeof w === 'number' && xs.length) maxX = Math.max(maxX, Math.max(...xs) + w - 1);
+    if (typeof h === 'number' && ys.length) maxY = Math.max(maxY, Math.max(...ys) + h - 1);
+    if (typeof n.yaricap === 'number') {
+      for (const x of xs) maxX = Math.max(maxX, x + Number(n.yaricap));
+      for (const y of ys) maxY = Math.max(maxY, y + Number(n.yaricap));
+    }
+    if (Number.isFinite(maxX) && Number.isFinite(maxY)) this.haritaBuyutNokta(maxX, maxY);
+  }
+
   /* ------------------------------ boyut / geri ------------------------------ */
   private boyutUygula(): void {
-    const gen = Math.max(8, Math.min(300, Math.round(Number((this.kok.querySelector('#at-gen') as HTMLInputElement).value) || this.gen)));
-    const yuk = Math.max(6, Math.min(80, Math.round(Number((this.kok.querySelector('#at-yuk') as HTMLInputElement).value) || this.yuk)));
+    const gen = Math.max(8, Math.min(MAKS_GEN, Math.round(Number((this.kok.querySelector('#at-gen') as HTMLInputElement).value) || this.gen)));
+    const yuk = Math.max(6, Math.min(MAKS_YUK, Math.round(Number((this.kok.querySelector('#at-yuk') as HTMLInputElement).value) || this.yuk)));
     if (gen === this.gen && yuk === this.yuk) return;
     this.yigin.push(JSON.stringify(this.bolum));
     this.ileriYigin = [];

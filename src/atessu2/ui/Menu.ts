@@ -4,12 +4,13 @@
  * Tasarım: kart tabanlı koyu kabuk; harita SVG'si harita.ts'te çizilir, burada yalnız yerleşim ve metin var.
  */
 import { BOLUMLER } from '../levels';
+import { TEST_BILGI, TEST_BOLUMLERI } from '../testBolumleri';
 import { bolumBolgesi, haritaCiz, haritaDuzeni, type HaritaDurak } from '../harita';
 import { HaritaSahne, type HaritaDurum } from '../render/HaritaSahne';
 import { MALZEMELER, IKSIR_SIMGE, MALZEME_SIMGE, damit, damitilabilir, tezgahTarifleri, type Canta } from '../simya';
 
 export interface MenuKayit { acik: number; sonuc: Record<string, { sure: number; elmas: number }>; canta: Canta }
-export interface MenuOlay { oyna(i: number): void; kaydet(): void }
+export interface MenuOlay { oyna(i: number): void; oynaTest(i: number): void; kaydet(): void }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const sureYaz = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -38,10 +39,11 @@ export class Menu {
 
   private sekmeAc(ad: string): void {
     document.querySelectorAll<HTMLButtonElement>('.sekmeler [data-sekme]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sekme === ad)));
-    for (const p of ['harita', 'canta', 'tezgah', 'canli', 'ayar']) $('p-' + p).hidden = p !== ad;
+    for (const p of ['harita', 'canta', 'tezgah', 'canli', 'test', 'ayar']) $('p-' + p).hidden = p !== ad;
     if (ad === 'harita') this.haritaCiz();
     if (ad === 'canta') this.cantaCiz();
     if (ad === 'tezgah') this.tezgahCiz();
+    if (ad === 'test') this.testCiz();
     this.onSekme?.(ad);
     this.rozetler();
   }
@@ -131,6 +133,30 @@ export class Menu {
       });
     }
     this.durakBilgi(sonuc.duraklar);
+  }
+
+  /* ------------------------------ test bölümleri ------------------------------ */
+  private testCiz(): void {
+    const kap = $('test-izgara');
+    if (!kap || kap.childElementCount) return;
+    const temaAd: Record<string, string> = { orman: 'Orman', magara: 'Mağara', kuru: 'Kuru', tapinak: 'Tapınak', karanlik: 'Karanlık' };
+    const zorlukAd: Record<string, string> = { orta: 'Orta', zor: 'Zor', cokZor: 'Çok zor' };
+    TEST_BOLUMLERI.forEach((b, i) => {
+      const elmas = (b.harita.join('').match(/[rb]/g) ?? []).length;
+      const bilgi = TEST_BILGI[i];
+      const kart = document.createElement('article');
+      kart.className = 'test-kart';
+      kart.innerHTML = `
+        <span class="test-no">${String(i + 1).padStart(2, '0')}</span>
+        <div class="test-metin">
+          <b>${b.ad}</b>
+          <small>${temaAd[b.tema] ?? b.tema} · ${zorlukAd[bilgi.zorluk] ?? bilgi.zorluk} · ${elmas} elmas</small>
+          <p>${b.hikaye || ''}</p>
+        </div>
+        <button class="dugme dugme-ana test-oyna" type="button"><span>Oyna</span><svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg></button>`;
+      kart.querySelector<HTMLButtonElement>('.test-oyna')!.addEventListener('click', () => this.o.oynaTest(i));
+      kap.appendChild(kart);
+    });
   }
 
   /** yıldız: bitirme 1, elmasların yarısı 2, hepsi 3 */
