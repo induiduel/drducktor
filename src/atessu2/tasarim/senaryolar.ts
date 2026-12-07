@@ -478,17 +478,62 @@ const TEST11 = kuleKur({
     { x: 6, y: 5, tur: 'r' }, { x: 47, y: 5, tur: 'b' },
   ],
 });
-const TEST12 = kuleKur({
-  id: 'test12', ad: 'Çapraz Geçit', tema: 'orman', zorluk: 'orta',
-  ipucu: 'İlk asansörler de çapraz: herkes karşı kuleye yürür, sonra ikinci çapraz başlar.',
-  gen: 56, yuk: 26, zG: 22, zM: 13, zT: 6,
-  xL0: 7, xR0: 48, xL1: 12, xR1: 42, xA: 51, xB: 10, xC: 45, xD: 16, siviTur: 'L', ekKatilar: [{ x: 20, y: 7, w: 4, h: 6 }],
-  elmaslar: [
-    { x: 9, y: 21, tur: 'r' }, { x: 46, y: 21, tur: 'b' },
-    { x: 24, y: 12, tur: 'r' }, { x: 31, y: 12, tur: 'b' },
-    { x: 7, y: 5, tur: 'r' }, { x: 48, y: 5, tur: 'b' },
+const TEST12: Senaryo = {
+  id: 'test12', ad: 'İkiz Geçit', tema: 'orman', zorluk: 'orta',
+  ipucu: 'Orta duvar iki koridoru ayırır; köprüyü partnerin açar, asansörleri sırayla bekle.',
+  gen: 54, yuk: 24,
+  katlar: [{ ad: 'alt salon', y: 20, h: 1 }, { ad: 'ikiz koridor', y: 11, h: 1 }, { ad: 'zirve geçidi', y: 5, h: 1 }],
+  katilar: [
+    { x: 1, y: 21, w: 52, h: 3 },
+    { x: 1, y: 12, w: 1, h: 1 }, { x: 5, y: 12, w: 31, h: 1 }, { x: 40, y: 12, w: 10, h: 1 }, { x: 52, y: 12, w: 1, h: 1 },
+    { x: 26, y: 7, w: 2, h: 5 },
+    { x: 1, y: 6, w: 8, h: 1 }, { x: 12, y: 6, w: 31, h: 1 }, { x: 43, y: 6, w: 9, h: 1 },
   ],
-});
+  sivilar: [
+    { x: 10, y: 21, w: 3, h: 2, tur: 'L' },
+    { x: 41, y: 21, w: 3, h: 2, tur: 'S' },
+  ],
+  baslangic: { kor: [5, 20], damla: [47, 20] },
+  kapilar: { kor: [2, 5], damla: [51, 5] },
+  elmaslar: [
+    { x: 6, y: 20, tur: 'r' }, { x: 45, y: 20, tur: 'b' },
+    { x: 20, y: 11, tur: 'r' }, { x: 31, y: 11, tur: 'b' },
+    { x: 4, y: 5, tur: 'r' }, { x: 49, y: 5, tur: 'b' },
+  ],
+  mesaleler: [{ x: 1, y: 5 }, { x: 50, y: 5 }],
+  dugmeler: [{ x: 44, y: 20, grup: 6 }],
+  kollar: [
+    { x: 7, y: 11, grup: 7, kalici: true },
+    { x: 22, y: 11, grup: 5, kalici: true },
+    { x: 34, y: 11, grup: 3, kalici: true },
+    { x: 6, y: 5, grup: 4, kalici: true },
+  ],
+  platformlar: [
+    { x: 2, y: 21, w: 3, h: 0.5, bx: 2, by: 12, grup: 6, tur: 'asansor' },
+    { x: 49, y: 21, w: 3, h: 0.5, bx: 49, by: 12, grup: 7, tur: 'asansor' },
+    { x: 8, y: 12, w: 3, h: 0.5, bx: 8, by: 6, grup: 3, tur: 'asansor' },
+    { x: 43, y: 12, w: 3, h: 0.5, bx: 43, by: 6, grup: 4, tur: 'asansor' },
+  ],
+  kopruler: [
+    { x: 36, y: 12, uz: 4, yon: 1, grup: 5 },
+  ],
+  cozum: [
+    { k: git(3.5) },
+    { d: git(44.5) },
+    { k: plat(0, 12), d: dur(1) },
+    { k: git(5.0), d: dur(1) },
+    { d: git(50.5) },
+    { k: git(7.5), d: plat(1, 12) },
+    { k: git(22.5), d: dur(1) },
+    { k: git(9.5), d: git(34.5) },
+    { k: plat(2, 6), d: dur(240) },
+    { d: git(44.5) },
+    { k: git(6.5), d: dur(1) },
+    { k: git(2.5), d: plat(3, 6) },
+    { d: git(51.5) },
+  ],
+  hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 1 },
+};
 
 const TEST13 = kuleKur({
   id: 'test13', ad: 'Zehir Merdiveni', tema: 'karanlik', karanlik: true, zorluk: 'zor',
@@ -501,17 +546,66 @@ const TEST13 = kuleKur({
     { x: 8, y: 5, tur: 'r' }, { x: 41, y: 5, tur: 'b' },
   ],
 });
-const TEST14 = kuleKur({
-  id: 'test14', ad: 'Kuyu Ağzı', tema: 'tapinak', zorluk: 'zor',
-  ipucu: 'Kuyunun iki yanından inen kollar, karşı kattaki asansörü açar; ortadaki zehirden uzak dur.',
-  gen: 58, yuk: 28, zG: 24, zM: 14, zT: 7,
-  xL0: 10, xR0: 49, xL1: 15, xR1: 43, xA: 52, xB: 13, xC: 46, xD: 19, siviTur: 'Z', ekKatilar: [{ x: 26, y: 8, w: 4, h: 6 }],
-  elmaslar: [
-    { x: 12, y: 23, tur: 'r' }, { x: 45, y: 23, tur: 'b' },
-    { x: 23, y: 13, tur: 'r' }, { x: 34, y: 13, tur: 'b' },
-    { x: 8, y: 6, tur: 'r' }, { x: 49, y: 6, tur: 'b' },
+const TEST14: Senaryo = {
+  id: 'test14', ad: 'Zehir Geçidi', tema: 'tapinak', zorluk: 'zor',
+  ipucu: 'Geniş zehir gölünü tek sal geçer; kıyıdaki butonu bırakınca sal geri döner.',
+  gen: 54, yuk: 24,
+  katlar: [{ ad: 'zehir gölü', y: 20, h: 1 }, { ad: 'iskele katı', y: 11, h: 1 }, { ad: 'zirve kapıları', y: 5, h: 1 }],
+  katilar: [
+    { x: 1, y: 21, w: 52, h: 3 },
+    { x: 35, y: 12, w: 13, h: 1 },
+    { x: 1, y: 6, w: 36, h: 1 }, { x: 40, y: 6, w: 4, h: 1 }, { x: 47, y: 6, w: 5, h: 1 },
   ],
-});
+  sivilar: [
+    { x: 14, y: 21, w: 25, h: 2, tur: 'Z' },
+  ],
+  baslangic: { kor: [3, 20], damla: [11, 20] },
+  kapilar: { kor: [2, 5], damla: [51, 5] },
+  elmaslar: [
+    { x: 6, y: 20, tur: 'r' }, { x: 42, y: 20, tur: 'b' },
+    { x: 39, y: 11, tur: 'r' }, { x: 43, y: 11, tur: 'b' },
+    { x: 8, y: 5, tur: 'r' }, { x: 48, y: 5, tur: 'b' },
+  ],
+  mesaleler: [{ x: 1, y: 5 }, { x: 50, y: 5 }],
+  dugmeler: [
+    { x: 9, y: 20, grup: 1 },
+    { x: 41, y: 20, grup: 1 },
+  ],
+  kollar: [
+    { x: 44, y: 20, grup: 3, kalici: true },
+    { x: 46, y: 11, grup: 4, kalici: true },
+    { x: 36, y: 11, grup: 5, kalici: true },
+    { x: 35, y: 5, grup: 6, kalici: true },
+  ],
+  platformlar: [
+    { x: 14, y: 20, w: 4, h: 0.5, bx: 35, by: 20, grup: 1, tur: 'gecit' },
+    { x: 40, y: 21, w: 3, h: 0.5, bx: 40, by: 12, grup: 3, tur: 'asansor' },
+    { x: 47, y: 21, w: 3, h: 0.5, bx: 47, by: 12, grup: 4, tur: 'asansor' },
+    { x: 37, y: 12, w: 3, h: 0.5, bx: 37, by: 6, grup: 5, tur: 'asansor' },
+    { x: 44, y: 12, w: 3, h: 0.5, bx: 44, by: 6, grup: 6, tur: 'asansor' },
+  ],
+  cozum: [
+    { k: dur(1), d: git(12.5) },
+    { k: git(9.5), d: atla(16) },
+    { k: dur(600), d: bin(0, 35) },
+    { k: dur(600), d: git(41.5) },
+    { k: git(6.5), d: git(43.5) },
+    { k: git(12.5), d: dur(1) },
+    { k: bin(0, 14), d: dur(1) },
+    { k: atla(16), d: dur(1) },
+    { k: bin(0, 35), d: git(41.5) },
+    { k: git(41.5), d: dur(600) },
+    { k: dur(1), d: git(44.5) },
+    { k: plat(1, 12), d: git(48.5) },
+    { k: git(46.5), d: plat(2, 12) },
+    { k: git(38.5), d: dur(1) },
+    { k: dur(1), d: git(36.5) },
+    { k: plat(3, 6), d: git(45.5) },
+    { k: git(35.5), d: plat(4, 6) },
+    { k: git(2.5), d: git(51.5) },
+  ],
+  hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 3 },
+};
 
 const TEST15 = kuleKur({
   id: 'test15', ad: 'Sandık Sekisi', tema: 'orman', zorluk: 'zor',
@@ -549,17 +643,63 @@ const TEST17 = kuleKur({
     { x: 10, y: 6, tur: 'r' }, { x: 45, y: 6, tur: 'b' },
   ],
 });
-const TEST18 = kuleKur({
-  id: 'test18', ad: 'Sarmal Kule', tema: 'tapinak', zorluk: 'zor',
-  ipucu: 'Dört asansör de sarmalda: her inişte bir sonraki kule öteki tarafta.',
-  gen: 60, yuk: 28, zG: 24, zM: 15, zT: 7,
-  xL0: 12, xR0: 50, xL1: 17, xR1: 44, xA: 53, xB: 15, xC: 47, xD: 21, siviTur: 'L', ekKatilar: [{ x: 26, y: 8, w: 5, h: 7 }],
-  elmaslar: [
-    { x: 16, y: 23, tur: 'r' }, { x: 43, y: 23, tur: 'b' },
-    { x: 24, y: 14, tur: 'r' }, { x: 35, y: 14, tur: 'b' },
-    { x: 9, y: 6, tur: 'r' }, { x: 50, y: 6, tur: 'b' },
+const TEST18: Senaryo = {
+  id: 'test18', ad: 'Uzun İkizler', tema: 'tapinak', zorluk: 'zor',
+  ipucu: 'Daha uzun ikiz koridor: orta köprü açılmadan karşı asansöre yetişemezsin.',
+  gen: 56, yuk: 24,
+  katlar: [{ ad: 'alt salon', y: 20, h: 1 }, { ad: 'ikiz koridor', y: 11, h: 1 }, { ad: 'zirve geçidi', y: 5, h: 1 }],
+  katilar: [
+    { x: 1, y: 21, w: 54, h: 3 },
+    { x: 1, y: 12, w: 1, h: 1 }, { x: 5, y: 12, w: 29, h: 1 }, { x: 40, y: 12, w: 12, h: 1 }, { x: 54, y: 12, w: 1, h: 1 },
+    { x: 28, y: 7, w: 2, h: 5 },
+    { x: 1, y: 6, w: 8, h: 1 }, { x: 12, y: 6, w: 33, h: 1 }, { x: 45, y: 6, w: 9, h: 1 },
   ],
-});
+  sivilar: [
+    { x: 10, y: 21, w: 3, h: 2, tur: 'L' },
+    { x: 43, y: 21, w: 3, h: 2, tur: 'S' },
+  ],
+  baslangic: { kor: [5, 20], damla: [49, 20] },
+  kapilar: { kor: [2, 5], damla: [53, 5] },
+  elmaslar: [
+    { x: 6, y: 20, tur: 'r' }, { x: 47, y: 20, tur: 'b' },
+    { x: 20, y: 11, tur: 'r' }, { x: 31, y: 11, tur: 'b' },
+    { x: 4, y: 5, tur: 'r' }, { x: 51, y: 5, tur: 'b' },
+  ],
+  mesaleler: [{ x: 1, y: 5 }, { x: 52, y: 5 }],
+  dugmeler: [{ x: 46, y: 20, grup: 6 }],
+  kollar: [
+    { x: 7, y: 11, grup: 7, kalici: true },
+    { x: 22, y: 11, grup: 5, kalici: true },
+    { x: 41, y: 11, grup: 3, kalici: true },
+    { x: 6, y: 5, grup: 4, kalici: true },
+  ],
+  platformlar: [
+    { x: 2, y: 21, w: 3, h: 0.5, bx: 2, by: 12, grup: 6, tur: 'asansor' },
+    { x: 51, y: 21, w: 3, h: 0.5, bx: 51, by: 12, grup: 7, tur: 'asansor' },
+    { x: 8, y: 12, w: 3, h: 0.5, bx: 8, by: 6, grup: 3, tur: 'asansor' },
+    { x: 45, y: 12, w: 3, h: 0.5, bx: 45, by: 6, grup: 4, tur: 'asansor' },
+  ],
+  kopruler: [
+    { x: 34, y: 12, uz: 6, yon: 1, grup: 5 },
+  ],
+  cozum: [
+    { k: git(3.5) },
+    { d: git(46.5) },
+    { k: plat(0, 12), d: dur(1) },
+    { k: git(5.0), d: dur(1) },
+    { d: git(52.5) },
+    { k: git(7.5), d: plat(1, 12) },
+    { k: git(22.5), d: dur(1) },
+    { k: git(9.5), d: dur(1) },
+    { k: dur(1), d: git(41.5) },
+    { k: plat(2, 6), d: dur(240) },
+    { d: git(46.5) },
+    { k: git(6.5), d: dur(1) },
+    { k: git(2.5), d: plat(3, 6) },
+    { d: git(53.5) },
+  ],
+  hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 1 },
+};
 
 const TEST19 = kuleKur({
   id: 'test19', ad: 'Son Tırmanış', tema: 'karanlik', karanlik: true, zorluk: 'cokZor',
@@ -572,16 +712,69 @@ const TEST19 = kuleKur({
     { x: 9, y: 6, tur: 'r' }, { x: 46, y: 6, tur: 'b' },
   ],
 });
-const TEST20 = kuleKur({
-  id: 'test20', ad: 'Son Sınav', tema: 'orman', karanlik: true, zorluk: 'cokZor',
-  ipucu: 'Dört kule, dört çapraz; son kapıya ancak iki karakter birbirini bekleyerek varır.',
-  gen: 62, yuk: 30, zG: 25, zM: 15, zT: 7,
-  xL0: 11, xR0: 52, xL1: 16, xR1: 46, xA: 55, xB: 14, xC: 49, xD: 20, siviTur: 'Z', ekKatilar: [{ x: 28, y: 8, w: 5, h: 7 }],
-  elmaslar: [
-    { x: 13, y: 24, tur: 'r' }, { x: 48, y: 24, tur: 'b' },
-    { x: 26, y: 14, tur: 'r' }, { x: 35, y: 14, tur: 'b' },
-    { x: 8, y: 6, tur: 'r' }, { x: 51, y: 6, tur: 'b' },
+const TEST20: Senaryo = {
+  id: 'test20', ad: 'Son Feribot', tema: 'orman', karanlik: true, zorluk: 'cokZor',
+  ipucu: 'Son sınav iki kıyılı bir göldür: salı sırayla kullan, kıyıdaki butonu bırakma.',
+  gen: 58, yuk: 24,
+  katlar: [{ ad: 'zehir gölü', y: 20, h: 1 }, { ad: 'iskele katı', y: 11, h: 1 }, { ad: 'zirve kapıları', y: 5, h: 1 }],
+  katilar: [
+    { x: 1, y: 21, w: 56, h: 3 },
+    { x: 37, y: 12, w: 5, h: 1 }, { x: 45, y: 12, w: 5, h: 1 }, { x: 53, y: 12, w: 1, h: 1 },
+    { x: 1, y: 6, w: 38, h: 1 }, { x: 42, y: 6, w: 6, h: 1 }, { x: 51, y: 6, w: 5, h: 1 },
   ],
-});
+  sivilar: [
+    { x: 15, y: 21, w: 27, h: 2, tur: 'Z' },
+  ],
+  baslangic: { kor: [3, 20], damla: [11, 20] },
+  kapilar: { kor: [2, 5], damla: [55, 5] },
+  elmaslar: [
+    { x: 6, y: 20, tur: 'r' }, { x: 47, y: 20, tur: 'b' },
+    { x: 41, y: 11, tur: 'r' }, { x: 46, y: 11, tur: 'b' },
+    { x: 8, y: 5, tur: 'r' }, { x: 53, y: 5, tur: 'b' },
+  ],
+  mesaleler: [{ x: 1, y: 5 }, { x: 54, y: 5 }],
+  dugmeler: [
+    { x: 9, y: 20, grup: 1 },
+    { x: 45, y: 20, grup: 1 },
+  ],
+  kollar: [
+    { x: 48, y: 20, grup: 3, kalici: true },
+    { x: 49, y: 11, grup: 4, kalici: true },
+    { x: 38, y: 11, grup: 5, kalici: true },
+    { x: 37, y: 5, grup: 6, kalici: true },
+  ],
+  platformlar: [
+    { x: 15, y: 20, w: 4, h: 0.5, bx: 38, by: 20, grup: 1, tur: 'gecit' },
+    { x: 43, y: 21, w: 3, h: 0.5, bx: 43, by: 12, grup: 3, tur: 'asansor' },
+    { x: 51, y: 21, w: 3, h: 0.5, bx: 51, by: 12, grup: 4, tur: 'asansor' },
+    { x: 39, y: 12, w: 3, h: 0.5, bx: 39, by: 6, grup: 5, tur: 'asansor' },
+    { x: 48, y: 12, w: 3, h: 0.5, bx: 48, by: 6, grup: 6, tur: 'asansor' },
+  ],
+  kopruler: [
+    { x: 42, y: 12, uz: 3, yon: 1, grup: 3 },
+    { x: 50, y: 12, uz: 3, yon: 1, grup: 4 },
+  ],
+  cozum: [
+    { k: dur(1), d: git(13.5) },
+    { k: git(9.5), d: atla(17) },
+    { k: dur(600), d: bin(0, 38) },
+    { k: dur(600), d: git(45.5) },
+    { k: git(6.5), d: git(47.5) },
+    { k: git(13.5), d: dur(1) },
+    { k: bin(0, 15), d: dur(1) },
+    { k: atla(17), d: dur(1) },
+    { k: bin(0, 38), d: git(45.5) },
+    { k: git(45.5), d: dur(600) },
+    { k: dur(1), d: git(48.5) },
+    { k: plat(1, 12), d: git(52.5) },
+    { k: git(49.5), d: plat(2, 12) },
+    { k: git(40.5), d: dur(1) },
+    { k: dur(1), d: git(38.5) },
+    { k: plat(3, 6), d: git(49.5) },
+    { k: git(37.5), d: plat(4, 6) },
+    { k: git(2.5), d: git(55.5) },
+  ],
+  hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 3 },
+};
 
 export const TEST_SENARYOLARI: Senaryo[] = [TEST1, TEST2, TEST3, TEST4, TEST5, TEST6, TEST7, TEST8, TEST9, TEST10, TEST11, TEST12, TEST13, TEST14, TEST15, TEST16, TEST17, TEST18, TEST19, TEST20];

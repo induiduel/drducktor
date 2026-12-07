@@ -139,6 +139,8 @@ Denetim üç katmandır:
    güvenli doğuş, kapı önü, sıvı tabanı (her sütun), platform hedefi/duruş boşluğu, köprü güvertesi ve
    kalkık kapağı, havada canavar/meşale/kutu, gerçek kat satırı, yetim tetikleyici, grup aralığı ve
    dönüş/iş birliği/derinlik ölçümü. Sıvı bloğu **sessizce kaydırılmaz**; yanlış y hata verir.
+   Sıvı yalnız zemine gömülür: bir sıvı hücresinin yanında aynı seviyede yürünebilir zemin varsa
+   (havuz zemini aşıyor, kule gibi dikilmiş) derleme hatası verir.
 2. **Dünya** (`senaryoDenetim.ts`): `World` yüklenir; elmas/sandık havada mı, her zemine erişim var mı,
    betik ölmeden kapıya varıyor mu?
 3. **Sınama** (`atesSu2.sinama.ts`): 20 senaryonun tamamı, çapraz doğuş/kapı, 3+ kat ve gerçek
@@ -151,10 +153,10 @@ Aynı mekanikten 20 farklı his çıkarmak için beş aile kullanıldı:
 
 | Aile | Örnek | Ana fikir |
 |---|---|---|
-| Kule | test1/2, test9–14 | Karşılıklı kollar; her karakter kendi asansörüne biner |
-| İkiz koridor | test3/4 | Paralel koridorlar; orta duvarı aşamazsın, kolu partnerin çeker |
+| Kule | test1/2, test9–11, test13, test15–17, test19 | Karşılıklı kollar; her karakter kendi asansörüne biner |
+| İkiz koridor | test3/4, test12, test18 | Paralel koridorlar; orta duvarı aşamazsın, kolu partnerin çeker |
 | Sandık-plaka | test5/6, test15/16 | Kutu (2 kütle) plakayı tutar; köprü/ikinci asansör açılır |
-| Feribot | test7/8 | Tek sal, iki kıyıdaki butonlarla iki yönlü; bırakınca geri döner |
+| Feribot | test7/8, test14, test20 | Tek sal, iki kıyıdaki butonlarla iki yönlü; bırakınca geri döner |
 | Sıvı süzgeci | test1/3/5/13/19 | Lav/su/zehir bölgeyi böler; yanlış sıvı öldürür |
 
 Yeni bölüm eklerken önce bir aile seç, sonra geometriyi ve betiği birlikte yaz. Aile içinde
