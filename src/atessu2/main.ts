@@ -68,6 +68,8 @@ const olcIs = new Float32Array(Math.max(1, OLC));
 let olcN = 0;
 let olcAtla = 30; // ısınma kareleri
 let fpsBirikim = 0, fpsSayac = 0;
+/** son çizilen karenin zamanı: çevrimiçi "donma" bekçisi için (kare gelmiyorsa pencere gizlenmiş/örtülmüştür) */
+let sonKare = 0;
 
 const hedef: DonguHedef = {
   guncelle(dt) {
@@ -76,6 +78,7 @@ const hedef: DonguHedef = {
     world.guncelle(dt);
   },
   ciz(alfa, dt) {
+    sonKare = performance.now();
     etkilesimGuncelle();
     if (!sahne) return;
     sahne.ciz(alfa, dt);
@@ -291,8 +294,19 @@ const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)'
 
 const menu = new Menu(kayit, { oyna: (i) => baslat(i), kaydet });
 menu.onSekme = (ad) => { if (ad === 'canli') cevrimici.ac(); };
-cevrimici.onBasla = (b) => canliBaslat(b);
+
+/* ---------- çevrimiçi mola (sekme/pencere görünürlüğü) ---------- */
+/** bu istemci karşı tarafa "bekle" dedi mi */
+let molaYerel = false;
+/** aynı isteği tekrar tekrar gönderme */
+const molaGonder = (acik: boolean): void => {
+  if (molaYerel === acik) return;
+  molaYerel = acik;
+  cevrimici.mola(acik);
+};
+cevrimici.onBasla = (b) => { molaYerel = false; canliBaslat(b); };
 cevrimici.onSifirla = (b) => {
+  molaYerel = false;
   if (bolumNo !== b || !cevrimici.oyunda) { canliBaslat(b); return; }
   world.sifirla(); sahne?.yenidenBasla(); cevrimici.oyunKur(world);
   goster(null); dongu.baslat();
@@ -300,15 +314,20 @@ cevrimici.onSifirla = (b) => {
 cevrimici.onMola = (acik, ad) => {
   if (!cevrimici.oyunda) return;
   if (acik) {
-    dongu.durdur();
+    // kendimiz de gizliysek döngü zaten tarayıcıda duruyor; yine de durdurmak zararsız
+    if (!molaYerel) dongu.durdur();
     bildir(`${ad} sekmeden ayrıldı; oyun bekliyor…`, 4000);
-  } else if ($('menu').hidden && $('bitis').hidden && !document.hidden) {
-    dongu.baslat();
-    bildir('Arkadaşın geri döndü; devam!', 1600);
+  } else {
+    // kendi molamız sürüyorsa kareler dönene kadar devam etme
+    if (!molaYerel && $('menu').hidden && $('bitis').hidden && !document.hidden) {
+      dongu.baslat();
+      bildir('Arkadaşın geri döndü; devam!', 1600);
+    }
   }
 };
 cevrimici.onAyril = (mesaj) => {
   if (!cevrimici.oyunda && bolumNo < 0) return;
+  molaYerel = false;
   dongu.durdur(); cevrimici.oyunBitir();
   bildir(mesaj, 2400);
   menuKur('canli'); goster('menu');
@@ -472,18 +491,31 @@ $('ayar-yeniden').addEventListener('click', () => { if (!aktifBolum()) return; c
 $('ayar-menu').addEventListener('click', () => { if (aktifBolum()) menuyeDon(); });
 $('tus-tekrar').addEventListener('click', () => { const b = ozelBolum; if (b) baslatOzel(b); else baslat(bolumNo); });
 $('tus-sonraki').addEventListener('click', () => baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)));
-document.addEventListener('visibilitychange', () => {
+let sonGizli = document.hidden;
+const gorunurlukUygula = (): void => {
+  if (document.hidden === sonGizli) return;
+  sonGizli = document.hidden;
   if (cevrimici.oyunda) {
     // çevrimiçi: sekme gizlenince karşı tarafa mola bildir; iki oyun da bekler
-    if (document.hidden) { cevrimici.mola(true); dongu.durdur(); }
+    if (document.hidden) { molaGonder(true); dongu.durdur(); }
     else {
-      cevrimici.mola(false);
+      molaGonder(false);
       if ($('menu').hidden && $('bitis').hidden) dongu.baslat();
     }
     return;
   }
   if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && aktifBolum() && !OLC) duraklat();
-});
+};
+document.addEventListener('visibilitychange', gorunurlukUygula);
+// görünürlük olayı gelmeyen ortamlar (bazı gömülü tarayıcılar) ve örtülü pencere:
+// kare gelmiyorsa 1,5 sn sonra karşı tarafa bekle bildir; kareler dönünce devam.
+window.setInterval(() => {
+  if (!cevrimici.oyunda || !dongu.calisiyor) return;
+  if (document.hidden) { molaGonder(true); return; }
+  const gecen = performance.now() - sonKare;
+  if (gecen > 1500) molaGonder(true);
+  else if (gecen < 1000) molaGonder(false);
+}, 1000);
 // dokunmatik ilk dokunuşta kumanda görünür
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !girdi.dokunmatikVar) { girdi.dokunmatikVar = true; if ($('menu').hidden && $('duraklat').hidden && $('bitis').hidden) $('dokunmatik').hidden = false; } }, { passive: true });
 
