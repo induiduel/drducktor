@@ -21,5 +21,14 @@ import './miktaris';
 import './sarmasik';
 import './vagon';
 import './kirilganBulut';
+// klasik Ateş ve Su ek paketi
+import './diken';
+import './testere';
+import './yay';
+import './bant';
+import './vantilator';
+import './musluk';
+import './taskin';
+import './isik';
 
 export { mekanikleriKur, mekanikHedefleri, mekanikler, mekanikBul, mekanikKaydet, type Mekanik, type MekanikBaglam, type KuruluMekanik } from './motor';

@@ -3,7 +3,7 @@
  *  # kaya · . boş · L lav · S su · Z zehir (sıvılar zemin çukurudur: içine girilir, kendi sıvısında yüzülür, yanlışında sönülür;
  *  zehir ikisini de söndürür) · F ateş perdesi (Damla geçemez; su balonu söndürür)
  *  K Kor · D Damla · r ateş elması · b su elması · f Kor kapısı · d Damla kapısı (kapı bu hücre ve üstünü kaplar)
- *  B tahta kutu (yüzer, yanar) · T taş blok (ağır, batar) · k kütük (yuvarlanır, yüzer, yanar) · C sandık (açılınca iki elmas)
+ *  B tahta kutu (yüzer, yanar) · T taş blok (ağır, batar) · k kütük (yuvarlanır, yüzer, yanar) · I buz bloğu (kayar, yüzer, lavda erir) · C sandık (açılınca iki elmas)
  *  t meşale · u sönük meşale (ateş topu yakar) · V buhar bacası (yukarı akım) · M / N canavar (atışla arınır)
  *  1-4 düğme (grup) · 5-8 kol (grup = rakam − 4)
  * Hücre birimli ek düzenekler: platformlar (asansör/geçit; grupla ya da salınımla), plakalar (basma plakası, kütle ≥ 2),

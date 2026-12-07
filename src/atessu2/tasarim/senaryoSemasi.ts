@@ -65,6 +65,8 @@ export interface Senaryo {
   ad: string;
   tema: Tema;
   zorluk: Zorluk;
+  /** karanlık bölüm: meşale/ışık önem kazanır (tema karanlik olsa bile ayrıca açılmalı) */
+  karanlik?: boolean;
   ipucu?: string;
 
   /** ızgara boyutu (kare) */
@@ -96,6 +98,50 @@ export interface Senaryo {
   hedefler: SenaryoHedefleri;
 }
 
+/** Çalışma anında JSON şemasının zorunlu alanlarını doğrular (hafif, bağımlılıksız). */
+export function senaryoSemasiDogrula(s: unknown): string[] {
+  const h: string[] = [];
+  if (!s || typeof s !== 'object') return ['senaryo bir nesne değil'];
+  const o = s as Record<string, unknown>;
+  for (const k of SENARYO_SEMASI.required) if (!(k in o)) h.push(`zorunlu alan eksik: ${k}`);
+  if (typeof o.id !== 'string' || !o.id) h.push('id boş');
+  if (typeof o.ad !== 'string' || !o.ad) h.push('ad boş');
+  const sayi = (ad: string, v: unknown, min = 0): void => {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < min) h.push(`${ad} geçersiz (${String(v)})`);
+  };
+  sayi('gen', o.gen, 8); sayi('yuk', o.yuk, 8);
+  const nokta = (ad: string, v: unknown): void => {
+    if (!Array.isArray(v) || v.length !== 2) { h.push(`${ad} [x,y] değil`); return; }
+    sayi(`${ad}.x`, v[0], 0); sayi(`${ad}.y`, v[1], 0);
+  };
+  if (!Array.isArray(o.katlar) || o.katlar.length < 3) h.push('katlar en az 3 kat olmalı');
+  else for (let i = 0; i < o.katlar.length; i++) {
+    const k = o.katlar[i] as Record<string, unknown>;
+    if (!k || typeof k !== 'object') { h.push(`katlar[${i}] nesne değil`); continue; }
+    if (typeof k.ad !== 'string') h.push(`katlar[${i}].ad eksik`);
+    sayi(`katlar[${i}].y`, k.y, 0); sayi(`katlar[${i}].h`, k.h, 1);
+  }
+  if (!Array.isArray(o.katilar) || !o.katilar.length) h.push('katilar boş');
+  else for (let i = 0; i < o.katilar.length; i++) {
+    const k = o.katilar[i] as Record<string, unknown>;
+    sayi(`katilar[${i}].x`, k?.x, 0); sayi(`katilar[${i}].y`, k?.y, 0);
+    sayi(`katilar[${i}].w`, k?.w, 1); sayi(`katilar[${i}].h`, k?.h, 1);
+  }
+  for (const yon of ['kor', 'damla'] as const) {
+    const b = (o.baslangic as Record<string, unknown> | undefined)?.[yon];
+    const kp = (o.kapilar as Record<string, unknown> | undefined)?.[yon];
+    nokta(`baslangic.${yon}`, b); nokta(`kapilar.${yon}`, kp);
+  }
+  for (const k of ['elmaslar', 'plakalar', 'dugmeler', 'kollar', 'platformlar', 'kopruler', 'sivilar', 'kutular']) {
+    if (o[k] !== undefined && !Array.isArray(o[k])) h.push(`${k} dizi değil`);
+  }
+  if (!Array.isArray(o.cozum) || o.cozum.length < 5) h.push('cozum betiği eksik/kısa');
+  const hedef = o.hedefler as Record<string, unknown> | undefined;
+  if (!hedef || typeof hedef !== 'object') h.push('hedefler eksik');
+  else for (const k of ['donusSayisi', 'bagimlilikDerinligi', 'isbirligiAni']) sayi(`hedefler.${k}`, hedef[k], 1);
+  return h;
+}
+
 /**
  * response_schema — yapay zekânın doldurması beklenen JSON şeması.
  * (JSON Schema draft-2020-12'nin oyunumuza uyarlanmış, sadeleştirilmiş biçimi.)
@@ -112,6 +158,7 @@ export const SENARYO_SEMASI = {
     ad: { type: 'string', minLength: 2 },
     tema: { enum: ['orman', 'magara', 'kuru', 'tapinak', 'karanlik'] },
     zorluk: { enum: ['orta', 'zor', 'cokZor'] },
+    karanlik: { type: 'boolean' },
     ipucu: { type: 'string' },
     gen: { type: 'integer', minimum: 30, maximum: 96 },
     yuk: { type: 'integer', minimum: 18, maximum: 48 },

@@ -20,7 +20,7 @@ const hedef = arg.length ? TEST_SENARYOLARI.filter((s) => arg.includes(s.id)) : 
 let hata = 0;
 for (const s of hedef) {
   const d = denetleSenaryo(s);
-  console.log(`${d.tamam ? '✓' : '✗'} ${s.id.padEnd(7)} ${s.zorluk.padEnd(6)} ${String(d.gen).padStart(3)}×${String(d.yuk).padEnd(3)} kat ${s.katlar.length} grup ${d.olcum.grup} dönüş ${d.olcum.donus} ortak ${d.olcum.isbirligi} süre ${d.sure}sn elmas ${d.elmas}${d.tamam ? '' : '\n    ' + d.hatalar.join('\n    ')}`);
+  console.log(`${d.tamam ? '✓' : '✗'} ${s.id.padEnd(7)} ${s.zorluk.padEnd(6)} ${String(d.gen).padStart(3)}×${String(d.yuk).padEnd(3)} kat ${s.katlar.length} grup ${d.olcum.grup} dönüş ${d.olcum.donus} ortak ${d.olcum.isbirligi} gerçek ${d.olcum.gercek} süre ${d.sure}sn elmas ${d.elmas}${d.tamam ? '' : '\n    ' + d.hatalar.join('\n    ')}`);
   if (!d.tamam) hata++;
 }
 console.log(`${hedef.length - hata}/${hedef.length} test bölümü geçti`);

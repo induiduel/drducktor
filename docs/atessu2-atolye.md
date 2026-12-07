@@ -22,8 +22,10 @@ oyun menüsündeki **Bölüm Atölyesi** düğmesini kullan. Atölye, tarif taba
 3. **Düzenek / mekanik**: paletten platform, asansör, köprü, halat, makara, çark;
    akıntı, gelgit, buz, körük, kükürt, düşen kaya, kemik köprü, fener, kabarcık,
    gölge bulutu, dönen salon, lav sörfü, ışınlanma, boru, mıknatıs, sarmaşık, vagon ve
-   kırılgan bulut yerleştirilebilir. Yerleştirilen nesne sağdaki **Seçili** panelinden
-   sayısal olarak düzenlenir; `Delete` ile silinir.
+   kırılgan bulut yerleştirilebilir. Klasik Ateş ve Su paketi de hazırdır:
+   **diken, testere, sıçrama yayı, taşıma bandı, vantilatör, musluk, yükselen sıvı,
+   ışık ve ayna**. Ayrıca **buz bloğu** (`I`) itilebilir cisim olarak boyanabilir.
+   Yerleştirilen nesne sağdaki **Seçili** panelinden sayısal olarak düzenlenir; `Delete` ile silinir.
 4. **Serbest sınır / şekilsiz harita**: paletten **Sınır duvarı** fırçasıyla görünür kenarı
    kaya olarak çiz. Sonra **Sınır → Dışını gizle**: kapalı duvarın dışındaki boşluklar
    görünmez ama katı bir dış alana (`x`) dönüşür. Oyun motoru bu alanı kaya gibi engeller,

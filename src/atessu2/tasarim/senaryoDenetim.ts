@@ -3,12 +3,12 @@
  * `npm test` ve `scripts/atessu2-senaryo-denetle.ts` bunu kullanır; çıktı kısadır (token tasarrufu).
  */
 import { EventBus, Olay } from '../core/EventBus';
-import { Hucre, TILE, Tur } from '../entities/Varliklar';
+import { Hucre, TILE, Tur, Surucu } from '../entities/Varliklar';
 import { World } from '../entities/World';
 import { erisilebilir, eriselir, ZIPLAMA_MENZIL, ZIPLAMA_YUKSEKLIK } from '../erisim';
 import { oynat } from '../senaryo';
 import { senaryoDerle } from './senaryoDerle';
-import type { Senaryo } from './senaryoSemasi';
+import { senaryoSemasiDogrula, type Senaryo } from './senaryoSemasi';
 
 export interface SenaryoDenetim {
   id: string;
@@ -18,15 +18,16 @@ export interface SenaryoDenetim {
   yuk: number;
   sure: number;
   elmas: number;
-  olcum: { donus: number; isbirligi: number; grup: number };
+  olcum: { donus: number; isbirligi: number; gercek: number; grup: number };
 }
 
 export function denetleSenaryo(s: Senaryo): SenaryoDenetim {
+  const sema = senaryoSemasiDogrula(s);
   const d = senaryoDerle(s);
-  const hatalar = [...d.hatalar];
+  const hatalar = [...sema, ...d.hatalar];
   const bos: SenaryoDenetim = {
     id: s.id, tamam: false, hatalar, gen: s.gen, yuk: s.yuk, sure: 0, elmas: 0,
-    olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, grup: d.olcum.grupSayisi },
+    olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, gercek: 0, grup: d.olcum.grupSayisi },
   };
   if (hatalar.length) return bos;
 
@@ -70,10 +71,33 @@ export function denetleSenaryo(s: Senaryo): SenaryoDenetim {
   const J = ZIPLAMA_YUKSEKLIK, M = ZIPLAMA_MENZIL;
   void J; void M; // erişim çözümleyicisi aynı sabitleri kullanır; burada yalnız ilan edilir
 
-  // betikli çözüm
-  oynat(w, d.cozum);
+  // betikli çözüm + gerçek eşzamanlı işbirliği gözlemi:
+  // bir karakter düğmeyi basılı tutarken diğeri o grubun platformunda hareket etmeli.
+  const anlar = new Set<string>();
+  const gozlem = (): void => {
+    const basan = new Map<number, number>();
+    for (const dug of w.dugmeler) {
+      if (!dug.basili || dug.plaka) continue;
+      for (let j = 0; j < 2; j++) {
+        const c = w.karakterler[j];
+        if (c.canli && c.x < dug.x + TILE && c.x + c.w > dug.x && c.y < dug.y + TILE && c.y + c.h > dug.y) { basan.set(dug.grup, j); break; }
+      }
+    }
+    for (let i = 0; i < w.platformlar.length; i++) {
+      const p = w.platformlar[i];
+      if (p.surucu !== Surucu.Grup || !w.grupEtkin[p.grup] || (p.dx === 0 && p.dy === 0)) continue;
+      const j = basan.get(p.grup);
+      if (j === undefined) continue;
+      for (let r = 0; r < 2; r++) {
+        if (r === j) continue;
+        const c = w.karakterler[r];
+        if (c.canli && c.yerde && c.zeminPlat === i) anlar.add(`${p.grup}:${j}:${r}`);
+      }
+    }
+  };
+  oynat(w, d.cozum, undefined, true, gozlem);
   if (olum) hatalar.push(`betik ${olum} kez öldü`);
   if (w.durum !== 2) hatalar.push(`betik bölümü bitiremedi (Kor ${(w.kor.x / TILE).toFixed(1)},${(w.kor.y / TILE).toFixed(1)} · Damla ${(w.damla.x / TILE).toFixed(1)},${(w.damla.y / TILE).toFixed(1)})`);
 
-  return { id: s.id, tamam: hatalar.length === 0, hatalar, gen: w.gen, yuk: w.yuk, sure: Math.round(w.sure), elmas: w.korElmasTop + w.damlaElmasTop, olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, grup: d.olcum.grupSayisi } };
+  return { id: s.id, tamam: hatalar.length === 0, hatalar, gen: w.gen, yuk: w.yuk, sure: Math.round(w.sure), elmas: w.korElmasTop + w.damlaElmasTop, olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, gercek: anlar.size, grup: d.olcum.grupSayisi } };
 }

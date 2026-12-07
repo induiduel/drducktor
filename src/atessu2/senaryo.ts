@@ -54,7 +54,12 @@ class Yurutucu {
         if (this.sayac === 1) c.yon = kom[1];
         if (this.sayac <= kom[2]) g.at = true; else if (this.sayac > kom[2] + 20) this.bitti = true;
         break;
-      case 'plat': if (Math.abs(w.platformlar[kom[1]].y / TILE - kom[2]) < 0.05) this.bitti = true; break;
+      case 'plat': {
+        const p = w.platformlar[kom[1]];
+        if (!p) throw new Error(`betik: ${kom[1]}. platform yok`);
+        if (Math.abs(p.y / TILE - kom[2]) < 0.05) this.bitti = true;
+        break;
+      }
       case 'bin': {
         // i < 0: konumu x'e en yakın platformu bul (birleşik bölümlerde platform sırası değişebilir)
         let p = kom[1] >= 0 ? w.platformlar[kom[1]] : undefined;
@@ -71,7 +76,7 @@ const yk = new Yurutucu(), yd = new Yurutucu();
 
 /** betiği oynatır; her adımın sonunda izle çağrılır. Dünya bitince (durum 2) ya da biri ölünce durur.
  *  kuyruk=false: bölüm sonu bekleme karelerini atla (adım adım hata ayıklama). */
-export function oynat(w: World, betik: Adim[], izle?: (i: number) => void, kuyruk = true): void {
+export function oynat(w: World, betik: Adim[], izle?: (i: number) => void, kuyruk = true, gozlem?: () => void): void {
   for (let i = 0; i < betik.length; i++) {
     const a = betik[i];
     yk.basla(); yd.basla(); yk.sonYon = 0; yd.sonYon = 0;
@@ -81,6 +86,7 @@ export function oynat(w: World, betik: Adim[], izle?: (i: number) => void, kuyru
       yd.adim(w, w.damla, w.girdiler[1], a.d ?? null);
       if (yk.bitti && yd.bitti) break;
       w.guncelle(FIXED_DT);
+      gozlem?.();
       if (w.durum !== 0) break;
     }
     izle?.(i);
@@ -88,7 +94,7 @@ export function oynat(w: World, betik: Adim[], izle?: (i: number) => void, kuyru
   }
   if (!kuyruk) return;
   // bitiş bekleme süresi (kapıda 0.6 sn)
-  for (let f = 0; f < 60 && w.durum === 0; f++) { w.girdiler[0].eksen = 0; w.girdiler[1].eksen = 0; w.guncelle(FIXED_DT); }
+  for (let f = 0; f < 60 && w.durum === 0; f++) { w.girdiler[0].eksen = 0; w.girdiler[1].eksen = 0; w.guncelle(FIXED_DT); gozlem?.(); }
 }
 
 /** betiği kare kare yürüten durumlu oynatıcı (tarayıcıda gösterim/ölçüm kipi) */

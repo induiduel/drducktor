@@ -106,6 +106,7 @@ const FIRCALAR: Firca[] = [
   { id: 'kutu', ad: 'Tahta kutu', grup: 'Cisim', simge: '▣', ch: 'B', tur: 'boya', ipucu: 'Yüzer, yanar, itilebilir.' },
   { id: 'tasBlok', ad: 'Taş blok', grup: 'Cisim', simge: '■', ch: 'T', tur: 'boya', ipucu: 'Ağırdır, batar.' },
   { id: 'kutuk', ad: 'Kütük', grup: 'Cisim', simge: '▬', ch: 'k', tur: 'boya', ipucu: 'Yuvarlanır, yüzer.' },
+  { id: 'buzBlok', ad: 'Buz bloğu', grup: 'Cisim', simge: '▧', ch: 'I', tur: 'boya', ipucu: 'Kayar, suda yüzer, lavda erir.' },
 
   /* hücre düzenekleri */
   { id: 'mesale', ad: 'Meşale', grup: 'Düzenek', simge: '🕯', ch: 't', tur: 'boya' },
@@ -147,6 +148,16 @@ const FIRCALAR: Firca[] = [
   { id: 'sarmasik', ad: 'Sarmaşık', grup: 'Mekanik', simge: '⌇', renk: '#63b45a', tur: 'nesne', ipucu: 'Zamanla büyür, tırmanılır.', kur: (e, x, y) => e.ekle('mekanik.sarmasiklar', { x, y, boy: 5, sure: 5, faz: 0 }) },
   { id: 'vagon', ad: 'Vagon', grup: 'Mekanik', simge: '▤', renk: '#b58a5a', tur: 'nesne', ipucu: 'İki durak arasında gider gelir.', kur: (e, x, y) => e.ekle('mekanik.vagonlar', { x, y, w: 3, bx: Math.min(e.gen - 4, x + 7), by: y, periyot: 7, faz: 0 }) },
   { id: 'kirilgan', ad: 'Kırılgan bulut', grup: 'Mekanik', simge: '☁', renk: '#c9b8ff', tur: 'nesne', ipucu: 'Üstünde oyalanınca dağılır.', kur: (e, x, y) => e.ekle('mekanik.kirilganBulutlar', { x, y, w: 3, sure: 1.4, yenilen: 3 }) },
+
+  /* klasik Ateş ve Su ek paketi */
+  { id: 'diken', ad: 'Diken', grup: 'Mekanik', simge: '▲', renk: '#d8dee8', tur: 'nesne', ipucu: 'Değen ölür; grup verilirse düğmeyle çıkar.', kur: (e, x, y) => e.ekle('mekanik.dikenler', { x, y, genislik: 1, yukseklik: 1, yon: 'yukari', grup: 0 }) },
+  { id: 'testere', ad: 'Testere', grup: 'Mekanik', simge: '✸', renk: '#c0c8d4', tur: 'nesne', ipucu: 'Gidip gelen döner bıçak; değen ölür.', kur: (e, x, y) => e.ekle('mekanik.testereler', { x, y, yon: 'yatay', menzil: 3, periyot: 4, faz: 0, yaricap: 15 }) },
+  { id: 'yay', ad: 'Sıçrama yayı', grup: 'Mekanik', simge: '⌃', renk: '#6ac9a8', tur: 'nesne', ipucu: 'Üstüne basanı yukarı fırlatır.', kur: (e, x, y) => e.ekle('mekanik.yaylar', { x, y, guc: 760 }) },
+  { id: 'bant', ad: 'Taşıma bandı', grup: 'Mekanik', simge: '⇉', renk: '#9a8a5a', tur: 'nesne', ipucu: 'Üstündekileri kaydırır; dx negatifse ters.', kur: (e, x, y) => e.ekle('mekanik.bantlar', { x, y, genislik: 3, dx: 2, grup: 0 }) },
+  { id: 'vantilator', ad: 'Vantilatör', grup: 'Mekanik', simge: '☼', renk: '#9ad8ff', tur: 'nesne', ipucu: 'Sürekli üfler; grup ile açılır.', kur: (e, x, y) => e.ekle('mekanik.vantilatorler', { x, y, genislik: 2, yukseklik: 4, yon: 'yukari', guc: 2600, grup: 0 }) },
+  { id: 'musluk', ad: 'Musluk', grup: 'Mekanik', simge: '🚰', renk: '#7a8a92', tur: 'nesne', ipucu: 'Grubu açınca havuzu doldurur, kapanınca boşalır.', kur: (e, x, y) => e.ekle('mekanik.musluklar', { x, y, genislik: 2, tur: 'S', grup: 1 }) },
+  { id: 'taskin', ad: 'Yükselen sıvı', grup: 'Mekanik', simge: '⇡', renk: '#ff6a30', tur: 'nesne', ipucu: 'Sıvı yükselir; kaç ya da yüz.', kur: (e, x, y) => e.ekle('mekanik.taskinlar', { tur: 'L', x: 0, genislik: e.gen, ust: Math.max(1, y - 8), alt: y, sure: 14, faz: 0, dongu: true }) },
+  { id: 'isik', ad: 'Işık ve ayna', grup: 'Mekanik', simge: '✦', renk: '#ffe9a0', tur: 'nesne', ipucu: 'Huzmeyi aynalarla alıcıya yönlendir; hedef açılır.', kur: (e, x, y) => e.ekle('mekanik.isiklar', { x, y, yon: 'sag', hedef: 'grup:1', alici: { x: Math.min(e.gen - 1, x + 6), y: Math.max(0, y - 4) }, aynalar: [] }) },
 
   /* etkileşim */
   { id: 'tuccar', ad: 'Tüccar', grup: 'Etkileşim', simge: '🧪', renk: '#d8b45a', tur: 'nesne', kur: (e, x, y) => e.ekle('etkilesimler', { x: x + 0.5, y: y + 1, tur: 'tuccar', ad: 'Tüccar', metin: 'Malzemeni iksire çevireyim mi?' }) },
@@ -940,8 +951,8 @@ export class Atolye {
       ctx.fillStyle = '#ffd88a'; ctx.fillRect(px + cs * 0.44, py + cs * 0.52, cs * 0.12, cs * 0.16);
       return;
     }
-    if (c === 'B' || c === 'T' || c === 'k') {
-      const col = c === 'B' ? ['#a9733f', '#6f4624'] : c === 'T' ? ['#8d8d8d', '#575757'] : ['#8a5a32', '#55351c'];
+    if (c === 'B' || c === 'T' || c === 'k' || c === 'I') {
+      const col = c === 'B' ? ['#a9733f', '#6f4624'] : c === 'T' ? ['#8d8d8d', '#575757'] : c === 'I' ? ['#a8e4f4', '#5aa8c8'] : ['#8a5a32', '#55351c'];
       ctx.fillStyle = col[0]; ctx.fillRect(px + cs * 0.1, py + cs * (c === 'k' ? 0.62 : 0.18), cs * 0.8, cs * (c === 'k' ? 0.26 : 0.66));
       ctx.fillStyle = col[1]; ctx.fillRect(px + cs * 0.1, py + cs * (c === 'k' ? 0.82 : 0.76), cs * 0.8, cs * 0.08);
       return;
@@ -1218,6 +1229,8 @@ export class Atolye {
       'mekanik.fenerler': 'Fener balığı', 'mekanik.kabarciklar': 'Hava kabarcığı', 'mekanik.bulutlar': 'Gölge bulutu',
       'mekanik.salonlar': 'Dönen salon', 'mekanik.surfler': 'Lav sörfü', 'mekanik.isinlanmalar': 'Işınlanma', 'mekanik.borular': 'Boru',
       'mekanik.miktaraslar': 'Mıknatıs', 'mekanik.sarmasiklar': 'Sarmaşık', 'mekanik.vagonlar': 'Vagon', 'mekanik.kirilganBulutlar': 'Kırılgan bulut',
+      'mekanik.dikenler': 'Diken', 'mekanik.testereler': 'Testere', 'mekanik.yaylar': 'Sıçrama yayı', 'mekanik.bantlar': 'Taşıma bandı',
+      'mekanik.vantilatorler': 'Vantilatör', 'mekanik.musluklar': 'Musluk', 'mekanik.taskinlar': 'Yükselen sıvı', 'mekanik.isiklar': 'Işık ve ayna',
       etkilesimler: 'Etkileşim',
     };
     return m[tur] ?? tur;
@@ -1257,6 +1270,14 @@ export class Atolye {
     alan('sarmasiklar', '#63b45a', (v) => [Number(v.x), Number(v.y), 1, Number(v.boy)]);
     alan('vagonlar', '#b58a5a', (v) => [Number(v.x), Number(v.y), Number(v.w), 1]);
     alan('kirilganBulutlar', '#c9b8ff', (v) => [Number(v.x), Number(v.y), Number(v.w), 0.5]);
+    alan('dikenler', '#d8dee8', (v) => [Number(v.x), Number(v.y), Number(v.genislik ?? 1), Number(v.yukseklik ?? 1)]);
+    alan('testereler', '#c0c8d4', (v) => [Number(v.x), Number(v.y), 1, 1]);
+    alan('yaylar', '#6ac9a8', (v) => [Number(v.x), Number(v.y), 1, 1]);
+    alan('bantlar', '#9a8a5a', (v) => [Number(v.x), Number(v.y), Number(v.genislik ?? 3), 0.5]);
+    alan('vantilatorler', '#9ad8ff', (v) => [Number(v.x), Number(v.y), Number(v.genislik ?? 2), Number(v.yukseklik ?? 4)]);
+    alan('musluklar', '#7a8a92', (v) => [Number(v.x), Number(v.y), Number(v.genislik ?? 2), 2]);
+    alan('taskinlar', '#ff6a30', (v) => [Number(v.x ?? 0), Number(v.ust), Number(v.genislik ?? this.gen), Math.max(1, Number(v.alt) - Number(v.ust))]);
+    alan('isiklar', '#ffe9a0', (v) => [Number(v.x), Number(v.y), 1, 1]);
     for (const e of this.bolum.etkilesimler ?? []) ekle('etkilesimler', e as unknown as Record<string, unknown>, e.x - 0.5, e.y - 1, 1, 1, e.tur === 'tuccar' ? '#d8b45a' : e.tur === 'cesme' ? '#5ac9a0' : '#b8a070');
     return d;
   }
@@ -1267,6 +1288,10 @@ export class Atolye {
     for (const k of ['y', 'ay', 'by', 'ust', 'alt']) if (typeof n[k] === 'number') n[k] = Number(n[k]) + dy;
     const g = n.gecit as Record<string, unknown> | undefined;
     if (g && typeof g === 'object') this.nesneKaydir(g, dx, dy);
+    const alici = n.alici as Record<string, unknown> | undefined;
+    if (alici && typeof alici === 'object') this.nesneKaydir(alici, dx, dy);
+    const aynalar = n.aynalar as Record<string, unknown>[] | undefined;
+    if (Array.isArray(aynalar)) for (const a of aynalar) this.nesneKaydir(a, dx, dy);
   }
 
   private secimiKopyala(): void {

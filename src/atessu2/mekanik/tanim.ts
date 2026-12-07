@@ -61,6 +61,69 @@ export interface VagonTanim { x: number; y: number; w: number; bx: number; by: n
 /** Kırılgan bulut: üstünde `sure` sn durulunca dağılır; `yenilen` sn sonra geri gelir. */
 export interface BulutKirilganTanim { x: number; y: number; w: number; sure?: number; yenilen?: number }
 
+/** Diken: değen karakteri öldürür. `grup` verilirse yalnız o grup etkinken çıkar. */
+export interface DikenTanim {
+  x: number; y: number;
+  genislik?: number; yukseklik?: number;
+  yon?: 'yukari' | 'asagi' | 'sol' | 'sag';
+  /** 0/boş: her zaman çıkık · 1–8: düğme/kol grubu */
+  grup?: number;
+}
+
+/** Testere: iki nokta arasında gidip gelen döner bıçak; değeni öldürür. */
+export interface TestereTanim {
+  x: number; y: number;
+  yon?: 'yatay' | 'dikey';
+  /** kare cinsinden gidiş mesafesi (merkezden iki yana) */
+  menzil?: number;
+  periyot?: number; faz?: number; yaricap?: number;
+}
+
+/** Yay: üstüne basanı `guc` ile yukarı fırlatır (sıçrama tahtası). */
+export interface YayTanim { x: number; y: number; guc?: number }
+
+/** Taşıma bandı: katı yüzey; üstündekileri `dx` kare/sn ile sürükler. */
+export interface BantTanim { x: number; y: number; genislik?: number; dx: number; grup?: number }
+
+/** Vantilatör: alanındaki gövdeleri sürekli `yon` yönüne üfler; `grup` ile açılır/kapanır. */
+export interface VantilatorTanim {
+  x: number; y: number; genislik?: number; yukseklik?: number;
+  yon?: 'yukari' | 'asagi' | 'sag' | 'sol';
+  guc?: number; grup?: number;
+}
+
+/** Musluk: `grup` etkinken lav/su salar, kapanınca boşalır; havuzu kendi doldurur. */
+export interface MuslukTanim {
+  x: number; y: number; genislik?: number;
+  tur: 'L' | 'S';
+  grup?: number;
+  /** doluş hızı (1/sn, vars. 2.5) */
+  hiz?: number;
+}
+
+/** Taşkın: sıvı yüzeyi `alt` satırından `ust` satırına yükselir (kovalamaca). */
+export interface TaskinTanim {
+  tur: 'L' | 'S' | 'Z';
+  x?: number; genislik?: number;
+  ust: number; alt: number; sure: number; faz?: number;
+  /** true: tepeye varınca başa döner; false: tepeye varınca durur */
+  dongu?: boolean;
+  /** yarıdan yüksekken etkinleşecek hedef (ör. 'grup:2') */
+  hedef?: string;
+}
+
+/** Ayna: ışık huzmesini 45° yansıtır. */
+export interface AynaTanim { x: number; y: number; egik: '/' | '\\' }
+
+/** Işık kaynağı + aynalar + alıcı: huzme alıcıya ulaşırsa `hedef` etkinleşir. */
+export interface IsikTanim {
+  x: number; y: number;
+  yon: 'sag' | 'sol' | 'yukari' | 'asagi';
+  hedef: string;
+  alici?: { x: number; y: number };
+  aynalar?: AynaTanim[];
+}
+
 /** Bütün mekanizma verisi; bölüm tanımında tek alanda toplanır. */
 export interface MekanikVeri {
   akintilar?: AkintiTanim[];
@@ -82,4 +145,14 @@ export interface MekanikVeri {
   sarmasiklar?: SarmasikTanim[];
   vagonlar?: VagonTanim[];
   kirilganBulutlar?: BulutKirilganTanim[];
+
+  // ── klasik Ateş ve Su mekanikleri (ek paket) ──
+  dikenler?: DikenTanim[];
+  testereler?: TestereTanim[];
+  yaylar?: YayTanim[];
+  bantlar?: BantTanim[];
+  vantilatorler?: VantilatorTanim[];
+  musluklar?: MuslukTanim[];
+  taskinlar?: TaskinTanim[];
+  isiklar?: IsikTanim[];
 }

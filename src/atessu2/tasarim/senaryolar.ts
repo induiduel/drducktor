@@ -9,7 +9,7 @@
  * Denetim: npx tsx scripts/atessu2-senaryo-denetle.ts
  */
 import type { Adim, Komut } from '../senaryo';
-import type { Senaryo, ElmasTohum, KatiBlok } from './senaryoSemasi';
+import type { Senaryo, ElmasTohum, KatiBlok, SiviBlok } from './senaryoSemasi';
 import type { Tema } from '../levels';
 import type { Zorluk } from './derle';
 
@@ -30,18 +30,19 @@ const TEST1: Senaryo = {
   katilar: [
     { x: 1, y: 21, w: 52, h: 2 },           // alt zemin
     { x: 1, y: 12, w: 3, h: 1 },             // orta sol uç
-    { x: 7, y: 12, w: 11, h: 1 },            // orta sol sahanlık
+    { x: 9, y: 12, w: 9, h: 1 },             // orta sol sahanlık (7–8 köprü boşluğu)
     { x: 18, y: 13, w: 18, h: 1 },           // asit çukuru tabanı
-    { x: 36, y: 12, w: 11, h: 1 },           // orta sağ sahanlık
+    { x: 18, y: 14, w: 18, h: 1 },           // asit çukurunun alt tabanı (sıvı zemine gömülür)
+    { x: 36, y: 12, w: 9, h: 1 },            // orta sağ sahanlık (45–46 köprü boşluğu)
     { x: 50, y: 12, w: 3, h: 1 },            // orta sağ uç
     { x: 1, y: 6, w: 7, h: 1 },              // zirve sol
     { x: 11, y: 6, w: 33, h: 1 },            // zirve orta
     { x: 47, y: 6, w: 6, h: 1 },             // zirve sağ
   ],
   sivilar: [
-    { x: 18, y: 12, w: 18, h: 1, tur: 'Z' }, // orta asit çukuru
-    { x: 44, y: 20, w: 3, h: 2, tur: 'S' },  // su geçidi (yalnız Damla)
-    { x: 15, y: 20, w: 3, h: 2, tur: 'L' },  // lav geçidi (yalnız Kor)
+    { x: 18, y: 13, w: 18, h: 1, tur: 'Z' }, // orta asit çukuru (zemine gömülü)
+    { x: 44, y: 21, w: 3, h: 2, tur: 'S' },  // su geçidi (yalnız Damla, zemine gömülü)
+    { x: 15, y: 21, w: 3, h: 2, tur: 'L' },  // lav geçidi (yalnız Kor, zemine gömülü)
   ],
   baslangic: { kor: [2, 20], damla: [42, 20] },
   kapilar: { kor: [51, 5], damla: [2, 5] },
@@ -68,7 +69,7 @@ const TEST1: Senaryo = {
   ],
   kopruler: [
     { x: 7, y: 12, uz: 2, yon: 1, grup: 1 },   // sol asansör çıkış kapısı
-    { x: 47, y: 12, uz: 2, yon: -1, grup: 2 }, // sağ asansör çıkış kapısı
+    { x: 45, y: 12, uz: 2, yon: 1, grup: 2 },  // sağ asansör çıkış köprüsü (45–46 boşluğu)
     // merkez köprü altı parça: her parça kısa, dikey haldeyken zirveyi kesmez
     { x: 18, y: 12, uz: 3, yon: 1, grup: 3 },
     { x: 21, y: 12, uz: 3, yon: 1, grup: 3 },
@@ -78,7 +79,9 @@ const TEST1: Senaryo = {
     { x: 33, y: 12, uz: 3, yon: 1, grup: 3 },
   ],
   cozum: [
-    { d: git(52.5) },                                     // Damla suyu geçip kolu çeker
+    { d: git(43.6) },                                     // Damla su havuzunun kıyısına
+    { d: atla(47.8) },                                    // havuzu zıplayarak geç (zemine gömülü)
+    { d: git(52.5) },                                     // Damla kolu çeker
     { k: plat(0, 21) },                                   // Kor asansörü aşağıda beklet
     { k: atla(5.5) },                                     // Kor asansöre atlar
     { k: plat(0, 12) },                                   // Kor orta kata çıkar
@@ -149,13 +152,13 @@ const TEST3: Senaryo = {
   katlar: [{ ad: 'alt salon', y: 20, h: 1 }, { ad: 'ikiz koridor', y: 11, h: 1 }, { ad: 'zirve geçidi', y: 5, h: 1 }],
   katilar: [
     { x: 1, y: 21, w: 48, h: 2 },
-    { x: 1, y: 12, w: 1, h: 1 }, { x: 5, y: 12, w: 40, h: 1 }, { x: 48, y: 12, w: 1, h: 1 },
+    { x: 1, y: 12, w: 1, h: 1 }, { x: 5, y: 12, w: 29, h: 1 }, { x: 36, y: 12, w: 9, h: 1 }, { x: 48, y: 12, w: 1, h: 1 },
     { x: 24, y: 7, w: 2, h: 5 },              // ikiz koridorları ayıran duvar
     { x: 1, y: 6, w: 7, h: 1 }, { x: 11, y: 6, w: 28, h: 1 }, { x: 42, y: 6, w: 7, h: 1 },
   ],
   sivilar: [
-    { x: 10, y: 20, w: 3, h: 2, tur: 'L' },
-    { x: 37, y: 20, w: 3, h: 2, tur: 'S' },
+    { x: 10, y: 21, w: 3, h: 2, tur: 'L' },
+    { x: 37, y: 21, w: 3, h: 2, tur: 'S' },
   ],
   baslangic: { kor: [6, 20], damla: [43, 20] },
   kapilar: { kor: [2, 5], damla: [47, 5] },
@@ -165,8 +168,9 @@ const TEST3: Senaryo = {
     { x: 3, y: 5, tur: 'r' }, { x: 46, y: 5, tur: 'b' },
   ],
   mesaleler: [{ x: 1, y: 5 }, { x: 48, y: 5 }],
+  // Alt asansör düğmeyle: Damla basılı tutarken Kor yükselir.
+  dugmeler: [{ x: 41, y: 20, grup: 6 }],
   kollar: [
-    { x: 41, y: 20, grup: 6, kalici: true }, // Damla → Kor'un alt asansörü
     { x: 6, y: 11, grup: 7, kalici: true },  // Kor → Damla'nın alt asansörü
     { x: 20, y: 11, grup: 5, kalici: true }, // Kor → Damla'nın orta kapısı
     { x: 30, y: 11, grup: 3, kalici: true }, // Damla → Kor'un zirve asansörü
@@ -183,8 +187,9 @@ const TEST3: Senaryo = {
   ],
   cozum: [
     { k: git(3.5) },                              // Kor alt asansöre biner
-    { d: git(41.5) },                             // Damla kolu çeker → Kor yükselir
-    { k: plat(0, 12) },                           // Kor orta kata çıkar
+    { d: git(41.5) },                             // Damla düğmeye gider
+    { k: plat(0, 12) },                           // Kor yükselir; Damla düğmeyi basılı tutar
+    { k: git(5.0) },                              // Kor orta sahanlığa geçer, Damla hâlâ basıyor
     { d: git(46.5) },                             // Damla alt asansöre biner
     { k: git(6.5) },                              // Kor kolu çeker → Damla yükselir
     { d: plat(1, 12) },                           // Damla orta kata çıkar
@@ -215,7 +220,7 @@ const TEST5: Senaryo = {
     { x: 1, y: 6, w: 7, h: 1 }, { x: 11, y: 6, w: 28, h: 1 }, { x: 42, y: 6, w: 7, h: 1 },
   ],
   sivilar: [
-    { x: 22, y: 20, w: 5, h: 2, tur: 'Z' }, // orta köprünün altındaki zehir
+    { x: 22, y: 21, w: 5, h: 2, tur: 'Z' }, // orta köprünün altındaki zehir (zemine gömülü)
   ],
   baslangic: { kor: [3, 20], damla: [46, 20] },
   kapilar: { kor: [2, 5], damla: [47, 5] },
@@ -227,11 +232,12 @@ const TEST5: Senaryo = {
   mesaleler: [{ x: 1, y: 5 }, { x: 48, y: 5 }],
   plakalar: [{ x: 37, y: 20, grup: 3 }],
   kutular: [{ x: 38, y: 20, tur: 'B' }],
+  // Alt asansör düğmeyle: Damla basılı tutarken Kor yükselir.
+  dugmeler: [{ x: 48, y: 20, grup: 1 }],
   kollar: [
-    { x: 48, y: 20, grup: 1, kalici: true }, // Damla → Kor'un alt asansörü
     { x: 33, y: 11, grup: 2, kalici: true }, // Kor → Damla'nın alt asansörü
     { x: 35, y: 11, grup: 4, kalici: true }, // Damla → Kor'un zirve asansörü
-    { x: 4, y: 5, grup: 5, kalici: true },   // Kor (zirvede) → Damla'nın zirve asansörü
+    { x: 5, y: 5, grup: 5, kalici: true },   // Kor (zirvede) → Damla'nın zirve asansörü
   ],
   platformlar: [
     { x: 5, y: 21, w: 3, h: 0.5, bx: 5, by: 12, grup: 1, tur: 'asansor' },
@@ -245,14 +251,16 @@ const TEST5: Senaryo = {
   cozum: [
     { k: git(6.5), d: git(40.5) },        // Kor asansöre; Damla sandığın sağına
     { k: dur(90), d: bas(14, -1) },       // Damla sandığı plakaya iter → orta köprü açılır
-    { k: dur(1), d: git(48.4) },          // Damla alt kolu çeker → Kor'un asansörü
-    { k: plat(0, 12), d: git(43.5) },     // Kor orta kata çıkar; Damla asansöre biner
-    { k: git(33.5), d: dur(1) },          // Kor köprüyü geçip kolu çeker → Damla yükselir
+    { k: dur(1), d: git(48.4) },          // Damla düğmeye gider
+    { k: plat(0, 12), d: dur(1) },        // Kor yükselir; Damla düğmeyi basılı tutar
+    { k: git(9.5), d: dur(1) },           // Kor sahanlığa geçer, Damla hâlâ basıyor
+    { k: dur(1), d: git(43.5) },          // Damla asansöre biner
+    { k: git(33.5), d: dur(1) },          // Kor köprüyü geçip kolu çeker
     { k: dur(1), d: plat(1, 12) },        // Damla orta kata çıkar
     { k: git(9.5), d: dur(60) },          // Kor zirve asansörüne biner
     { k: dur(1), d: git(35.5) },          // Damla kolu çeker → Kor yükselir
     { k: plat(2, 6), d: git(40.5) },      // Kor zirveye; Damla asansöre biner
-    { k: git(4.5), d: dur(1) },           // Kor üst kolu çeker → Damla yükselir
+    { k: git(5.5), d: dur(1) },           // Kor üst kolu çeker → Damla yükselir
     { k: dur(1), d: plat(3, 6) },         // Damla zirveye
     { k: git(2.5), d: git(47.5) },        // kapılar
   ],
@@ -264,7 +272,7 @@ TEST6.tema = 'tapinak';
 
 /** 7. bölüm: zehir gölünde tek feribot, iki kıyıdaki butonlarla iki yönlü çalışır */
 const TEST7: Senaryo = {
-  id: 'test7', ad: 'Zehir Feribotu', tema: 'karanlik', zorluk: 'zor',
+  id: 'test7', ad: 'Zehir Feribotu', tema: 'karanlik', karanlik: true, zorluk: 'zor',
   ipucu: 'Tek sal iki kıyıdan yönetilir; karşıya geçen butonu bırakınca sal geri döner.',
   gen: 50, yuk: 24,
   katlar: [{ ad: 'zehir gölü', y: 20, h: 1 }, { ad: 'iskele katı', y: 11, h: 1 }, { ad: 'zirve kapıları', y: 5, h: 1 }],
@@ -274,12 +282,12 @@ const TEST7: Senaryo = {
     { x: 1, y: 6, w: 34, h: 1 }, { x: 38, y: 6, w: 4, h: 1 }, { x: 45, y: 6, w: 4, h: 1 },
   ],
   sivilar: [
-    { x: 14, y: 20, w: 23, h: 2, tur: 'Z' },
+    { x: 14, y: 21, w: 23, h: 2, tur: 'Z' },
   ],
   baslangic: { kor: [3, 20], damla: [11, 20] },
   kapilar: { kor: [2, 5], damla: [47, 5] },
   elmaslar: [
-    { x: 6, y: 20, tur: 'r' }, { x: 42, y: 20, tur: 'b' },
+    { x: 6, y: 20, tur: 'r' }, { x: 43, y: 20, tur: 'b' },
     { x: 36, y: 11, tur: 'r' }, { x: 43, y: 11, tur: 'b' },
     { x: 8, y: 5, tur: 'r' }, { x: 46, y: 5, tur: 'b' },
   ],
@@ -333,18 +341,32 @@ TEST8.tema = 'kuru';
  */
 interface KuleAyari {
   id: string; ad: string; tema: Tema; zorluk: Zorluk; ipucu: string;
+  karanlik?: boolean;
   gen: number; yuk: number;
   zG: number; zM: number; zT: number;
   xL0: number; xR0: number; xL1: number; xR1: number;
   xA: number; xB: number; xC: number; xD: number;
   siviTur: 'L' | 'S' | 'Z';
+  /** 'duz': Kor sol / Damla sağ · 'ters': Kor sağ / Damla sol (rota yönü değişir) */
+  rol?: 'duz' | 'ters';
   /** orta kattaki kolu basma plakası + sandıkla değiştir */
   ortaPlaka?: boolean;
+  /** yolu kapatmayan ek salonlar, sütunlar ve sıvı gölleri (harita siluetini çeşitlendirir) */
+  ekKatilar?: KatiBlok[];
+  ekSivilar?: SiviBlok[];
+  /** isteğe bağlı başlangıç/kapı konumları (varsayılan: çapraz köşeler) */
+  bas?: { kor: [number, number]; damla: [number, number] };
+  kapi?: { kor: [number, number]; damla: [number, number] };
+  /** alt salonun ortasındaki havuzu kapat (karakterler alt koridoru boydan boya geçiyorsa) */
+  siviYok?: boolean;
   elmaslar: ElmasTohum[];
 }
 
 function kuleKur(a: KuleAyari): Senaryo {
   const { gen, yuk, zG, zM, zT, xL0, xR0, xL1, xR1 } = a;
+  // K'nın 1. asansörden 2. asansöre yürüyüşü xB'nin üstünden geçmemeli;
+  // yoksa grup 2, Damla asansörde değilken erken açılır. Kolu sağa kaydır.
+  const xKolB = a.ortaPlaka ? a.xB : a.xB + 4;
   // katmanlar: asansör sütunlarında boşluk bırakılır (karakter katın içine gömülmesin)
   const kat = (z: number, g1: number, g2: number): KatiBlok[] => {
     const out: KatiBlok[] = [];
@@ -357,8 +379,11 @@ function kuleKur(a: KuleAyari): Senaryo {
     return out;
   };
   const orta = Math.floor(gen / 2) - 2;
+  const korKapi = a.kapi?.kor[0] ?? gen - 3;
+  const damlaKapi = a.kapi?.damla[0] ?? 2;
   return {
     id: a.id, ad: a.ad, tema: a.tema, zorluk: a.zorluk, ipucu: a.ipucu,
+    ...(a.karanlik ? { karanlik: true } : {}),
     gen, yuk,
     katlar: [
       { ad: 'alt salon', y: zG - 1, h: 1 },
@@ -366,18 +391,20 @@ function kuleKur(a: KuleAyari): Senaryo {
       { ad: 'zirve geçidi', y: zT - 1, h: 1 },
     ],
     katilar: [
-      { x: 1, y: zG, w: gen - 2, h: 2 },
+      { x: 1, y: zG, w: gen - 2, h: Math.max(3, yuk - zG - 1) }, // alt salon: havuz + taban
       ...kat(zM, xL0, xR0),
       ...kat(zT, xL1, xR1),
+      ...(a.ekKatilar ?? []),
     ],
-    sivilar: [{ x: orta, y: zG - 1, w: 5, h: 2, tur: a.siviTur }],
-    baslangic: { kor: [3, zG - 1], damla: [gen - 4, zG - 1] },
-    kapilar: { kor: [gen - 3, zT - 1], damla: [2, zT - 1] },
+    sivilar: [...(a.siviYok ? [] : [{ x: orta, y: zG, w: 5, h: 2, tur: a.siviTur }]), ...(a.ekSivilar ?? [])],
+    baslangic: a.bas ?? { kor: [3, zG - 1], damla: [gen - 4, zG - 1] },
+    kapilar: a.kapi ?? { kor: [gen - 3, zT - 1], damla: [2, zT - 1] },
     elmaslar: a.elmaslar,
     mesaleler: [{ x: 1, y: zT - 1 }, { x: gen - 2, y: zT - 1 }],
+    // 1. asansör düğmeyle çalışır: biri basılı tutmadan diğeri binemez.
+    dugmeler: [{ x: a.xA, y: zG - 1, grup: 1 }],
     kollar: [
-      { x: a.xA, y: zG - 1, grup: 1, kalici: true }, // Damla → Kor'un 1. asansörü
-      ...(a.ortaPlaka ? [] : [{ x: a.xB, y: zM - 1, grup: 2, kalici: true }]), // Kor → Damla'nın 1. asansörü
+      ...(a.ortaPlaka ? [] : [{ x: xKolB, y: zM - 1, grup: 2, kalici: true }]), // Kor → Damla'nın 1. asansörü
       { x: a.xC, y: zM - 1, grup: 3, kalici: true }, // Damla → Kor'un 2. asansörü
       { x: a.xD, y: zT - 1, grup: 4, kalici: true }, // Kor → Damla'nın 2. asansörü
     ],
@@ -393,20 +420,25 @@ function kuleKur(a: KuleAyari): Senaryo {
     ],
     cozum: [
       { k: git(xL0 + 1.5), d: git(xR0 + 1.5) },   // ikisi de 1. asansöre biner
-      { k: dur(1), d: git(a.xA + 0.5) },          // Damla kolu çeker → Kor yükselir
-      { k: plat(0, zM), d: git(xR0 + 1.5) },      // Kor orta kata; Damla asansörüne döner
+      { k: dur(1), d: git(a.xA + 0.5) },          // Damla düğmeye gider
+      { k: plat(0, zM), d: dur(1) },              // Kor yükselir; Damla düğmeyi basılı tutar
+      { k: git(xL1 + 1.5), d: dur(1) },           // Kor sahanlığa geçer, Damla hâlâ basıyor
+      { k: dur(1), d: git(xR0 + 1.5) },           // Damla kendi asansörüne döner
       ...(a.ortaPlaka
         ? [
           { k: git(a.xB + 0.5), d: dur(1) } as Adim,              // Kor sandığın soluna geçer
           { k: bas(22, 1), d: plat(1, zM) } as Adim,              // Sandık plakaya; Damla yükselir
+          { k: git(xL1 + 1.5), d: dur(1) } as Adim,               // Kor 2. asansöre biner
         ]
-        : [{ k: git(a.xB + 0.5), d: plat(1, zM) } as Adim]),      // Kor kolu çeker → Damla yükselir
-      { k: git(xL1 + 1.5), d: dur(1) },           // Kor 2. asansöre biner
+        : [
+          { k: git(xKolB + 0.5), d: dur(1) } as Adim,             // Kor kolu çeker
+          { k: git(xL1 + 1.5), d: plat(1, zM) } as Adim,          // Damla yükselirken Kor 2. asansöre
+        ]),
       { k: dur(1), d: git(a.xC + 0.5) },          // Damla kolu çeker → Kor yükselir
       { k: plat(2, zT), d: git(xR1 + 1.5) },      // Kor zirveye; Damla 2. asansöre biner
       { k: git(a.xD + 0.5), d: dur(1) },          // Kor üst kolu çeker → Damla yükselir
       { k: dur(1), d: plat(3, zT) },              // Damla zirveye
-      { k: git(gen - 2.5), d: git(2.5) },         // çapraz kapılar
+      { k: git(korKapi + 0.5), d: git(damlaKapi + 0.5) }, // çapraz kapılar
     ],
     hedefler: { donusSayisi: 4, bagimlilikDerinligi: 4, isbirligiAni: 2 },
   };
@@ -416,49 +448,76 @@ const TEST9 = kuleKur({
   id: 'test9', ad: 'Çapraz Kule', tema: 'tapinak', zorluk: 'orta',
   ipucu: 'İki kule de birbirinin kolunu çeker; kendi asansörünü bekleme, partnerini bekle.',
   gen: 50, yuk: 24, zG: 21, zM: 12, zT: 6,
-  xL0: 6, xR0: 43, xL1: 11, xR1: 36, xA: 47, xB: 10, xC: 41, xD: 15, siviTur: 'L',
+  xL0: 6, xR0: 43, xL1: 11, xR1: 36, xA: 47, xB: 10, xC: 41, xD: 15, siviTur: 'L', ekKatilar: [{ x: 24, y: 7, w: 4, h: 5 }],
   elmaslar: [
     { x: 10, y: 20, tur: 'r' }, { x: 38, y: 20, tur: 'b' },
     { x: 20, y: 11, tur: 'r' }, { x: 30, y: 11, tur: 'b' },
     { x: 8, y: 5, tur: 'r' }, { x: 42, y: 5, tur: 'b' },
   ],
 });
-const TEST10 = aynala(TEST9, 'test10', 'Çapraz Kule · Ters', 'Kuleler yer değiştirdi; kollar da ters yönden çekilir.');
-TEST10.tema = 'karanlik';
+const TEST10 = kuleKur({
+  id: 'test10', ad: 'Makas Kulesi', tema: 'karanlik', karanlik: true, zorluk: 'orta',
+  ipucu: 'İkinci kuleler çaprazda: Kor sağa, Damla sola geçmeden zirve açılmaz.',
+  gen: 52, yuk: 24, zG: 21, zM: 12, zT: 6,
+  xL0: 8, xR0: 43, xL1: 13, xR1: 36, xA: 46, xB: 12, xC: 40, xD: 17, siviTur: 'S', ekKatilar: [{ x: 24, y: 7, w: 4, h: 5 }],
+  elmaslar: [
+    { x: 10, y: 20, tur: 'r' }, { x: 42, y: 20, tur: 'b' },
+    { x: 22, y: 11, tur: 'r' }, { x: 30, y: 11, tur: 'b' },
+    { x: 8, y: 5, tur: 'r' }, { x: 44, y: 5, tur: 'b' },
+  ],
+});
 
 const TEST11 = kuleKur({
   id: 'test11', ad: 'Üç Basamak', tema: 'magara', zorluk: 'orta',
   ipucu: 'Yükseklik arttıkça kollar da yer değiştirir; asansörlerde acele etme.',
   gen: 54, yuk: 24, zG: 21, zM: 13, zT: 6,
-  xL0: 5, xR0: 47, xL1: 9, xR1: 42, xA: 51, xB: 9, xC: 45, xD: 13, siviTur: 'S',
+  xL0: 5, xR0: 47, xL1: 9, xR1: 42, xA: 51, xB: 9, xC: 45, xD: 13, siviTur: 'S', ekKatilar: [{ x: 27, y: 7, w: 4, h: 6 }],
   elmaslar: [
     { x: 8, y: 20, tur: 'r' }, { x: 40, y: 20, tur: 'b' },
     { x: 22, y: 12, tur: 'r' }, { x: 33, y: 12, tur: 'b' },
     { x: 6, y: 5, tur: 'r' }, { x: 47, y: 5, tur: 'b' },
   ],
 });
-const TEST12 = aynala(TEST11, 'test12', 'Üç Basamak · Ters', 'Suyun karşısında aynı basamaklar, ters kuleler.');
-TEST12.tema = 'orman';
+const TEST12 = kuleKur({
+  id: 'test12', ad: 'Çapraz Geçit', tema: 'orman', zorluk: 'orta',
+  ipucu: 'İlk asansörler de çapraz: herkes karşı kuleye yürür, sonra ikinci çapraz başlar.',
+  gen: 56, yuk: 26, zG: 22, zM: 13, zT: 6,
+  xL0: 7, xR0: 48, xL1: 12, xR1: 42, xA: 51, xB: 10, xC: 45, xD: 16, siviTur: 'L', ekKatilar: [{ x: 20, y: 7, w: 4, h: 6 }],
+  elmaslar: [
+    { x: 9, y: 21, tur: 'r' }, { x: 46, y: 21, tur: 'b' },
+    { x: 24, y: 12, tur: 'r' }, { x: 31, y: 12, tur: 'b' },
+    { x: 7, y: 5, tur: 'r' }, { x: 48, y: 5, tur: 'b' },
+  ],
+});
 
 const TEST13 = kuleKur({
-  id: 'test13', ad: 'Zehir Merdiveni', tema: 'karanlik', zorluk: 'zor',
+  id: 'test13', ad: 'Zehir Merdiveni', tema: 'karanlik', karanlik: true, zorluk: 'zor',
   ipucu: 'Zehir her iki karaktere de ölümcül; alt salonda kıyıya yaklaşma.',
   gen: 50, yuk: 26, zG: 23, zM: 13, zT: 6,
-  xL0: 7, xR0: 42, xL1: 12, xR1: 37, xA: 48, xB: 11, xC: 40, xD: 16, siviTur: 'Z',
+  xL0: 7, xR0: 42, xL1: 12, xR1: 37, xA: 48, xB: 11, xC: 40, xD: 16, siviTur: 'Z', ekKatilar: [{ x: 23, y: 7, w: 4, h: 6 }],
   elmaslar: [
     { x: 10, y: 22, tur: 'r' }, { x: 39, y: 22, tur: 'b' },
     { x: 21, y: 12, tur: 'r' }, { x: 30, y: 12, tur: 'b' },
     { x: 8, y: 5, tur: 'r' }, { x: 41, y: 5, tur: 'b' },
   ],
 });
-const TEST14 = aynala(TEST13, 'test14', 'Zehir Merdiveni · Ters', 'Zehir aynı, merdiven ters: çıkış yönünü yeniden hesapla.');
-TEST14.tema = 'tapinak';
+const TEST14 = kuleKur({
+  id: 'test14', ad: 'Kuyu Ağzı', tema: 'tapinak', zorluk: 'zor',
+  ipucu: 'Kuyunun iki yanından inen kollar, karşı kattaki asansörü açar; ortadaki zehirden uzak dur.',
+  gen: 58, yuk: 28, zG: 24, zM: 14, zT: 7,
+  xL0: 10, xR0: 49, xL1: 15, xR1: 43, xA: 52, xB: 13, xC: 46, xD: 19, siviTur: 'Z', ekKatilar: [{ x: 26, y: 8, w: 4, h: 6 }],
+  elmaslar: [
+    { x: 12, y: 23, tur: 'r' }, { x: 45, y: 23, tur: 'b' },
+    { x: 23, y: 13, tur: 'r' }, { x: 34, y: 13, tur: 'b' },
+    { x: 8, y: 6, tur: 'r' }, { x: 49, y: 6, tur: 'b' },
+  ],
+});
 
 const TEST15 = kuleKur({
   id: 'test15', ad: 'Sandık Sekisi', tema: 'orman', zorluk: 'zor',
   ipucu: 'Orta kattaki kol yok: sandığı plakaya itmeden partnerin yükselemez.',
   gen: 52, yuk: 24, zG: 21, zM: 13, zT: 6,
-  xL0: 6, xR0: 45, xL1: 10, xR1: 40, xA: 49, xB: 10, xC: 43, xD: 14, siviTur: 'L',
+  xL0: 6, xR0: 45, xL1: 10, xR1: 40, xA: 49, xB: 10, xC: 43, xD: 14, siviTur: 'L', ekKatilar: [{ x: 25, y: 7, w: 4, h: 6 }],
   ortaPlaka: true,
   elmaslar: [
     { x: 8, y: 20, tur: 'r' }, { x: 42, y: 20, tur: 'b' },
@@ -466,35 +525,63 @@ const TEST15 = kuleKur({
     { x: 7, y: 5, tur: 'r' }, { x: 44, y: 5, tur: 'b' },
   ],
 });
-const TEST16 = aynala(TEST15, 'test16', 'Sandık Sekisi · Ters', 'Plaka ve sandık sağa kaydı; itme yönü de ters.');
-TEST16.tema = 'kuru';
+const TEST16 = kuleKur({
+  id: 'test16', ad: 'Sandık Köprüsü', tema: 'kuru', zorluk: 'zor',
+  ipucu: 'Sandık bu kez çapraz kattaki plakaya itilecek; köprü inmeden ikinci kule açılmaz.',
+  gen: 54, yuk: 26, zG: 22, zM: 13, zT: 6,
+  xL0: 8, xR0: 46, xL1: 14, xR1: 40, xA: 49, xB: 17, xC: 43, xD: 18, siviTur: 'S', ekKatilar: [{ x: 27, y: 7, w: 5, h: 6 }],
+  ortaPlaka: true,
+  elmaslar: [
+    { x: 9, y: 21, tur: 'r' }, { x: 45, y: 21, tur: 'b' },
+    { x: 24, y: 12, tur: 'r' }, { x: 33, y: 12, tur: 'b' },
+    { x: 7, y: 5, tur: 'r' }, { x: 47, y: 5, tur: 'b' },
+  ],
+});
 
 const TEST17 = kuleKur({
   id: 'test17', ad: 'Yükselen Koridor', tema: 'magara', zorluk: 'zor',
   ipucu: 'Orta kat daha yüksek: her asansör sırasında partnerinin kolunu bekle.',
   gen: 54, yuk: 24, zG: 21, zM: 14, zT: 7,
-  xL0: 8, xR0: 46, xL1: 13, xR1: 41, xA: 51, xB: 12, xC: 44, xD: 17, siviTur: 'S',
+  xL0: 8, xR0: 46, xL1: 13, xR1: 41, xA: 51, xB: 12, xC: 44, xD: 17, siviTur: 'S', ekKatilar: [{ x: 26, y: 8, w: 4, h: 6 }],
   elmaslar: [
     { x: 6, y: 20, tur: 'r' }, { x: 40, y: 20, tur: 'b' },
     { x: 20, y: 13, tur: 'r' }, { x: 30, y: 13, tur: 'b' },
     { x: 10, y: 6, tur: 'r' }, { x: 45, y: 6, tur: 'b' },
   ],
 });
-const TEST18 = aynala(TEST17, 'test18', 'Yükselen Koridor · Ters', 'Su sağda, kuleler solda: ters yönden tırman.');
-TEST18.tema = 'tapinak';
+const TEST18 = kuleKur({
+  id: 'test18', ad: 'Sarmal Kule', tema: 'tapinak', zorluk: 'zor',
+  ipucu: 'Dört asansör de sarmalda: her inişte bir sonraki kule öteki tarafta.',
+  gen: 60, yuk: 28, zG: 24, zM: 15, zT: 7,
+  xL0: 12, xR0: 50, xL1: 17, xR1: 44, xA: 53, xB: 15, xC: 47, xD: 21, siviTur: 'L', ekKatilar: [{ x: 26, y: 8, w: 5, h: 7 }],
+  elmaslar: [
+    { x: 16, y: 23, tur: 'r' }, { x: 43, y: 23, tur: 'b' },
+    { x: 24, y: 14, tur: 'r' }, { x: 35, y: 14, tur: 'b' },
+    { x: 9, y: 6, tur: 'r' }, { x: 50, y: 6, tur: 'b' },
+  ],
+});
 
 const TEST19 = kuleKur({
-  id: 'test19', ad: 'Son Tırmanış', tema: 'karanlik', zorluk: 'cokZor',
+  id: 'test19', ad: 'Son Tırmanış', tema: 'karanlik', karanlik: true, zorluk: 'cokZor',
   ipucu: 'Zehir her iki tarafı da tutar; dört kol da sırayla çekilecek.',
   gen: 56, yuk: 26, zG: 23, zM: 13, zT: 7,
-  xL0: 8, xR0: 48, xL1: 13, xR1: 42, xA: 53, xB: 12, xC: 46, xD: 17, siviTur: 'Z',
+  xL0: 8, xR0: 48, xL1: 13, xR1: 42, xA: 53, xB: 12, xC: 46, xD: 17, siviTur: 'Z', ekKatilar: [{ x: 26, y: 8, w: 5, h: 5 }],
   elmaslar: [
     { x: 11, y: 22, tur: 'r' }, { x: 44, y: 22, tur: 'b' },
     { x: 22, y: 12, tur: 'r' }, { x: 33, y: 12, tur: 'b' },
     { x: 9, y: 6, tur: 'r' }, { x: 46, y: 6, tur: 'b' },
   ],
 });
-const TEST20 = aynala(TEST19, 'test20', 'Son Tırmanış · Ters', 'Son sınav aynalandı; zehirin öteki yakasından çık.');
-TEST20.tema = 'orman';
+const TEST20 = kuleKur({
+  id: 'test20', ad: 'Son Sınav', tema: 'orman', karanlik: true, zorluk: 'cokZor',
+  ipucu: 'Dört kule, dört çapraz; son kapıya ancak iki karakter birbirini bekleyerek varır.',
+  gen: 62, yuk: 30, zG: 25, zM: 15, zT: 7,
+  xL0: 11, xR0: 52, xL1: 16, xR1: 46, xA: 55, xB: 14, xC: 49, xD: 20, siviTur: 'Z', ekKatilar: [{ x: 28, y: 8, w: 5, h: 7 }],
+  elmaslar: [
+    { x: 13, y: 24, tur: 'r' }, { x: 48, y: 24, tur: 'b' },
+    { x: 26, y: 14, tur: 'r' }, { x: 35, y: 14, tur: 'b' },
+    { x: 8, y: 6, tur: 'r' }, { x: 51, y: 6, tur: 'b' },
+  ],
+});
 
 export const TEST_SENARYOLARI: Senaryo[] = [TEST1, TEST2, TEST3, TEST4, TEST5, TEST6, TEST7, TEST8, TEST9, TEST10, TEST11, TEST12, TEST13, TEST14, TEST15, TEST16, TEST17, TEST18, TEST19, TEST20];

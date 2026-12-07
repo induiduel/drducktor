@@ -222,7 +222,7 @@ export class Sahne {
 
     // devingen
     this.duz = new DuzenekGorunum(w, b, { arka: this.ipKatman, govde: this.platKatman, varlik: this.varlik, isik: this.onIsik, sivi: this.siviOn }, this.parcacik, this.duman);
-    this.mek = new MekanikGorunum(w, b, this.duzenek);
+    this.mek = new MekanikGorunum(w, b, this.duzenek, this.siviOn);
     for (const p of w.platformlar) {
       if (p.surucu !== Surucu.Grup || p.tur === PlatTur.Gecit) { this.platIsaret.push(null); continue; }
       const im = new Sprite(b.al('isaret')); im.anchor.set(0.5); im.tint = RENK.grup[p.grup]; this.platKatman.addChild(im); this.platIsaret.push(im);

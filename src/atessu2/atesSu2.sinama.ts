@@ -11,9 +11,11 @@ import { oynat } from './senaryo';
 import { erisilebilir, eriselir } from './erisim';
 import { TEST_SENARYOLARI } from './tasarim/senaryolar';
 import { denetleSenaryo } from './tasarim/senaryoDenetim';
+import { senaryoDerle } from './tasarim/senaryoDerle';
 import { HARITA_BOLGELERI, haritaDuzeni } from './harita';
 import { PARCALAR } from './tasarim/parcalar';
 import { derle, zorlukPuani, ZORLUK_ARALIK } from './tasarim/derle';
+import { denetle } from './tasarim/denetim';
 import { BOLUM_TARIFLERI } from './tasarim/bolumTarifleri';
 import { bosCanta, damit, ic, sandiktanAl, bitisOdulu, tohumlu, cantaDuzelt, tezgahTarifleri } from './simya';
 import { cesmeKullan, iksirAl, iksirSat } from './etkilesim';
@@ -87,6 +89,13 @@ sina('her bölüm betikli çözümüyle bitirilir (çözülebilirlik)', () => {
   }
 });
 
+sina('kampanya: 50 bölüm derleme + yerleşim + betik denetiminden geçer', () => {
+  for (const t of BOLUM_TARIFLERI) {
+    const d = denetle(t);
+    assert(d.tamam, `${t.id}: ${d.hatalar.join(' · ')}`);
+  }
+});
+
 const kucuk = (harita: string[], ek: Partial<BolumTanim> = {}): World => {
   const w = new World(); w.yukle({ id: 's', ad: 's', hikaye: '', tema: 'magara', harita, ...ek }); return w;
 };
@@ -132,6 +141,48 @@ sina('düğme grubunu etkinleştirir, platform hedefe gider; kol açık tutar', 
   assert.equal(w.kollar[0].acik, true, 'kol sağa itilince açılır');
   w.kor.x = 3 * TILE + 5; adim(w, 30);
   assert.equal(w.grupEtkin[1], 1, 'kol açıkken grup etkin kalır');
+});
+
+sina('grup 8 de çalışır (dizi sınırı regresyonu)', () => {
+  const w = kucuk(['###########', '#K.......D#', '###########'], { kollar: [{ x: 5, y: 1, grup: 8 }], platformlar: [{ x: 8, y: 2, w: 1, h: 0.5, bx: 8, by: 0.5, grup: 8 }] });
+  w.kor.x = 4 * TILE; w.girdiler[0].eksen = 1;
+  adim(w, 120);
+  w.girdiler[0].eksen = 0;
+  assert.equal(w.kollar[0].acik, true, 'grup 8 kolu açılır');
+  assert.equal(w.grupEtkin[8], 1, 'grup 8 etkin');
+  assert.equal(w.platformlar[0].y, 0.5 * TILE, 'grup 8 platformu hedefe gider');
+});
+
+sina('kol her kullanımda aç/kapa yapar; katı tabanı yolu tıkamaz', () => {
+  const w = kucuk(['############', '#..........#', '#K...5....D#', '############']);
+  w.girdiler[0].eksen = 1;
+  adim(w, 60);
+  assert.equal(w.kollar[0].acik, true, 'ilk geçişte kol açılır');
+  assert(w.kor.x > w.kollar[0].x + TILE, 'katı kol tabanı geçilebilir (basamak)');
+  w.girdiler[0].eksen = -1;
+  adim(w, 60);
+  assert.equal(w.kollar[0].acik, false, 'ikinci kullanımda kol kapanır (yeniden kullanılabilir)');
+});
+
+sina('kapı gövdesi katıdır; bitiş yanında durunca sayılır', () => {
+  const w = kucuk(['##########', '#K.....f.#', '##########']);
+  w.girdiler[0].eksen = 1;
+  adim(w, 120);
+  const k = w.kapilar.find((x) => x.tur === Tur.Kor)!;
+  assert(w.kor.x + w.kor.w <= k.x + 3.5, 'karakter kapı gövdesinin içine girmez');
+  assert.equal(w.kor.kapida, true, 'kapının yanında durmak bitiş alanına sayılır');
+});
+
+sina('test sıvıları yazıldığı yerde ve desteklidir; sessiz kaydırma yok', () => {
+  for (const s of TEST_SENARYOLARI) {
+    const d = senaryoDerle(s);
+    assert.equal(d.hatalar.length, 0, `${s.id}: ${d.hatalar.join(' · ')}`);
+    const g = d.bolum.harita;
+    const h = (x: number, y: number) => (y < 0 || y >= g.length || x < 0 || x >= g[0].length ? '#' : g[y][x]);
+    for (const v of s.sivilar ?? []) {
+      for (let x = v.x; x < v.x + v.w; x++) assert.equal(h(x, v.y + v.h), '#', `${s.id}: sıvı (${x},${v.y}) tabansız`);
+    }
+  }
 });
 
 sina('kutu itilir ve döşemeye dayanınca durur', () => {
@@ -356,6 +407,7 @@ sina('test bölümleri: 20 serbest senaryo, 3+ kat, çapraz doğuş/kapı ve bet
     assert(d.tamam, `${s.id}: ${d.hatalar.join(' · ')}`);
     assert(d.olcum.grup >= 4, `${s.id}: düzenek derinliği ${d.olcum.grup} < 4`);
     assert(d.olcum.donus >= 4, `${s.id}: oyun kurucu değişimi ${d.olcum.donus} < 4`);
+    assert(d.olcum.gercek >= 1, `${s.id}: gerçek eşzamanlı işbirliği anı yok`);
   }
 });
 

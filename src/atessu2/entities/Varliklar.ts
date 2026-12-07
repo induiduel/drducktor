@@ -8,7 +8,7 @@ export const enum Hucre { Bos = 0, Kaya = 1, Lav = 2, Su = 3, Zehir = 4, Ates = 
 export const SIVI_UST = 7;
 
 /** katı cisim türleri */
-export const enum Cisim { Kutu = 0, Tas = 1, Kutuk = 2 }
+export const enum Cisim { Kutu = 0, Tas = 1, Kutuk = 2, Buz = 3 }
 
 export class Govde {
   x = 0; y = 0; w = 0; h = 0;
@@ -80,6 +80,8 @@ export class KatiCisim extends Govde {
   aktif = true;
   /** yanma süresi (sn, 0 = yanmıyor); YANMA_SURE'ye varınca kül olur */
   yanma = 0;
+  /** buz bloğunun erime süresi (sn, 0 = erimiyor); lav/ateşte artar, buz olunca yok olur */
+  erime = 0;
   /** kütük dönüş açısı (rad) */
   aci = 0;
   readonly yuzer: boolean;
@@ -90,9 +92,10 @@ export class KatiCisim extends Govde {
     super();
     if (tur === Cisim.Kutuk) { this.w = 44; this.h = 22; this.kutle = 2; this.yuzer = true; this.yanar = true; this.surtunme = 0.9; }
     else if (tur === Cisim.Tas) { this.w = 30; this.h = 30; this.kutle = 4; this.yuzer = false; this.yanar = false; this.surtunme = 14; }
+    else if (tur === Cisim.Buz) { this.w = 30; this.h = 30; this.kutle = 1.5; this.yuzer = true; this.yanar = false; this.surtunme = 1.1; }
     else { this.w = 30; this.h = 30; this.kutle = 2; this.yuzer = true; this.yanar = true; this.surtunme = 9; }
   }
-  override sifirla(): void { super.sifirla(); this.aktif = true; this.yanma = 0; this.aci = 0; }
+  override sifirla(): void { super.sifirla(); this.aktif = true; this.yanma = 0; this.erime = 0; this.aci = 0; }
 }
 export const YANMA_SURE = 3.2;
 
@@ -127,10 +130,22 @@ export class Dugme {
   get esik(): number { return this.plaka ? 2 : 1; }
 }
 
+/** düzeneklerin katı gövdesi: karakterler ve cisimler içinden geçemez, üstüne basabilir */
+export interface Engel {
+  x: number; y: number; w: number; h: number;
+  tur: 'kol' | 'dugme' | 'kapi';
+  /** kapı ise yalnızca kendi karakterine katıdır; diğeri geçebilir (yan yana kapılar) */
+  sahip?: Tur;
+}
+
 export class Kol {
   acik = false;
   /** -1..1 kol açısı canlandırması */
   aci = -1;
+  /** yeniden tetiklenme beklemesi (sn): aynı temasta sürekli aç/kapa yapmaz */
+  bekle = 0;
+  /** önceki karede kullanım alanında bir karakter var mıydı (kenar sezgisi) */
+  temas = false;
   constructor(readonly x: number, readonly y: number, readonly grup: number, readonly kalici = false) {}
 }
 

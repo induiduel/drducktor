@@ -17,7 +17,7 @@ import { Olay, type EventBus } from '../core/EventBus';
 import type { BolumTanim } from '../levels';
 import {
   Baca, Canavar, Cark, Cisim, Dugme, Elmas, Govde, Halat, Havuz, Hucre, Kapi, Karakter, KatiCisim, Kol, Kopru, Makara,
-  Mermi, Mesale, PlatTur, Platform, Sandik, SIVI_UST, Surucu, TILE, Tur, YANMA_SURE,
+  Mermi, Mesale, PlatTur, Platform, Sandik, SIVI_UST, Surucu, TILE, Tur, YANMA_SURE, type Engel,
 } from './Varliklar';
 import { mekanikHedefleri, mekanikleriKur, type KuruluMekanik, type MekanikBaglam } from '../mekanik/index';
 import { etkilesimGuncelle, etkilesimleriKur } from '../etkilesim';
@@ -28,7 +28,7 @@ export const ZIPLAMA = 660;
 export const DUSME_EN_COK = 900;
 const KOYOTE = 0.09;
 const TAMPON = 0.12;
-const GRUP_SAYISI = 8;
+const GRUP_SAYISI = 9; // 0 = serbest/tetikleyicisiz, 1–8 = düzenek grupları
 export const MERMI_G = 1100;
 export const MERMI_SURTUNME = 0.0009;
 const MERMI_R = 6;
@@ -43,6 +43,12 @@ export class Girdi {
   at = false;
 }
 
+/**
+ * Dinamik sıvı bölgesi — ızgaraya yazılmayan, mekanizmaların (musluk, taşkın) yönettiği sıvı.
+ * `y` yüzeydir; fizik batma oranını bu bölgeden de hesaplar, çizim ayrı katmanda yapılır.
+ */
+export interface EkSivi { x: number; y: number; w: number; h: number; tur: number }
+
 /** makara kefelerinin kendi kütlesi (karakter = 1) ve ipin en yüksek hızı */
 const MAKARA_KEFE = 1.2, MAKARA_HIZ = 170;
 const sivimi = (h: number) => h === Hucre.Lav || h === Hucre.Su || h === Hucre.Zehir;
@@ -53,6 +59,8 @@ export class World {
   private izgaraIlk = new Uint8Array(0);
   /** obsidyen süreleri (hücre başına, sn): > 0 iken lav hücresi katıdır */
   soguk = new Float32Array(0);
+  /** mekanizmaların yönettiği dinamik sıvı bölgeleri (musluk, taşkın); ızgaradan bağımsız */
+  ekSiviler: EkSivi[] = [];
   readonly kor = new Karakter(Tur.Kor);
   readonly damla = new Karakter(Tur.Damla);
   readonly karakterler: Karakter[] = [this.kor, this.damla];
@@ -60,6 +68,8 @@ export class World {
   platformlar: Platform[] = [];
   dugmeler: Dugme[] = [];
   kollar: Kol[] = [];
+  /** kolların, düğmelerin ve kapıların katı gövdeleri (fizik) */
+  engeller: Engel[] = [];
   elmaslar: Elmas[] = [];
   kapilar: Kapi[] = [];
   mesaleler: Mesale[] = [];
@@ -109,7 +119,7 @@ export class World {
     this.gen = t.harita[0].length;
     this.izgara = new Uint8Array(this.gen * this.yuk);
     this.soguk = new Float32Array(this.gen * this.yuk);
-    this.cisimler = []; this.platformlar = []; this.dugmeler = []; this.kollar = []; this.elmaslar = []; this.kapilar = []; this.mesaleler = [];
+    this.cisimler = []; this.platformlar = []; this.dugmeler = []; this.kollar = []; this.engeller = []; this.elmaslar = []; this.kapilar = []; this.mesaleler = [];
     this.kopruler = []; this.halatlar = []; this.makaralar = []; this.carklar = []; this.bacalar = []; this.sandiklar = []; this.canavarlar = []; this.havuzlar = [];
     const cisimEkle = (tur: Cisim, px: number, py: number) => { const k = new KatiCisim(tur); k.ix = px + (TILE - k.w) / 2; k.iy = py + TILE - k.h; this.cisimler.push(k); };
     for (let y = 0; y < this.yuk; y++) {
@@ -136,6 +146,7 @@ export class World {
           case 'B': cisimEkle(Cisim.Kutu, px, py); break;
           case 'T': cisimEkle(Cisim.Tas, px, py); break;
           case 'k': cisimEkle(Cisim.Kutuk, px, py); break;
+          case 'I': cisimEkle(Cisim.Buz, px, py); break;
           case 'V': this.bacalar.push(new Baca(px, py, 6)); break;
           case 'C': {
             this.sandiklar.push(new Sandik(px, py));
@@ -162,6 +173,15 @@ export class World {
     for (const p of t.plakalar ?? []) this.dugmeler.push(new Dugme(p.x * TILE, p.y * TILE, p.grup, true));
     for (const d of t.dugmeler ?? []) this.dugmeler.push(new Dugme(d.x * TILE, d.y * TILE, d.grup, false));
     for (const k of t.kollar ?? []) this.kollar.push(new Kol(k.x * TILE, k.y * TILE, k.grup, !!k.kalici));
+    // Düzeneklerin katı gövdeleri: görsel tabanlarının ölçüsüyle aynı.
+    // Kapılar ve butonlar bilerek katı değildir: karakter kapıya yürüyerek girer,
+    // kutu düğme/plakanın üstüne oturabilir. Yalnız kaldırılmış kol tabanı katıdır.
+    this.engeller = [
+      ...this.kollar.map((k) => ({ x: k.x + 4, y: k.y + TILE - 10, w: TILE - 8, h: 10, tur: 'kol' as const })),
+      // Kapı çerçevesi yalnızca kendi sahibine katıdır: partner, arkadaki kendi
+      // kapısına giderken diğerinin kapısının içinden geçebilmelidir.
+      ...this.kapilar.map((k) => ({ x: k.x + 3, y: k.y - 38, w: TILE - 6, h: 70, tur: 'kapi' as const, sahip: k.tur })),
+    ];
     const platEkle = (x: number, y: number, w: number, h: number, grup: number, tur: PlatTur, surucu: Surucu, bx = x, by = y, hiz = 96): number => {
       const pl = new Platform(w, h, grup, tur);
       pl.ax = x; pl.ay = y; pl.bx = bx; pl.by = by; pl.surucu = surucu; pl.hiz = hiz;
@@ -234,13 +254,14 @@ export class World {
   sifirla(): void {
     this.izgara.set(this.izgaraIlk);
     this.soguk.fill(0);
+    this.ekSiviler.length = 0;
     this.kor.sifirla(); this.damla.sifirla();
     this.kor.can = this.damla.can = this.canEnCok;
     for (const e of this.etkilesimler) { e.tukendi = false; e.dolum = 0; }
     for (let i = 0; i < this.cisimler.length; i++) this.cisimler[i].sifirla();
     for (let i = 0; i < this.platformlar.length; i++) this.platformlar[i].sifirla();
     for (let i = 0; i < this.dugmeler.length; i++) { this.dugmeler[i].basili = false; this.dugmeler[i].basim = 0; }
-    for (let i = 0; i < this.kollar.length; i++) { this.kollar[i].acik = false; this.kollar[i].aci = -1; }
+    for (let i = 0; i < this.kollar.length; i++) { this.kollar[i].acik = false; this.kollar[i].aci = -1; this.kollar[i].bekle = 0; this.kollar[i].temas = false; }
     for (let i = 0; i < this.elmaslar.length; i++) { const e = this.elmaslar[i]; e.alindi = false; e.sonum = 1; e.sakli = e.sandikta; e.cikis = e.sandikta ? 0 : 1; e.x = e.ix; e.y = e.iy; }
     for (let i = 0; i < this.kapilar.length; i++) { this.kapilar[i].dolu = false; this.kapilar[i].acilma = 0; }
     for (let i = 0; i < this.mesaleler.length; i++) this.mesaleler[i].yanik = this.mesaleler[i].ilkYanik;
@@ -299,8 +320,13 @@ export class World {
     if (tx < 0 || tx >= this.gen || ty < 0 || ty >= this.yuk) return 0;
     const i = ty * this.gen + tx;
     const h = this.izgara[i];
-    if (!sivimi(h) || (h === Hucre.Lav && this.soguk[i] > 0)) return 0;
-    return y >= ty * TILE + SIVI_UST ? h : 0;
+    if (sivimi(h) && !(h === Hucre.Lav && this.soguk[i] > 0) && y >= ty * TILE + SIVI_UST) return h;
+    // dinamik sıvı bölgeleri (musluk, taşkın)
+    for (let k = 0; k < this.ekSiviler.length; k++) {
+      const e = this.ekSiviler[k];
+      if (x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h) return e.tur;
+    }
+    return 0;
   }
 
   /* ================= mekanizma yardımcıları ================= */
@@ -355,6 +381,13 @@ export class World {
       if (dx > 0 && g.x + g.w <= p.x + 0.01 && nx + g.w > p.x) nx = p.x - g.w;
       else if (dx < 0 && g.x >= p.x + p.w - 0.01 && nx < p.x + p.w) nx = p.x + p.w;
     }
+    // katı düzenek gövdeleri (kol tabanı, düğme, kapı)
+    for (let i = 0; i < this.engeller.length; i++) {
+      const e = this.engeller[i];
+      if (!this.engelCarpar(e, g) || alt <= e.y || ust >= e.y + e.h) continue;
+      if (dx > 0 && g.x + g.w <= e.x + 0.01 && nx + g.w > e.x) nx = Math.min(nx, e.x - g.w);
+      else if (dx < 0 && g.x >= e.x + e.w - 0.01 && nx < e.x + e.w) nx = Math.max(nx, e.x + e.w);
+    }
     for (let i = 0; i < this.cisimler.length; i++) {
       const b = this.cisimler[i];
       if (b === g || !b.aktif) continue;
@@ -376,6 +409,42 @@ export class World {
     return d;
   }
 
+  /**
+   * Karakterin yatay hareketi: alçak düzenek tabanlarına (kol/düğme) takılırsa
+   * bir basamak gibi üstüne çıkar. Böylece nesneler katıdır ama yolu tıkamaz.
+   */
+  private karakterYatay(c: Karakter, dx: number): void {
+    if (dx === 0) return;
+    const d = this.hareketX(c, dx, true);
+    if (!c.yerde || Math.abs(d) >= Math.abs(dx) - 0.01) return;
+    const yon = dx > 0 ? 1 : -1;
+    let engel: Engel | null = null;
+    for (const e of this.engeller) {
+      if (e.h > 10) continue; // kapı gibi yüksek gövdeler basamak değildir
+      if (c.y + c.h <= e.y + 0.5 || c.y >= e.y + e.h - 0.5) continue;
+      if (yon > 0 && Math.abs(c.x + c.w - e.x) < 1.2) { engel = e; break; }
+      if (yon < 0 && Math.abs(c.x - (e.x + e.w)) < 1.2) { engel = e; break; }
+    }
+    if (!engel) return;
+    const ny = engel.y - c.h;
+    if (ny < c.y - 10.5 || ny > c.y + 0.5) return;
+    if (!this.govdeBos(c, c.x, ny)) return;
+    c.y = ny; c.vy = 0; c.yerde = true;
+    this.hareketX(c, dx, true);
+  }
+
+  /** gövde verilen konumda hiçbir katı/platform/cisim/düzeneğe girmiyor mu? */
+  private govdeBos(g: Govde, x: number, y: number): boolean {
+    const sol = x + 0.01, sag = x + g.w - 0.01, ust = y + 0.01, alt = y + g.h - 0.01;
+    for (let ty = Math.floor(ust / TILE); ty <= Math.floor(alt / TILE); ty++) {
+      for (let tx = Math.floor(sol / TILE); tx <= Math.floor(sag / TILE); tx++) if (this.kati(tx, ty)) return false;
+    }
+    for (const p of this.platformlar) if (!p.kapali && sag > p.x && sol < p.x + p.w && alt > p.y && ust < p.y + p.h) return false;
+    for (const b of this.cisimler) if (b !== g && b.aktif && sag > b.x && sol < b.x + b.w && alt > b.y && ust < b.y + b.h) return false;
+    for (const e of this.engeller) if (this.engelCarpar(e, g) && sag > e.x && sol < e.x + e.w && alt > e.y && ust < e.y + e.h) return false;
+    return true;
+  }
+
   /** dikey hareket: yere değince yerde / zeminPlat / zeminCisim ayarlanır */
   hareketY(g: Govde, dy: number): number {
     let ny = g.y + dy;
@@ -392,8 +461,14 @@ export class World {
     for (let i = 0; i < this.platformlar.length; i++) {
       const p = this.platformlar[i];
       if (p.kapali || sag <= p.x || sol >= p.x + p.w) continue;
-      if (dy >= 0 && g.y + g.h <= p.y + 0.5 && ny + g.h >= p.y - 0.001) { if (ny > p.y - g.h || !yer) { ny = p.y - g.h; yer = true; plat = i; cis = -1; } }
+      if (dy >= 0 && g.y + g.h <= p.y + 2 && ny + g.h >= p.y - 0.001) { if (ny > p.y - g.h || !yer) { ny = p.y - g.h; yer = true; plat = i; cis = -1; } }
       else if (dy < 0 && g.y >= p.y + p.h - 0.5 && ny < p.y + p.h) { ny = p.y + p.h; g.vy = 0; }
+    }
+    for (let i = 0; i < this.engeller.length; i++) {
+      const e = this.engeller[i];
+      if (!this.engelCarpar(e, g) || sag <= e.x || sol >= e.x + e.w) continue;
+      if (dy >= 0 && g.y + g.h <= e.y + 0.5 && ny + g.h >= e.y - 0.001) { if (ny > e.y - g.h || !yer) { ny = e.y - g.h; yer = true; plat = -1; cis = -1; } }
+      else if (dy < 0 && g.y >= e.y + e.h - 0.5 && ny < e.y + e.h) { ny = e.y + e.h; g.vy = 0; }
     }
     for (let i = 0; i < this.cisimler.length; i++) {
       const b = this.cisimler[i];
@@ -417,6 +492,14 @@ export class World {
     return g.x < x + w && g.x + g.w > x && g.y < y + h && g.y + g.h > y;
   }
 
+  /** kapı gövdesi yalnızca kendi karakterini durdurur; partneri yanındaki kapıya geçebilir */
+  private engelCarpar(e: Engel, g: Govde): boolean {
+    if (e.sahip === undefined) return true;
+    if (g === this.kor) return e.sahip === Tur.Kor;
+    if (g === this.damla) return e.sahip === Tur.Damla;
+    return true;
+  }
+
   /** gövdenin sıvıya batma oranını ve sıvı türünü hesaplar */
   private batmaHesapla(g: Govde): void {
     let en = 0, tur = 0;
@@ -430,6 +513,13 @@ export class World {
       const ust = ty > 0 && this.izgara[i - this.gen] === h ? ty * TILE : ty * TILE + SIVI_UST + this.dalgaYuksek(tx * TILE + TILE / 2, ty * TILE + SIVI_UST);
       const ortak = Math.min(g.y + g.h, ty * TILE + TILE) - Math.max(g.y, ust);
       if (ortak > 0) { const o = ortak / g.h; if (o > en) { en = o; tur = h; } }
+    }
+    // dinamik sıvı bölgeleri: yüzey e.y, taban e.y + e.h
+    for (let k = 0; k < this.ekSiviler.length; k++) {
+      const e = this.ekSiviler[k];
+      if (g.x + g.w <= e.x || g.x >= e.x + e.w) continue;
+      const ortak = Math.min(g.y + g.h, e.y + e.h) - Math.max(g.y, e.y);
+      if (ortak > 0) { const o = ortak / g.h; if (o > en) { en = o; tur = e.tur; } }
     }
     const once = g.batma;
     g.batma = en > 1 ? 1 : en; g.sivi = tur;
@@ -538,7 +628,7 @@ export class World {
 
     const oncekiYerde = c.yerde;
     const dusus = c.vy;
-    this.hareketX(c, c.vx * dt, true);
+    this.karakterYatay(c, c.vx * dt);
     this.hareketY(c, c.vy * dt);
     if (c.yerde && !oncekiYerde) c.inis = Math.min(1, dusus / DUSME_EN_COK + 0.2);
     c.inis = Math.max(0, c.inis - dt * 4);
@@ -603,6 +693,18 @@ export class World {
     const b = this.cisimler[i];
     if (!b.aktif) return;
     this.batmaHesapla(b);
+    // buz bloğu: lavda ya da ateş perdesinde erir; suda erime geri döner
+    if (b.tur === Cisim.Buz) {
+      if ((b.batma > 0.05 && b.sivi === Hucre.Lav) || this.atesTemas(b)) {
+        b.erime += dt;
+        if (b.erime >= 1.4) {
+          b.aktif = false; b.x = -9999;
+          this.bus?.emit(Olay.Buhar, b.px + b.w / 2, b.py + b.h / 2, 0.9);
+          this.bus?.emit(Olay.Kul, b.px + b.w / 2, b.py + b.h / 2);
+          return;
+        }
+      } else b.erime = Math.max(0, b.erime - dt * 0.5);
+    }
     if (b.batma > 0.02) {
       // kaldırma kuvveti: yüzen (tahta) yoğunluğu 0.55, taş 2.4
       const yogunluk = b.yuzer ? 0.55 : 2.4;
@@ -638,6 +740,14 @@ export class World {
     this.bus?.emit(Olay.Tutustu, b.x + b.w / 2, b.y + b.h / 2);
   }
 
+  /** gövde ateş perdesi hücresine değiyor mu? */
+  private atesTemas(g: Govde): boolean {
+    const tx0 = Math.floor((g.x + 2) / TILE), tx1 = Math.floor((g.x + g.w - 2) / TILE);
+    const ty0 = Math.floor((g.y + 2) / TILE), ty1 = Math.floor((g.y + g.h - 2) / TILE);
+    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) if (this.hucre(tx, ty) === Hucre.Ates) return true;
+    return false;
+  }
+
   private sondur(b: KatiCisim): void {
     b.yanma = 0;
     this.bus?.emit(Olay.Sondu, b.x + b.w / 2, b.y + b.h / 2);
@@ -671,6 +781,7 @@ export class World {
   private platformUstu(x: number, y: number): boolean {
     for (let i = 0; i < this.platformlar.length; i++) { const p = this.platformlar[i]; if (!p.kapali && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h + 4) return true; }
     for (let i = 0; i < this.cisimler.length; i++) { const p = this.cisimler[i]; if (p.aktif && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h + 4) return true; }
+    for (let i = 0; i < this.engeller.length; i++) { const e = this.engeller[i]; if (x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h + 4) return true; }
     return false;
   }
 
@@ -719,7 +830,8 @@ export class World {
       const b = this.cisimler[i];
       if (!b.aktif || m.x < b.x - MERMI_R || m.x > b.x + b.w + MERMI_R || m.y < b.y - MERMI_R || m.y > b.y + b.h + MERMI_R) continue;
       b.vx += m.vx * 0.12 / b.kutle;
-      if (m.tur === Tur.Kor) this.tutustur(b); else if (b.yanma > 0) this.sondur(b);
+      if (b.tur === Cisim.Buz && m.tur === Tur.Kor) { b.erime = Math.min(1.4, b.erime + 0.7); this.bus?.emit(Olay.Buhar, m.x, m.y, 0.6); }
+      else if (m.tur === Tur.Kor) this.tutustur(b); else if (b.yanma > 0) this.sondur(b);
       this.patlat(m); return;
     }
     // halatlar: ateş topu yakar
@@ -753,6 +865,7 @@ export class World {
   private noktaKati(x: number, y: number): boolean {
     if (this.kati(Math.floor(x / TILE), Math.floor(y / TILE))) return true;
     for (let i = 0; i < this.platformlar.length; i++) { const p = this.platformlar[i]; if (!p.kapali && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) return true; }
+    for (let i = 0; i < this.engeller.length; i++) { const e = this.engeller[i]; if (x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h) return true; }
     return false;
   }
 
@@ -1050,12 +1163,26 @@ export class World {
   private kolGuncelle(dt: number): void {
     for (let i = 0; i < this.kollar.length; i++) {
       const k = this.kollar[i];
+      if (k.bekle > 0) k.bekle -= dt;
+      let temas = false, baski = false;
       for (let j = 0; j < 2; j++) {
         const c = this.karakterler[j];
-        if (!c.canli || !this.cakisir(c, k.x + 4, k.y + 6, TILE - 8, TILE - 6)) continue;
-        if (Math.abs(c.vx) > 40 && !k.acik) { k.acik = true; this.bus?.emit(Olay.Kol, k.grup, 1); }
-        else if (c.vx < -40 && k.acik && !k.kalici) { k.acik = false; this.bus?.emit(Olay.Kol, k.grup, 0); }
+        // kullanım alanı kolun kendi hücresi + 2 px apron; uzaktan tetiklenmez
+        if (!c.canli || !this.cakisir(c, k.x + 2, k.y + 4, TILE - 4, TILE - 8)) continue;
+        temas = true;
+        if (Math.abs(c.vx) > 40 || Math.abs(this.girdiler[j].eksen) > 0.3) baski = true;
       }
+      // Her kullanımda durumu değiştir (aç → kapa → aç). Kenar sezgisi + bekleme,
+      // aynı temasta titremeyi ve her karede aç/kapa olmasını engeller.
+      // "Temas" yalnız basınç varken sayılır; karakter kola yaslanıp sonra iterse
+      // kenar kaçmaz. Kalıcı kol bir kez açıldıktan sonra kapanmaz (softlock koruması).
+      const basili = temas && baski;
+      if (basili && !k.temas && k.bekle <= 0 && !(k.kalici && k.acik)) {
+        k.acik = !k.acik;
+        k.bekle = 0.45;
+        this.bus?.emit(Olay.Kol, k.grup, k.acik ? 1 : 0);
+      }
+      k.temas = basili;
       const hedef = k.acik ? 1 : -1;
       k.aci += (hedef - k.aci) * Math.min(1, dt * 12);
       if (k.acik) this.grupEtkin[k.grup] = 1;
@@ -1212,8 +1339,9 @@ export class World {
     for (let i = 0; i < this.kapilar.length; i++) {
       const k = this.kapilar[i];
       const c = k.tur === Tur.Kor ? this.kor : this.damla;
-      const mx = c.x + c.w / 2;
-      k.dolu = c.canli && c.yerde && mx > k.x + 4 && mx < k.x + TILE - 4 && c.y + c.h > k.y && c.y < k.y + TILE;
+      // Kapı katıdır: karakter kapının hemen yanında durur. Bu yüzden bitiş
+      // alanı merkez değil, kapı gövdesine değen/çok yaklaşan gövdeyi sayar.
+      k.dolu = c.canli && c.yerde && c.x + c.w > k.x - 10 && c.x < k.x + TILE + 10 && c.y + c.h > k.y - 4 && c.y < k.y + TILE;
       k.acilma += ((k.dolu ? 1 : 0) - k.acilma) * Math.min(1, dt * 6);
       if (k.dolu) { if (k.tur === Tur.Kor) korK = 1; else damlaK = 1; }
     }

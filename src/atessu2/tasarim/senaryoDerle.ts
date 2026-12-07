@@ -74,12 +74,23 @@ export function senaryoDerle(s: Senaryo): DerlenmisSenaryo {
     if (y < 0 || y >= s.yuk || x < 0 || x >= s.gen) { hatalar.push(`katı blok harita dışında (${x},${y})`); continue; }
     g[y][x] = '#';
   }
-  // sıvılar
-  for (const v of s.sivilar ?? []) for (let y = v.y; y < v.y + v.h; y++) for (let x = v.x; x < v.x + v.w; x++) {
-    if (y <= 0 || y >= s.yuk - 1 || x <= 0 || x >= s.gen - 1) { hatalar.push(`sıvı harita dışında (${x},${y})`); continue; }
-    if (g[y][x] === '#') { /* sıvı, zemindeki taşı değiştirir; bu normal */ }
-    else if (g[y][x] !== '.') { hatalar.push(`sıvı (${x},${y}) çakışıyor ('${g[y][x]}')`); continue; }
-    g[y][x] = v.tur;
+  // Sıvılar yazıldığı yerdeki hacimdir. Sıvı, katı bir hücrenin üzerine yazılıyorsa
+  // bu bilinçli bir havuz kazısıdır; boş hücreye yazılıyorsa yalnızca altı destekliyse geçerlidir.
+  // Sıvı bloğu ASLA sessizce başka bir kata taşınmaz: yanlış y koordinatı hata verir.
+  for (const v of s.sivilar ?? []) {
+    if (v.w <= 0 || v.h <= 0) { hatalar.push(`sıvı (${v.x},${v.y}) geçersiz boyut`); continue; }
+    if (v.x <= 0 || v.y <= 0 || v.x + v.w >= s.gen || v.y + v.h >= s.yuk) {
+      hatalar.push(`sıvı harita dışında (${v.x},${v.y})`);
+      continue;
+    }
+    for (let y = v.y; y < v.y + v.h; y++) for (let x = v.x; x < v.x + v.w; x++) {
+      if (g[y][x] === '#') { /* havuz kazısı: zemindeki taş sıvıya dönüşür */ }
+      else if (g[y][x] !== '.') { hatalar.push(`sıvı (${x},${y}) çakışıyor ('${g[y][x]}')`); continue; }
+      g[y][x] = v.tur;
+    }
+    for (let x = v.x; x < v.x + v.w; x++) {
+      if (g[v.y + v.h][x] !== '#') hatalar.push(`sıvı (${x},${v.y}) tabansız: altında boşluk var`);
+    }
   }
   // hücreye yazılan ögeler
   for (const e of s.elmaslar ?? []) yaz(g, hatalar, e.x, e.y, e.tur, 'elmas');
@@ -118,7 +129,12 @@ export function senaryoDerle(s: Senaryo): DerlenmisSenaryo {
   // kapı düzeni: düz zemin + en az bir yanında 2 kare duruş alanı
   const kapiKontrol = (ad: string, [x, y]: Nokta): void => {
     if (hucre(x, y + 1) !== '#') hatalar.push(`${ad} kapısı (${x},${y}) düz zeminde değil`);
-    const serbest = (xx: number): boolean => hucre(xx, y) !== '#' && !siviMi(hucre(xx, y)) && hucre(xx, y + 1) === '#' && !siviMi(hucre(xx, y + 1));
+    const serbest = (xx: number): boolean => {
+      const c = hucre(xx, y);
+      // elmas/meşale yürümeyi engellemez; kapı, kutu, canavar ve mekanizma engeller
+      const yuruye = c === '.' || c === 'r' || c === 'b' || c === 't' || c === 'u';
+      return yuruye && hucre(xx, y + 1) === '#' && !siviMi(hucre(xx, y + 1));
+    };
     let sol = 0, sag = 0;
     for (let d = 1; d <= 2; d++) { if (serbest(x - d)) sol++; if (serbest(x + d)) sag++; }
     if (sol < 2 && sag < 2) hatalar.push(`${ad} kapısı önü (${x},${y}) 2 karelik duruş alanı yok`);
@@ -131,13 +147,58 @@ export function senaryoDerle(s: Senaryo): DerlenmisSenaryo {
     if (hucre(x, y + 1) !== '#') hatalar.push(`${ad} (${x},${y}) zemine oturmuyor`);
     if (siviMi(hucre(x, y))) hatalar.push(`${ad} (${x},${y}) sıvı içinde`);
   };
-  for (const p of plakalar) ayakKontrol(`plaka g${p.grup}`, p.x, p.y);
-  for (const d of dugmeler) ayakKontrol(`düğme g${d.grup}`, d.x, d.y);
-  for (const k of kollar) ayakKontrol(`kol g${k.grup}`, k.x, k.y);
-  // köprü güvertesi zemine oturabilir; yalnızca menteşe hücresi boşlukta olmalı
+  // Aynı hücreye iki mekanizma/nesne konamaz; mekanizma hücresi boş olmalı.
+  const mekanikHucre = new Map<string, string>();
+  const mekanikKoy = (ad: string, x: number, y: number): void => {
+    if (x < 1 || x >= s.gen - 1 || y < 1 || y >= s.yuk - 1) { hatalar.push(`${ad} harita dışında (${x},${y})`); return; }
+    const c = hucre(x, y);
+    if (c !== '.') { hatalar.push(`${ad} (${x},${y}) dolu hücrede ('${c}')`); return; }
+    const anahtar = `${x},${y}`;
+    const onceki = mekanikHucre.get(anahtar);
+    if (onceki) { hatalar.push(`${ad} (${x},${y}) aynı hücrede ${onceki} ile çakışıyor`); return; }
+    mekanikHucre.set(anahtar, ad);
+  };
+  const grupKontrol = (ad: string, grup: number, sifirIzinli = false): void => {
+    if (!Number.isInteger(grup) || grup < (sifirIzinli ? 0 : 1) || grup > 8) {
+      hatalar.push(`${ad} grup ${grup} geçersiz (${sifirIzinli ? '0–8' : '1–8'})`);
+    }
+  };
+  for (const p of plakalar) { ayakKontrol(`plaka g${p.grup}`, p.x, p.y); mekanikKoy(`plaka g${p.grup}`, p.x, p.y); grupKontrol('plaka', p.grup); }
+  for (const d of dugmeler) { ayakKontrol(`düğme g${d.grup}`, d.x, d.y); mekanikKoy(`düğme g${d.grup}`, d.x, d.y); grupKontrol('düğme', d.grup); }
+  for (const k of kollar) {
+    ayakKontrol(`kol g${k.grup}`, k.x, k.y); mekanikKoy(`kol g${k.grup}`, k.x, k.y); grupKontrol('kol', k.grup);
+    if (!k.kalici) hatalar.push(`kol g${k.grup} (${k.x},${k.y}) kalıcı değil; test bölümlerinde kalıcı kol zorunlu`);
+  }
+
+  // platform: hedef harita içinde, hedefte duruş boşluğu var, boyut geçerli
+  for (const p of platformlar) {
+    grupKontrol(`platform g${p.grup}`, p.grup, !!p.salinim);
+    if (!(p.w > 0) || !(p.h > 0)) hatalar.push(`platform g${p.grup} geçersiz boyut (${p.w}×${p.h})`);
+    if (p.x < 1 || p.x >= s.gen - 1 || p.y < 1 || p.y >= s.yuk - 1) hatalar.push(`platform g${p.grup} başlangıcı harita dışında (${p.x},${p.y})`);
+    if (p.bx < 1 || p.bx >= s.gen - 1 || p.by < 1 || p.by >= s.yuk - 1) hatalar.push(`platform g${p.grup} hedefi harita dışında (${p.bx},${p.by})`);
+    if (p.bx + Math.ceil(p.w) > s.gen - 1 || p.by + Math.ceil(p.h) > s.yuk - 1) hatalar.push(`platform g${p.grup} hedefte harita dışına taşıyor`);
+    const tx = Math.floor(p.bx), ty = Math.floor(p.by);
+    const ust = hucre(tx, ty - 1);
+    if (ust === '#' || siviMi(ust)) hatalar.push(`platform g${p.grup} hedefinde duruş alanı yok (${tx},${ty - 1})`);
+  }
+
+  // köprü: menteşe doğru uçta; inik güverte ve kalkık kapak kaya içinde olmamalı
   for (const k of kopruler) {
-    const hx = k.yon > 0 ? k.x : k.x - 1;
-    if (hucre(hx, k.y - 1) === '#' && hucre(hx, k.y - 2) === '#') hatalar.push(`köprü menteşesi (${hx},${k.y}) kapalı alanda`);
+    grupKontrol(`köprü g${k.grup}`, k.grup);
+    if (!Number.isInteger(k.uz) || k.uz < 1) { hatalar.push(`köprü g${k.grup} geçersiz uzunluk ${k.uz}`); continue; }
+    if (k.x < 1 || k.x + k.uz > s.gen - 1 || k.y < 1 || k.y > s.yuk - 2) { hatalar.push(`köprü g${k.grup} harita dışında (${k.x},${k.y},${k.uz})`); continue; }
+    for (let x = k.x; x < k.x + k.uz; x++) if (hucre(x, k.y) === '#') hatalar.push(`köprü g${k.grup} güvertesi kaya içinde (${x},${k.y})`);
+    // menteşe: yon>0 ise sol uç (x), yon<0 ise sağ uç (x+uz)
+    const hx = k.yon > 0 ? k.x : k.x + k.uz - 1;
+    for (let y = k.y - k.uz + 1; y <= k.y; y++) if (hucre(hx, y) === '#') hatalar.push(`köprü g${k.grup} kalkık kapağı kaya içinde (${hx},${y})`);
+  }
+
+  // kapı önünde mekanizma olmamalı (kapıya yürüyen karakter engellenmesin)
+  for (const [ad, [x, y]] of [['Kor', s.kapilar.kor], ['Damla', s.kapilar.damla]] as [string, Nokta][]) {
+    for (const d of [-2, -1, 1, 2]) {
+      const anahtar = `${x + d},${y}`;
+      if (mekanikHucre.has(anahtar)) hatalar.push(`${ad} kapısı önü (${x + d},${y}) mekanizma var: ${mekanikHucre.get(anahtar)}`);
+    }
   }
 
   // yetim tetikleyici: her grup en az bir tetikleyiciye bağlı, her tetikleyici bir hedefe
@@ -152,7 +213,33 @@ export function senaryoDerle(s: Senaryo): DerlenmisSenaryo {
     if (hucre(x, v.y + v.h) !== '#') hatalar.push(`sıvı (${x},${v.y}) tabansız: altında boşluk var`);
   }
 
-  // kutular başlangıçta katı/sıvı ile çakışmasın (kutu hücresi zaten '.', kontrol edildi)
+  // sıvı zemini aşmamalı: aynı satırda yanında yürünebilir boşluk + altında zemin varsa
+  // bu, zemine gömülmemiş (kule gibi dikilmiş) bir havuzdur.
+  for (const v of s.sivilar ?? []) for (let y = v.y; y < v.y + v.h; y++) for (let x = v.x; x < v.x + v.w; x++) {
+    if (!HUCRE_SIVI.has(hucre(x, y))) continue;
+    for (const dx of [-1, 1]) {
+      if (hucre(x + dx, y) === '.' && hucre(x + dx, y + 1) === '#') {
+        hatalar.push(`sıvı (${x},${y}) zemini aşıyor: yanındaki zeminle aynı seviyede; havuzu zemine göm`);
+        break;
+      }
+    }
+  }
+
+  // havada duran canavar/meşale/kutu olmamalı (hepsi bir zemine veya platforma oturur)
+  for (const [x, y] of s.canavarlar ?? []) if (hucre(x, y + 1) !== '#') hatalar.push(`canavar (${x},${y}) havada`);
+  for (const m of s.mesaleler ?? []) if (hucre(m.x, m.y + 1) !== '#') hatalar.push(`meşale (${m.x},${m.y}) havada`);
+  for (const k of s.kutular ?? []) if (hucre(k.x, k.y + 1) !== '#') hatalar.push(`kutu (${k.x},${k.y}) havada`);
+
+  // katlar bilgi amaçlı değil: her kat gerçekten üzerinde durulabilen bir satır olmalı
+  const katY = new Set<number>();
+  for (const k of s.katlar) {
+    if (!Number.isInteger(k.y) || k.y < 1 || k.y >= s.yuk - 1) { hatalar.push(`kat '${k.ad}' y=${k.y} harita dışında`); continue; }
+    let durus = false;
+    for (let x = 1; x < s.gen - 1; x++) if (g[k.y][x] === '.' && g[k.y + 1][x] === '#') { durus = true; break; }
+    if (!durus) hatalar.push(`kat '${k.ad}' y=${k.y} gerçek bir duruş satırı değil`);
+    if (katY.has(k.y)) hatalar.push(`kat '${k.ad}' y=${k.y} yineleniyor`);
+    katY.add(k.y);
+  }
 
   // çözüm ölçümü
   const { donus, isbirligi } = cozumOlcum(s.cozum);
@@ -166,7 +253,7 @@ export function senaryoDerle(s: Senaryo): DerlenmisSenaryo {
   for (const k of s.kutular ?? []) if (g[k.y][k.x] !== k.tur) hatalar.push(`kutu (${k.x},${k.y}) yazılamadı`);
 
   const bolum: BolumTanim = {
-    id: s.id, ad: s.ad, tema: s.tema, hikaye: s.ipucu ?? '', can: 1,
+    id: s.id, ad: s.ad, tema: s.tema, hikaye: s.ipucu ?? '', can: 1, ...(s.karanlik ? { karanlik: true } : {}),
     harita: g.map((r) => r.join('')),
     ...(platformlar.length ? { platformlar } : {}),
     ...(plakalar.length ? { plakalar } : {}),

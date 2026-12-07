@@ -195,6 +195,8 @@ const OLUM_SOZ: Record<number, [string, string]> = {
   3: ['Kor yandı… ama nasıl?', 'Damla ateş perdesinde buharlaştı! Önce su balonuyla söndür.'],
   4: ['Canavar Kor\'u yakaladı! Ateş topuyla arındır.', 'Canavar Damla\'yı yakaladı! Su balonuyla arındır.'],
   5: ['Kor boşluğa düştü!', 'Damla boşluğa düştü!'],
+  6: ['Kor dikenlere çarptı!', 'Damla dikenlere çarptı!'],
+  7: ['Kor testereye yakalandı!', 'Damla testereye yakalandı!'],
 };
 bus.on(Olay.Olum, (tur, neden) => { sahne?.olumEfekti(tur); bildir((OLUM_SOZ[neden] ?? OLUM_SOZ[1])[tur === Tur.Kor ? 0 : 1], 1400); });
 bus.on(Olay.Sicrama, (x, y, h) => sahne?.sicrama(x, y, h));

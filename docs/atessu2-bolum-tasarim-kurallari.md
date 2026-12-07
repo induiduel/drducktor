@@ -42,6 +42,8 @@ Bir karakterin diğerinin eylemi olmadan ilerleyemediği en az bir **eşzamanlı
 
 Karakterlerin oyun kurucu (etkin komut veren) rolü en az **4 kez** el değiştirmeli. Tek karakterle
 bitirilebilen bir bölüm test bölümü sayılmaz; denetleyici `dönüş` ve `grup` ölçütlerini arar.
+Ayrıca **gerçek eşzamanlılık** ölçülür: bir karakter düğmeyi/plakayı basılı tutarken diğeri o
+grubun platformunda hareket etmelidir. 20 test bölümünün tamamında `gerçek ≥ 1` zorunludur.
 
 ### 2.4 Nedensellik zinciri
 Her tetikleyici bir hedefe, her hedef bir tetikleyiciye bağlı olmalı. Zincir derinliği en az 3,
@@ -113,6 +115,10 @@ Yapay zekâdan istenen JSON, `tasarim/senaryoSemasi.ts` içindeki `SENARYO_SEMAS
 - `sivilar` altında mutlaka kaya olmalı (tabansız sıvı hata).
 - `platformlar` `tur`: `asansor` | `gecit` | `tas`; `salinim: true` ise kendi kendine gider gelir.
 - `kollar` `kalici` değilse karakter sola geçerken kapanır; test bölümlerinde kalıcı kullan.
+  **Düğme anlıktır** (bırakınca söner), **kol kalıcıdır** (bir kez açılınca kapanmaz).
+- Düzenek grupları **1–8** arasındadır; 0 yalnızca `salinim` platformları için serbesttir.
+- Kapı çerçevesi yalnızca **kendi sahibine** katıdır; partner, arkadaki kendi kapısına giderken
+  diğerinin kapısının içinden geçebilir. Butonlar/plakalar katı değildir; kutu üstlerine oturabilir.
 - `cozum` komutları: `git`, `atla`, `dur`, `bas`, `plat`, `bin`, `at`. Konumlar kare biriminde
   karakter **merkezi**dir. `plat(i, y)` platformun üst kenarını bekler; `bin(i, x)` yatay feribotun
   gelmesini bekler.
@@ -129,12 +135,15 @@ npx tsx scripts/atessu2-senaryo-denetle.ts --ciz test5 # haritayı metin olarak 
 ```
 
 Denetim üç katmandır:
-1. **Derleme** (`senaryoDerle.ts`): çakışma, dış çerçeve, güvenli doğuş, kapı önü, sıvı tabanı,
-   yetim tetikleyici, dönüş/iş birliği/derinlik ölçümü.
+1. **Derleme** (`senaryoDerle.ts`): şema doğrulaması, mekanizma/nesne hücresi çakışması, dış çerçeve,
+   güvenli doğuş, kapı önü, sıvı tabanı (her sütun), platform hedefi/duruş boşluğu, köprü güvertesi ve
+   kalkık kapağı, havada canavar/meşale/kutu, gerçek kat satırı, yetim tetikleyici, grup aralığı ve
+   dönüş/iş birliği/derinlik ölçümü. Sıvı bloğu **sessizce kaydırılmaz**; yanlış y hata verir.
 2. **Dünya** (`senaryoDenetim.ts`): `World` yüklenir; elmas/sandık havada mı, her zemine erişim var mı,
    betik ölmeden kapıya varıyor mu?
-3. **Sınama** (`atesSu2.sinama.ts`): 20 senaryonun tamamı, çapraz doğuş/kapı ve 3+ kat koşuluyla
-   birlikte `npm test` içinde yeniden çalışır.
+3. **Sınama** (`atesSu2.sinama.ts`): 20 senaryonun tamamı, çapraz doğuş/kapı, 3+ kat ve gerçek
+eşzamanlılık koşuluyla birlikte `npm test` içinde yeniden çalışır. Ayrıca **50 bölümlük ana
+kampanya** derleme + yerleşim + betik denetiminden geçirilir.
 
 ## 6. Aile şablonları
 
@@ -174,5 +183,5 @@ gerçek motor denetler.
 - [ ] Sıvı tabanı sağlam; elmas/sandık havada değil, sıvı kıyısında değil.
 - [ ] Yosun/meşale kaya üstünde, yolu kapatmıyor, doğuş/kapı önünde değil.
 - [ ] Betik çözümü ölmeden bitiriyor; 60 kare kapı kuyruğu var.
-- [ ] `scripts/atessu2-senaryo-denetle.ts` yeşil; `npm test` 21 sınama geçiyor.
+- [ ] `scripts/atessu2-senaryo-denetle.ts` yeşil; `npm test` 26 sınama geçiyor.
 - [ ] Test sekmesinde kart var; kilit/sıra/ödül yok.

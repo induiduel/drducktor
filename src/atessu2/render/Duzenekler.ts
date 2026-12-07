@@ -27,6 +27,24 @@ function tahtaDoku(c: C, w: number, h: number, ac: string, koyu: string, r: () =
   for (let i = 0; i < Math.max(3, h / 3); i++) { const y = r() * h; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(w * 0.3, y + (r() - 0.5) * 2, w * 0.7, y + (r() - 0.5) * 2, w, y + (r() - 0.5) * 1.5); c.stroke(); }
 }
 
+function buzBlok(c: C): void {
+  const r = tohum(73);
+  const g = c.createLinearGradient(0, 0, 30, 30);
+  g.addColorStop(0, '#e8fcff'); g.addColorStop(0.45, '#a8e4f4'); g.addColorStop(1, '#5aa8c8');
+  c.fillStyle = g; c.beginPath(); c.roundRect(1, 1, 28, 28, 4); c.fill();
+  c.strokeStyle = 'rgba(30,90,120,0.65)'; c.lineWidth = 1.2; c.stroke();
+  // iç çatlaklar ve parlak yüz
+  c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    let x = 4 + r() * 22, y = 4 + r() * 22;
+    c.beginPath(); c.moveTo(x, y);
+    for (let k = 0; k < 3; k++) { x += (r() - 0.5) * 10; y += (r() - 0.5) * 10; c.lineTo(x, y); }
+    c.stroke();
+  }
+  c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.moveTo(4, 5); c.lineTo(13, 5); c.lineTo(6, 14); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(20,70,100,0.45)'; c.lineWidth = 0.8; c.strokeRect(2.5, 2.5, 25, 25);
+}
+
 function tasBlok(c: C): void {
   const r = tohum(41);
   const g = c.createLinearGradient(0, 0, 30, 30); g.addColorStop(0, '#a7a3a0'); g.addColorStop(0.5, '#7b7672'); g.addColorStop(1, '#4b4542');
@@ -208,6 +226,7 @@ function kalp(c: C): void {
 /** düzenek dokuları (bölümün platform boyutlarına göre) */
 export function duzenekDokulariEkle(b: TextureBaker, w: World): void {
   b.ekle('tas_blok', 30, 30, tasBlok);
+  b.ekle('buz_blok', 30, 30, buzBlok);
   b.ekle('kutuk', 44, 22, kutuk);
   b.ekle('teker', 40, 40, (c) => teker(c, 18, false));
   b.ekle('cark', 48, 48, (c) => teker(c, 16, true));
@@ -329,7 +348,7 @@ export class DuzenekGorunum {
     for (const bc of w.bacalar) { const s = new Sprite(doku('baca')); s.anchor.set(0.5, 1); s.position.set(bc.x + 16, bc.y + TILE); k.govde.addChild(s); this.bacaS.push(s); }
     // katı cisimler
     for (const c of w.cisimler) {
-      const ad = c.tur === Cisim.Tas ? 'tas_blok' : c.tur === Cisim.Kutuk ? 'kutuk' : 'kutu';
+      const ad = c.tur === Cisim.Tas ? 'tas_blok' : c.tur === Cisim.Kutuk ? 'kutuk' : c.tur === Cisim.Buz ? 'buz_blok' : 'kutu';
       const s = new Sprite(doku(ad)); k.varlik.addChild(s); this.cisimS.push(s);
       if (c.tur === Cisim.Kutuk) { const kb = new TilingSprite({ texture: doku('kabuk_t'), width: 30, height: 20 }); kb.alpha = 0.9; k.varlik.addChild(kb); this.kabukS.push(kb); } else this.kabukS.push(null);
       const a = new Sprite(doku('alev')); a.anchor.set(0.5, 1); a.blendMode = 'add'; a.tint = 0xff8a30; a.visible = false; k.isik.addChild(a); this.cisimAlev.push(a);
@@ -456,6 +475,11 @@ export class DuzenekGorunum {
         if (gor && rastgele() < dt * 24) this.p.yay(x + rastgele() * c.w, y + rastgele() * 6, (rastgele() - 0.5) * 30, -50 - rastgele() * 50, 0.6, 0.4, 0xffa040, -60);
         if (gor && rastgele() < dt * 6) this.duman.yay(x + c.w / 2, y - 6, (rastgele() - 0.5) * 12, -30, 1.4, 0.45, 0x302820, -10);
       } else { a.visible = false; s.tint = 0xffffff; }
+      if (c.tur === Cisim.Buz) {
+        const er = Math.min(1, c.erime / 1.4);
+        s.alpha = 0.94 - er * 0.4;
+        if (gor && er > 0.04 && rastgele() < dt * 10) this.p.yay(x + rastgele() * c.w, y + rastgele() * c.h, (rastgele() - 0.5) * 20, 30 + rastgele() * 30, 0.6, 0.4, 0x9fe8ff, 40);
+      } else s.alpha = 1;
     }
     // sandıklar
     for (let i = 0; i < w.sandiklar.length; i++) {
