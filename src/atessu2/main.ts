@@ -337,7 +337,7 @@ function kumandaPayi(): void {
 }
 const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)').matches;
 
-const menu = new Menu(kayit, { oyna: (i) => baslat(i), oynaTest: (i) => baslatTest(i), kaydet });
+const menu = new Menu(kayit, { oyna: (i) => baslat(i), oynaTest: (i) => baslatTest(i), kaydet, atolye: () => ($('tus-atolye') as HTMLButtonElement).click() });
 menu.onSekme = (ad) => { if (ad === 'canli') cevrimici.ac(); };
 
 /* ---------- çevrimiçi mola (sekme/pencere görünürlüğü) ---------- */
@@ -395,7 +395,7 @@ function menuKur(sekme = 'harita'): void {
   // bölüm eylemleri yalnız bir bölüm açıkken anlamlı
   const var_ = bolumNo >= 0;
   $<HTMLButtonElement>('ayar-yeniden').disabled = !var_;
-  $<HTMLButtonElement>('ayar-menu').disabled = !var_;
+  $<HTMLButtonElement>('ayar-menu').disabled = false;
   $('ayar-bolum-ad').textContent = var_ ? `${bolumNo + 1}. ${BOLUMLER[bolumNo].ad} oynanıyor.` : 'Önce haritadan bir bölüm seç.';
 }
 
@@ -541,7 +541,7 @@ $('tus-ayril').addEventListener('click', () => { dongu.durdur(); cevrimici.ayril
 $('tus-bitis-lobi').addEventListener('click', () => { dongu.durdur(); cevrimici.lobiyeDon(); menuKur('canli'); goster('menu'); });
 // Ayarlar sekmesindeki bölüm eylemleri
 $('ayar-yeniden').addEventListener('click', () => { if (!aktifBolum()) return; const b = ozelBolum; world.sifirla(); sahne?.yenidenBasla(); if (b) baslatOzel(b); else baslat(bolumNo); });
-$('ayar-menu').addEventListener('click', () => { if (aktifBolum()) menuyeDon(); });
+$('ayar-menu').addEventListener('click', () => { dongu.durdur(); menuKur('ana'); goster('menu'); });
 $('tus-tekrar').addEventListener('click', () => { if (testNo >= 0) { baslatTest(testNo); return; } const b = ozelBolum; if (b) baslatOzel(b); else baslat(bolumNo); });
 $('tus-sonraki').addEventListener('click', () => { if (testNo >= 0) { baslatTest(Math.min(TEST_BOLUMLERI.length - 1, testNo + 1)); return; } baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)); });
 let sonGizli = document.hidden;
@@ -650,7 +650,7 @@ async function ac(): Promise<void> {
     betik = new BetikOynatici(world, COZUMLER[BOLUMLER[i].id]);
     return;
   }
-  menuKur();
+  menuKur('ana');
   goster('menu');
   // hata ayıklama kancası (yalnız ?debug): çevrimiçi eşleme ve benzetim durumu
   if (sorgu.has('debug')) (window as unknown as { __at2: unknown }).__at2 = { world, cevrimici, dongu, girdi, get bolumNo() { return bolumNo; } };

@@ -7,53 +7,152 @@ import { BOLUMLER } from '../levels';
 import { TEST_BILGI, TEST_BOLUMLERI } from '../testBolumleri';
 import { bolumBolgesi, haritaCiz, haritaDuzeni, type HaritaDurak } from '../harita';
 import { HaritaSahne, type HaritaDurum } from '../render/HaritaSahne';
-import { MALZEMELER, IKSIR_SIMGE, MALZEME_SIMGE, damit, damitilabilir, tezgahTarifleri, type Canta } from '../simya';
+import { MALZEMELER, damit, damitilabilir, tezgahTarifleri, type Canta } from '../simya';
 
 export interface MenuKayit { acik: number; sonuc: Record<string, { sure: number; elmas: number }>; canta: Canta }
-export interface MenuOlay { oyna(i: number): void; oynaTest(i: number): void; kaydet(): void }
+export interface MenuOlay { oyna(i: number): void; oynaTest(i: number): void; kaydet(): void; atolye(): void }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const sureYaz = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const simgeSVG = (id: string, sinif = 'simge') => `<svg class="${sinif}" aria-hidden="true"><use href="#${id}" /></svg>`;
+
+/** malzeme ve iksirlerin çizilmiş simgeleri (emoji yerine aynı çizgi dilinde) */
+const IKSIR_IKON: Record<string, string> = { tasDeri: 'i-kalkan', tuyHafifligi: 'i-tuy', arinma: 'i-yaprak', cifteSes: 'i-ekho', altinYonca: 'i-yonca' };
+const MALZEME_IKON: Record<string, string> = { korTozu: 'i-alev', ciy: 'i-damla', catlakToprak: 'i-toprak', yankiKristali: 'i-kristal', yonca: 'i-yonca' };
+const esyaIkon = (id: string, iksir: boolean): string =>
+  (iksir ? IKSIR_IKON[id] : MALZEME_IKON[id]) ?? (iksir ? 'i-iksir' : 'i-elmas');
+
+/** alt sayfaların ortak başlıkları (üst başlık yok: başlık kendi ağırlığını taşır) */
+const SAYFALAR: Record<string, { ad: string; aciklama: string }> = {
+  harita: { ad: 'Harita', aciklama: '5 bölge, 50 durak. Kaldığın yerden devam et.' },
+  canta: { ad: 'Çanta', aciklama: 'Topladığın malzemeler ve damıttığın iksirler.' },
+  tezgah: { ad: 'Simya', aciklama: 'Malzemeleri iksire dönüştür; bir sonraki bölüme güçlü başla.' },
+  canli: { ad: 'Çevrimiçi', aciklama: 'Oda kur ya da kodla katıl; aynı bölümü iki kişi oynayın.' },
+  test: { ad: 'Test bölümleri', aciklama: 'Mekanikleri serbestçe dene. Bu bölümler ilerlemeye sayılmaz.' },
+  ayar: { ad: 'Ayarlar', aciklama: 'Kontroller, görünüm ve nasıl oynanır.' },
+};
 
 export class Menu {
   private secili = 0;
   /** sekme değişince ana girişe haber verir (çevrimiçi lobi tazelemesi) */
   onSekme: ((ad: string) => void) | null = null;
 
+  private suAn = 'ana';
   private harita: HaritaSahne | null = null;
   private haritaHazir = false;
   private haritaYedek = false;
   private svg: SVGSVGElement | null = null;
 
   constructor(private readonly k: MenuKayit, private readonly o: MenuOlay) {
-    document.querySelectorAll<HTMLButtonElement>('.sekmeler [data-sekme]').forEach((b) => b.addEventListener('click', () => this.sekmeAc(b.dataset.sekme!)));
+    document.querySelectorAll<HTMLButtonElement>('[data-sekme]').forEach((b) => b.addEventListener('click', () => this.sekmeAc(b.dataset.sekme!)));
     ($('db-oyna') as HTMLButtonElement).addEventListener('click', () => this.o.oyna(this.secili));
+    $('sayfa-geri').addEventListener('click', () => this.sekmeAc('ana'));
+    $('ana-devam').addEventListener('click', () => this.devam());
+    $('ana-canli').addEventListener('click', () => this.sekmeAc('canli'));
+    $('ana-atolye').addEventListener('click', () => this.o.atolye());
+    $('ana-yardim').addEventListener('click', () => {
+      this.sekmeAc('ayar');
+      requestAnimationFrame(() => document.querySelector('.ayar-kart.bilgi')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    });
+    // Esc: alt sayfadayken ana menüye dön (oyun duraklatması menü açıkken çalışmaz)
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || $('menu').hidden) return;
+      if (this.suAn === 'ana') return;
+      e.preventDefault();
+      this.sekmeAc('ana');
+    });
   }
 
   /** menüyü açarken: son açık durak seçilir, her şey yeniden çizilir */
-  ac(sekme = 'harita', bolum?: number): void {
+  ac(sekme = 'ana', bolum?: number): void {
     this.secili = Math.max(0, Math.min(BOLUMLER.length - 1, bolum ?? Math.min(this.k.acik, BOLUMLER.length) - 1));
     this.sekmeAc(sekme);
   }
 
   private sekmeAc(ad: string): void {
-    document.querySelectorAll<HTMLButtonElement>('.sekmeler [data-sekme]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sekme === ad)));
-    for (const p of ['harita', 'canta', 'tezgah', 'canli', 'test', 'ayar']) $('p-' + p).hidden = p !== ad;
-    if (ad === 'harita') this.haritaCiz();
-    if (ad === 'canta') this.cantaCiz();
-    if (ad === 'tezgah') this.tezgahCiz();
-    if (ad === 'test') this.testCiz();
-    this.onSekme?.(ad);
+    const hedef = ad === 'ana' || SAYFALAR[ad] ? ad : 'ana';
+    this.suAn = hedef;
+    $('menu').dataset.sayfa = hedef;
+    for (const p of ['ana', 'harita', 'canta', 'tezgah', 'canli', 'test', 'ayar']) $('p-' + p).hidden = p !== hedef;
+    const sayfa = hedef !== 'ana';
+    $('sayfa-bas').hidden = !sayfa;
+    if (sayfa) {
+      const s = SAYFALAR[hedef];
+      $('sayfa-ad').textContent = s.ad;
+      $('sayfa-aciklama').textContent = s.aciklama;
+      $('sayfa-bas-sag').textContent = this.sayfaSag(hedef);
+      requestAnimationFrame(() => $<HTMLElement>('sayfa-ad').focus({ preventScroll: true }));
+    }
+    if (hedef === 'harita') this.haritaCiz();
+    if (hedef === 'canta') this.cantaCiz();
+    if (hedef === 'tezgah') this.tezgahCiz();
+    if (hedef === 'test') this.testCiz();
+    if (hedef === 'ana') this.anaCiz();
+    this.onSekme?.(hedef);
     this.rozetler();
+  }
+
+  /** ana menüdeki "Devam et": haritayı sıradaki bölümde açar */
+  private devam(): void {
+    this.secili = this.devamIndeksi();
+    this.sekmeAc('harita');
+    requestAnimationFrame(() => {
+      const b = $<HTMLButtonElement>('db-oyna');
+      if (b && !b.disabled) b.focus({ preventScroll: true });
+    });
+  }
+
+  private devamIndeksi(): number {
+    return Math.max(0, Math.min(BOLUMLER.length - 1, Math.min(this.k.acik, BOLUMLER.length) - 1));
+  }
+
+  private tamamlanan(): number {
+    const idler = new Set(BOLUMLER.map((b) => b.id));
+    return Object.keys(this.k.sonuc).filter((id) => idler.has(id)).length;
+  }
+
+  private sayfaSag(ad: string): string {
+    if (ad === 'harita') return `${this.tamamlanan()} / ${BOLUMLER.length}`;
+    if (ad === 'canta') {
+      const c = this.k.canta;
+      const m = Object.values(c.malzeme).reduce((a, b) => a + b, 0);
+      const i = Object.values(c.iksir).reduce((a, b) => a + b, 0);
+      return `${m} malzeme · ${i} iksir`;
+    }
+    if (ad === 'tezgah') return `${tezgahTarifleri().filter((t) => damitilabilir(this.k.canta, t)).length} tarif hazır`;
+    if (ad === 'test') return `${TEST_BOLUMLERI.length} bölüm`;
+    return '';
+  }
+
+  /** ana menü: ilerleme, sıradaki bölüm ve rozetler */
+  private anaCiz(): void {
+    const i = this.devamIndeksi();
+    const b = BOLUMLER[i];
+    const bolge = b ? bolumBolgesi(b.id) : null;
+    const tam = this.tamamlanan();
+    const hepsi = tam >= BOLUMLER.length;
+    $('ana-devam-yazi').textContent = hepsi ? 'Haritayı aç' : 'Devam et';
+    $('ana-devam-alt').textContent = hepsi
+      ? 'Tüm bölümler tamam'
+      : `Bölüm ${i + 1}${bolge ? ` · ${bolge.ad}` : ''}`;
+    $('ana-harita-yan').textContent = `${tam} / ${BOLUMLER.length}`;
+    $('ana-ilerleme-yazi').textContent = `${tam} / ${BOLUMLER.length}`;
+    $('ana-ilerleme-alt').textContent = hepsi
+      ? 'Harita tamamlandı'
+      : `${Math.round((tam / BOLUMLER.length) * 100)}% tamamlandı${bolge ? ` · ${bolge.ad}` : ''}`;
+    $('ana-ilerleme-cubuk').style.width = `${(tam / BOLUMLER.length) * 100}%`;
+    $('ana-ilerleme-kap').setAttribute('aria-valuemax', String(BOLUMLER.length));
+    $('ana-ilerleme-kap').setAttribute('aria-valuenow', String(tam));
+    $('ana-test-yan').textContent = String(TEST_BOLUMLERI.length);
   }
 
   private rozetler(): void {
     const c = this.k.canta;
+    const malzeme = Object.values(c.malzeme).reduce((a, b) => a + b, 0);
     const iksir = Object.values(c.iksir).reduce((a, b) => a + b, 0);
-    const r1 = $('rozet-canta'); r1.hidden = iksir === 0; r1.textContent = String(iksir);
+    $('ana-canta-yan').textContent = iksir ? `${iksir} iksir` : malzeme ? `${malzeme} malzeme` : 'Boş';
     const n = tezgahTarifleri().filter((t) => damitilabilir(c, t)).length;
-    const r2 = $('rozet-tezgah'); r2.hidden = n === 0; r2.textContent = String(n);
+    $('ana-tezgah-yan').textContent = n ? `${n} hazır` : 'Tarifler';
   }
 
   /* ------------------------------ harita ------------------------------ */
@@ -153,7 +252,7 @@ export class Menu {
           <small>${temaAd[b.tema] ?? b.tema} · ${zorlukAd[bilgi.zorluk] ?? bilgi.zorluk} · ${elmas} elmas</small>
           <p>${b.hikaye || ''}</p>
         </div>
-        <button class="dugme dugme-ana test-oyna" type="button"><span>Oyna</span><svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg></button>`;
+        <button class="dugme test-oyna" type="button" aria-label="${b.ad} bölümünü oyna"><span>Oyna</span><svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg></button>`;
       kart.querySelector<HTMLButtonElement>('.test-oyna')!.addEventListener('click', () => this.o.oynaTest(i));
       kap.appendChild(kart);
     });
@@ -214,7 +313,8 @@ export class Menu {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = c.secili === id ? 'secik' : '';
-        btn.textContent = `${IKSIR_SIMGE[id] ?? '⚗'} ${tezgahTarifleri().find((t) => t.id === id)?.ad ?? id} ×${c.iksir[id]}`;
+        const ad = tezgahTarifleri().find((t) => t.id === id)?.ad ?? id;
+        btn.innerHTML = `${simgeSVG(esyaIkon(id, true))}<span>${ad} ×${c.iksir[id]}</span>`;
         btn.onclick = () => { c.secili = id; this.o.kaydet(); this.durakBilgi(duraklar); };
         ik.appendChild(btn);
       }
@@ -238,7 +338,7 @@ export class Menu {
     for (const id of ids) {
       const mz = MALZEMELER[id];
       if (!mz) continue;
-      const y = this.yuva(MALZEME_SIMGE[id] ?? '◆', c.malzeme[id], mz.ad, mz.nadirlik === 'nadir');
+      const y = this.yuva(esyaIkon(id, false), c.malzeme[id], mz.ad, mz.nadirlik === 'nadir');
       y.onclick = () => { ayr.textContent = `${mz.ad}: ${mz.aciklama}`; };
       m.appendChild(y);
     }
@@ -247,7 +347,7 @@ export class Menu {
     if (!iksirler.length) ik.innerHTML = '<p class="bos">Henüz iksir yok. Simya tezgâhında damıtın.</p>';
     for (const id of iksirler) {
       const t = tezgahTarifleri().find((x) => x.id === id);
-      const y = this.yuva(IKSIR_SIMGE[id] ?? '⚗', c.iksir[id], t?.ad ?? id, c.secili === id);
+      const y = this.yuva(esyaIkon(id, true), c.iksir[id], t?.ad ?? id, c.secili === id);
       y.onclick = () => {
         c.secili = c.secili === id ? null : id;
         this.o.kaydet();
@@ -258,12 +358,12 @@ export class Menu {
     }
   }
 
-  private yuva(simge: string, n: number, ad: string, vurgu: boolean): HTMLButtonElement {
+  private yuva(ikon: string, n: number, ad: string, vurgu: boolean): HTMLButtonElement {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'yuva' + (vurgu ? ' vurgu' : '');
     b.innerHTML = '<span class="simge-esya"></span><span class="adet"></span><span class="yad"></span>';
-    b.querySelector('.simge-esya')!.textContent = simge;
+    b.querySelector('.simge-esya')!.innerHTML = simgeSVG(ikon);
     b.querySelector('.adet')!.textContent = '×' + n;
     b.querySelector('.yad')!.textContent = ad;
     return b;
@@ -279,10 +379,10 @@ export class Menu {
       kart.className = 'tarif' + (olur ? ' olur' : '');
       const girdiler = Object.entries(t.girdi).map(([id, n]) => {
         const var_ = c.malzeme[id] || 0;
-        return `<span class="girdi${var_ >= n ? ' tamam' : ''}">${MALZEME_SIMGE[id] ?? '◆'} ${MALZEMELER[id]?.ad ?? id} <b>${var_}/${n}</b></span>`;
+        return `<span class="girdi${var_ >= n ? ' tamam' : ''}">${simgeSVG(esyaIkon(id, false))} ${MALZEMELER[id]?.ad ?? id} <b>${var_}/${n}</b></span>`;
       }).join('');
       kart.innerHTML = `<div class="t-bas"><span class="t-simge"></span><span class="t-ad"></span><span class="t-var"></span></div><p class="t-acik"></p><div class="t-girdi">${girdiler}</div>`;
-      kart.querySelector('.t-simge')!.textContent = IKSIR_SIMGE[t.id] ?? '⚗';
+      kart.querySelector('.t-simge')!.innerHTML = simgeSVG(esyaIkon(t.id, true));
       kart.querySelector('.t-ad')!.textContent = t.ad;
       kart.querySelector('.t-var')!.textContent = c.iksir[t.id] ? `çantada ×${c.iksir[t.id]}` : '';
       kart.querySelector('.t-acik')!.textContent = t.aciklama;
