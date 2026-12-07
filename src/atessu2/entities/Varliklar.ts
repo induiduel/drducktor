@@ -49,10 +49,29 @@ export class Karakter extends Govde {
   atisBekle = 0;
   /** ölüm nedeni: 0 yok, 1 sıvı, 2 zehir, 3 ateş, 4 canavar, 5 düşme */
   olumNeden = 0;
+  /** sıvı koruması kalan süre (sn): hava kabarcığı → su, gölge bulutu → lav */
+  koruma = 0;
+  /** korumanın geçerli olduğu sıvı hücresi (Hucre.Su / Hucre.Lav); 0 yok */
+  korumaSivi = 0;
+  /** akıntıda/körükte sürükleniyor (çizim: eğilme ve hız çizgileri) */
+  akintida = 0;
+  /** fener balığının bulaştırdığı fosfor süresi (sn, yalnız çizim) */
+  fosfor = 0;
+  /** can: 1 iken tek dokunuşta ölür (klasik kip); >1 iken darbe bir can eksiltir ve karakter geri savrulur */
+  can = 1;
+  canEnCok = 1;
+  /** darbeden sonra kısa dokunulmazlık (sn) */
+  yaraKalkan = 0;
+  /** son güvenli konum (can yenilemede buraya döner) */
+  guvenliX = 0;
+  guvenliY = 0;
+  guvenliVar = false;
   constructor(readonly tur: Tur) { super(); this.w = 22; this.h = 30; }
   override sifirla(): void {
     super.sifirla(); this.canli = true; this.kapida = false; this.koyote = 0; this.tampon = 0; this.inis = 0; this.havada = 0; this.yon = 1;
     this.kulac = 0; this.dolum = 0; this.doluyor = false; this.atisBekle = 0; this.olumNeden = 0;
+    this.koruma = 0; this.korumaSivi = 0; this.akintida = 0; this.fosfor = 0;
+    this.yaraKalkan = 0; this.guvenliVar = false;
   }
 }
 
@@ -79,7 +98,7 @@ export const YANMA_SURE = 3.2;
 
 /** sürücü: grup (düğme/kol/plaka), salınım, dış (köprü/makara/çark/halat tarafından konumlanır) */
 export const enum Surucu { Grup = 0, Salinim = 1, Dis = 2 }
-export const enum PlatTur { Tas = 0, Gecit = 1, Kopru = 2, Asili = 3, Makara = 4, Asansor = 5 }
+export const enum PlatTur { Tas = 0, Gecit = 1, Kopru = 2, Asili = 3, Makara = 4, Asansor = 5, Mekanik = 6 }
 
 export class Platform {
   x = 0; y = 0; px = 0; py = 0;

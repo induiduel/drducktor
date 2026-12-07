@@ -10,6 +10,7 @@ import { Camera, GORUS_GEN, GORUS_YUK } from './Camera';
 import { Arazi } from './Arazi';
 import { Cevre } from './Cevre';
 import { DuzenekGorunum } from './Duzenekler';
+import { MekanikGorunum } from './MekanikGorunum';
 import { KARAKTER_DONGU, KARAKTER_KARE, KAR_AYAK, KAR_KUTU } from './EskiGorseller';
 import { RENK } from './Gorseller';
 import { Parcaciklar, rastgele } from './Parcacik';
@@ -35,6 +36,7 @@ export class Sahne {
   private cevre!: Cevre;
   private arazi!: Arazi;
   private duz!: DuzenekGorunum;
+  private mek!: MekanikGorunum;
   private duman!: Parcaciklar;
   private yildiz!: Parcaciklar;
   private dalgalar: TilingSprite[] = [];
@@ -220,6 +222,7 @@ export class Sahne {
 
     // devingen
     this.duz = new DuzenekGorunum(w, b, { arka: this.ipKatman, govde: this.platKatman, varlik: this.varlik, isik: this.onIsik, sivi: this.siviOn }, this.parcacik, this.duman);
+    this.mek = new MekanikGorunum(w, b, this.duzenek);
     for (const p of w.platformlar) {
       if (p.surucu !== Surucu.Grup || p.tur === PlatTur.Gecit) { this.platIsaret.push(null); continue; }
       const im = new Sprite(b.al('isaret')); im.anchor.set(0.5); im.tint = RENK.grup[p.grup]; this.platKatman.addChild(im); this.platIsaret.push(im);
@@ -378,6 +381,7 @@ export class Sahne {
       im.alpha = w.grupEtkin[p.grup] ? 1 : 0.55;
     }
     this.duz.guncelle(alfa, t, dt, kam);
+    this.mek.guncelle(alfa, t, dt, kam);
     // karakterler
     for (let i = 0; i < 2; i++) this.karakterCiz(w.karakterler[i], this.kar[i], alfa, dt);
 
@@ -531,6 +535,7 @@ export class Sahne {
   get parcacikSayisi(): number { return this.parcacik.sayi; }
 
   yokEt(): void {
+    this.mek?.yokEt();
     this.cevre.yokEt();
     this.arazi.yokEt();
     this.app.stage.removeChild(this.kok);

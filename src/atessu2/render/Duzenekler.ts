@@ -12,6 +12,7 @@ import type { Camera } from './Camera';
 import type { Parcaciklar } from './Parcacik';
 import { rastgele } from './Parcacik';
 import type { TextureBaker } from './TextureBaker';
+import { platform } from './Gorseller';
 
 function tohum(n: number): () => number {
   let s = n >>> 0 || 1;
@@ -225,7 +226,12 @@ export function duzenekDokulariEkle(b: TextureBaker, w: World): void {
   b.tekil('halat_t', 6, 12, halatDoku, true);
   b.tekil('zincir_t', 8, 16, zincirDoku, true);
   const sallar = new Set<number>(), kefeler = new Set<number>();
-  for (const p of w.platformlar) { if (p.tur === PlatTur.Asili) sallar.add(p.iw); else if (p.tur === PlatTur.Makara) kefeler.add(p.iw); }
+  // mekanizmaların eklediği platformlar (vagon, kemik köprü, kırılgan bulut, sarmaşık) için de doku üret
+  for (const p of w.platformlar) {
+    if (p.tur === PlatTur.Asili) sallar.add(p.iw);
+    else if (p.tur === PlatTur.Makara) kefeler.add(p.iw);
+    else if (p.tur === PlatTur.Tas || p.tur === PlatTur.Asansor) b.ekle(`plat_${p.iw}x${p.ih}`, p.iw, p.ih, (c, pw, ph) => platform(c, pw, ph));
+  }
   for (const s of sallar) b.ekle(`sal_${s}`, s, 12, (c) => sal(c, s, 12));
   for (const k of kefeler) b.ekle(`kefe_${k}`, k, 12, (c) => kefe(c, k));
 }
@@ -288,6 +294,7 @@ export class DuzenekGorunum {
       switch (p.tur) {
         case PlatTur.Gecit: s = new TilingSprite({ texture: doku('gecit_t'), width: p.iw, height: p.ih }); break;
         case PlatTur.Kopru: s = null; break;
+        case PlatTur.Mekanik: s = null; break; // görünümü mekanizma katmanı çizer
         case PlatTur.Asili: s = new Sprite(doku(`sal_${p.iw}`)); break;
         case PlatTur.Makara: s = new Sprite(doku(`kefe_${p.iw}`)); break;
         default: s = new Sprite(doku(`plat_${p.iw}x${p.ih}`));

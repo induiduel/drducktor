@@ -26,10 +26,33 @@ export interface BolumTanim {
   halatlar?: { ax: number; ay: number; x: number; y: number; w: number }[];
   makaralar?: { ax: number; ay: number; bx: number; by: number; w: number; menzil: number; ustY: number }[];
   carklar?: { x: number; y: number; gecit: { x: number; y: number; w: number; h: number; bx: number; by: number } }[];
+  /** ek mekanizmalar (akıntı, buz, gelgit, körük…) — her biri kendi alanında */
+  mekanik?: MekanikVeri;
+  /** etkileşilebilir ögeler: tüccar, can çeşmesi, tabela (kare birimi, alt-orta nokta) */
+  etkilesimler?: EtkilesimTanim[];
+  /** karakter canı (vars. 1 = klasik tek dokunuş; 3 = darbelerde bir can eksilir) */
+  can?: number;
+}
+
+export type EtkilesimTur = 'tuccar' | 'cesme' | 'tabela';
+
+export interface EtkilesimTanim {
+  /** kare birimi: ögenin durduğu zemin hücresinin üstü (ayak hizası) */
+  x: number;
+  y: number;
+  tur: EtkilesimTur;
+  /** tüccarın/tabelanın adı */
+  ad?: string;
+  /** tabela metni ya da tüccarın karşılama sözü */
+  metin?: string;
+  /** tüccarda satılan iksirler (tanımsızsa varsayılan katalog) */
+  satilan?: string[];
 }
 
 import { derle, type Derlenmis } from './tasarim/derle';
 import { BOLUM_TARIFLERI } from './tasarim/bolumTarifleri';
+import type { MekanikVeri } from './mekanik/tanim';
+export type { MekanikVeri };
 
 /** bütün bölümler tariflerden derlenir (tasarim/bolumTarifleri.ts); ızgara elle yazılmaz */
 export const DERLENMIS: Derlenmis[] = BOLUM_TARIFLERI.map(derle);

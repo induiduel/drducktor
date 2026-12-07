@@ -46,6 +46,15 @@ export function erisilebilir(w: World, tur: Tur): Uint8Array {
     ustune(c.ix, c.iy, c.w);
     for (const yon of [-1, 1]) for (let x = cx + yon; x > 0 && x < G - 1 && h(x, cy) !== Hucre.Kaya && h(x, cy + 1) === Hucre.Kaya; x += yon) if (cy - 1 >= 0) ek[(cy - 1) * G + x] = 1;
   }
+  // ek mekanizmaların basılabilir yüzeyleri (vagon, kırılgan bulut, sarmaşık, kemik köprü) ve akıntı/ışınlanma
+  for (const k of w.mekanik) {
+    const d = k.durum as Record<string, unknown> | unknown[];
+    const dizi = Array.isArray(d) ? d : [];
+    if (k.m.ad === 'vagon') for (const v of dizi as { plat: number }[]) { const p = w.platformlar[v.plat]; if (p) ustune(p.ax, p.ay, p.w); }
+    else if (k.m.ad === 'kirilganBulut' || k.m.ad === 'kemikKopru' || k.m.ad === 'egikGuverte') for (const v of dizi as { x: number; y: number; w: number }[]) ustune(v.x, v.y, v.w);
+    else if (k.m.ad === 'sarmasik') for (const v of dizi as { x: number; y: number; boy: number }[]) { const x = Math.floor(v.x / TILE), y1 = Math.floor((v.y + v.boy) / TILE); for (let y = Math.floor(v.y / TILE); y <= y1; y++) if (x >= 0 && x < G && y >= 0 && y < Y) ek[y * G + x] = 1; }
+    else if (k.m.ad === 'isinlanma') for (const v of dizi as { ax: number; ay: number; bx: number; by: number }[]) for (const [px, py] of [[v.ax, v.ay], [v.bx, v.by]]) ustune(px - TILE / 2, py + TILE / 2, TILE);
+  }
   for (const b of w.bacalar) {
     const x = Math.floor(b.x / TILE), y = Math.floor(b.y / TILE);
     for (let k = 0; k <= b.yukseklik; k++) if (y - k >= 0) akim[(y - k) * G + x] = 1;
@@ -73,6 +82,43 @@ export function erisilebilir(w: World, tur: Tur): Uint8Array {
         bas(x + yon * dx, y - dy);
       }
       if (dy > 0) bas(x, y - dy);
+    }
+  }
+  // kükürt fırlatmaları: fırlatma tabanına ulaşılıyorsa üstündeki sütun (geniş) erişilebilir sayılır
+  for (const k of w.mekanik) if (k.m.ad === 'kukurt') for (const v of k.durum as { x: number; y: number }[]) {
+    const bx = Math.floor(v.x / TILE), by = Math.floor(v.y / TILE);
+    let taban = false;
+    for (let dx = -2; dx <= 2 && !taban; dx++) for (let dy = 0; dy <= 1 && !taban; dy++) if (eriselir(gor, G, bx + dx, by + dy)) taban = true;
+    if (!taban) continue;
+    for (let dy = 1; dy <= 11; dy++) { const y = by - dy; if (y < 0) break; for (let dx = -3; dx <= 9; dx++) { const x = bx + dx; if (x >= 0 && x < G && !yasak(x, y)) gor[y * G + x] = 1; } }
+  }
+  // boru fırlatması: ağza ulaşılıyorsa ileri-yukarı sütun erişilebilir sayılır
+  for (const k of w.mekanik) if (k.m.ad === 'boru') for (const v of k.durum as { x: number; y: number; yon: 1 | -1 }[]) {
+    const bx = Math.floor(v.x / TILE), by = Math.floor(v.y / TILE);
+    let taban = false;
+    for (let dx = -1; dx <= 1 && !taban; dx++) if (eriselir(gor, G, bx + dx, by)) taban = true;
+    if (!taban) continue;
+    for (let dy = 1; dy <= 8; dy++) { const y = by - dy; if (y < 0) break; for (let dx = 0; dx <= 12; dx++) { const x = bx + v.yon * dx; if (x >= 0 && x < G && !yasak(x, y)) gor[y * G + x] = 1; } }
+  }
+  // sarmaşık tırmanma: sütun tamamen tırmanılabilir; tepenin yanındaki basamaklar da erişilir
+  for (const k of w.mekanik) if (k.m.ad === 'sarmasik') for (const v of k.durum as { x: number; y: number; boy: number }[]) {
+    const x = Math.floor(v.x / TILE), y0 = Math.floor(v.y / TILE), y1 = Math.floor((v.y + v.boy) / TILE);
+    for (let y = Math.max(0, y0); y <= y1 && y < Y; y++) {
+      gor[y * G + x] = 1;
+      for (const yon of [-1, 1]) for (let d = 1; d <= 2; d++) { const xx = x + yon * d; if (xx >= 0 && xx < G && !yasak(xx, y)) gor[y * G + xx] = 1; }
+    }
+  }
+  // ışınlanma çiftleri: bir uca ulaşan diğer uca da ulaşır (yineleme ile yayılır)
+  const ciftler: [number, number][] = [];
+  for (const k of w.mekanik) if (k.m.ad === 'isinlanma') for (const v of k.durum as { ax: number; ay: number; bx: number; by: number }[]) {
+    const a = Math.floor(v.ay / TILE) * G + Math.floor(v.ax / TILE), b = Math.floor(v.by / TILE) * G + Math.floor(v.bx / TILE);
+    ciftler.push([a, b]);
+  }
+  if (ciftler.length) {
+    for (let tur2 = 0; tur2 < 4; tur2++) for (const [a, b] of ciftler) {
+      const ea = eriselir(gor, G, a % G, (a / G) | 0), eb = eriselir(gor, G, b % G, (b / G) | 0);
+      if (ea && !eb) bas(b % G, (b / G) | 0);
+      if (eb && !ea) bas(a % G, (a / G) | 0);
     }
   }
   return gor;

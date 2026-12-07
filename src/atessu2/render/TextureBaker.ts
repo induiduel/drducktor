@@ -21,6 +21,20 @@ export function tuvalBirak(k: CanvasSource): void {
   if (t && 'width' in t) { t.width = 0; t.height = 0; }
 }
 
+/**
+ * Piksel oranı (dpr) ve çerçeve ölçüsünden dokuların örnekleme oranını verir.
+ * Mobil tuval belleği sınırlıdır: atlas gereğinden büyük pişerse (tam ekranda ölçek sıçrar) tarayıcı
+ * sessizce boş tuval döndürür ve KARAKTERLER GÖRÜNMEZ OLUR. Bu yüzden mobilde tavan düşük tutulur.
+ */
+export function orneklemeOrani(cerceveGen: number, cerceveYuk: number, dpr: number, dokunmatik: boolean): number {
+  // zum 1'de görünen dünya genişliği 832 birim (Camera.GORUS_GEN)
+  const taban = Math.min(cerceveGen / 832, cerceveYuk / 468);
+  if (dokunmatik) return Math.min(3.5, Math.max(1.25, taban * dpr * 1.5));
+  return Math.min(6, Math.max(1.5, taban * dpr * 1.5));
+}
+
+
+
 const PAY = 3; // cihaz pikseli: süzgeç taşmasına karşı aralık
 
 export class TextureBaker {

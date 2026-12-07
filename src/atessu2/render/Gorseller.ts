@@ -175,7 +175,7 @@ function kutu(c: CanvasRenderingContext2D): void {
   for (const [x, y] of [[4, 4], [26, 4], [4, 26], [26, 26]]) { c.fillStyle = '#c8a060'; c.beginPath(); c.arc(x, y, 1.4, 0, 7); c.fill(); }
 }
 
-function platform(c: CanvasRenderingContext2D, w: number, h: number): void {
+export function platform(c: CanvasRenderingContext2D, w: number, h: number): void {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9a8068'); g.addColorStop(0.2, '#6e5a4a'); g.addColorStop(1, '#3e3028');
   c.fillStyle = g; c.beginPath(); c.roundRect(0.5, 0.5, w - 1, h - 1, 3); c.fill();
   c.strokeStyle = '#d8b060'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, 2); c.stroke();

@@ -19,6 +19,8 @@ import {
   Baca, Canavar, Cark, Cisim, Dugme, Elmas, Govde, Halat, Havuz, Hucre, Kapi, Karakter, KatiCisim, Kol, Kopru, Makara,
   Mermi, Mesale, PlatTur, Platform, Sandik, SIVI_UST, Surucu, TILE, Tur, YANMA_SURE,
 } from './Varliklar';
+import { mekanikHedefleri, mekanikleriKur, type KuruluMekanik, type MekanikBaglam } from '../mekanik/index';
+import { etkilesimGuncelle, etkilesimleriKur } from '../etkilesim';
 
 export const YERCEKIMI = 1900;
 export const KOSU = 210;
@@ -71,6 +73,15 @@ export class World {
   havuzlar: Havuz[] = [];
   readonly mermiler: Mermi[] = [];
   readonly grupEtkin = new Uint8Array(GRUP_SAYISI);
+  /** yüklenen bölümün ek mekanizmaları (akıntı, buz, gelgit…) ve durumları */
+  mekanik: KuruluMekanik[] = [];
+  private mekanikBaglam: MekanikBaglam | null = null;
+  /** mekanizmaların bu adımda etkinleştirdiği hedefler (ör. 'grup:2') */
+  readonly mekanikHedef = new Set<string>();
+  /** etkileşimli ögeler (tüccar, çeşme, tabela) */
+  etkilesimler: import('../etkilesim').Etkilesim[] = [];
+  /** bu bölümde karakterlerin canı (1 = klasik) */
+  canEnCok = 1;
   readonly girdiler: [Girdi, Girdi] = [new Girdi(), new Girdi()];
   tanim: BolumTanim | null = null;
   /** bölümden önce içilen simya iksiri (simya.ts: tasDeri, tuyHafifligi, arinma, cifteSes, altinYonca) */
@@ -178,7 +189,34 @@ export class World {
       let n = 1; while (x + n < this.gen && this.izgara[y * this.gen + x + n] === h) n++;
       this.havuzlar.push(new Havuz(x * TILE, (x + n) * TILE, y * TILE + SIVI_UST, h));
     }
+    // can: bölüm tanımında verilirse (vars. 1 = klasik tek dokunuş)
+    this.canEnCok = Math.max(1, Math.min(9, t.can ?? 1));
+    this.kor.canEnCok = this.damla.canEnCok = this.canEnCok;
+    this.kor.can = this.damla.can = this.canEnCok;
+    this.etkilesimler = etkilesimleriKur(t);
+    // etkileşim ögelerini güvenli zemine oturt: sıvıya/duvara binmesin
+    for (const e of this.etkilesimler) {
+      const tx = Math.round(e.x / TILE), ty = Math.round(e.y / TILE);
+      const uygun = (x: number) => {
+        if (x < 1 || x >= this.gen - 1) return false;
+        for (let y = Math.max(1, ty - 3); y <= ty; y++) {
+          const h = this.izgara[y * this.gen + x], alt = this.izgara[(y + 1) * this.gen + x];
+          if (h === Hucre.Bos && (alt === Hucre.Kaya || alt === Hucre.Ates)) return true;
+        }
+        return false;
+      };
+      let sec = -1;
+      for (let d = 0; d <= 10 && sec < 0; d++) { if (uygun(tx + d)) sec = tx + d; else if (uygun(tx - d)) sec = tx - d; }
+      if (sec < 0) continue;
+      e.x = sec * TILE;
+      for (let y = Math.max(1, ty - 3); y <= ty; y++) {
+        if (this.izgara[y * this.gen + sec] === Hucre.Bos && (this.izgara[(y + 1) * this.gen + sec] === Hucre.Kaya || this.izgara[(y + 1) * this.gen + sec] === Hucre.Ates)) { e.y = (y + 1) * TILE; break; }
+      }
+    }
     this.elmaslariYerlestir();
+    // ek mekanizmalar (mekanik/motor.ts): bölümün verisinden kurulur
+    this.mekanikBaglam = { world: this, tanim: t, kare: (v: number) => v * TILE };
+    this.mekanik = mekanikleriKur(t, this.mekanikBaglam);
     let k = 0, d = 0;
     for (const e of this.elmaslar) if (e.tur === Tur.Kor) k++; else d++;
     this.korElmasTop = k; this.damlaElmasTop = d;
@@ -190,6 +228,8 @@ export class World {
     this.izgara.set(this.izgaraIlk);
     this.soguk.fill(0);
     this.kor.sifirla(); this.damla.sifirla();
+    this.kor.can = this.damla.can = this.canEnCok;
+    for (const e of this.etkilesimler) { e.tukendi = false; e.dolum = 0; }
     for (let i = 0; i < this.cisimler.length; i++) this.cisimler[i].sifirla();
     for (let i = 0; i < this.platformlar.length; i++) this.platformlar[i].sifirla();
     for (let i = 0; i < this.dugmeler.length; i++) { this.dugmeler[i].basili = false; this.dugmeler[i].basim = 0; }
@@ -209,6 +249,8 @@ export class World {
     for (let i = 0; i < this.mermiler.length; i++) this.mermiler[i].aktif = false;
     for (let i = 0; i < this.havuzlar.length; i++) { this.havuzlar[i].h.fill(0); this.havuzlar[i].v.fill(0); }
     this.grupEtkin.fill(0);
+    this.mekanikHedef.clear();
+    for (let i = 0; i < this.mekanik.length; i++) this.mekanik[i].m.sifirla(this.mekanik[i].durum, this.mekanikBaglam ?? undefined);
     for (let i = 0; i < 2; i++) { const g = this.girdiler[i]; g.eksen = 0; g.zipla = false; g.ziplaBasildi = false; g.at = false; }
     this.sure = 0; this.durum = 0; this.bekleme = 0; this.bitisSayac = 0;
     this.korElmas = 0; this.damlaElmas = 0; this.sonSaniye = -1; this.sonKapida = 0;
@@ -218,6 +260,12 @@ export class World {
     this.bus?.emit(Olay.Elmas, 0, 0);
     this.bus?.emit(Olay.Sure, 0);
     this.bus?.emit(Olay.Kapida, 0, 0);
+  }
+
+  /** mekanizma etkisi (koruma, ışınlanma…) — olay yolundan çizime iletilir */
+  etkiYay(tur: string, x = 0, y = 0): void {
+    const kod = tur === 'hava' ? 1 : tur === 'bulut' ? 2 : tur === 'buz' ? 3 : tur === 'akinti' ? 4 : 0;
+    if (kod) this.bus?.emit(Olay.Etki, kod, x, y);
   }
 
   hucre(x: number, y: number): number {
@@ -241,6 +289,32 @@ export class World {
     const h = this.izgara[i];
     if (!sivimi(h) || (h === Hucre.Lav && this.soguk[i] > 0)) return 0;
     return y >= ty * TILE + SIVI_UST ? h : 0;
+  }
+
+  /* ================= mekanizma yardımcıları ================= */
+
+  /** mekanizmanın bölüme kendi platformunu eklemesi (vagon, kırılgan bulut, sarmaşık…) */
+  mekanikPlatformEkle(x: number, y: number, w: number, h: number, tur: PlatTur = PlatTur.Tas): number {
+    const pl = new Platform(w, h, 0, tur);
+    pl.ax = pl.x = pl.px = x; pl.ay = pl.y = pl.py = y;
+    pl.surucu = Surucu.Dis; // mekanizma kendisi taşır
+    this.platformlar.push(pl);
+    return this.platformlar.length - 1;
+  }
+
+  /** platformu mekanizmadan taşı (biniciler taşınır, çarpışma çözülür) */
+  mekanikPlatformTasi(i: number, nx: number, ny: number): void {
+    if (i < 0 || i >= this.platformlar.length) return;
+    this.platformTasi(i, nx, ny);
+  }
+
+  /** platformun görünür/çarpışır durumunu değiştir */
+  mekanikPlatformDurum(i: number, kapali: boolean, w?: number, h?: number): void {
+    const p = this.platformlar[i];
+    if (!p) return;
+    p.kapali = kapali;
+    if (w !== undefined) p.w = w;
+    if (h !== undefined) p.h = h;
   }
 
   /* ================= çarpışma ================= */
@@ -392,6 +466,16 @@ export class World {
     for (let i = 0; i < this.canavarlar.length; i++) this.canavarGuncelle(this.canavarlar[i], dt);
     for (let i = 0; i < this.mermiler.length; i++) if (this.mermiler[i].aktif) this.mermiGuncelle(this.mermiler[i], dt);
     this.sogukGuncelle(dt);
+    etkilesimGuncelle(this.etkilesimler, dt);
+    // güvenli konum: yerde ve tehlikeden uzaktaysa kaydet
+    for (let i = 0; i < 2; i++) {
+      const c = this.karakterler[i];
+      if (!c.canli || !c.yerde) continue;
+      if (c.batma > 0.01) continue;
+      c.guvenliX = c.x; c.guvenliY = c.y; c.guvenliVar = true;
+    }
+    // ek mekanizmalar: konum düzeltmeleri (akıntı, körük, varlık taşıma) ve zamanlı düzenekler
+    if (this.mekanikBaglam) for (let i = 0; i < this.mekanik.length; i++) { const k = this.mekanik[i]; k.m.adim?.(k.durum, this.mekanikBaglam, dt); }
     this.tehlike();
     if (this.durum !== 0) return;
     this.sandikGuncelle(dt);
@@ -944,6 +1028,11 @@ export class World {
       if (bas) this.grupEtkin[d.grup] = 1;
     }
     for (let i = 0; i < this.kollar.length; i++) if (this.kollar[i].acik) this.grupEtkin[this.kollar[i].grup] = 1;
+    // mekanizmaların zamanlı hedefleri (dönen salon, gelgit, düşen kaya…)
+    if (this.mekanikBaglam && this.mekanik.length) {
+      this.mekanikHedef.clear();
+      mekanikHedefleri(this.mekanik, this.mekanikBaglam, this.grupEtkin);
+    }
   }
 
   private kolGuncelle(dt: number): void {
@@ -967,8 +1056,13 @@ export class World {
     for (let i = 0; i < 2; i++) {
       const c = this.karakterler[i];
       if (!c.canli) continue;
+      if (c.yaraKalkan > 0) c.yaraKalkan -= 1 / 60;
+      if (c.koruma > 0) c.koruma -= 1 / 60;
+      if (c.fosfor > 0) c.fosfor -= 1 / 60;
+      if (c.akintida > 0) c.akintida = Math.max(0, c.akintida - 1 / 60);
       if (c.batma > 0.12) {
         const s = c.sivi;
+        if (c.koruma > 0 && c.korumaSivi === s) continue;
         if (s === Hucre.Zehir) { this.oldur(c, 2); continue; }
         if ((s === Hucre.Lav && c.tur === Tur.Damla) || (s === Hucre.Su && c.tur === Tur.Kor)) { this.oldur(c, 1); continue; }
       }
@@ -989,11 +1083,30 @@ export class World {
   oldur(c: Karakter, neden = 1): void {
     if (this.durum !== 0) return;
     if (this.kalkanSure > 0 && neden !== 5) return;
+    if (c.yaraKalkan > 0 && neden !== 5) return;
+    // ek mekanizma koruması (hava kabarcığı, gölge bulutu, lav sörfü…)
+    if (this.mekanikBaglam && neden !== 5) {
+      for (let i = 0; i < this.mekanik.length; i++) {
+        const k = this.mekanik[i];
+        if (k.m.koru?.(k.durum, this.mekanikBaglam, c, neden)) return;
+      }
+    }
     // Taş Deri: ilk ölümcül darbe emilir, karakter yukarı fırlar ve kısa süre dokunulmaz kalır
     if (this.kalkan > 0 && neden !== 5) {
       this.kalkan--; this.kalkanSure = 1.2;
       c.vy = -ZIPLAMA * 0.9; c.yerde = false; c.zeminPlat = -1;
       this.bus?.emit(Olay.Kalkan, c.x + c.w / 2, c.y + c.h / 2);
+      return;
+    }
+    // can sistemi: birden çok can varsa darbe bir can eksiltir, karakter güvenli noktaya döner
+    if (this.canEnCok > 1 && c.can > 1) {
+      c.can--;
+      c.yaraKalkan = 1.1;
+      c.koruma = 0; c.korumaSivi = 0;
+      if (c.guvenliVar) { c.x = c.px = c.guvenliX; c.y = c.py = c.guvenliY; }
+      c.vx = 0; c.vy = 0; c.yerde = false; c.zeminPlat = -1; c.batma = 0; c.sivi = 0;
+      this.bus?.emit(Olay.Yara, c.tur, c.can, this.canEnCok);
+      this.bus?.emit(Olay.Buhar, c.x + c.w / 2, c.y + c.h / 2, 0.6);
       return;
     }
     c.canli = false;

@@ -4,124 +4,280 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#0b0604" />
+  <meta name="description" content="Ateş ve Su 2 — Kor ile Damla'nın Dr. Ducktor'un kayıp haritasını aradığı iki kişilik bulmaca macerası." />
   <title>Ateş ve Su 2</title>
+  <link rel="preload" href="/fontlar/plus-jakarta-sans-latin-d4d84d.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    /* Yerel yazı tipleri: uygulamanın geri kalanıyla aynı aile (OFL, public/fontlar). */
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-d4d84d.woff2) format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-ext-5d8873.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-d4d84d.woff2) format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-ext-5d8873.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-d4d84d.woff2) format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-ext-5d8873.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-d4d84d.woff2) format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url(/fontlar/plus-jakarta-sans-latin-ext-5d8873.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fontlar/jetbrains-mono-latin-0a7197.woff2) format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fontlar/jetbrains-mono-latin-ext-c8b23d.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  </style>
   <link rel="stylesheet" href="/src/atessu2/stil.css" />
 </head>
 <body>
+  <svg class="simge-kaynak" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-harita" viewBox="0 0 24 24"><path d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2L3.5 20z"/><path d="M9 4v13.8M15 6.2V20"/></symbol>
+      <symbol id="i-canta" viewBox="0 0 24 24"><path d="M5.6 8.4h12.8l1 10.1a2 2 0 0 1-2 2.2H6.6a2 2 0 0 1-2-2.2z"/><path d="M8.8 8.4V6.6a3.2 3.2 0 0 1 6.4 0v1.8"/><path d="M9.5 12.6h5"/></symbol>
+      <symbol id="i-simya" viewBox="0 0 24 24"><path d="M9.2 3h5.6M10.4 3v5.1L4.9 17.3A2.6 2.6 0 0 0 7.2 21h9.6a2.6 2.6 0 0 0 2.3-3.7L13.6 8.1V3"/><path d="M7.5 15.4h9"/><circle cx="10.4" cy="18" r=".9"/><circle cx="13.6" cy="17.2" r=".7"/></symbol>
+      <symbol id="i-ayar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 7.2l2 1.2M17.5 15.6l2 1.2M4.5 16.8l2-1.2M17.5 8.4l2-1.2"/></symbol>
+      <symbol id="i-tamekran" viewBox="0 0 24 24"><path d="M9 4H5.2A1.2 1.2 0 0 0 4 5.2V9M15 4h3.8A1.2 1.2 0 0 1 20 5.2V9M20 15v3.8a1.2 1.2 0 0 1-1.2 1.2H15M9 20H5.2A1.2 1.2 0 0 1 4 18.8V15"/></symbol>
+      <symbol id="i-duraklat" viewBox="0 0 24 24"><rect x="7" y="5" width="3.4" height="14" rx="1.4"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.4"/></symbol>
+      <symbol id="i-zipla" viewBox="0 0 24 24"><path d="M5.5 14.5 12 8l6.5 6.5"/></symbol>
+      <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="8.4" opacity=".35"/></symbol>
+      <symbol id="i-degistir" viewBox="0 0 24 24"><path d="M7.5 8.2 4.4 11.3l3.1 3.1M16.5 15.8l3.1-3.1-3.1-3.1"/><path d="M4.8 11.3h14.4"/></symbol>
+      <symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="10.6" width="14" height="9.6" rx="2.4"/><path d="M8.2 10.6V8a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol>
+      <symbol id="i-yildiz" viewBox="0 0 24 24"><path d="m12 3.4 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6L3.2 9.8l6.1-.9z"/></symbol>
+      <symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></symbol>
+      <symbol id="i-elmas" viewBox="0 0 24 24"><path d="M12 3.2 4.2 9.4 12 20.8l7.8-11.4z"/><path d="M4.2 9.4h15.6M9 9.4 12 3.2l3 6.2-3 11.4z"/></symbol>
+      <symbol id="i-alev" viewBox="0 0 24 24"><path d="M12 3s5.6 4.1 5.6 9.6A5.6 5.6 0 0 1 12 20.9a5.6 5.6 0 0 1-5.6-5.6C6.4 11.6 9 9.7 9.6 6.6c1.5 1 2.4 2.6 2.4 4.3 1.2-1 1.6-2.6 0-7.9z"/></symbol>
+      <symbol id="i-damla" viewBox="0 0 24 24"><path d="M12 3.2c3.6 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.4-6.3 6-10.5z"/><path d="M9.4 14.2a2.9 2.9 0 0 0 2.9 3"/></symbol>
+      <symbol id="i-geri" viewBox="0 0 24 24"><path d="M19 12H5.4M10.4 6.8 5.2 12l5.2 5.2"/></symbol>
+      <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M5 12h13.6M13.6 6.8 18.8 12l-5.2 5.2"/></symbol>
+      <symbol id="i-basla" viewBox="0 0 24 24"><path d="M8.4 5.6 18 12l-9.6 6.4z"/></symbol>
+      <symbol id="i-bayrak" viewBox="0 0 24 24"><path d="M6 21V4.2M6 4.6h10.6l-1.8 4.4 1.8 4.4H6"/></symbol>
+      <symbol id="i-iksir" viewBox="0 0 24 24"><path d="M10 3h4M11 3v4.4l-4.4 9.9A2 2 0 0 0 8.4 20h7.2a2 2 0 0 0 1.8-2.7L13 7.4V3"/><path d="M8.2 14h7.6"/></symbol>
+      <symbol id="i-sandik" viewBox="0 0 24 24"><rect x="3.6" y="8.4" width="16.8" height="11.4" rx="2.2"/><path d="M3.6 12.6h16.8M10.2 8.4V6a1.8 1.8 0 0 1 3.6 0v2.4"/><path d="M10.8 14.6h2.4"/></symbol>
+      <symbol id="i-konus" viewBox="0 0 24 24"><path d="M4.6 5.4h14.8a1.6 1.6 0 0 1 1.6 1.6v8a1.6 1.6 0 0 1-1.6 1.6H10l-4.2 3.2v-3.2H4.6A1.6 1.6 0 0 1 3 15V7a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M7.4 9.4h9.2M7.4 12.6h5.6"/></symbol>
+      <symbol id="i-kalp" viewBox="0 0 24 24"><path d="M12 20.4S3.6 15.6 3.6 9.9A4.5 4.5 0 0 1 12 7.4a4.5 4.5 0 0 1 8.4 2.5c0 5.7-8.4 10.5-8.4 10.5z"/></symbol>
+      <symbol id="i-simge-yildiz" viewBox="0 0 24 24"><path d="m12 4.6 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/></symbol>
+    </defs>
+  </svg>
+
   <div id="kok">
     <div id="cerceve">
       <canvas id="tuval" aria-label="Ateş ve Su 2 oyun alanı"></canvas>
 
       <div id="hud" hidden>
         <div class="hud-sol">
-          <button class="hud-tus" id="tus-duraklat" aria-label="Duraklat">❚❚</button>
-          <span id="hud-ad"></span>
+          <button class="hud-tus" id="tus-duraklat" aria-label="Duraklat" title="Duraklat (Esc)">
+            <svg class="simge" aria-hidden="true"><use href="#i-duraklat" /></svg>
+          </button>
+          <span class="hud-bolum" id="hud-ad"></span>
+          <span class="hud-can" id="hud-can" hidden aria-label="Can"></span>
           <span class="hud-iksir" id="hud-iksir" hidden></span>
         </div>
-        <div class="hud-orta"><span id="hud-dk">00</span>:<span id="hud-sn">00</span></div>
+        <div class="hud-orta" aria-label="Süre"><span id="hud-dk">00</span><span class="hud-iki-nokta">:</span><span id="hud-sn">00</span></div>
         <div class="hud-sag">
-          <span class="hud-sayac kor" id="hud-kor"><i></i><b id="hud-kor-n">0</b>/<span id="hud-kor-t">0</span></span>
-          <span class="hud-sayac damla" id="hud-damla"><i></i><b id="hud-damla-n">0</b>/<span id="hud-damla-t">0</span></span>
+          <span class="hud-sayac kor" id="hud-kor" title="Kor'un elmasları"><i aria-hidden="true"></i><b id="hud-kor-n">0</b><span class="hud-bolu">/</span><span id="hud-kor-t">0</span></span>
+          <span class="hud-sayac damla" id="hud-damla" title="Damla'nın elmasları"><i aria-hidden="true"></i><b id="hud-damla-n">0</b><span class="hud-bolu">/</span><span id="hud-damla-t">0</span></span>
           <span id="hud-fps" hidden>0</span>
-          <button class="hud-tus tamekran-tus" id="tus-tamekran" aria-label="Tam ekran" title="Tam ekran (F)">⛶</button>
+          <button class="hud-tus tamekran-tus" id="tus-tamekran" aria-label="Tam ekran" title="Tam ekran (F)">
+            <svg class="simge" aria-hidden="true"><use href="#i-tamekran" /></svg>
+          </button>
         </div>
       </div>
 
-      <div id="bildirim" hidden></div>
+      <div id="bildirim" hidden role="status" aria-live="polite"></div>
+      <div id="fisilti" hidden role="status" aria-live="polite"></div>
+      <button id="tus-etkilesim" class="etkilesim-ipucu" hidden aria-label="Etkileşim">
+        <svg class="simge" aria-hidden="true"><use href="#i-konus" /></svg>
+        <span id="etkilesim-ad"></span><kbd>E</kbd>
+      </button>
+
+      <section id="diyalog" class="diyalog" hidden role="dialog" aria-modal="true" aria-labelledby="diyalog-ad">
+        <div class="diyalog-kart">
+          <header class="diyalog-bas">
+            <h2 id="diyalog-ad"></h2>
+            <button class="diyalog-x" id="diyalog-kapat" aria-label="Kapat">✕</button>
+          </header>
+          <div class="diyalog-govde">
+            <div class="diyalog-portre" aria-hidden="true">
+              <svg class="simge alev"><use href="#i-alev" /></svg>
+              <svg class="simge damla"><use href="#i-damla" /></svg>
+            </div>
+            <p id="diyalog-metin"></p>
+          </div>
+          <div id="diyalog-icerik"></div>
+          <footer class="diyalog-alt">
+            <button class="dugme dugme-ana" id="diyalog-ilerle"><span>Devam</span><svg class="simge" aria-hidden="true"><use href="#i-ileri" /></svg></button>
+          </footer>
+        </div>
+      </section>
 
       <div id="dokunmatik" class="tek" hidden>
         <div class="cubuk" data-cubuk="0"><div class="topuz"></div></div>
-        <button class="zipla" data-zipla="0" aria-label="Zıpla">▲</button>
-        <button class="at" data-at="0" aria-label="At (basılı tut: güçlü)">●</button>
+        <button class="zipla" data-zipla="0" aria-label="Zıpla"><svg class="simge" aria-hidden="true"><use href="#i-zipla" /></svg></button>
+        <button class="at" data-at="0" aria-label="At (basılı tut: güçlü)"><svg class="simge" aria-hidden="true"><use href="#i-at" /></svg></button>
         <div class="cubuk" data-cubuk="1"><div class="topuz"></div></div>
-        <button class="zipla" data-zipla="1" aria-label="Damla zıpla">▲</button>
-        <button class="at" data-at="1" aria-label="Damla at (basılı tut: güçlü)">●</button>
-        <button class="degistir" data-degistir aria-label="Karakter değiştir"><span id="hud-etkin" data-etkin="kor"></span>⇄</button>
+        <button class="zipla" data-zipla="1" aria-label="Damla zıpla"><svg class="simge" aria-hidden="true"><use href="#i-zipla" /></svg></button>
+        <button class="at" data-at="1" aria-label="Damla at (basılı tut: güçlü)"><svg class="simge" aria-hidden="true"><use href="#i-at" /></svg></button>
+        <button class="degistir" data-degistir aria-label="Karakter değiştir"><span id="hud-etkin" data-etkin="kor"></span><svg class="simge" aria-hidden="true"><use href="#i-degistir" /></svg></button>
       </div>
 
       <section id="menu" class="katman menu">
         <div class="menu-kabuk">
           <header class="menu-bas">
-            <h1><span class="ates">Ateş</span> ve <span class="su">Su</span> <em>2</em></h1>
-            <nav class="sekmeler" role="tablist">
-              <button role="tab" data-sekme="harita" aria-selected="true">🗺️ <span>Harita</span></button>
-              <button role="tab" data-sekme="canta">🎒 <span>Çanta</span><b class="rozet" id="rozet-canta" hidden></b></button>
-              <button role="tab" data-sekme="tezgah">⚗️ <span>Simya</span><b class="rozet" id="rozet-tezgah" hidden></b></button>
-              <button role="tab" data-sekme="ayar">⚙️ <span>Ayarlar</span></button>
-              <button class="tamekran-tus" id="tus-tamekran-menu" aria-label="Tam ekran" title="Tam ekran">⛶</button>
+            <div class="marka">
+              <span class="marka-isaret" aria-hidden="true">
+                <svg class="simge alev"><use href="#i-alev" /></svg>
+                <svg class="simge damla"><use href="#i-damla" /></svg>
+              </span>
+              <div class="marka-yazi">
+                <h1><span class="ates">Ateş</span> <span class="ve">ve</span> <span class="su">Su</span> <em>2</em></h1>
+                <p class="marka-alt">Dr. Ducktor'un kayıp haritası</p>
+              </div>
+            </div>
+
+            <nav class="sekmeler" role="tablist" aria-label="Menü sekmeleri">
+              <button role="tab" data-sekme="harita" aria-selected="true" aria-controls="p-harita">
+                <svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg><span>Harita</span>
+              </button>
+              <button role="tab" data-sekme="canta" aria-selected="false" aria-controls="p-canta">
+                <svg class="simge" aria-hidden="true"><use href="#i-canta" /></svg><span>Çanta</span><b class="rozet" id="rozet-canta" hidden></b>
+              </button>
+              <button role="tab" data-sekme="tezgah" aria-selected="false" aria-controls="p-tezgah">
+                <svg class="simge" aria-hidden="true"><use href="#i-simya" /></svg><span>Simya</span><b class="rozet" id="rozet-tezgah" hidden></b>
+              </button>
+              <button role="tab" data-sekme="ayar" aria-selected="false" aria-controls="p-ayar">
+                <svg class="simge" aria-hidden="true"><use href="#i-ayar" /></svg><span>Ayarlar</span>
+              </button>
+              <button class="tus-simge tamekran-tus" id="tus-tamekran-menu" aria-label="Tam ekran" title="Tam ekran">
+                <svg class="simge" aria-hidden="true"><use href="#i-tamekran" /></svg>
+              </button>
             </nav>
           </header>
 
           <div class="panel" id="p-harita">
-            <div class="harita-kap"><svg id="harita" viewBox="0 0 1000 560" aria-label="Dünya haritası"></svg></div>
+            <div class="harita-kart">
+              <div class="harita-cer">
+                <div class="harita-kap"><svg id="harita" viewBox="0 0 1000 560" aria-label="Dünya haritası" role="img"></svg></div>
+                <span class="harita-kenar sol" aria-hidden="true"></span>
+                <span class="harita-kenar sag" aria-hidden="true"></span>
+              </div>
+              <p class="harita-dip"><svg class="simge" aria-hidden="true"><use href="#i-bayrak" /></svg> Açılmış bölgeler arasında gez; sis, henüz açılmamış yolları saklar.</p>
+            </div>
+
             <aside class="durak-bilgi" id="durak-bilgi">
-              <p class="bolge-ad" id="db-bolge"></p>
+              <p class="bolge-ad"><svg class="simge" aria-hidden="true"><use href="#i-bayrak" /></svg><span id="db-bolge"></span></p>
               <h2 id="db-ad"></h2>
+              <div class="db-yildiz" id="db-yildiz" aria-hidden="true"></div>
               <p class="db-hikaye" id="db-hikaye"></p>
               <p class="db-en" id="db-en"></p>
-              <div class="db-iksir" id="db-iksir"></div>
-              <button class="buyuk" id="db-oyna">Oyna</button>
+              <div class="db-iksir-kap" id="db-iksir-kap">
+                <p class="db-etiket">Bölüm iksiri</p>
+                <div class="db-iksir" id="db-iksir"></div>
+              </div>
+              <button class="dugme dugme-ana" id="db-oyna">
+                <svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg><span>Oyna</span>
+              </button>
             </aside>
           </div>
 
           <div class="panel" id="p-canta" hidden>
-            <h3>Malzemeler</h3>
+            <div class="panel-bas">
+              <h3>Malzemeler</h3>
+              <p class="panel-aciklama">Sandıklardan ve bölüm sonlarından toplanır.</p>
+            </div>
             <div class="yuvalar" id="canta-malzeme"></div>
-            <h3>İksirler</h3>
-            <p class="ipucu">Bir iksire dokun: sıradaki bölümün başında içilir.</p>
+
+            <div class="panel-bas">
+              <h3>İksirler</h3>
+              <p class="panel-aciklama">Bir iksire dokun: sıradaki bölümün başında içilir.</p>
+            </div>
             <div class="yuvalar" id="canta-iksir"></div>
             <p class="ayrinti" id="canta-ayrinti"></p>
           </div>
 
           <div class="panel" id="p-tezgah" hidden>
             <div class="tezgah">
-              <div class="kazan" id="kazan" aria-hidden="true"><div class="kazan-sivi"></div><div class="kabarcik"></div><div class="kabarcik"></div><div class="kabarcik"></div></div>
+              <div class="kazan-kart">
+                <div class="kazan" id="kazan" aria-hidden="true">
+                  <div class="kazan-sivi"></div>
+                  <div class="kabarcik"></div><div class="kabarcik"></div><div class="kabarcik"></div>
+                </div>
+                <p class="kazan-yazi">Kazan kaynadığında iksir çantana girer.</p>
+              </div>
               <div class="tarifler" id="tarifler"></div>
             </div>
           </div>
 
           <div class="panel" id="p-ayar" hidden>
-            <div class="ayar">
-              <label><input type="checkbox" id="ayar-iki" /> Dokunmatikte iki kişi (ekranın iki yanı)</label>
-              <label><input type="checkbox" id="ayar-fps" /> Kare hızını göster</label>
+            <div class="ayar-kart">
+              <label class="ayar-satir">
+                <span class="ayar-metin"><b>Dokunmatikte iki kişi</b><small>Telefonu ikiye böl: Kor solda, Damla sağda.</small></span>
+                <input type="checkbox" id="ayar-iki" role="switch" /><span class="anahtar" aria-hidden="true"></span>
+              </label>
+              <label class="ayar-satir">
+                <span class="ayar-metin"><b>Kare hızını göster</b><small>Sağ üstte saniyedeki kare sayısı (FPS).</small></span>
+                <input type="checkbox" id="ayar-fps" role="switch" /><span class="anahtar" aria-hidden="true"></span>
+              </label>
             </div>
-            <p class="alt">Kor lavda, Damla suda yüzer; zehir ikisini de söndürür. Kor ateş topu, Damla su balonu atar: tuşu basılı tut, güçlensin. Sandıklardan ve bölüm sonlarından malzeme toplayın, simya tezgâhında iksir damıtın.</p>
-            <p class="ipucu">Klavye: Kor <kbd>A</kbd><kbd>D</kbd> + <kbd>W</kbd>, <kbd>S</kbd> atış · Damla <kbd>←</kbd><kbd>→</kbd> + <kbd>↑</kbd>, <kbd>↓</kbd> atış · <kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan</p>
-            <a class="geri" href="/">← Ana sayfa</a>
+
+            <div class="ayar-kart">
+              <div class="ayar-eylem">
+                <span class="ayar-metin"><b>Bölüm eylemleri</b><small id="ayar-bolum-ad">Henüz bir bölüm başlamadı.</small></span>
+                <div class="ayar-dugme-sira">
+                  <button class="dugme" id="ayar-yeniden">
+                    <svg class="simge" aria-hidden="true"><use href="#i-degistir" /></svg><span>Baştan başlat</span>
+                  </button>
+                  <button class="dugme" id="ayar-menu">
+                    <svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg><span>Ana menü</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ayar-kart bilgi">
+              <h3>Nasıl oynanır</h3>
+              <p>Kor lavda, Damla suda yüzer; yeşil zehir ikisini de söndürür. Kor ateş topu, Damla su balonu atar: tuşu basılı tut, güçlensin. Sandıklardan ve bölüm sonlarından malzeme toplayın, simya tezgâhında iksir damıtın.</p>
+              <p class="ipucu">Klavye: Kor <kbd>A</kbd><kbd>D</kbd> + <kbd>W</kbd>, <kbd>S</kbd> atış · Damla <kbd>←</kbd><kbd>→</kbd> + <kbd>↑</kbd>, <kbd>↓</kbd> atış · <kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan</p>
+              <a class="geri" href="/"><svg class="simge" aria-hidden="true"><use href="#i-geri" /></svg> Ana sayfa</a>
+            </div>
           </div>
         </div>
       </section>
 
+    </div>
+
       <section id="duraklat" class="katman" hidden>
         <div class="kart kucuk">
+          <p class="kart-etiket">Mola</p>
           <h2>Duraklatıldı</h2>
-          <button class="buyuk" id="tus-devam">Devam et</button>
-          <button id="tus-bastan">Baştan başla</button>
-          <button id="tus-bolumler">Harita</button>
+          <p class="kart-aciklama">Kor ile Damla seni bekliyor.</p>
+          <button class="dugme dugme-ana" id="tus-devam"><svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg><span>Devam et</span></button>
+          <button class="dugme" id="tus-bastan"><svg class="simge" aria-hidden="true"><use href="#i-degistir" /></svg><span>Baştan başla</span></button>
+          <button class="dugme" id="tus-bolumler"><svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg><span>Haritaya dön</span></button>
         </div>
       </section>
 
       <section id="bitis" class="katman" hidden>
         <div class="kart kucuk">
-          <h2>Bölüm tamam!</h2>
-          <p id="bitis-ozet"></p>
+          <div class="bitis-nisane" aria-hidden="true">
+            <svg class="simge alev"><use href="#i-alev" /></svg>
+            <svg class="simge damla"><use href="#i-damla" /></svg>
+          </div>
+          <p class="kart-etiket">Bölüm tamam</p>
+          <h2>Harita parçası bulundu!</h2>
+          <p class="bitis-ozet" id="bitis-ozet"></p>
           <div class="ganimet" id="bitis-ganimet"></div>
-          <button class="buyuk" id="tus-sonraki">Sonraki bölüm</button>
-          <button id="tus-tekrar">Yeniden oyna</button>
-          <button id="tus-bitis-bolumler">Haritaya dön</button>
+          <button class="dugme dugme-ana" id="tus-sonraki"><span>Sonraki bölüm</span><svg class="simge" aria-hidden="true"><use href="#i-ileri" /></svg></button>
+          <button class="dugme" id="tus-tekrar"><svg class="simge" aria-hidden="true"><use href="#i-degistir" /></svg><span>Yeniden oyna</span></button>
+          <button class="dugme" id="tus-bitis-bolumler"><svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg><span>Haritaya dön</span></button>
         </div>
       </section>
 
       <section id="hikaye" class="katman hikaye" hidden>
         <div class="kart hikaye-kart">
-          <p class="bolge-ad" id="hikaye-bolge"></p>
+          <div class="hikaye-nisane" aria-hidden="true">
+            <span class="seal alev"><svg class="simge"><use href="#i-alev" /></svg></span>
+            <span class="seal damla"><svg class="simge"><use href="#i-damla" /></svg></span>
+          </div>
+          <p class="bolge-ad"><span id="hikaye-bolge"></span></p>
           <p class="hikaye-metin" id="hikaye-metin"></p>
-          <button class="buyuk" id="tus-hikaye">Yola çık</button>
+          <button class="dugme dugme-ana" id="tus-hikaye"><span>Yola çık</span><svg class="simge" aria-hidden="true"><use href="#i-ileri" /></svg></button>
         </div>
       </section>
 
-      <div id="yukleniyor" class="katman"><div class="donen"></div></div>
-    </div>
+      <div id="yukleniyor" class="katman"><div class="yukleniyor-kabuk"><div class="donen"></div><p>Kor ile Damla uyanıyor…</p></div></div>
     <div id="dondur">Telefonu yan çevir</div>
   </div>
   <script type="module" src="/src/atessu2/main.ts"></script>

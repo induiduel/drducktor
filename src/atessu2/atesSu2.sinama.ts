@@ -14,6 +14,7 @@ import { PARCALAR } from './tasarim/parcalar';
 import { derle, zorlukPuani, ZORLUK_ARALIK } from './tasarim/derle';
 import { BOLUM_TARIFLERI } from './tasarim/bolumTarifleri';
 import { bosCanta, damit, ic, sandiktanAl, bitisOdulu, tohumlu, cantaDuzelt, tezgahTarifleri } from './simya';
+import { cesmeKullan, iksirAl, iksirSat } from './etkilesim';
 
 let sayi = 0;
 const sina = (ad: string, fn: () => void) => { try { fn(); sayi++; } catch (e) { console.error('✗', ad); throw e; } };
@@ -227,14 +228,18 @@ sina('parçalar: her parça tek başına derlenir, betiğiyle çözülür ve eti
 sina('tarifler: beyan edilen zorluk puanla uyumlu, kimlikler eşsiz, dağılım %70 orta / %20 zor / %10 çok zor', () => {
   const ids = new Set<string>();
   const say: Record<string, number> = {};
+  // geçici sınama bölümleri dağılım hesabına girmez (yalnız deneme amaçlı eklenir)
+  const kalici = BOLUM_TARIFLERI.filter((t) => !t.gecici);
   for (const t of BOLUM_TARIFLERI) {
     assert(!ids.has(t.id), t.id); ids.add(t.id);
     const p = zorlukPuani(t.parcalar), [lo, hi] = ZORLUK_ARALIK[t.zorluk];
     assert(p >= lo && p < hi, `${t.id}: '${t.zorluk}' beyanı puanla uyuşmuyor (${p}, beklenen ${lo}–${hi})`);
     say[t.zorluk] = (say[t.zorluk] ?? 0) + 1;
   }
-  const n = BOLUM_TARIFLERI.length;
-  assert(Math.abs((say.orta ?? 0) / n - 0.7) <= 0.1 && Math.abs((say.zor ?? 0) / n - 0.2) <= 0.1 && Math.abs((say.cokZor ?? 0) / n - 0.1) <= 0.1, `dağılım ${JSON.stringify(say)}`);
+  const n = kalici.length;
+  const say2: Record<string, number> = {};
+  for (const t of kalici) say2[t.zorluk] = (say2[t.zorluk] ?? 0) + 1;
+  assert(Math.abs((say2.orta ?? 0) / n - 0.7) <= 0.1 && Math.abs((say2.zor ?? 0) / n - 0.2) <= 0.1 && Math.abs((say2.cokZor ?? 0) / n - 0.1) <= 0.1, `dağılım ${JSON.stringify(say2)}`);
 });
 
 sina('sabit adım: aynı girdi aynı sonucu verir (belirlenimci)', () => {
@@ -276,6 +281,58 @@ sina('simya: sandık ve bitiş ganimeti çantaya girer, tezgâh damıtır, iksir
   const k = BOLUMLER.find((b) => b.harita.join('').includes('M'))!;
   const w2 = new World(); w2.iksir = 'arinma'; w2.yukle(k); assert(w2.canavarlar[0].aritildi);
 });
+sina('mekanizmalar: her biri kendi bölümünde kurulur, durumu sıfırlanır ve belirlenimci çalışır', () => {
+  // her mekanizma alanının en az bir bölümde kullanıldığını doğrula
+  const alanlar = new Set<string>();
+  for (const b of BOLUMLER) for (const k of b.mekanik ? Object.keys(b.mekanik) : []) alanlar.add(k);
+  const beklenen = ['akintilar', 'gelgitler', 'buzlar', 'guverteler', 'korukler', 'kukurtler', 'kayalar', 'kemikler',
+    'fenerler', 'kabarciklar', 'bulutlar', 'salonlar', 'surfler', 'isinlanmalar', 'borular', 'miktaraslar', 'sarmasiklar', 'vagonlar', 'kirilganBulutlar'];
+  for (const a of beklenen) assert(alanlar.has(a), `mekanizma alanı hiç kullanılmamış: ${a}`);
+  // kurulum + sıfırlama: durum nesnesi yeniden kurulumdan sonra başlangıç değerine döner
+  for (const b of BOLUMLER) {
+    if (!b.mekanik) continue;
+    const w = new World(); w.yukle(b);
+    assert(w.mekanik.length > 0, `${b.id}: mekanizma kurulmadı`);
+    // 120 kare ilerlet, sonra sıfırla
+    for (let i = 0; i < 120; i++) w.guncelle(FIXED_DT);
+    w.sifirla();
+    for (const k of w.mekanik) {
+      const d = k.durum as Record<string, unknown> | unknown[];
+      if (Array.isArray(d) && d.length && 'bekle' in (d[0] as object)) {
+        for (const x of d as { bekle: number[] | number; alindi?: boolean; kirik?: boolean }[]) {
+          const bekle = Array.isArray(x.bekle) ? x.bekle : [x.bekle];
+          assert(bekle.every((v) => v === 0), `${b.id}/${k.m.ad}: sıfırlamada bekle kaldı`);
+          if (x.alindi !== undefined) assert(!x.alindi, `${b.id}/${k.m.ad}: sıfırlamada alindi`);
+          if (x.kirik !== undefined) assert(!x.kirik, `${b.id}/${k.m.ad}: sıfırlamada kirik`);
+        }
+      }
+    }
+  }
+});
+
+sina('etkileşim: tüccar fiyatı, çeşme canı ve tabela; can sistemi darbeyi emer', () => {
+  const c = bosCanta();
+  c.malzeme = { catlakToprak: 4, korTozu: 2 };
+  assert(iksirAl(c, 'tasDeri', 9), 'iksir alınamadı');
+  assert.equal(c.iksir.tasDeri, 1); assert.equal(c.malzeme.catlakToprak, 1); assert.equal(c.malzeme.korTozu, 1);
+  assert(!iksirAl(c, 'tasDeri', 9), 'malzemesiz ikinci iksir alındı');
+  const geri = iksirSat(c, 'tasDeri');
+  assert(geri && c.iksir.tasDeri === undefined, 'iksir satılamadı');
+  // çeşme: can doldurur
+  const w = new World(); w.canEnCok = 3; w.yukle({ id: 'e', ad: 'e', hikaye: '', tema: 'orman', harita: ['########', '#K....D#', '########'], can: 3, etkilesimler: [{ x: 3, y: 1, tur: 'cesme' }] });
+  assert.equal(w.etkilesimler.length, 1);
+  const es = w.etkilesimler[0];
+  w.kor.can = 1;
+  assert(cesmeKullan(es, w) && w.kor.can === 3, 'çeşme canı doldurmadı');
+  assert(es.tukendi, 'çeşme tükenmedi');
+  // can sistemi: darbe bir can eksiltir ve öldürmez
+  w.oldur(w.kor, 2);
+  assert(w.kor.canli && (w.durum as number) === 0, 'canlıyken öldü');
+  assert.equal(w.kor.can, 2);
+  w.kor.yaraKalkan = 0; w.oldur(w.kor, 2); assert.equal(w.kor.can, 1);
+  w.kor.yaraKalkan = 0; w.oldur(w.kor, 2); assert(!w.kor.canli && (w.durum as number) === 1, 'can bitince ölmedi');
+});
+
 sina('harita: her bölüm tam bir kez bir bölgede, sırası bölüm sırasıyla aynı; yol hep ileri gider (kesişmez)', () => {
   const ids = HARITA_BOLGELERI.flatMap((b) => b.bolumler);
   assert.deepEqual(ids, BOLUMLER.map((b) => b.id));

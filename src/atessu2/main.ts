@@ -10,15 +10,16 @@ import { InputManager } from './core/InputManager';
 import { World } from './entities/World';
 import { BOLUMLER } from './levels';
 import { COZUMLER } from './cozumler';
-import { Camera } from './render/Camera';
 import { gorselleriEkle, tekilleriEkle } from './render/Gorseller';
 import { cevreDokulariEkle } from './render/Cevre';
 import { duzenekDokulariEkle } from './render/Duzenekler';
 import { eskiGorselleriEkle } from './render/EskiGorseller';
 import { Sahne } from './render/Sahne';
-import { TextureBaker } from './render/TextureBaker';
+import { TextureBaker, orneklemeOrani } from './render/TextureBaker';
 import { BetikOynatici } from './senaryo';
 import { HudController } from './ui/HudController';
+import { Diyalog } from './ui/Diyalog';
+import { cesmeKullan, enYakin, yakinMi } from './etkilesim';
 import { Tur } from './entities/Varliklar';
 import { Menu } from './ui/Menu';
 import { bolumBolgesi } from './harita';
@@ -66,6 +67,7 @@ const hedef: DonguHedef = {
     world.guncelle(dt);
   },
   ciz(alfa, dt) {
+    etkilesimGuncelle();
     if (!sahne) return;
     sahne.ciz(alfa, dt);
     app.renderer.render(app.stage);
@@ -103,12 +105,10 @@ function betikYenile(): void { world.sifirla(); betik = new BetikOynatici(world,
 /* ---------- sahne / dokular ---------- */
 function gerekenOlcek(): number {
   const r = cerceve.getBoundingClientRect();
-  const k = new Camera(); k.boyut(r.width, r.height);
   // masaüstünde 1,5× üstörnekleme: yakınlaşma ve büyütülen karakterlerde de keskin kalır.
-  // Dokunmatik cihazlarda tuval belleği sınırlıdır (iOS ~250–380 MB): sınır aşılırsa atlas boş çizilir ve
-  // karakterler görünmez olur. Bu yüzden orada yakınlaşma payı kadar örnekle ve üst sınırı düşük tut.
-  if (dokunmatikMi()) return Math.min(3.5, Math.max(1.25, k.taban * dpr() * 1.5));
-  return Math.min(6, Math.max(1.5, k.taban * dpr() * 1.5));
+  // Dokunmatik cihazlarda tuval belleği sınırlıdır (iOS ~250–380 MB): atlas büyük pişerse boş çizilir ve
+  // KARAKTERLER GÖRÜNMEZ olur. Örnekleme kuralı TextureBaker'da: orada mobil tavanı düşük tutulur.
+  return orneklemeOrani(r.width, r.height, dpr(), dokunmatikMi());
 }
 
 function sahneKur(): void {
@@ -164,6 +164,14 @@ bus.on(Olay.Yandi, (x, y) => sahne?.yandi(x, y));
 bus.on(Olay.Atis, (tur, x, y) => sahne?.atis(tur, x, y));
 bus.on(Olay.Zipla, (tur) => sahne?.tozEfekti(tur));
 bus.on(Olay.Yeniden, () => sahne?.yenidenBasla());
+bus.on(Olay.Yara, (tur, kalan, enCok) => {
+  const k = $('hud-can');
+  k.hidden = enCok <= 1;
+  let html = '';
+  for (let i = 0; i < enCok; i++) html += `<i class="${i < kalan ? '' : 'bos'}"><svg viewBox="0 0 24 24"><use href="#i-kalp" /></svg></i>`;
+  k.innerHTML = html;
+  bildir(tur === Tur.Kor ? `Kor yaralandı! (${kalan}/${enCok})` : `Damla yaralandı! (${kalan}/${enCok})`, 1200);
+});
 bus.on(Olay.Bitti, (sure, elmas) => {
   sahne?.bitisEfekti();
   if (OLC) { betikYenile(); return; }
@@ -185,6 +193,40 @@ bus.on(Olay.Bitti, (sure, elmas) => {
   }, 900);
 });
 
+/* ---------- etkileşim (tüccar, çeşme, tabela) ---------- */
+let yakinEtkilesim: import('./etkilesim').Etkilesim | null = null;
+let etkilesimZaman = 0;
+function etkilesimGuncelle(): void {
+  const ipucu = $('tus-etkilesim');
+  if (bolumNo < 0 || !$('menu').hidden || !$('bitis').hidden || !$('duraklat').hidden || diyalog.gorunur || OLC) { ipucu.hidden = true; yakinEtkilesim = null; return; }
+  // performans: her karede değil, ~10 sn'de bir yakınlık tara
+  const simdi = performance.now();
+  if (simdi - etkilesimZaman > 90) {
+    etkilesimZaman = simdi;
+    yakinEtkilesim = enYakin(world.etkilesimler, world);
+    const ad = $('etkilesim-ad');
+    if (yakinEtkilesim) ad.textContent = yakinEtkilesim.tur === 'tuccar' ? 'Tüccar' : yakinEtkilesim.tur === 'cesme' ? 'Çeşme' : 'Oku';
+    ipucu.hidden = !yakinEtkilesim;
+  }
+}
+function etkilesimAc(): void {
+  const e = yakinEtkilesim ?? enYakin(world.etkilesimler, world);
+  if (!e) return;
+  if (!yakinMi(e, world)) { bildir('Yakınına gel', 900); return; }
+  if (e.tur === 'tuccar') diyalog.tuccar(e);
+  else if (e.tur === 'cesme') diyalog.cesme(e, () => cesmeKullan(e, world));
+  else diyalog.tabela(e.ad, e.metin);
+}
+$('tus-etkilesim').addEventListener('click', etkilesimAc);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'e' || e.key === 'E' || e.key === 'Enter') {
+    const h = e.target as HTMLElement | null;
+    if (h && (h instanceof HTMLInputElement || h instanceof HTMLTextAreaElement || h.isContentEditable)) return;
+    if (diyalog.gorunur) return;
+    if (bolumNo >= 0 && $('menu').hidden && $('bitis').hidden && $('duraklat').hidden) { e.preventDefault(); etkilesimAc(); }
+  }
+});
+
 /* ---------- arayüz ---------- */
 let bildirimZaman = 0;
 function bildir(metin: string, ms: number): void {
@@ -198,6 +240,8 @@ const sureYaz = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60
 
 function goster(ad: 'menu' | 'duraklat' | 'bitis' | null): void {
   for (const k of ['menu', 'duraklat', 'bitis'] as const) $(k).hidden = k !== ad;
+  // menü açıkken dikey ekranda çerçeve ekranı kaplar: harita ve çanta okunur kalır
+  document.body.classList.toggle('menu-acik', ad === 'menu');
   const oyunda = ad === null || ad === 'duraklat';
   $('hud').hidden = !(oyunda || ad === 'bitis');
   $('dokunmatik').hidden = !(ad === null && dokunmatikMi());
@@ -215,6 +259,12 @@ function kumandaPayi(): void {
 const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)').matches;
 
 const menu = new Menu(kayit, { oyna: (i) => baslat(i), kaydet });
+const diyalog = new Diyalog(() => kayit.canta, {
+  basla: () => { dongu.durdur(); girdi.sifirla(); },
+  bitir: () => { if (bolumNo >= 0 && $('menu').hidden && $('bitis').hidden && $('duraklat').hidden) dongu.baslat(); },
+  kaydet,
+  bildir: (m, ms) => bildir(m, ms),
+});
 const gidilenTemalar = () => BOLUMLER.slice(0, Math.max(1, Math.min(kayit.acik, bolumNo + 1))).map((b) => b.tema);
 const ganimetYaz = (g: Envanter) => Object.entries(g).map(([id, n]) => `${MALZEME_SIMGE[id] ?? '◆'} ${MALZEMELER[id]?.ad ?? id} ×${n}`).join(', ') || 'boş';
 
@@ -224,6 +274,11 @@ function menuKur(sekme = 'harita'): void {
   iki.checked = kayit.iki; fps.checked = kayit.fps;
   iki.onchange = () => { kayit.iki = iki.checked; kaydet(); dokunmatikKip(); };
   fps.onchange = () => { kayit.fps = fps.checked; kaydet(); hud.fpsGoster(kayit.fps); };
+  // bölüm eylemleri yalnız bir bölüm açıkken anlamlı
+  const var_ = bolumNo >= 0;
+  $<HTMLButtonElement>('ayar-yeniden').disabled = !var_;
+  $<HTMLButtonElement>('ayar-menu').disabled = !var_;
+  $('ayar-bolum-ad').textContent = var_ ? `${bolumNo + 1}. ${BOLUMLER[bolumNo].ad} oynanıyor.` : 'Önce haritadan bir bölüm seç.';
 }
 
 /** bölge hikâyesi kartı: oyun durur, okununca sürer */
@@ -253,6 +308,7 @@ function dokunmatikKip(): void {
 }
 
 function baslat(i: number): void {
+  diyalog.gizle();
   bolumNo = i;
   const t = BOLUMLER[i];
   world.iksir = OLC ? null : ic(kayit.canta);
@@ -264,6 +320,8 @@ function baslat(i: number): void {
   hi.hidden = !world.iksir;
   if (world.iksir) { hi.textContent = IKSIR_SIMGE[world.iksir] ?? '⚗️'; hi.title = tezgahTarifleri().find((x) => x.id === world.iksir)?.ad ?? ''; }
   sahneKur();
+  $('hud-can').hidden = world.canEnCok <= 1;
+  $('hud-can').innerHTML = '';
   goster(null);
   const hikaye = OLC ? null : bolgeHikayesi(i);
   if (hikaye) hikayeGoster(bolumBolgesi(t.id)!.ad, hikaye);
@@ -285,6 +343,9 @@ $('tus-bastan').addEventListener('click', () => { world.sifirla(); sahne?.yenide
 const menuyeDon = () => { dongu.durdur(); menuKur(); goster('menu'); };
 $('tus-bolumler').addEventListener('click', menuyeDon);
 $('tus-bitis-bolumler').addEventListener('click', menuyeDon);
+// Ayarlar sekmesindeki bölüm eylemleri
+$('ayar-yeniden').addEventListener('click', () => { if (bolumNo < 0) return; world.sifirla(); sahne?.yenidenBasla(); baslat(bolumNo); });
+$('ayar-menu').addEventListener('click', () => { if (bolumNo >= 0) menuyeDon(); });
 $('tus-tekrar').addEventListener('click', () => baslat(bolumNo));
 $('tus-sonraki').addEventListener('click', () => baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)));
 document.addEventListener('visibilitychange', () => { if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && bolumNo >= 0 && !OLC) duraklat(); });
@@ -306,16 +367,27 @@ async function tamEkran(): Promise<void> {
   } catch { bildir('Bu tarayıcı tam ekranı desteklemiyor', 1600); }
 }
 for (const id of ['tus-tamekran', 'tus-tamekran-menu']) { const b = $(id); b.hidden = !tamEkranVar; b.addEventListener('click', () => { void tamEkran(); }); }
-const tamEkranSimge = () => { for (const id of ['tus-tamekran', 'tus-tamekran-menu']) $(id).classList.toggle('acik', tamEkrandaMi()); };
+const tamEkranSimge = () => {
+  const acik = tamEkrandaMi();
+  for (const id of ['tus-tamekran', 'tus-tamekran-menu']) $(id).classList.toggle('acik', acik);
+  // tam ekranda 16:9'a sıkışma: çerçeve ekranı kaplar, kamera görünen alanı doldurur
+  document.body.classList.toggle('tam-ekran', acik);
+  boyutGuncelle();
+};
 document.addEventListener('fullscreenchange', tamEkranSimge);
 document.addEventListener('webkitfullscreenchange', tamEkranSimge);
+// sürüklenen/multiple fullscreen API'si olmayan tarayıcı: ekran dolduysa aynı sınıf
+window.addEventListener('resize', () => {
+  if (tamEkrandaMi()) document.body.classList.add('tam-ekran');
+}, { passive: true });
 window.addEventListener('keydown', (e) => { if ((e.key === 'f' || e.key === 'F') && !e.repeat && !(e.target instanceof HTMLInputElement)) void tamEkran(); });
 
 /* ---------- boyut ---------- */
 let boyutZaman = 0;
-new ResizeObserver(() => {
+/** çerçeve ölçüsünü çiziciye ve sahneye uygular (ResizeObserver ve tam ekran geçişi ortak kullanır) */
+function boyutGuncelle(): void {
   const r = cerceve.getBoundingClientRect();
-  if (!app.renderer || r.width < 2) return;
+  if (!app.renderer || r.width < 2 || r.height < 2) return;
   app.renderer.resize(r.width, r.height, dpr());
   sahne?.boyut(r.width, r.height);
   kumandaPayi();
@@ -323,7 +395,10 @@ new ResizeObserver(() => {
   clearTimeout(boyutZaman);
   boyutZaman = window.setTimeout(() => { if (sahne && Math.abs(gerekenOlcek() / bakerOlcek - 1) > 0.12) sahneKur(); }, 250);
   if (sahne && !dongu.calisiyor) { sahne.ciz(1, 0); app.renderer.render(app.stage); }
-}).observe(cerceve);
+}
+new ResizeObserver(boyutGuncelle).observe(cerceve);
+// WebGL bağlamı tam ekran/döndürmede kaybolursa sahne yeniden kurulur (mobilde karakterler görünmez kalmasın)
+tuval.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!sahne || OLC) return; window.setTimeout(() => { if (sahne) sahneKur(); }, 60); });
 
 /* ---------- açılış ---------- */
 async function ac(): Promise<void> {

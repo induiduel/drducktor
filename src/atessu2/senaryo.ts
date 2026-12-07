@@ -13,7 +13,7 @@ import type { World } from './entities/World';
 import { TILE, type Karakter } from './entities/Varliklar';
 import type { Girdi } from './entities/World';
 
-export type Komut = ['git', number] | ['atla', number] | ['dur', number] | ['bas', number, number] | ['plat', number, number] | ['at', number, number] | null;
+export type Komut = ['git', number] | ['atla', number] | ['dur', number] | ['bas', number, number] | ['plat', number, number] | ['at', number, number] | ['bin', number, number] | null;
 export interface Adim { k?: Komut; d?: Komut; en?: number }
 
 class Yurutucu {
@@ -55,6 +55,13 @@ class Yurutucu {
         if (this.sayac <= kom[2]) g.at = true; else if (this.sayac > kom[2] + 20) this.bitti = true;
         break;
       case 'plat': if (Math.abs(w.platformlar[kom[1]].y / TILE - kom[2]) < 0.05) this.bitti = true; break;
+      case 'bin': {
+        // i < 0: konumu x'e en yakın platformu bul (birleşik bölümlerde platform sırası değişebilir)
+        let p = kom[1] >= 0 ? w.platformlar[kom[1]] : undefined;
+        if (!p) { let en = Infinity; for (const q of w.platformlar) { const d = Math.abs(q.x / TILE - kom[2]); if (d < en) { en = d; p = q; } } }
+        if (p && Math.abs(p.x / TILE - kom[2]) < 0.25) this.bitti = true;
+        break;
+      }
     }
   }
   sonYon = 0;

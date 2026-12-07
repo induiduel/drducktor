@@ -46,6 +46,7 @@ Parça puanları: `sivilar` 1, `tas` 1, `tepe:n` 1 + (n−1)·0,5, `plaka`/`perd
 - Bir bölgenin ilk bölümü bölgenin yeni aracını tanıtır. Örneğin Kuru Vadi'de ilk parça `baca` olur.
 - Zor bölümde bir dinlenme parçası bulunsun (`tepe:1`, `sivilar`).
 - Uzunluk zorlukla artar: orta 45–60, zor 75–85, çok zor 120+ sütun.
+- **Her bölümde iki karakter de etkin olmalı:** bir iş birliği anı (plaka/asansör/kemik köprü/ikiliPlaka) zorunludur. Tek karakterle bitirilebilen bölüm tasarlama.
 
 ## 4. Bölgeler (eski Ateş ve Su'dan)
 
@@ -53,10 +54,12 @@ Her haritanın bölgeleri vardır. Her bölgenin kendi coğrafyası, aletleri, d
 
 | Bölge (id)                      | Tema               | Coğrafya ve yapılar                          | Aletler (parçalar)               | Düşmanlar             | Malzeme (simya)     |
 |---------------------------------|--------------------|----------------------------------------------|----------------------------------|-----------------------|---------------------|
-| Kıvılcım Ormanı (`orman`)       | orman              | yosunlu taş, kökler, sıvı çukurları, lav gölü | sivilar, tas, tepe, plaka, kopru, perde, halat | —            | Kor Tozu, Çiy, Yonca |
-| Kuru Vadi (`vadi`)              | kuru / tapinak     | çatlak toprak, kızgın kaya, makineler        | baca, asansor, tas, perde, plaka, kopru, canavar | kıvılcım böceği | Çatlak Toprak     |
-| Yankı Mağaraları (`magara`)     | magara / karanlik  | zifiri karanlık, kristal, kuyular            | canavar, asansor, kopru, halat, baca, sivilar | kül akrebi     | Yankı Kristali      |
-| Sonraki bölgeler                | deniz, lab…        | eski oyunun `atesSuHarita.ts` listesi: Kıyı Mağaraları, Mercan Bahçesi, Batık Gemi, Duman Patikası, Obsidyen Ocakları… | yeni parça gerekir | | |
+| Kıvılcım Ormanı (`orman`)       | orman              | yosunlu taş, kökler, sıvı çukurları, lav gölü | sivilar, tas, tepe, plaka, kopru, perde, halat, akinti, sarmasik, buz | —            | Kor Tozu, Çiy, Yonca |
+| Kuru Vadi (`vadi`)              | kuru / tapinak     | çatlak toprak, kızgın kaya, makineler        | baca, asansor, tas, perde, plaka, kopru, canavar, koruk, kukurt, egikGuverte, buz | kıvılcım böceği | Çatlak Toprak     |
+| Yankı Mağaraları (`magara`)     | magara / karanlik  | zifiri karanlık, kristal, kuyular            | canavar, asansor, kopru, halat, baca, sivilar, isinlanma, boru, dusenKaya, kemikKopru, fenerBaligi, sarmasik | kül akrebi     | Yankı Kristali      |
+| Sisli Bataklık (`bataklik`)     | magara / karanlik  | gelgit havuzları, sis, lav ırmağı           | gelgit, kirilganBulut, lavSurfu, golgeBulutu, havaKabarcigi, bataklik (bileşik) | sis yarasası | Çiy, Yonca          |
+| Demirci Ocağı (`ocak`)          | kuru / karanlik    | maden rayları, mıknatıslar, kemik mezarlığı  | vagon, miknatis, kemikKopru, donenSalon, ocak (bileşik) | maden canavarı | Çatlak Toprak, Yankı Kristali |
+| Profesörün Zirvesi (`zirve`)    | tapinak / karanlik | kuleler, büyü salonları, fırtına, buzul     | kule, buyuSalonu, lavGolu, firtina, buzul (bileşik), bütün mekanizmalar | — | hepsi               |
 
 Tema adları: `orman`, `tapinak`, `kuru`, `magara`, `karanlik`. Karanlık bölümde `karanlik: true` yaz; o zaman meşaleler ve ışıklar önem kazanır.
 
@@ -76,7 +79,13 @@ Yeni bir bulmaca mekaniği gerekirse `src/atessu2/tasarim/parcalar.ts` dosyasın
   - `plaka` gruplarını derleyici verir (`b.grup`);
   - kol `6` → grup 2, düğme `3` → grup 3 sabittir;
   - bir bölümde bu iki parçayı birer kez kullan.
-- Betik komutları `senaryo.ts` başında anlatılır: `git`, `atla`, `dur`, `bas`, `plat`, `at`. Konumlar `o + yerel sütun` biçimindedir.
+- Betik komutları `senaryo.ts` başında anlatılır: `git`, `atla`, `dur`, `bas`, `plat`, `at`, `bin`. Konumlar `o + yerel sütun` biçimindedir.
+  `bin` (platform eşitlemesi) `['bin', -1, x]` biçiminde kullanılırsa konumu x'e en yakın platformu bulur; birleşik parçalarda platform sırası kaydığında güvenlidir.
+- Yeni mekanizmalar `src/atessu2/mekanik/` altında yaşar; her biri `mekanikKaydet` ile kendini kaydeder ve `tanim.ts`teki `MekanikVeri` alanından beslenir.
+  Bölüm parçası `ek: () => ({ mekanik: { <alan>: [...] } })` döndürür. Denetleyici, alanın gerçekten kullanıldığını ve çözüldüğünü sınar.
+  Bileşik parçalar `birlestir([...])` yardımcısıyla alt parçaları yan yana dizerek yazılır (bkz. `kule`, `ocak`, `bataklik`).
+- Etkileşilebilir ögeler: `BolumTarifi.etkilesimler` ile bölüme tüccar (`tuccar`), can çeşmesi (`cesme`) ve tabela (`tabela`) konur.
+  Tüccar malzeme karşılığı iksir alıp satar (`etkilesim.ts`: `IKSIR_FIYAT`); çeşme canı doldurur; can sistemi `BolumTarifi.can` ile açılır (vars. 1 = klasik).
 - Elmas zemine oturur ve sıvıdan en az bir kare uzak durur. Sandık bir kaide üstünde, zıplamayla alınacak yerde olur.
 - `etiket` listesindeki düzenek, sınamada gerçekten çalışmak zorundadır: `parçalar:` sınaması bunu her parça için tek başına doğrular.
 - Puanı dürüst ver: 1 basit engel, 2 tek düzenekli bulmaca, 3 zincirli bulmaca.

@@ -27,6 +27,9 @@ export const enum Olay {
   Aritildi, // a: x, b: y — canavar arındı
   Yandi, // a: x, b: y — meşale yandı
   Kalkan, // a: x, b: y — Taş Deri iksiri ölümcül darbeyi emdi
+  Yara, // a: tür, b: kalan can, c: en çok can — can eksildi (can sistemi)
+  Etki, // a: tür (1 hava, 2 bulut, 3 buz, 4 akıntı), b: x, c: y — mekanizma koruması/etkisi başladı
+  Isinlanma, // a: x, b: y — ışınlanma çemberi kullanıldı
   Sayi,
 }
 

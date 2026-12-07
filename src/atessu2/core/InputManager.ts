@@ -25,20 +25,31 @@ export class InputManager {
   onYeniden: (() => void) | null = null;
 
   constructor(private readonly w: World, private readonly bus: EventBus) {
-    window.addEventListener('keydown', (e) => this.klavye(e, 1));
-    window.addEventListener('keyup', (e) => this.klavye(e, 0));
+    window.addEventListener('keydown', (e) => this.klavye(e, 1), { capture: true });
+    window.addEventListener('keyup', (e) => this.klavye(e, 0), { capture: true });
     window.addEventListener('blur', () => { this.tus.fill(0); this.dokEksen.fill(0); this.dokZip.fill(0); this.dokAt.fill(0); this.uygula(); });
   }
 
   private klavye(e: KeyboardEvent, d: number): void {
+    // yazı alanındayken oyun tuşları işlenmez
+    const h = e.target as HTMLElement | null;
+    if (h && (h instanceof HTMLInputElement || h instanceof HTMLTextAreaElement || h.isContentEditable)) return;
     let i = -1;
     switch (e.code) {
       case 'KeyA': i = 0; break; case 'KeyD': i = 1; break; case 'KeyW': i = 2; break; case 'KeyS': i = 3; break;
       case 'ArrowLeft': i = 4; break; case 'ArrowRight': i = 5; break; case 'ArrowUp': i = 6; break; case 'ArrowDown': i = 7; break;
-      case 'Escape': case 'KeyP': if (d && !e.repeat) this.onDuraklat?.(); return;
-      case 'KeyR': if (d && !e.repeat) this.onYeniden?.(); return;
+      case 'Escape': case 'KeyP':
+        e.preventDefault();
+        if (d && !e.repeat) this.onDuraklat?.();
+        return;
+      case 'KeyR':
+        e.preventDefault();
+        if (d && !e.repeat) this.onYeniden?.();
+        return;
       default: return;
     }
+    // Ok tuşları ve boşluk sayfayı kaydırır; kaydırma tam ekrandan (ve oyun odağından) çıkarır.
+    // Oyun tuşlarının hiçbiri tarayıcı varsayılanına düşmemeli.
     e.preventDefault();
     if (this.tus[i] === d) return;
     this.tus[i] = d;
