@@ -14,7 +14,7 @@ import { HARITA_BOLGELERI, haritaDuzeni, type BolgeAlan, type HaritaBolge, type 
 import {
   ADA_ALT, ADA_UST, ADA_YUK, BOLGE_PALET, NISAN_TABAN,
   adaTuvasi, bolgeSimgeTuvasi, bulutTuvasi, gokTuvasi, isimaTuvasi, kaideTuvasi, karTuvasi,
-  kilitTuvasi, kivilcimTuvasi, kusTuvasi, noktaTuvasi, onayTuvasi, onPlanTuvasi, seciliHalkaTuvasi,
+  kilitTuvasi, kivilcimTuvasi, kusTuvasi, noktaTuvasi, onayTuvasi, onPlanTuvasi, pusulaTuvasi, seciliHalkaTuvasi,
   unvanTuvasi, uzakDagTuvasi, vinyetTuvasi, yaprakTuvasi, yildizTuvasi, yerIsaretiTuvasi,
 } from './HaritaDoku';
 
@@ -61,6 +61,7 @@ export class HaritaSahne {
   private readonly onKat = new Container();
   private readonly sisKat = new Container();
   private readonly pencereKat = new Container();
+  private readonly baslikKat = new Container();
   private readonly onPencere = new Container();
   private readonly arka = new Container();
 
@@ -75,6 +76,10 @@ export class HaritaSahne {
   private readonly yildizDok: Texture[] = [];
   private readonly gozlemciler: MutationObserver[] = [];
   private readonly temizle: (() => void)[] = [];
+  private readonly baslikDokular = new Map<string, { doku: Texture; w: number }>();
+  private readonly baslik = new Sprite();
+  private readonly baslikSimge = new Sprite();
+  private aktifBaslik = '';
 
   private durum: HaritaDurum;
   private yolNoktalar: { x: number; y: number }[] = [];
@@ -112,7 +117,7 @@ export class HaritaSahne {
   ) {
     this.durum = durum;
     this.dunya.addChild(this.adaKat, this.nisanKat, this.yolKat, this.durakKat, this.parcacikKat, this.sisKat, this.onKat);
-    this.kok.addChild(this.arka, this.dunya, this.onPencere, this.pencereKat);
+    this.kok.addChild(this.arka, this.dunya, this.onPencere, this.pencereKat, this.baslikKat);
   }
 
   /** WebGL bağlamını açar, bütün dokuları pişirir ve haritayı kurar. */
@@ -127,7 +132,7 @@ export class HaritaSahne {
     this.w = Math.max(160, r.width || 800);
     this.h = Math.max(140, r.height || 500);
     this.dpr = Math.min(2.25, window.devicePixelRatio || 1);
-    this.olcek = Math.min(2, Math.max(1.5, this.dpr));
+    this.olcek = Math.min(1.5, Math.max(1.2, this.dpr * 0.8));
     await this.app.init({
       canvas: this.canvas,
       width: this.w,
@@ -155,11 +160,17 @@ export class HaritaSahne {
     this.app.ticker.maxFPS = 60;
     this.gorunurKontrol();
     this.basla = performance.now();
+    (window as unknown as { __haritaSahne?: HaritaSahne }).__haritaSahne = this;
   }
 
   /* ───────────────────────────── dokular ───────────────────────────── */
 
   private doku(cv: HTMLCanvasElement, tekrar = false): Texture {
+    // CanvasSource kurulurken tuvali yeniden boyutlandırıp TEMİZLEYEBİLİR (kayan nokta yuvarlaması yüzünden
+    // aynı ölçüye atama bile bitmap'i sıfırlar). Bu yüzden pikselleri önce kopyala, kaynak kurulduktan sonra geri yaz.
+    const kopya = document.createElement('canvas');
+    kopya.width = cv.width; kopya.height = cv.height;
+    kopya.getContext('2d')!.drawImage(cv, 0, 0);
     const kaynak = new CanvasSource({
       resource: cv,
       resolution: this.olcek,
@@ -167,6 +178,11 @@ export class HaritaSahne {
       scaleMode: 'linear',
       addressMode: tekrar ? 'repeat' : 'clamp-to-edge',
     });
+    const c = cv.getContext('2d')!;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.drawImage(kopya, 0, 0, cv.width, cv.height);
+    kopya.width = 0; kopya.height = 0;
     this.kaynakListesi.push(kaynak);
     const t = new Texture({ source: kaynak });
     this.dokuListesi.push(t);
@@ -194,6 +210,7 @@ export class HaritaSahne {
     this.dokular.kivilcim = this.doku(kivilcimTuvasi(o));
     this.dokular.kus = this.doku(kusTuvasi(o));
     this.dokular.vinyet = this.doku(vinyetTuvasi(512, 320, o));
+    this.dokular.pusula = this.doku(pusulaTuvasi(o));
     for (const g of ['orman', 'vadi', 'magara', 'bataklik', 'ocak', 'zirve'] as const) {
       this.dokular.simge = this.dokular.simge ?? {};
       this.dokular.simge[g] = this.doku(bolgeSimgeTuvasi(g, o));
@@ -206,7 +223,7 @@ export class HaritaSahne {
     gok?: Texture; dagUzak?: Texture; dagYakin?: Texture; bulut?: Texture; bulutAlt?: Texture;
     sis?: Texture; onPlan?: Texture; kaide?: Texture; secilen?: Texture; isima?: Texture;
     kilit?: Texture; onay?: Texture; yildiz?: Texture; nokta?: Texture; yaprak?: Texture;
-    kar?: Texture; kivilcim?: Texture; kus?: Texture; vinyet?: Texture;
+    kar?: Texture; kivilcim?: Texture; kus?: Texture; vinyet?: Texture; pusula?: Texture;
     simge?: Record<string, Texture>;
   } = {};
 
@@ -216,6 +233,7 @@ export class HaritaSahne {
     gok: null as Sprite | null, dagUzak: null as TilingSprite | null, dagYakin: null as TilingSprite | null,
     bulut: null as TilingSprite | null, bulutAlt: null as TilingSprite | null, onPlan: null as TilingSprite | null,
     vinyet: null as Sprite | null, gunes: null as Sprite | null, ay: null as Sprite | null,
+    pusula: null as Sprite | null,
   };
 
   /* ───────────────────────────── sahne ───────────────────────────── */
@@ -259,6 +277,19 @@ export class HaritaSahne {
     this.pencereKat.addChild(vinyet);
     this.sahnedeki.vinyet = vinyet;
 
+    // ekran uzayı bölge başlığı: kamera bölgeye girince yumuşakça belirir
+    this.baslik.anchor.set(0.5, 0);
+    this.baslik.alpha = 0;
+    this.baslikSimge.anchor.set(0.5);
+    this.baslikSimge.alpha = 0;
+    this.baslikKat.addChild(this.baslik, this.baslikSimge);
+
+    const pusula = new Sprite(this.dokular.pusula!);
+    pusula.anchor.set(0.5);
+    pusula.alpha = 0.62;
+    this.baslikKat.addChild(pusula);
+    this.sahnedeki.pusula = pusula;
+
     // kuşlar (pencere katmanı)
     for (let i = 0; i < 4; i++) {
       const s = new Sprite(this.dokular.kus!);
@@ -294,11 +325,17 @@ export class HaritaSahne {
       this.sahnedeki.bulutAlt.tileScale.set(1.4, 1.1);
     }
     if (this.sahnedeki.onPlan) {
-      this.sahnedeki.onPlan.width = w; this.sahnedeki.onPlan.height = h * 0.34;
-      this.sahnedeki.onPlan.position.set(0, h * 0.66);
+      this.sahnedeki.onPlan.width = w; this.sahnedeki.onPlan.height = h * 0.27;
+      this.sahnedeki.onPlan.position.set(0, h * 0.78);
     }
     if (this.sahnedeki.vinyet) {
       this.sahnedeki.vinyet.width = w; this.sahnedeki.vinyet.height = h;
+    }
+    if (this.sahnedeki.pusula) {
+      const k = Math.min(0.92, Math.max(0.62, w / 1100));
+      this.sahnedeki.pusula.visible = w > 560;
+      this.sahnedeki.pusula.position.set(52, 52);
+      this.sahnedeki.pusula.scale.set(k);
     }
   }
 
@@ -337,6 +374,16 @@ export class HaritaSahne {
     const pad = 74;
     ada.anchor.set(0.5, 0);
     ada.position.set(slabX + slabW / 2, ADA_UST - pad);
+
+    // adanın altında asılı kalan yumuşak gölge/sis: boşlukta süzülme hissi
+    const altSis = new Sprite(this.dokular.isima!);
+    altSis.anchor.set(0.5, 0.5);
+    altSis.tint = 0x3a4f62;
+    altSis.position.set(alan.x0 + kalan / 2, ADA_ALT + 6);
+    altSis.width = slabW * 1.12;
+    altSis.height = 240;
+    altSis.alpha = 0.26;
+    this.adaKat.addChild(altSis);
     this.adaKat.addChild(ada);
 
     // yer işareti (ada üstünde yükselen billboard)
@@ -357,20 +404,10 @@ export class HaritaSahne {
     isik.alpha = 0.12;
     this.nisanKat.addChild(isik);
 
-    // bölge tabelası
+    // bölge adı ekran üstünde gösterilir (kamera bölgeye girince belirir)
     const unvan = unvanTuvasi(b.ad, b.tur, BOLGE_PALET[b.gorsel].vurgu, this.olcek);
     const unvanDok = this.doku(unvan.tuval);
-    const tabela = new Sprite(unvanDok);
-    tabela.anchor.set(0.5, 0.5);
-    tabela.position.set(alan.x0 + kalan / 2, ADA_ALT - 26);
-    this.nisanKat.addChild(tabela);
-    // tabelanın solundaki doğa simgesi
-    const simge = new Sprite(this.dokular.simge![b.gorsel]);
-    simge.anchor.set(0.5);
-    simge.tint = parseInt(BOLGE_PALET[b.gorsel].vurgu.replace('#', ''), 16);
-    simge.position.set(alan.x0 + kalan / 2 - unvan.w / 2 + 23, ADA_ALT - 26);
-    simge.scale.set(0.8);
-    this.nisanKat.addChild(simge);
+    this.baslikDokular.set(b.id, { doku: unvanDok, w: unvan.w });
 
     // sis (kilitli bölge)
     const sis = new Container();
@@ -878,6 +915,51 @@ export class HaritaSahne {
     }
   }
 
+  /** kamera hangi bölgedeyse o bölgenin adını ekranın üstünde göster */
+  private baslikGuncelle(): void {
+    let aktif: BolgeGorunum | undefined;
+    let en = Infinity;
+    for (const b of this.bolgeler) {
+      const x0 = b.alan.x0, x1 = b.alan.x1;
+      if (this.camX >= x0 - 40 && this.camX <= x1 + 40) { aktif = b; break; }
+      const uz = Math.min(Math.abs(this.camX - x0), Math.abs(this.camX - x1));
+      if (uz < en) { en = uz; aktif = b; }
+    }
+    const id = aktif?.alan.bolge.id ?? '';
+    if (id !== this.aktifBaslik) {
+      this.aktifBaslik = id;
+      const d = this.baslikDokular.get(id);
+      if (d) {
+        this.baslik.texture = d.doku;
+        const k = Math.min(1.02, (this.w * 0.64) / d.w);
+        this.baslik.scale.set(k);
+        this.baslik.alpha = 0;
+        this.baslikSimge.texture = this.dokular.simge?.[aktif!.alan.bolge.gorsel] ?? this.baslikSimge.texture;
+        this.baslikSimge.tint = parseInt(BOLGE_PALET[aktif!.alan.bolge.gorsel].vurgu.replace('#', ''), 16);
+        this.baslikSimge.scale.set(k * 0.82);
+        this.baslikSimge.alpha = 0;
+      } else {
+        this.baslik.alpha = 0;
+        this.baslikSimge.alpha = 0;
+      }
+    }
+    if (this.baslik.alpha < 1) {
+      const hedef = this.aktifBaslik ? 1 : 0;
+      this.baslik.alpha += (hedef - this.baslik.alpha) * 0.1;
+      this.baslikSimge.alpha = this.baslik.alpha;
+    }
+    if (this.aktifBaslik) {
+      const d = this.baslikDokular.get(this.aktifBaslik);
+      if (d) {
+        const k = Math.min(1.02, (this.w * 0.64) / d.w);
+        const orta = this.w / 2;
+        const icX = orta - (d.w * k) / 2 + 27 * k;
+        this.baslik.position.set(orta + 13 * k, 16);
+        this.baslikSimge.position.set(icX, 16 + 33 * k);
+      }
+    }
+  }
+
   /** seçili durağa yumuşak geçiş (menü dışından çağrılabilir) */
   odakla(i: number): void {
     const d = this.duraklar[i];
@@ -970,6 +1052,7 @@ export class HaritaSahne {
       }
     }
 
+    this.baslikGuncelle();
     this.dugmeKonumlari();
   };
 

@@ -103,7 +103,7 @@ function adaNoktalari(w: number, h: number, r: Rng): [number, number][] {
   const nokta: [number, number][] = [];
   const adim = 30;
   const kenar = (x: number, y: number, nx: number, ny: number) => {
-    const s = ara(r, -19, 19) + (r() < 0.16 ? ara(r, -14, 14) : 0);
+    const s = ara(r, -27, 27) + (r() < 0.18 ? ara(r, -18, 18) : 0);
     nokta.push([x + nx * s, y + ny * s]);
   };
   for (let x = 10; x < w - 6; x += adim) kenar(x, 0, 0, 1);
@@ -135,7 +135,7 @@ export interface AdaGirdi {
 }
 
 const KENAR_PAY = 74;
-const UÇURUM = 46;
+const UÇURUM = 58;
 
 /** bölge adası: üst yüzey + uçurum + gölge, bölgeye özel doğa dokusu */
 export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
@@ -170,24 +170,59 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
     ucurum.addColorStop(1, karis(palet.koyu, '#000000', 0.55));
     c.fillStyle = ucurum;
     c.fill();
-    // uçurumda dikey kaya katmanları
+    // uçurumda dikey kaya katmanları (yalnız görünen şeritte)
     c.save();
     c.clip();
-    for (let i = 0; i < 46; i++) {
-      const x = ara(r, -20, w + 20), y0 = h * ara(r, 0.45, 0.95), uz = ara(r, 22, 70);
-      c.strokeStyle = rgba('#000000', ara(r, 0.08, 0.2));
+    for (let i = 0; i < 64; i++) {
+      const x = ara(r, -20, w + 20), y0 = h - 12, uz = UÇURUM + 24;
+      c.strokeStyle = rgba(i % 3 ? '#000000' : palet.acik, ara(r, 0.06, 0.18));
       c.lineWidth = ara(r, 1.5, 5);
       c.beginPath();
       c.moveTo(x, y0);
-      c.quadraticCurveTo(x + ara(r, -8, 8), y0 + uz * 0.5, x + ara(r, -14, 14), y0 + uz);
+      c.quadraticCurveTo(x + ara(r, -6, 6), y0 + uz * 0.5, x + ara(r, -12, 12), y0 + uz);
       c.stroke();
     }
+    // uçurumun üstünde açık yüzey çizgisi: toprak kalınlığı hissi
+    const kenarIsik = c.createLinearGradient(0, h - 6, 0, h + 16);
+    kenarIsik.addColorStop(0, rgba(palet.acik, 0.42));
+    kenarIsik.addColorStop(1, rgba(palet.acik, 0));
+    c.fillStyle = kenarIsik;
+    c.fillRect(0, h - 6, w, 22);
     for (let i = 0; i < 18; i++) {
       const x = ara(r, 0, w), y = h + ara(r, 2, UÇURUM - 4);
       c.fillStyle = rgba(palet.acik, ara(r, 0.03, 0.08));
       c.beginPath(); c.ellipse(x, y, ara(r, 8, 30), ara(r, 2, 6), 0, 0, 7); c.fill();
     }
     c.restore();
+    c.restore();
+
+    // uçurumdan sarkan kökler / buz sarkıtları / kristaller: adaya üçüncü boyut verir
+    c.save();
+    yolu();
+    c.translate(0, UÇURUM);
+    c.clip();
+    for (let i = 0; i < 14; i++) {
+      const x = ara(r, 6, w - 6);
+      const y0 = h - 2;
+      const uz = ara(r, 5, UÇURUM - 6);
+      if (g.gorsel === 'zirve') {
+        c.fillStyle = 'rgba(230,246,255,0.55)';
+        c.beginPath(); c.moveTo(x - 3, y0); c.lineTo(x + 3, y0); c.lineTo(x, y0 + uz); c.closePath(); c.fill();
+      } else if (g.gorsel === 'magara') {
+        c.fillStyle = rgba(palet.vurgu, 0.55);
+        c.beginPath(); c.moveTo(x - 2.5, y0); c.lineTo(x + 2.5, y0); c.lineTo(x, y0 + uz * 0.8); c.closePath(); c.fill();
+      } else if (g.gorsel === 'ocak' || g.gorsel === 'vadi') {
+        c.strokeStyle = rgba(palet.koyu, 0.7); c.lineWidth = ara(r, 1, 2.4);
+        c.beginPath(); c.moveTo(x, y0); c.quadraticCurveTo(x + ara(r, -5, 5), y0 + uz * 0.5, x + ara(r, -10, 10), y0 + uz); c.stroke();
+      } else {
+        c.strokeStyle = rgba(karis(palet.acik, palet.koyu, 0.35), 0.7); c.lineWidth = ara(r, 1, 2);
+        c.beginPath(); c.moveTo(x, y0); c.quadraticCurveTo(x + ara(r, -7, 7), y0 + uz * 0.55, x + ara(r, -12, 12), y0 + uz * ara(r, 0.8, 1.2)); c.stroke();
+        if (r() < 0.6) {
+          c.fillStyle = rgba(palet.acik, 0.45);
+          c.beginPath(); c.ellipse(x + ara(r, -8, 8), y0 + ara(r, 4, uz), 2.4, 1.3, ara(r, 0, 3), 0, 7); c.fill();
+        }
+      }
+    }
     c.restore();
 
     // üst yüzey
@@ -204,8 +239,11 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
     zeminDokusu(c, w, h, palet, r, g.duraklar, g.gorsel);
     c.restore();
     // kıyı kenarı: ince ışık + iç gölge
-    c.lineWidth = 2.2;
-    c.strokeStyle = rgba(palet.acik, 0.55);
+    c.lineWidth = 3.2;
+    c.strokeStyle = rgba(palet.acik, 0.66);
+    yolu(); c.stroke();
+    c.lineWidth = 1.2;
+    c.strokeStyle = rgba('#ffffff', 0.16);
     yolu(); c.stroke();
     c.save();
     yolu();
@@ -235,11 +273,12 @@ export function adaTuvasi(g: AdaGirdi, olcek: number): HTMLCanvasElement {
 }
 
 function zeminDokusu(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, duraklar: { x: number; y: number }[], gorsel: BolgeGorsel): void {
+  const k = Math.max(1, w / 760);
   const yakin = (x: number, y: number, yaricap = 54): boolean =>
     duraklar.some((d) => (d.x - x) * (d.x - x) + (d.y - y) * (d.y - y) < yaricap * yaricap);
 
   // geniş yumuşak lekeler: boyanmış toprak hissi
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < Math.round(40 * k); i++) {
     const x = ara(r, -40, w + 40), y = ara(r, -20, h + 20), rx = ara(r, 40, 170);
     const g = c.createRadialGradient(x, y, 0, x, y, rx);
     g.addColorStop(0, rgba(sec(r, [p.acik, p.koyu, p.ana, p.vurgu]), ara(r, 0.03, 0.1)));
@@ -248,14 +287,14 @@ function zeminDokusu(c: CanvasRenderingContext2D, w: number, h: number, p: Harit
     c.beginPath(); c.ellipse(x, y, rx, rx * ara(r, 0.4, 0.9), ara(r, 0, 3), 0, 7); c.fill();
   }
   // ince taneler
-  for (let i = 0; i < 2600; i++) {
+  for (let i = 0; i < Math.round(2400 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 0, h);
     c.fillStyle = rgba(r() < 0.5 ? p.acik : p.koyu, ara(r, 0.03, 0.13));
     const s = ara(r, 0.6, 2.2);
     c.fillRect(x, y, s, s);
   }
   // fırça izleri
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < Math.round(130 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 0, h), u = ara(r, 20, 90);
     c.strokeStyle = rgba(r() < 0.5 ? p.acik : p.koyu, ara(r, 0.025, 0.07));
     c.lineWidth = ara(r, 1, 4);
@@ -264,6 +303,15 @@ function zeminDokusu(c: CanvasRenderingContext2D, w: number, h: number, p: Harit
     c.quadraticCurveTo(x + u * 0.5, y + ara(r, -8, 8), x + u, y + ara(r, -4, 4));
     c.stroke();
   }
+  // tepe ışığı ve dip gölgesi: adaya hacim verir
+  const tepe = c.createRadialGradient(w * 0.3, h * 0.08, 0, w * 0.3, h * 0.08, Math.max(w, h) * 0.5);
+  tepe.addColorStop(0, rgba('#fff4d8', 0.11));
+  tepe.addColorStop(1, rgba('#fff4d8', 0));
+  c.fillStyle = tepe; c.fillRect(0, 0, w, h);
+  const dip = c.createRadialGradient(w * 0.74, h * 0.96, 0, w * 0.74, h * 0.96, Math.max(w, h) * 0.55);
+  dip.addColorStop(0, rgba(p.koyu, 0.22));
+  dip.addColorStop(1, rgba(p.koyu, 0));
+  c.fillStyle = dip; c.fillRect(0, 0, w, h);
 
   // bölgeye özel toprak süsleri
   if (gorsel === 'orman') ormanZemin(c, w, h, p, r, yakin);
@@ -351,8 +399,9 @@ function cimDemeti(c: CanvasRenderingContext2D, x: number, y: number, boy: numbe
 }
 
 function ormanZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, yakin: (x: number, y: number, rr?: number) => boolean): void {
+  const k = Math.max(1, w / 760);
   // orman tabanı: yosun ve toprak yamaları
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < Math.round(14 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 20, h), rr = ara(r, 30, 100);
     const g = c.createRadialGradient(x, y, 0, x, y, rr);
     g.addColorStop(0, `rgba(70,52,30,${ara(r, 0.1, 0.22)})`);
@@ -360,18 +409,18 @@ function ormanZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harita
     c.fillStyle = g;
     c.beginPath(); c.ellipse(x, y, rr, rr * ara(r, 0.45, 0.8), ara(r, 0, 3), 0, 7); c.fill();
   }
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < Math.round(30 * k); i++) {
     const x = ara(r, 10, w - 10), y = ara(r, 40, h - 30);
     if (yakin(x, y, 62)) continue;
     agacTepe(c, x, y, ara(r, 11, 27), r, karis(p.koyu, p.ana, 0.45), karis(p.acik, p.vurgu2, 0.16));
   }
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < Math.round(16 * k); i++) {
     const x = ara(r, 10, w - 10), y = ara(r, 30, h - 20);
     if (yakin(x, y, 46)) continue;
     c.fillStyle = rgba(p.ana, 0.5);
     c.beginPath(); c.arc(x, y, ara(r, 3, 8), 0, 7); c.fill();
   }
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < Math.round(18 * k); i++) {
     const x = ara(r, 10, w - 10), y = ara(r, 30, h - 20);
     if (yakin(x, y, 40)) continue;
     cimDemeti(c, x, y, ara(r, 8, 18), r, p);
@@ -392,12 +441,49 @@ function ormanZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harita
     c.beginPath(); c.ellipse(x - 6, y - 4, ara(r, 8, 16), 2.2, -0.2, 0, 7); c.stroke();
   }
   // ateş böcekleri (küçük ışıklar)
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < Math.round(32 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 30, h - 15);
     const g = c.createRadialGradient(x, y, 0, x, y, ara(r, 3, 8));
     g.addColorStop(0, rgba(p.vurgu2, 0.95));
     g.addColorStop(1, rgba(p.vurgu2, 0));
     c.fillStyle = g; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill();
+  }
+  // sonbahar yaprakları ve orman çiçekleri
+  for (let i = 0; i < Math.round(70 * k); i++) {
+    const x = ara(r, 0, w), y = ara(r, 20, h);
+    c.save(); c.translate(x, y); c.rotate(ara(r, 0, 3));
+    c.fillStyle = rgba(sec(r, ['#c8a03a', '#d87a30', '#8fbd52', '#b6ef63']), ara(r, 0.2, 0.5));
+    c.beginPath(); c.ellipse(0, 0, ara(r, 1.4, 3.2), ara(r, 0.7, 1.5), 0, 0, 7); c.fill();
+    c.restore();
+  }
+  for (let i = 0; i < Math.round(18 * k); i++) {
+    const x = ara(r, 12, w - 12), y = ara(r, 26, h - 12);
+    if (yakin(x, y, 40)) continue;
+    c.fillStyle = 'rgba(240,225,190,0.85)';
+    c.fillRect(x - 1.2, y - 1, 2.4, 5);
+    const g = c.createRadialGradient(x, y - 3, 0, x, y - 3, 7);
+    g.addColorStop(0, 'rgba(255,150,110,0.9)'); g.addColorStop(1, 'rgba(180,40,40,0.7)');
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(x, y - 3, 4, 2.6, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,240,220,0.8)';
+    c.beginPath(); c.arc(x - 1.2, y - 3.4, 0.6, 0, 7); c.arc(x + 1.3, y - 2.8, 0.5, 0, 7); c.fill();
+  }
+  for (let i = 0; i < Math.round(34 * k); i++) {
+    const x = ara(r, 10, w - 10), y = ara(r, 24, h - 12);
+    if (yakin(x, y, 34)) continue;
+    const renk = sec(r, ['#d8e07a', '#e0b0d8', '#f0d890', '#9fd8e0']);
+    for (let p2 = 0; p2 < 4; p2++) {
+      const a = (p2 / 4) * Math.PI * 2;
+      c.fillStyle = rgba(renk, 0.75);
+      c.beginPath(); c.arc(x + Math.cos(a) * 1.8, y + Math.sin(a) * 1.8, 1.2, 0, 7); c.fill();
+    }
+    c.fillStyle = 'rgba(255,250,220,0.9)';
+    c.beginPath(); c.arc(x, y, 1, 0, 7); c.fill();
+  }
+  for (let i = 0; i < Math.round(11 * k); i++) {
+    const x = ara(r, 16, w - 16), y = ara(r, 34, h - 26);
+    if (yakin(x, y, 64)) continue;
+    kaya(c, x, y, ara(r, 7, 17), r, { ...p, acik: karis(p.acik, '#5a7a4a', 0.5) });
   }
   // devrilmiş kütük
   for (let i = 0; i < 2; i++) {
@@ -414,8 +500,9 @@ function ormanZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harita
 }
 
 function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, yakin: (x: number, y: number, rr?: number) => boolean): void {
+  const k = Math.max(1, w / 760);
   // çatlak toprak
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < Math.round(23 * k); i++) {
     let x = ara(r, 0, w), y = ara(r, 20, h);
     c.strokeStyle = rgba(p.koyu, ara(r, 0.3, 0.55));
     c.lineWidth = ara(r, 0.9, 2.6);
@@ -436,13 +523,13 @@ function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     c.stroke();
   }
   // kaya platoları
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < Math.round(9 * k); i++) {
     const x = ara(r, 16, w - 16), y = ara(r, 40, h - 30);
     if (yakin(x, y, 66)) continue;
     kaya(c, x, y, ara(r, 10, 26), r, p);
   }
   // kuru çalılar
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < Math.round(23 * k); i++) {
     const x = ara(r, 8, w - 8), y = ara(r, 30, h - 16);
     if (yakin(x, y, 40)) continue;
     c.save();
@@ -455,7 +542,7 @@ function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     c.restore();
   }
   // buhar bacaları
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < Math.round(5 * k); i++) {
     const x = ara(r, w * 0.12, w * 0.88), y = ara(r, h * 0.46, h * 0.8);
     if (yakin(x, y, 78)) continue;
     c.fillStyle = rgba(p.koyu, 0.5);
@@ -468,7 +555,7 @@ function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     c.fillStyle = g; c.beginPath(); c.arc(x, y - 18, 34, 0, 7); c.fill();
   }
   // kükürt gölü
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < Math.max(2, Math.round(2 * k)); i++) {
     const x = ara(r, w * 0.2, w * 0.8), y = ara(r, h * 0.55, h * 0.85);
     if (yakin(x, y, 90)) continue;
     const nk = yumusakElips(c, x, y, ara(r, 26, 44), ara(r, 12, 20), r);
@@ -481,7 +568,7 @@ function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     c.strokeStyle = rgba(p.vurgu2, 0.5); c.lineWidth = 1.4; c.stroke();
   }
   // kum dalgaları
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < Math.round(27 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 20, h - 10), u = ara(r, 20, 70);
     c.strokeStyle = rgba(p.acik, ara(r, 0.05, 0.13));
     c.lineWidth = ara(r, 1, 2.2);
@@ -490,8 +577,9 @@ function vadiZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
 }
 
 function magaraZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, yakin: (x: number, y: number, rr?: number) => boolean): void {
+  const k = Math.max(1, w / 760);
   // yarık ve çatlaklar
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < Math.round(18 * k); i++) {
     let x = ara(r, 0, w), y = ara(r, 20, h);
     c.strokeStyle = 'rgba(0,0,0,0.5)';
     c.lineWidth = ara(r, 1, 3.4);
@@ -501,13 +589,13 @@ function magaraZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harit
     c.strokeStyle = rgba(p.vurgu, 0.16); c.lineWidth = 0.9; c.stroke();
   }
   // kristal kümeleri
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < Math.round(20 * k); i++) {
     const x = ara(r, 10, w - 10), y = ara(r, 30, h - 20);
     if (yakin(x, y, 48)) continue;
     kristal(c, x, y, ara(r, 6, 15), r, p);
   }
   // taş daire / yıkık sütunlar
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < Math.round(4 * k); i++) {
     const x = ara(r, w * 0.15, w * 0.85), y = ara(r, h * 0.55, h * 0.82);
     if (yakin(x, y, 80)) continue;
     c.save();
@@ -518,7 +606,7 @@ function magaraZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harit
     c.restore();
   }
   // ışıyan sporlar
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < Math.round(36 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 30, h - 15);
     const g = c.createRadialGradient(x, y, 0, x, y, ara(r, 2.5, 6));
     g.addColorStop(0, rgba(r() < 0.7 ? p.vurgu : p.vurgu2, 0.9));
@@ -526,7 +614,7 @@ function magaraZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harit
     c.fillStyle = g; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill();
   }
   // yer altı suyu birikintileri
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < Math.max(2, Math.round(3 * k)); i++) {
     const x = ara(r, w * 0.15, w * 0.85), y = ara(r, h * 0.6, h * 0.88);
     if (yakin(x, y, 70)) continue;
     const nk = yumusakElips(c, x, y, ara(r, 20, 40), ara(r, 10, 18), r);
@@ -570,8 +658,9 @@ function kristal(c: CanvasRenderingContext2D, x: number, y: number, boy: number,
 }
 
 function bataklikZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, yakin: (x: number, y: number, rr?: number) => boolean): void {
+  const k = Math.max(1, w / 760);
   // büyük su birikintileri
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < Math.round(4 * k); i++) {
     const x = ara(r, w * 0.12, w * 0.88), y = ara(r, h * 0.42, h * 0.85);
     if (yakin(x, y, 96)) continue;
     const nk = yumusakElips(c, x, y, ara(r, 40, 84), ara(r, 22, 44), r, 0.26);
@@ -592,20 +681,20 @@ function bataklikZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Har
     c.beginPath(); c.ellipse(x - 10, y - 6, ara(r, 24, 46), 3, -0.15, 0, 7); c.stroke();
   }
   // saz kümeleri
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < Math.round(30 * k); i++) {
     const x = ara(r, 6, w - 6), y = ara(r, 30, h - 14);
     if (yakin(x, y, 40)) continue;
     saz(c, x, y, ara(r, 10, 24), r, p);
   }
   // yosun yamaları
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < Math.round(23 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 20, h);
     if (yakin(x, y, 36)) continue;
     c.fillStyle = rgba(p.vurgu, ara(r, 0.04, 0.12));
     c.beginPath(); c.ellipse(x, y, ara(r, 10, 30), ara(r, 5, 14), ara(r, 0, 3), 0, 7); c.fill();
   }
   // bataklık sisi (pişmiş yumuşak bulutlar)
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < Math.round(12 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, h * 0.35, h * 0.95), rr = ara(r, 40, 100);
     const g = c.createRadialGradient(x, y, 0, x, y, rr);
     g.addColorStop(0, 'rgba(214,238,210,0.16)');
@@ -613,7 +702,7 @@ function bataklikZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Har
     c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rr, rr * 0.45, 0, 0, 7); c.fill();
   }
   // devrilmiş ağaç gövdeleri
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < Math.max(2, Math.round(3 * k)); i++) {
     const x = ara(r, w * 0.2, w * 0.8), y = ara(r, h * 0.5, h * 0.85);
     if (yakin(x, y, 66)) continue;
     c.save(); c.translate(x, y); c.rotate(ara(r, -0.6, 0.6));
@@ -643,8 +732,9 @@ function saz(c: CanvasRenderingContext2D, x: number, y: number, boy: number, r: 
 }
 
 function ocakZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, yakin: (x: number, y: number, rr?: number) => boolean): void {
+  const k = Math.max(1, w / 760);
   // lav damarları: karanlık toprakta parlayan çatlaklar
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < Math.round(15 * k); i++) {
     let x = ara(r, 0, w), y = ara(r, 20, h);
     const nokta: [number, number][] = [[x, y]];
     for (let k = 0; k < 7; k++) { x += ara(r, -22, 22); y += ara(r, 5, 18); nokta.push([x, y]); }
@@ -658,7 +748,7 @@ function ocakZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     c.restore();
   }
   // maden rayları
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < Math.round(2 * k); i++) {
     const y = ara(r, h * 0.58, h * 0.82), x0 = ara(r, 10, w * 0.2), x1 = x0 + ara(r, w * 0.4, w * 0.7);
     if (yakin((x0 + x1) / 2, y, 90)) continue;
     c.save();
@@ -670,7 +760,7 @@ function ocakZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     c.restore();
   }
   // kömür yığınları ve cevher
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < Math.round(18 * k); i++) {
     const x = ara(r, 10, w - 10), y = ara(r, 30, h - 20);
     if (yakin(x, y, 44)) continue;
     kaya(c, x, y, ara(r, 5, 13), r, { ...p, acik: karis(p.koyu, p.acik, 0.55) });
@@ -680,7 +770,7 @@ function ocakZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
     }
   }
   // bacalar (top-down halkalar + duman gölgesi)
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < Math.round(4 * k); i++) {
     const x = ara(r, w * 0.15, w * 0.85), y = ara(r, h * 0.45, h * 0.8);
     if (yakin(x, y, 80)) continue;
     c.fillStyle = 'rgba(0,0,0,0.45)';
@@ -694,8 +784,9 @@ function ocakZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaP
 }
 
 function zirveZemin(c: CanvasRenderingContext2D, w: number, h: number, p: HaritaPalet, r: Rng, yakin: (x: number, y: number, rr?: number) => boolean): void {
+  const k = Math.max(1, w / 760);
   // kar yamaları
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < Math.round(27 * k); i++) {
     const x = ara(r, 0, w), y = ara(r, 20, h);
     if (yakin(x, y, 40)) continue;
     const rr = ara(r, 16, 58);
@@ -707,7 +798,7 @@ function zirveZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harita
     c.beginPath(); c.ellipse(x, y, rr, rr * ara(r, 0.4, 0.8), ara(r, 0, 3), 0, 7); c.fill();
   }
   // buz çatlakları
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < Math.round(16 * k); i++) {
     let x = ara(r, 0, w), y = ara(r, 20, h);
     c.strokeStyle = rgba('#bfe9ff', ara(r, 0.12, 0.3)); c.lineWidth = ara(r, 0.8, 2);
     c.beginPath(); c.moveTo(x, y);
@@ -715,13 +806,13 @@ function zirveZemin(c: CanvasRenderingContext2D, w: number, h: number, p: Harita
     c.stroke();
   }
   // kaya sırtları
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < Math.round(11 * k); i++) {
     const x = ara(r, 10, w - 10), y = ara(r, 40, h - 20);
     if (yakin(x, y, 58)) continue;
     kaya(c, x, y, ara(r, 8, 22), r, p);
   }
   // cılız çamlar
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < Math.round(20 * k); i++) {
     const x = ara(r, 8, w - 8), y = ara(r, 30, h - 20);
     if (yakin(x, y, 42)) continue;
     agacTepe(c, x, y, ara(r, 5, 11), r, karis(p.koyu, '#27494a', 0.4), karis('#dfefff', p.vurgu2, 0.25));
@@ -1233,6 +1324,40 @@ export function unvanTuvasi(ad: string, tur: string, vurgu: string, olcek: numbe
     c.restore();
   });
   return { tuval: cv, w: w + 20, h: h + 16 };
+}
+
+/** pusula gülü: haritanın sağ üstünde ince bir yön işareti */
+export function pusulaTuvasi(olcek: number): HTMLCanvasElement {
+  return tuval(112, 112, olcek, (c) => {
+    const x = 56, y = 56;
+    c.save();
+    c.translate(x, y);
+    c.strokeStyle = 'rgba(255,226,180,0.5)'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(0, 0, 44, 0, 7); c.stroke();
+    c.strokeStyle = 'rgba(255,226,180,0.22)'; c.lineWidth = 0.8;
+    c.beginPath(); c.arc(0, 0, 36, 0, 7); c.stroke();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const r1 = i % 4 === 0 ? 36 : 40;
+      c.strokeStyle = i % 4 === 0 ? 'rgba(255,226,180,0.6)' : 'rgba(255,226,180,0.25)';
+      c.lineWidth = i % 4 === 0 ? 1.4 : 0.8;
+      c.beginPath(); c.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); c.lineTo(Math.cos(a) * 44, Math.sin(a) * 44); c.stroke();
+    }
+    // dört uçlu yıldız
+    c.fillStyle = 'rgba(255,236,200,0.82)';
+    c.beginPath(); c.moveTo(0, -42); c.lineTo(7, -7); c.lineTo(42, 0); c.lineTo(7, 7); c.lineTo(0, 42); c.lineTo(-7, 7); c.lineTo(-42, 0); c.lineTo(-7, -7); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,150,80,0.95)';
+    c.beginPath(); c.moveTo(0, -42); c.lineTo(6, -6); c.lineTo(0, 0); c.lineTo(-6, -6); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(30,22,18,0.9)';
+    c.beginPath(); c.arc(0, 0, 3.2, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,236,200,0.9)';
+    c.beginPath(); c.arc(0, 0, 1.6, 0, 7); c.fill();
+    c.font = '800 12px "Plus Jakarta Sans", system-ui, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(255,226,180,0.9)';
+    c.fillText('K', 0, -47);
+    c.restore();
+  });
 }
 
 /* ───────────────────────────── parçacıklar & kuş ───────────────────────────── */

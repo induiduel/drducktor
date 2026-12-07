@@ -70,7 +70,7 @@ export function haritaDuzeni(bolgeler = HARITA_BOLGELERI): { gen: number; alanla
     b.bolumler.forEach((id, j) => {
       // zikzak: kıyıya değmeden aşağı-yukarı salınır; bölge içinde genlik değişir ki yol tekdüze görünmesin
       const yon = sira % 2 === 0 ? 1 : -1;
-      const genlik = 72 + ((j * 29 + b.id.length * 11) % 44);
+      const genlik = 46 + ((j * 23 + b.id.length * 9) % 34);
       duraklar.push({ bolum: id, bolge: b.id, x: x0 + BOLGE_PAY + j * DURAK_ARA, y: HARITA_YUK / 2 + 90 + yon * genlik, sira });
       sira++;
     });

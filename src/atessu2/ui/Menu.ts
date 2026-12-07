@@ -81,12 +81,17 @@ export class Menu {
 
     this.haritaHazir = true;
     kap.classList.add('harita-pixi');
+    const bitir = (): void => {
+      const y = document.getElementById('harita-yukleniyor');
+      if (y) { y.classList.add('kalkti'); window.setTimeout(() => y.remove(), 400); }
+    };
     HaritaSahne.kur(kap, canvas, kat, durum)
       .then((s) => {
         if (this.haritaYedek) { s.yokEt(); return; }
         this.harita = s;
         s.guncelle(durum);
         this.durakBilgi(haritaDuzeni().duraklar);
+        bitir();
       })
       .catch((e) => {
         console.error('Harita sahnesi kurulamadı, çizim yedeğine geçiliyor:', e);
@@ -94,6 +99,7 @@ export class Menu {
         kap.classList.remove('harita-pixi');
         canvas.remove();
         this.svgCiz(durum);
+        bitir();
       });
   }
 

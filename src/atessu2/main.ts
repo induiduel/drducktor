@@ -122,7 +122,7 @@ function baslatOzel(t: BolumTanim): void {
   $('hud-iksir').hidden = true;
   sahneKur();
   $('hud-can').hidden = world.canEnCok <= 1;
-  $('hud-can').innerHTML = '';
+  canCiz(world.canEnCok);
   goster(null);
   dongu.baslat();
 }
@@ -366,8 +366,9 @@ function baslat(i: number): void {
   if (world.iksir) { hi.textContent = IKSIR_SIMGE[world.iksir] ?? '⚗️'; hi.title = tezgahTarifleri().find((x) => x.id === world.iksir)?.ad ?? ''; }
   sahneKur();
   $('hud-can').hidden = world.canEnCok <= 1;
-  $('hud-can').innerHTML = '';
+  canCiz(world.canEnCok);
   goster(null);
+  document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Harita parçası bulundu!';
   $('tus-sonraki').hidden = false;
   $('tus-bitis-lobi').hidden = true;
   $('tus-bitis-bolumler').hidden = false;
@@ -400,7 +401,7 @@ function canliBaslat(bolum: number): void {
   $('hud-iksir').hidden = true;
   sahneKur();
   $('hud-can').hidden = world.canEnCok <= 1;
-  $('hud-can').innerHTML = '';
+  canCiz(world.canEnCok);
   $('tus-sonraki').hidden = true;
   $('tus-bitis-lobi').hidden = false;
   $('tus-bitis-bolumler').hidden = true;
@@ -413,14 +414,26 @@ function canliBaslat(bolum: number): void {
   goster(null);
   cevrimici.oyunKur(world);
   dongu.baslat();
-  const rol = ben === 0 ? 'Kor' : 'Damla';
-  bildir(`Çevrimiçi: sen ${rol}'sın. Arkadaşınla birlikte kapıya ulaşın.`, 2400);
+  const rol = ben === 0 ? "Kor'sun" : "Damla'sın";
+  document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Bölüm tamamlandı!';
+  bildir(`Çevrimiçi: sen ${rol}. Arkadaşınla birlikte kapıya ulaşın.`, 2400);
+}
+
+/** can göstergesini dolu kalplerle çiz (3 canlı bölümlerde başlangıçta görünür) */
+function canCiz(n: number): void {
+  const k = $('hud-can');
+  k.hidden = n <= 1;
+  let html = '';
+  for (let i = 0; i < n; i++) html += `<i><svg viewBox="0 0 24 24"><use href="#i-kalp" /></svg></i>`;
+  k.innerHTML = html;
 }
 
 function duraklat(): void {
   if (!aktifBolum() || !$('menu').hidden || !$('bitis').hidden) return;
-  if ($('duraklat').hidden) { dongu.durdur(); girdi.sifirla(); goster('duraklat'); }
-  else { goster(null); dongu.baslat(); }
+  if ($('duraklat').hidden) {
+    dongu.durdur(); girdi.sifirla(); goster('duraklat');
+    $('duraklat-aciklama').textContent = 'Kor ile Damla seni bekliyor.';
+  } else { goster(null); dongu.baslat(); }
 }
 girdi.onDuraklat = duraklat;
 girdi.onYeniden = () => { if (aktifBolum() && $('menu').hidden) { world.sifirla(); sahne?.yenidenBasla(); if (!$('duraklat').hidden || !$('bitis').hidden) { goster(null); dongu.baslat(); } } };
