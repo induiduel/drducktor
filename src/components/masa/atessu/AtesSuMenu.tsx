@@ -4,7 +4,7 @@
  * Menü yalnız istemci katmanıdır: bölüm seçimi (`sec`) ve can kipi (`canKipi`) yine hamleyle sunucuya gider.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Users, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2 } from 'lucide-react';
+import { ArrowLeft, Flame, Droplet, Gamepad2, Heart, Users, Map as HaritaSimge, Maximize2, Minimize2, Play, Settings, Home, RotateCcw, Music, Volume2, Sparkles, Gauge } from 'lucide-react';
 import type { AtesSuGorunum } from '../../../services/masa/tipler';
 import { masa } from '../../../services/masa/istemci';
 import { bolumBilgi, bolumSira } from '../../../services/masa/motor/atesSuBolumler';
@@ -14,6 +14,8 @@ import { yerlestir } from './atesSuCizOrtak';
 import { cevrimIste, sonMasaSil } from './atesSuGorulen';
 import { git } from '../../../vitrin/yol';
 import { muzikVar, sesAyar, sesAyarla } from './atesSuSes';
+import { KADEME_ACIKLAMA, KADEME_AD, KADEMELER, kalite, kaliteAyarla, type Kademe } from './atesSuKalite';
+import { fpsKayitAcik } from './atesSuFpsKayit';
 import '../../../styles/masa/atessu-menu.css';
 
 export type MenuEkran = 'ana' | 'ara';
@@ -84,6 +86,8 @@ export default function AtesSuMenu(o: Ozellik) {
                 <button type="button" className="asm-anahtar" aria-pressed={o.kontrol === 'kol'} onClick={o.onKontrol}>{o.kontrol === 'kol' ? 'Kol' : 'Tuşlar'}</button>
               </div>
             )}
+            <KaliteAyari />
+            <OlcumAyari />
             <SesAyarlari />
             <p className="asm-not">{g.yerel ? 'Kor: W A S D, atış E · Damla: oklar, atış Enter' : 'Yürü: ← → ya da A D · Zıpla: ↑ ya da W · Atış: E ya da Enter'} · Duraklat: Esc</p>
             <button ref={ilk} type="button" className="asm-dugme" onClick={() => setAyar(false)}><ArrowLeft size={18} /> Geri</button>
@@ -170,6 +174,30 @@ export function Ikili() {
       <Flame className="asm-simge is-kor" size={22} />
       <canvas ref={ref} />
       <Droplet className="asm-simge is-damla" size={22} />
+    </div>
+  );
+}
+
+/** Görüntü kalitesi kademesi: Görsel → Dengeli → Performans (cihazda saklanır, oyun bir sonraki karede uygular) */
+function KaliteAyari() {
+  const [k, setK] = useState<Kademe>(kalite.kademe);
+  const sonraki = () => { const y = KADEMELER[(KADEMELER.indexOf(k) + 1) % KADEMELER.length]; kaliteAyarla(y); setK(y); };
+  return (
+    <div className="asm-satir">
+      <span><Sparkles size={16} aria-hidden="true" /> Görüntü kalitesi<small>{KADEME_ACIKLAMA[k]}</small></span>
+      <button type="button" className="asm-anahtar" aria-label={`Görüntü kalitesi: ${KADEME_AD[k]}, değiştir`} onClick={sonraki}>{KADEME_AD[k]}</button>
+    </div>
+  );
+}
+
+/** Performans ölçümü (FPS kaydedici, atesSuFpsKayit): açılınca sayfa yenilenir, ekranda gösterge çıkar ve rapor sunucuya gider */
+function OlcumAyari() {
+  const acik = fpsKayitAcik();
+  const degis = () => { try { localStorage.setItem('atessu-perf', acik ? '0' : '1'); } catch { /* gizli kip */ } location.reload(); };
+  return (
+    <div className="asm-satir">
+      <span><Gauge size={16} aria-hidden="true" /> Performans ölçümü<small>FPS ve takılmaları kaydeder, geliştiriciye yollar</small></span>
+      <button type="button" className="asm-anahtar" aria-pressed={acik} onClick={degis}>{acik ? 'Açık' : 'Kapalı'}</button>
     </div>
   );
 }

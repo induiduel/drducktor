@@ -295,7 +295,13 @@ function arkaCiz(x: CanvasRenderingContext2D, arka: Arka, t: number) {
 
 interface Oyuncu { kim: SahneKarakter; x: number; hedefX: number; yon: 1 | -1; gorunur: number; hedefGorunur: number; zipla: number; titre: number; ifade: Ifade }
 
-const renkCoz = (j: string) => getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888';
+const renkOnbellek = new Map<string, string>();
+/** CSS değişkeni → renk; her karede getComputedStyle çağırmamak için önbellekli */
+const renkCoz = (j: string) => {
+  let r = renkOnbellek.get(j);
+  if (r === undefined) { r = getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888'; renkOnbellek.set(j, r); }
+  return r;
+};
 
 export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat: () => void }) {
   const tuval = useRef<HTMLCanvasElement>(null);
@@ -399,11 +405,12 @@ export default function AtesSuSahne({ sahne, onKapat }: { sahne: Sahne; onKapat:
         <div className="ass-baslik">{sahne.baslik}<span>{adim + 1}/{sahne.adimlar.length}</span></div>
         <div className="ass-sahne-alan">
           <canvas ref={tuval} width={EN} height={BOY} className="ass-tuval" aria-hidden="true" />
-          <div className={`ass-balon is-${a.kim}`} style={{ left: `${balonX}%` }} key={adim}>
-            <strong>{KARAKTER_AD[a.kim]}</strong>
-            <p aria-hidden="true">{a.metin.slice(0, harf)}<span className="ass-imlec" aria-hidden="true">{harf < a.metin.length ? '▌' : ''}</span></p>
-            <span className="ass-gizli" aria-live="polite">{a.metin}</span>
-          </div>
+          <span className={`ass-isaret is-${a.kim}`} style={{ left: `${balonX}%` }} key={`i${adim}`} aria-hidden="true" />
+        </div>
+        <div className={`ass-balon is-${a.kim}`} key={adim}>
+          <strong>{KARAKTER_AD[a.kim]}</strong>
+          <p aria-hidden="true">{a.metin.slice(0, harf)}<span className="ass-imlec" aria-hidden="true">{harf < a.metin.length ? '▌' : ''}</span></p>
+          <span className="ass-gizli" aria-live="polite">{a.metin}</span>
         </div>
         {a.rehber && harf >= a.metin.length && (
           <div className="ass-rehber"><Lightbulb size={18} aria-hidden="true" /> {a.rehber}</div>

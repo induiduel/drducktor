@@ -1,55 +1,79 @@
 {
   "id": "bag-cubugu",
   "ad": "Bağ Çubuğu",
-  "ipucu": "Taş suya batar: Kor düğmede köprüyü tutsun, Damla taşı öbür yana itsin. Salon döndükçe köprü bir görünür bir kaybolur: Kor köprü varken geçsin. Bağ az bekler.",
+  "ipucu": "Aranızdaki ip kısa: Kor kenarda çapa olsun, Damla kuyudaki düğmeye insin, köprü belirir. Kor yüksek kıyıya çıkıp uzaklaşınca ip Damla'yı kuyudan çeker. İkinci köprü salon döndükçe gelir gider; taş son basamaktır.",
   "tema": "magara",
   "ayri": {"sure":12},
   "harita": [
     "########################",
-    "#######      ###########",
-    "###                #####",
-    "#                      #",
-    "#                      #",
     "#                      #",
     "#                      #",
     "#                  S A #",
     "#                 ######",
-    "#               b ######",
-    "#sa T     r       ######",
-    "########WWWWW###########",
-    "########################",
+    "#          r      ######",
+    "#a s     #####   T######",
+    "#####  WW#####WWW#######",
+    "#####  #################",
+    "##### b#################",
+    "#####  #################",
+    "###### #################",
+    "######L#################",
     "########################"
   ],
   "dugmeler": [
-    {"x":3,"y":10,"hedef":"k"}
+    {"x":5,"y":10,"hedef":"k"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
+    {"id":"k","x":7,"y":7,"w":2,"h":1,"ters":true},
+    {"id":"z","x":14,"y":7,"w":3,"h":1,"ters":true}
   ],
   "platformlar": [],
   "salonlar": [
-    {"hedef":"k","periyot":2}
+    {"hedef":"z","periyot":2}
   ],
   "suslar": [
-    {"x":18,"y":7,"tur":"ot"},
-    {"x":5,"y":10,"tur":"kristal"},
-    {"x":13,"y":10,"tur":"fener"}
+    {"x":18,"y":3,"tur":"ot"},
+    {"x":3,"y":6,"tur":"kristal"},
+    {"x":10,"y":6,"tur":"fener"}
   ],
   "zorluk": 5,
   "cozum": [
-    ["ates","git",3.4],
-    ["su","git",16.4],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",19.4],
-    ["bekle",1],
-    ["ates","git",14],
-    ["ates","git",16.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",21.4]
+    ["girdi",0,6,1],
+    ["girdi",0,2,24],
+    ["bekle",26],
+    ["girdi",6,0,14],
+    ["girdi",2,0,26],
+    ["bekle",4],
+    ["girdi",6,0,16],
+    ["girdi",2,0,24],
+    ["bekle",4],
+    ["girdi",6,0,7],
+    ["girdi",2,0,5],
+    ["bekle",5],
+    ["girdi",2,0,8],
+    ["bekle",8],
+    ["girdi",2,0,45],
+    ["bekle",8],
+    ["girdi",0,6,22],
+    ["girdi",0,2,18],
+    ["bekle",4],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",6],
+    ["girdi",0,2,45],
+    ["bekle",8],
+    ["girdi",6,0,22],
+    ["girdi",2,0,18],
+    ["bekle",4],
+    ["girdi",0,6,22],
+    ["girdi",0,2,3],
+    ["bekle",12],
+    ["girdi",0,6,22],
+    ["girdi",0,2,3],
+    ["bekle",8],
+    ["girdi",6,0,12],
+    ["bekle",27],
+    ["girdi",0,2,3]
   ]
 }

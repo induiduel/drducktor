@@ -15,7 +15,7 @@
 /* ortak taş yüzey */
 .as-madalyon, .as-levha, .as-hud-dugme {
   background: linear-gradient(180deg, rgba(36, 29, 46, .78), rgba(18, 14, 24, .78));
-  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  /* backdrop-filter kaldırıldı: canlı tuval üstünde her kare yeniden bulanıklaştırıyordu */
   box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 0 2px rgba(138,106,62,.85), inset 0 1px 0 rgba(255,220,160,.14), 0 4px 10px rgba(0,0,0,.35);
   color: #f3e6c8;
 }
@@ -39,7 +39,7 @@
 .as-levha { position: relative; margin-top: 8px; display: grid; justify-items: center; padding: 3px 18px 6px; border-radius: 4px 4px 12px 12px; text-align: center; min-width: 0; max-width: 40vw; }
 .as-levha::before, .as-levha::after { content: ''; position: absolute; top: -10px; width: 2px; height: 12px; background: linear-gradient(#8a6a3e, #5a4630); }
 .as-levha::before { left: 18px; } .as-levha::after { right: 18px; }
-.as-levha-no { font: 600 .64rem var(--a-font); letter-spacing: .18em; text-transform: uppercase; color: #9c8a68; }
+.as-levha-no { font: 600 .64rem var(--a-font); letter-spacing: .18em; text-transform: uppercase; color: #b3a07a; }
 .as-levha-no i { font-style: normal; opacity: .7; }
 .as-levha-ad { font: 700 clamp(.8rem, 1.4vw, 1rem) var(--a-baslik-font, var(--a-font)); letter-spacing: .04em; color: var(--a-vurgu, #e8b14a);
   text-shadow: 0 1px 0 #000, 0 0 10px rgba(232,177,74,.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -88,3 +88,9 @@
 /* tam ekranda başlık kalktığı için sahne yüksekliği büyür */
 .as-kok.is-tam .as-sahne, .as-kok:fullscreen .as-sahne { width: min(100%, calc((100dvh - 24px) * 24 / 14)); }
 
+/* Okunurluk: ad rengi koyu madalyon zemininde 3.3–3.6:1 kalıyordu; açık tonu. Alt yazı ("yanındaki kişi") gereksiz kısalmasın. */
+.as-madalyon-yazi b { color: color-mix(in srgb, var(--renk) 62%, #fff); }
+.as-madalyon { flex: 0 0 auto; }
+.as-hud-ikili .as-madalyon { max-width: none; }
+.as-madalyon-elmas { color: color-mix(in srgb, var(--renk) 62%, #fff); }
+.as-levha-no i { opacity: 1; color: #b8a67f; }

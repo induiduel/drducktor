@@ -33,8 +33,16 @@ export type Boya = string | CanvasGradient | CanvasPattern;
 export type Cizici = (x: CanvasRenderingContext2D, o: CizOpt) => void;
 
 /** SVG yol dizesini doldur/çiz */
+const yolBellek = new Map<string, Path2D>();
+/** Path2D önbelleği: aynı SVG dizesi her karede yeniden ayrıştırılmaz */
+export function yolAl(d: string): Path2D {
+  let p = yolBellek.get(d);
+  if (!p) { if (yolBellek.size > 4000) yolBellek.clear(); p = new Path2D(d); yolBellek.set(d, p); }
+  return p;
+}
+
 export function yol(x: CanvasRenderingContext2D, d: string, dolgu?: Boya, cizgi?: Boya, kalin = 2) {
-  const p = new Path2D(d);
+  const p = yolAl(d);
   if (dolgu) { x.fillStyle = dolgu; x.fill(p); }
   if (cizgi) { x.strokeStyle = cizgi; x.lineWidth = kalin; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(p); }
 }
@@ -70,4 +78,35 @@ export function hale(x: CanvasRenderingContext2D, cx: number, cy: number, r: num
 /** Çağıran için: tuvalde (cx, cy) ayak noktasına `boy` piksel yüksekliğinde çizer */
 export function yerlestir(x: CanvasRenderingContext2D, c: Cizici, cx: number, cy: number, boy: number, o: CizOpt) {
   x.save(); x.translate(cx, cy); const s = boy / 100; x.scale(s * (o.yon ?? 1), s); c(x, o); x.restore();
+}
+
+/** Önbellekli yerleştirme: çizici, nesne başına küçük bir hazır görsele `hz` kare/sn hızında yeniden çizilir; aradaki
+ * karelerde yalnız drawImage. Çizici uzayında (100 birim = boy) x∈[-SX,SX], y∈[-SU,SA] kutusu yakalanır. */
+type OnbellekGorsel = { c: HTMLCanvasElement | OffscreenCanvas; anahtar: string; kare: number };
+const onbellek = new Map<string | number, OnbellekGorsel>();
+const SX = 120, SU = 200, SA = 50;
+export function yerlestirOnbellekli(x: CanvasRenderingContext2D, kimlik: string | number, anahtar: string, c: Cizici, cx: number, cy: number, boy: number, o: CizOpt, hz = 15) {
+  const m = x.getTransform();
+  // Görsel boyutu 32 piksellik basamaklara oturtulur: kamera yakınlaşırken her karede her canavar için yeni tuval ayrılıp
+  // (bellek çöpü + GPU doku yüklemesi) takılma yapıyordu. Basamak içinde aynı tuval kullanılır, drawImage hedefe ölçekler.
+  const gen = Math.ceil(SX * 2 * Math.hypot(m.a, m.b) * boy / 100 / 32) * 32, olc = gen / (SX * 2), yuk = Math.ceil((SU + SA) * olc);
+  if (gen < 2 || yuk < 2 || gen * yuk > 512 * 512) { yerlestir(x, c, cx, cy, boy, o); return; }
+  const kare = Math.floor(o.t * hz), tamAnahtar = anahtar + '|' + gen + 'x' + yuk + '|' + (o.yon ?? 1);
+  let g = onbellek.get(kimlik);
+  if (!g || g.c.width !== gen || g.c.height !== yuk) {
+    const yeni = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(gen, yuk) : Object.assign(document.createElement('canvas'), { width: gen, height: yuk });
+    g = { c: yeni, anahtar: '', kare: -1 };
+    if (onbellek.size > 300) onbellek.clear();
+    onbellek.set(kimlik, g);
+  }
+  if (g.kare !== kare || g.anahtar !== tamAnahtar) {
+    const y = g.c.getContext('2d') as CanvasRenderingContext2D | null;
+    if (!y) { yerlestir(x, c, cx, cy, boy, o); return; }
+    y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, gen, yuk);
+    y.setTransform(olc * (o.yon ?? 1), 0, 0, olc, SX * olc, SU * olc);
+    c(y, { ...o, t: kare / hz });
+    g.kare = kare; g.anahtar = tamAnahtar;
+  }
+  const s = boy / 100; // hedef: çizici birimi → dünya birimi
+  x.drawImage(g.c, cx - SX * s, cy - SU * s, SX * 2 * s, (SU + SA) * s);
 }

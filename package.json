@@ -18,9 +18,13 @@
     "edge:yayinla": "npm run edge:paketle && node --env-file=gizli/.env scripts/edge-yayinla.mjs",
     "sunucu:yayinla": "bash scripts/sunucu-yayinla.sh",
     "uctan": "playwright test",
-    "sunucu:derle": "node scripts/sunucu-derle.mjs"
+    "atessu:fps": "node scripts/atessu-fps.mjs",
+    "sunucu:derle": "node scripts/sunucu-derle.mjs",
+    "atessu:fps-rapor": "node scripts/atessu-fps-rapor.mjs",
+    "atessu2:fps": "node scripts/atessu2-fps.mjs"
   },
   "dependencies": {
+    "@pixi/3d": "^0.1.0",
     "@supabase/realtime-js": "^2.120.0",
     "compression": "^1.8.2",
     "dotenv": "^18.0.10",
@@ -28,6 +32,7 @@
     "lottie-web": "^5.13.0",
     "lucide-react": "^0.546.0",
     "motion": "^14.14.0",
+    "pixi.js": "^8.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ws": "^8.23.1"

@@ -1,69 +1,123 @@
 {
-  "id": "mercan-kapisi",
-  "ad": "Mercan Kapısı",
-  "ipucu": "Kor ile Damla ayrı çukurlarda: kapakları birbirinize açın, sandığı kapağın altına itin. Kor suyu yalnız hava kabarcığıyla aşar; taş kapıların tek basamağı.",
-  "tema": "orman",
-  "harita": [
-    "########################",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                   SA #",
-    "#                  #####",
-    "#                  #####",
-    "#             T    #####",
-    "#####  ##WWrWW##  ######",
-    "#      #######         #",
-    "#a T   #######     bTs #",
-    "########################",
-    "########################",
-    "########################"
+ "id": "mercan-kapisi",
+ "ad": "Mercan Kapısı",
+ "ipucu": "Tek nefes: Kor kabarcığı kapıp adaya yüzer, kafesi açar ve aynı nefesle döner; Damla adadaki düğmeyle Kor'un kapısını tutar.",
+ "tema": "orman",
+ "harita": [
+  "########################",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#       #######        #",
+  "#       #b s  #        #",
+  "#       ### ###        #",
+  "###                    #",
+  "#      r           S   #",
+  "#A aWWWWWWW##WWWWWW#####",
+  "####WWWWWWW##WWWWWW#####",
+  "########################",
+  "########################"
+ ],
+ "dugmeler": [
+  {
+   "x": 11,
+   "y": 9,
+   "hedef": "h"
+  },
+  {
+   "x": 12,
+   "y": 9,
+   "hedef": "g"
+  }
+ ],
+ "kollar": [],
+ "gecitler": [
+  {
+   "id": "h",
+   "x": 11,
+   "y": 7,
+   "w": 1,
+   "h": 1
+  },
+  {
+   "id": "g",
+   "x": 2,
+   "y": 9,
+   "w": 1,
+   "h": 2
+  }
+ ],
+ "platformlar": [],
+ "kabarciklar": [
+  {
+   "x": 3,
+   "y": 8
+  }
+ ],
+ "suslar": [
+  {
+   "x": 8,
+   "y": 4,
+   "tur": "ot"
+  },
+  {
+   "x": 11,
+   "y": 4,
+   "tur": "kristal"
+  },
+  {
+   "x": 14,
+   "y": 4,
+   "tur": "fener"
+  },
+  {
+   "x": 13,
+   "y": 6,
+   "tur": "kemik"
+  }
+ ],
+ "zorluk": 6,
+ "cozum": [
+  [
+   "su",
+   "git",
+   9.4
   ],
-  "dugmeler": [
-    {"x":4,"y":10,"hedef":"hk"},
-    {"x":18,"y":7,"hedef":"hd"}
+  [
+   "su",
+   "git",
+   11.5
   ],
-  "kollar": [
-    {"x":18,"y":10,"hedef":"k"}
+  [
+   "ates",
+   "atla",
+   0,
+   20
   ],
-  "gecitler": [
-    {"id":"hd","x":5,"y":8,"w":2,"h":1},
-    {"id":"hk","x":16,"y":8,"w":2,"h":1}
+  [
+   "ates",
+   "git",
+   11.15
   ],
-  "platformlar": [],
-  "kabarciklar": [
-    {"x":8,"y":7}
+  [
+   "bekle",
+   30
   ],
-  "suslar": [
-    {"x":17,"y":10,"tur":"ot"},
-    {"x":19,"y":4,"tur":"ot"},
-    {"x":7,"y":7,"tur":"kristal"},
-    {"x":14,"y":10,"tur":"fener"}
+  [
+   "su",
+   "git",
+   12.5
   ],
-  "zorluk": 8,
-  "cozum": [
-    ["ates","git",4.85],
-    ["su","git",17.55],
-    ["su","atla",-1,6],
-    ["su","git",16.7],
-    ["girdi",0,4,14],
-    ["girdi",0,6,14],
-    ["bekle",20],
-    ["su","git",18.5],
-    ["ates","atla",1,6],
-    ["ates","git",5.4],
-    ["girdi",4,0,14],
-    ["girdi",5,0,10],
-    ["bekle",20],
-    ["su","git",17],
-    ["bekle",40],
-    ["ates","git",14.3],
-    ["ates","git",17.65],
-    ["su","atla",1,10],
-    ["su","atla",1,30],
-    ["su","git",20.4],
-    ["ates","atla",1,10],
-    ["ates","atla",1,30],
-    ["ates","git",21.4]
+  [
+   "ates",
+   "git",
+   1.4
+  ],
+  [
+   "su",
+   "git",
+   19.4
   ]
+ ]
 }

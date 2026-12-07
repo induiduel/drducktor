@@ -7,7 +7,7 @@
  * Durum tutar ama oyunu etkilemez (yalnız görsel); eşitleme gerekmez.
  */
 import type { Dunya, Hazir, Kim } from '../../../services/masa/motor/atesSuFizik';
-import { AYRI_BAG_ACIK, KAR_G, KAR_Y } from '../../../services/masa/motor/atesSuFizik';
+import { IP_UZUN, KAR_G, KAR_Y } from '../../../services/masa/motor/atesSuFizik';
 
 interface Durum { x: number; y: number; iz: { x: number; y: number; om: number }[]; dongu: number }
 const durumlar = new WeakMap<Hazir, Durum>();
@@ -98,32 +98,22 @@ export function rehberCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, zaman
 }
 
 /**
- * Ayrı düşme bölümü: Kor ile Damla arasında parlayan bağ ipi (bağ azaldıkça incelir, titrer, kızarır)
- * ve haritanın üstünde ortak bağ çubuğu. Bölüm `ayri` değilse hiçbir şey çizmez.
+ * İp bağı (ayrı düşme bölümleri): Kor ile Damla arasında gerçek ip. Gevşekken sarkar, gerildikçe düzleşir ve
+ * parlar (motor IP_UZUN'da tutar). Bölüm `ayri` değilse hiçbir şey çizmez.
  */
 export function bagCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, zaman: number) {
-  if (!AYRI_BAG_ACIK || !h.bolum.ayri) return;
-  const a = merkez(d, 'ates'), s = merkez(d, 'su'), b = d.bag;
-  const kritik = b < 0.3;
-  const renk = kritik ? '#ff4d6d' : b < 0.6 ? '#ffb347' : '#b388ff';
+  if (!h.bolum.ayri || d.ates.olu || d.su.olu) return;
+  const a = merkez(d, 'ates'), s = merkez(d, 'su');
+  const u = Math.hypot(s.x - a.x, s.y - a.y), ger = Math.min(1, u / IP_UZUN);
+  const sark = Math.sqrt(Math.max(0, IP_UZUN * IP_UZUN - u * u)) * 0.45 + Math.sin(zaman * 2) * 0.05 * (1 - ger);
+  const ox = (a.x + s.x) / 2, oy = (a.y + s.y) / 2 + sark;
   x.save();
-  // ip: iki karakter arasında sarkan, titreyen eğri
-  const orta = { x: (a.x + s.x) / 2, y: (a.y + s.y) / 2 + 0.6 + Math.sin(zaman * 2) * 0.15 };
-  x.globalAlpha = 0.25 + b * 0.6;
-  x.strokeStyle = renk; x.lineWidth = 0.04 + b * 0.08; x.setLineDash(b < 0.6 ? [0.25, 0.18] : []);
-  x.lineDashOffset = -zaman * 1.5;
-  x.beginPath(); x.moveTo(a.x, a.y);
-  const tit = kritik ? Math.sin(zaman * 30) * 0.12 : 0;
-  x.quadraticCurveTo(orta.x + tit, orta.y, s.x, s.y); x.stroke();
-  x.setLineDash([]);
-  // çubuk: haritanın üst ortasında
-  const w = 6, l = h.g / 2 - w / 2, t = 0.18, hb = 0.32;
-  x.globalAlpha = 0.85; x.fillStyle = '#1b1b2a';
-  x.beginPath(); x.roundRect(l - 0.06, t - 0.06, w + 0.12, hb + 0.12, 0.2); x.fill();
-  x.fillStyle = renk; x.globalAlpha = kritik ? 0.7 + 0.3 * Math.sin(zaman * 10) : 1;
-  x.beginPath(); x.roundRect(l, t, Math.max(0.01, w * b), hb, 0.16); x.fill();
-  x.globalAlpha = 1; x.fillStyle = '#fff'; x.font = '700 0.24px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(kritik ? 'Bağ kopuyor! Birbirinize dönün' : 'Bağ', h.g / 2, t + hb / 2 + 0.01);
+  x.lineCap = 'round';
+  const yol = () => { x.beginPath(); x.moveTo(a.x, a.y); x.quadraticCurveTo(ox, oy, s.x, s.y); };
+  x.globalAlpha = 0.5; x.strokeStyle = '#3b2a1a'; x.lineWidth = 0.12; yol(); x.stroke();
+  x.globalAlpha = 1; x.strokeStyle = ger > 0.97 ? '#f3d08a' : '#b98a52'; x.lineWidth = 0.07; yol(); x.stroke();
+  // örgü izi
+  x.strokeStyle = '#7a5530'; x.lineWidth = 0.025; x.setLineDash([0.08, 0.12]); yol(); x.stroke();
   x.restore();
 }
 

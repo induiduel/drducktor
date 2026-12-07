@@ -64,7 +64,7 @@
 .om-gizli { opacity: 0 !important; }
 
 /* ---------- üst şerit + koltuklar ---------- */
-.om-ust { flex: none; display: flex; justify-content: space-evenly; align-items: flex-start; gap: 8px; padding: 6px 8px 0; min-height: 0; }
+.om-ust { flex: none; display: flex; justify-content: space-evenly; align-items: flex-start; gap: 8px; flex-wrap: wrap; row-gap: 4px; padding: 6px 8px 0; min-height: 0; }
 .om-ust:empty { display: none; }
 .om-orta { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 6px 8px; position: relative; }
 .om-yan { flex: none; display: flex; align-items: center; }

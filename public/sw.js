@@ -15,7 +15,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(SURUM).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; })));
     return;
   }
-  if (e.request.mode === 'navigate') {
+  // Ateş ve Su 2 ayrı sayfa: ana sayfa önbelleğinin yerine yazılmasın
+  if (e.request.mode === 'navigate' && !p.startsWith('/atessu2')) {
     e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const k = r.clone(); caches.open(SURUM).then((c) => c.put(T, k)); } return r; }).catch(() => caches.match(T)));
   }
 });

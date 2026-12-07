@@ -19,12 +19,12 @@ export const ODUL_BEKLEYEN: readonly string[] = [
   // Diyar I
   'iki-asansor', 'zehir-golu', 'ruzgar-magarasi',
   // Diyar IV
-  'yanan-yosun', 'derin-gecit',
+  'yanan-yosun',
   // Diyar II–III, V–VI
-  'donan-su', 'ayri-yollar',
-  'tahtin-esigi', 'obsidyen-ocagi', 'iki-tas',
+  'ayri-yollar',
+  'obsidyen-ocagi', 'iki-tas',
   'obsidyen-kaplumbaga', 'ejder-kalbi', 'kozbaba-uyaniyor',
-  'kul-yagmuru', 'kozbabanin-yuvasi',
+  'kozbabanin-yuvasi',
 ];
 
 /** kayıtlı çözüm oynanınca alınmadan kalan ödül sayısı (elmas + yonca) */

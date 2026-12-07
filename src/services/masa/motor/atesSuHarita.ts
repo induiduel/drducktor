@@ -210,9 +210,9 @@ export const BOLGELER: Bolge[] = [
     cikis: 'Bir fener balığı onlara bir damla fosfor bıraktı. Karanlıkta bile birbirlerini bulabilecekler.',
     duraklar: [
       { id: 'd1', tur: 'egitim', bolum: 'fener-baligi', ad: 'Fener Balığı', x: 250, y: 45, onceki: ['y4'], odul: { para: 20 } },
-      { id: 'd2', tur: 'egitim', bolum: 'fosfor-yolu', ad: 'Fosfor Yolu', x: 300, y: 60, onceki: ['d1'], odul: { para: 20, sandik: 'tahta' } },
-      { id: 'd3', tur: 'hikaye', bolum: 'derin-gecit', ad: 'Derin Geçit', x: 255, y: 95, onceki: ['d2'], odul: { para: 25 } },
-      { id: 'd4', tur: 'hikaye', bolum: 'fosfor-damlasi', ad: 'Fosfor Damlası', x: 300, y: 110, onceki: ['d3'], odul: { para: 35, sandik: 'gumus' } },
+      { id: 'd2', tur: 'egitim', bolum: 'fosfor-damlasi', ad: 'Fosfor Damlası', x: 300, y: 60, onceki: ['d1'], odul: { para: 20, sandik: 'tahta' } },
+      { id: 'd3', tur: 'hikaye', bolum: 'fosfor-yolu', ad: 'Fosfor Yolu', x: 255, y: 95, onceki: ['d2'], odul: { para: 25 } },
+      { id: 'd4', tur: 'hikaye', bolum: 'derin-gecit', ad: 'Derin Geçit', x: 300, y: 110, onceki: ['d3'], odul: { para: 35, sandik: 'gumus' } },
     ],
   },
   {

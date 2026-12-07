@@ -1,69 +1,60 @@
 {
   "id": "yosun-yilani",
   "ad": "Yosun Yılanı",
-  "ipucu": "Damla ambarda: Kor düğmede kapağı açsın. Kor köprüyü tutarken Damla taşı suyun ötesine itsin. Taşın üstünü yosun sarmış, oradan zıplanmaz: Kor ateş topuyla yaksın, yosun yeniden büyümeden ikiniz de çıkın. Kayalıkta Damla düğmeyle Kor'a köprü kurar.",
+  "ipucu": "Yosundan tam boy zıplanmaz: kayalığın dibindekini Kor yaksın, yeniden büyümeden ikiniz de çıkın. Ama dikenli tavanın altında yosun kalkandır: kısa zıplayış başınızı korur, o yosunu yakmayın. Geçidi biriniz düğmede tutar, öbürü karşıdaki düğmeyle açar.",
   "tema": "orman",
   "harita": [
     "########################",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#                  #   #",
+    "#         ^^^^^^^  #   #",
     "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                   SA #",
-    "#      b           #####",
-    "#  r               #####",
-    "#a         T       #####",
-    "####  #######WWWWW######",
-    "#     ##################",
-    "#sT   ##################",
-    "######WWWWWWWWWW########",
+    "#              r       #",
+    "#    b        ###    AS#",
+    "#         ##############",
+    "#as       ##############",
+    "########################",
     "########################",
     "########################"
   ],
   "dugmeler": [
-    {"x":2,"y":7,"hedef":"h"},
-    {"x":10,"y":7,"hedef":"k"},
-    {"x":22,"y":4,"hedef":"k"}
+    {"x":18,"y":8,"hedef":"g"},
+    {"x":20,"y":8,"hedef":"g"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"h","x":4,"y":8,"w":2,"h":1},
-    {"id":"k","x":13,"y":8,"w":5,"h":1,"ters":true}
+    {"id":"g","x":19,"y":6,"w":1,"h":3}
   ],
   "platformlar": [],
   "suslar": [
-    {"x":19,"y":4,"tur":"ot"},
-    {"x":7,"y":7,"tur":"kristal"},
-    {"x":12,"y":7,"tur":"fener"}
+    {"x":2,"y":10,"tur":"ot"},
+    {"x":11,"y":8,"tur":"kristal"},
+    {"x":22,"y":8,"tur":"fener"}
   ],
   "yosunlar": [
-    {"x":17,"y":5,"w":2,"h":3}
+    {"x":7,"y":9,"w":3,"h":2},
+    {"x":12,"y":7,"w":2,"h":2}
   ],
   "zorluk": 7,
   "cozum": [
-    ["ates","git",2.4],
-    ["su","git",3.4],
-    ["su","atla",1,8],
-    ["su","git",4.3],
-    ["girdi",0,4,14],
-    ["girdi",0,6,14],
-    ["bekle",20],
-    ["su","git",8.1],
+    ["su","git",5.5],
     ["su","atla",0,20],
-    ["ates","git",3.4],
-    ["ates","atla",0,20],
-    ["ates","git",10.3],
-    ["su","git",17.4],
+    ["su","git",7],
+    ["ates","git",5.5],
     ["ates","at"],
-    ["bekle",40],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
+    ["ates","git",9.3],
+    ["ates","atla",1,25],
+    ["su","git",9.3],
+    ["su","atla",1,25],
+    ["ates","git",13.5],
+    ["ates","atla",1,20],
+    ["ates","git",18.5],
+    ["su","git",13.2],
+    ["su","atla",1,20],
     ["su","git",22.4],
-    ["ates","git",17.3],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",21.2],
-    ["su","git",20.4]
+    ["ates","git",20.5],
+    ["ates","git",21.4]
   ]
 }

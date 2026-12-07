@@ -1,69 +1,167 @@
 {
-  "id": "magma-incisi",
-  "ad": "Magma İncisi",
-  "ipucu": "Kor ile Damla ayrı çukurlarda: kapakları birbirinize açın, sandığı kapağın altına itin. Damla lavı yalnız akan obsidyen tahtayla aşar; magma taşı kapıların tek basamağı.",
-  "tema": "kuru",
-  "harita": [
-    "########################",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                   AS #",
-    "#                  #####",
-    "#           b      #####",
-    "#             T    #####",
-    "#####  ##LLLLL##  ######",
-    "#      #######         #",
-    "#s k   #######     rka #",
-    "########################",
-    "########################",
-    "########################"
+ "id": "magma-incisi",
+ "ad": "Magma İncisi",
+ "ipucu": "Lav nehri sola akar. Kor'un tavan kapağını nehrin ortasındaki adacıktaki düğme açar, ama akıntı orada kimseyi durdurmaz: Damla direğe yaslanıp akıntıya bırakın kendini. Yukarıda Kor da Damla için düğmeyi tutsun.",
+ "tema": "kuru",
+ "harita": [
+  "########################",
+  "#######    #####   #####",
+  "####         ##      ###",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                   A S#",
+  "#  #####################",
+  "#                      #",
+  "##a     r  #   b    s  #",
+  "#####LLLLLL##LLLLLLLL###",
+  "########################",
+  "########################"
+ ],
+ "dugmeler": [
+  {
+   "x": 12,
+   "y": 10,
+   "hedef": "h"
+  },
+  {
+   "x": 6,
+   "y": 7,
+   "hedef": "h"
+  }
+ ],
+ "kollar": [],
+ "gecitler": [
+  {
+   "id": "h",
+   "x": 1,
+   "y": 8,
+   "w": 2,
+   "h": 1
+  }
+ ],
+ "platformlar": [],
+ "sorf": [
+  {
+   "x": 5,
+   "y": 10,
+   "w": 16,
+   "h": 2,
+   "dx": -4
+  }
+ ],
+ "suslar": [
+  {
+   "x": 1,
+   "y": 9,
+   "tur": "zincir"
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "tur": "kristal"
+  },
+  {
+   "x": 3,
+   "y": 7,
+   "tur": "ot"
+  },
+  {
+   "x": 9,
+   "y": 7,
+   "tur": "kristal"
+  }
+ ],
+ "zorluk": 9,
+ "cozum": [
+  [
+   "ates",
+   "git",
+   8.3
   ],
-  "dugmeler": [
-    {"x":4,"y":10,"hedef":"hk"},
-    {"x":18,"y":7,"hedef":"hd"}
+  [
+   "ates",
+   "git",
+   2.3
   ],
-  "kollar": [],
-  "gecitler": [
-    {"id":"hd","x":5,"y":8,"w":2,"h":1},
-    {"id":"hk","x":16,"y":8,"w":2,"h":1}
+  [
+   "su",
+   "git",
+   12.6
   ],
-  "platformlar": [],
-  "sorf": [
-    {"x":9,"y":7,"w":5,"h":2,"dx":2}
+  [
+   "bekle",
+   40
   ],
-  "suslar": [
-    {"x":1,"y":9,"tur":"zincir"},
-    {"x":22,"y":9,"tur":"zincir"},
-    {"x":8,"y":7,"tur":"kristal"},
-    {"x":12,"y":1,"tur":"sarkit"}
+  [
+   "ates",
+   "atla",
+   -1,
+   8
   ],
-  "zorluk": 9,
-  "cozum": [
-    ["su","git",4.85],
-    ["ates","git",17.55],
-    ["ates","atla",-1,6],
-    ["ates","git",16.7],
-    ["girdi",4,0,14],
-    ["girdi",6,0,14],
-    ["bekle",20],
-    ["ates","git",18.5],
-    ["su","atla",1,6],
-    ["su","git",5.4],
-    ["girdi",0,4,14],
-    ["girdi",0,5,10],
-    ["bekle",20],
-    ["ates","git",17],
-    ["bekle",40],
-    ["su","git",11.4],
-    ["su","atla",0,20],
-    ["su","git",14.3],
-    ["su","git",17.65],
-    ["ates","atla",1,10],
-    ["ates","atla",1,30],
-    ["ates","git",20.4],
-    ["su","atla",1,10],
-    ["su","atla",1,30],
-    ["su","git",21.4]
+  [
+   "girdi",
+   4,
+   0,
+   14
+  ],
+  [
+   "girdi",
+   6,
+   0,
+   20
+  ],
+  [
+   "ates",
+   "git",
+   6.3
+  ],
+  [
+   "su",
+   "atla",
+   -1,
+   30
+  ],
+  [
+   "su",
+   "git",
+   2.3
+  ],
+  [
+   "su",
+   "atla",
+   -1,
+   8
+  ],
+  [
+   "girdi",
+   0,
+   4,
+   14
+  ],
+  [
+   "girdi",
+   0,
+   6,
+   20
+  ],
+  [
+   "su",
+   "git",
+   22.4
+  ],
+  [
+   "ates",
+   "git",
+   20.4
   ]
+ ],
+ "balonlar": [
+  {
+   "x": 19,
+   "y": 10,
+   "metin": "Tahta seni hep sola sürükler."
+  }
+ ]
 }

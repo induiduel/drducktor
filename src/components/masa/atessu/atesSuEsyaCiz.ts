@@ -6,7 +6,7 @@
  */
 
 import type { Iksir } from '../../../services/masa/motor/atesSuSimya';
-import { type CizOpt, type Cizici, yol, elips, golge, dikey, hale } from './atesSuCizOrtak';
+import { type CizOpt, type Cizici, yol, elips, golge, dikey, hale, yolAl } from './atesSuCizOrtak';
 
 type X = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
@@ -408,7 +408,7 @@ const buharSisesi: Cizici = (x, o) => {
   // şişe gövdesi
   const govde = 'M-12 -62 L-12 -50 C-30 -44 -32 -30 -32 -20 C-32 -4 -20 0 0 0 C20 0 32 -4 32 -20 C32 -30 30 -44 12 -50 L12 -62 Z';
   yol(x, govde, 'rgba(210,235,255,0.35)');
-  x.save(); x.clip(new Path2D(govde));
+  x.save(); x.clip(yolAl(govde));
   // dönen buhar
   for (let i = 0; i < 6; i++) {
     const a = t * 2 + (i / 6) * TAU;
@@ -462,14 +462,16 @@ export const MALZEME_CIZ: Record<string, Cizici> = {
 
 /* ------------------------------------------------------------ iksirler ------------------------------------------------------------ */
 
+let yildizSise: Path2D | null = null;
 /** Şişe gövdesi (boyun hariç), boynun alt ucu y=-58 civarı */
 function siseYolu(sise: Iksir['sise']): { govde: Path2D; boyunY: number; ust: number; alt: number } {
   switch (sise) {
     case 'uzun':
-      return { govde: new Path2D('M-8 -70 L-8 -62 C-18 -58 -20 -50 -20 -40 L-20 -6 C-20 -2 -16 0 -12 0 L12 0 C16 0 20 -2 20 -6 L20 -40 C20 -50 18 -58 8 -62 L8 -70 Z'), boyunY: -70, ust: -56, alt: 0 };
+      return { govde: yolAl('M-8 -70 L-8 -62 C-18 -58 -20 -50 -20 -40 L-20 -6 C-20 -2 -16 0 -12 0 L12 0 C16 0 20 -2 20 -6 L20 -40 C20 -50 18 -58 8 -62 L8 -70 Z'), boyunY: -70, ust: -56, alt: 0 };
     case 'kalp':
-      return { govde: new Path2D('M-8 -64 L-8 -56 C-14 -60 -36 -60 -36 -38 C-36 -20 -14 -8 0 0 C14 -8 36 -20 36 -38 C36 -60 14 -60 8 -56 L8 -64 Z'), boyunY: -64, ust: -56, alt: 0 };
+      return { govde: yolAl('M-8 -64 L-8 -56 C-14 -60 -36 -60 -36 -38 C-36 -20 -14 -8 0 0 C14 -8 36 -20 36 -38 C36 -60 14 -60 8 -56 L8 -64 Z'), boyunY: -64, ust: -56, alt: 0 };
     case 'yildiz': {
+      if (yildizSise) return { govde: yildizSise, boyunY: -66, ust: -58, alt: -2 }; // sabit yol: bir kez kurulur
       const p = new Path2D();
       p.moveTo(-8, -66); p.lineTo(-8, -56);
       const cx = 0, cy = -30;
@@ -479,10 +481,11 @@ function siseYolu(sise: Iksir['sise']): { govde: Path2D; boyunY: number; ust: nu
         p.lineTo(cx + Math.cos(a + Math.PI / 10) * r * (i % 2 ? 1 : 1.1), cy + Math.sin(a + Math.PI / 10) * r);
       }
       p.lineTo(8, -56); p.lineTo(8, -66); p.closePath();
+      yildizSise = p;
       return { govde: p, boyunY: -66, ust: -58, alt: -2 };
     }
     default:
-      return { govde: new Path2D('M-8 -68 L-8 -56 C-26 -52 -34 -40 -34 -26 C-34 -8 -18 0 0 0 C18 0 34 -8 34 -26 C34 -40 26 -52 8 -56 L8 -68 Z'), boyunY: -68, ust: -54, alt: 0 };
+      return { govde: yolAl('M-8 -68 L-8 -56 C-26 -52 -34 -40 -34 -26 C-34 -8 -18 0 0 0 C18 0 34 -8 34 -26 C34 -40 26 -52 8 -56 L8 -68 Z'), boyunY: -68, ust: -54, alt: 0 };
   }
 }
 
@@ -816,7 +819,7 @@ const haritaParcasi: Cizici = (x, o) => {
   x.save(); x.translate(0, -40 + Math.sin(t * 1.4) * 2); x.rotate(0.06);
   const d = 'M-40 -30 L-26 -34 L-18 -28 L-4 -36 L12 -30 L26 -36 L40 -28 L36 -10 L42 6 L34 22 L38 32 L20 30 L6 36 L-10 30 L-24 36 L-38 28 L-34 10 L-42 -6 Z';
   yol(x, d, dikey(x, -36, 36, '#f4e2b0', '#d8b874'), '#6b5232', 2.5);
-  x.save(); x.clip(new Path2D(d));
+  x.save(); x.clip(yolAl(d));
   hale(x, -30, 26, 30, '#a07a3a', 0.4); hale(x, 34, -28, 24, '#a07a3a', 0.4);
   // yol (kesik çizgi), dağlar, su
   x.setLineDash([4, 4]);

@@ -24,3 +24,7 @@ sozluk/.ham/
 test-results/
 playwright-report/
 sunucu-derli/
+
+# yerel referans kopyası ve ajan oturum dosyaları
+ates-ve-su/
+.claude/

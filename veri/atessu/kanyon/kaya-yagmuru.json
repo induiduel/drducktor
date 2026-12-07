@@ -1,62 +1,54 @@
 {
   "id": "kaya-yagmuru",
   "ad": "Kaya Yağmuru",
-  "ipucu": "Sandık lavı yalnız köprüyle geçer: önce Damla, sonra Kor öbür yandaki düğmeyle köprüyü tutar. Kayaların gölgesine bak, düşerken altından geçme. Sandık kayalığın basamağı.",
+  "ipucu": "Kor'un yolunda su, Damla'nın yolunda kaya var. Damla düğmede köprüyü tutsun. Kor'un kapağını yalnız kayanın sarsıntısı açar: kaya düşer düşmez koş. Aşağıdaki düğme Damla'nın kapağını açar.",
   "tema": "kuru",
   "balonlar": [
-    {"x":2,"y":10,"metin":"Köprünün iki yanında birer düğme var. Kayalara dikkat!"}
+    {"x":12,"y":11,"metin":"Kaya yere çarpınca kapak sarsılıp açılıyor!"}
   ],
   "harita": [
     "########################",
-    "#######      ###########",
-    "###                #####",
     "#                      #",
     "#                      #",
     "#                      #",
     "#                      #",
-    "#                  A S #",
-    "#                 ######",
-    "#               r ######",
-    "#as k      b      ######",
-    "########LLLLL###########",
+    "#                      #",
+    "#s          b        S #",
     "########################",
+    "########################",
+    "#                      #",
+    "#                      #",
+    "#a       r           A #",
+    "#####WWW################",
     "########################"
   ],
   "dugmeler": [
-    {"x":3,"y":10,"hedef":"k"},
-    {"x":14,"y":10,"hedef":"k"}
+    {"x":3,"y":6,"hedef":"k"},
+    {"x":19,"y":11,"hedef":"s"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"k","x":8,"y":11,"w":5,"h":1,"ters":true}
+    {"id":"k","x":5,"y":12,"w":3,"h":1,"ters":true},
+    {"id":"a","x":15,"y":9,"w":1,"h":3},
+    {"id":"s","x":16,"y":4,"w":1,"h":3}
   ],
   "platformlar": [],
   "kayalar": [
-    {"x":5,"ust":2,"alt":10,"periyot":2},
-    {"x":16,"ust":2,"alt":10,"periyot":2,"faz":0.5}
+    {"x":12,"ust":8,"alt":11,"periyot":5,"hedef":"a"},
+    {"x":9,"ust":1,"alt":6,"periyot":2.5,"faz":0.3}
   ],
   "suslar": [
-    {"x":4,"y":10,"tur":"kristal"},
-    {"x":7,"y":10,"tur":"kristal"},
-    {"x":13,"y":10,"tur":"fener"},
-    {"x":2,"y":9,"tur":"fener"}
+    {"x":7,"y":2,"tur":"kristal"},
+    {"x":20,"y":9,"tur":"kemik"},
+    {"x":1,"y":9,"tur":"ot"}
   ],
-  "zorluk": 5,
+  "zorluk": 4,
   "cozum": [
-    ["su","git",3.4],
-    ["bekle",46],
-    ["ates","git",16.4],
-    ["ates","git",14.6],
-    ["bekle",31],
-    ["su","git",16.4],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",21.4],
-    ["ates","git",16.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",19.4]
+    ["su","git",3.5],
+    ["ates","git",10.5],
+    ["bekle",100],
+    ["ates","git",20],
+    ["su","git",21.5],
+    ["ates","git",21.5]
   ]
 }

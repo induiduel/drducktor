@@ -5,8 +5,11 @@
  */
 import { cizimEklentileri, eklentiIsiklari } from './atesSuCizimEklenti';
 import './eklentiler';
-import { canliCiz, duraganCiz, temaBul } from './atesSuCevre';
+import { canliCiz, duraganCiz, duraganKatman, temaBul } from './atesSuCevre';
 import { siviCiz } from './atesSuSivi';
+import { golgeOlcekle, kalite } from './atesSuKalite';
+import { karanlikGL } from './atesSuIsikGL';
+import { fpsKayitAcik, fpsOrnek, fpsRapor } from './atesSuFpsKayit';
 import { balonCiz } from './atesSuBalon';
 import { bagCiz, etkiCiz, rehberAyar, rehberCiz } from './atesSuRehber';
 import { gecitCiz, teraziCiz } from './atesSuMekanizma';
@@ -26,9 +29,9 @@ const zorlukNokta = (z?: number) => { const n = Math.min(5, Math.max(1, Math.cei
 import { canavarCiz } from './atesSuCanavarCiz';
 import { KARAKTER_CIZ } from './atesSuKarakterCiz';
 import { efektCiz } from './atesSuEfektCiz';
-import { yerlestir } from './atesSuCizOrtak';
+import { yerlestir, yerlestirOnbellekli } from './atesSuCizOrtak';
 import { CANAVARLAR, canavarBoy, yeniCanavar } from '../../../services/masa/motor/atesSuCanavar';
-import { efektAdim, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
+import { efektAdimYerinde, YAYICI, type Efekt } from '../../../services/masa/motor/atesSuEfekt';
 import type { AtesSuGorunum, OdaGorunum } from '../../../services/masa/tipler';
 import type { Sahne as OlaySahne } from '../../../services/masa/motor/atesSuSahneler';
 import { masa } from '../../../services/masa/istemci';
@@ -57,6 +60,53 @@ const BOS_HARITA: AtesSuGorunum['harita'] = { durak: 'o1', bitti: [], elmas: 0, 
 function gorunumTamamla(g: AtesSuGorunum): AtesSuGorunum {
   return { ...g, sonuclar: g.sonuclar || {}, harita: { ...BOS_HARITA, ...(g.harita || {}) } };
 }
+
+/** Dokunmatik tuş. Modül düzeyinde tanımlı: Sahne içinde tanımlanınca her render'da yeni bileşen türü olur,
+ * React düğmeyi yeniden kurar ve basılı tuş (pointer capture) kaybolurdu (H1). */
+function DokunTus({ kim, bit, etiket, ikon, dokun }: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode; dokun: (kim: Kim, bit: number, bas: boolean) => void }) {
+  return (
+    <button type="button" className={`as-tus is-${kim}`} aria-label={etiket}
+      onPointerDown={(e) => { e.preventDefault(); dokun(kim, bit, true); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* yakalama yoksa bırakınca yine çözülür */ } }}
+      onPointerUp={() => dokun(kim, bit, false)} onPointerCancel={() => dokun(kim, bit, false)} onLostPointerCapture={() => dokun(kim, bit, false)}
+      onContextMenu={(e) => e.preventDefault()}>{ikon}</button>
+  );
+}
+/** Gizli kol: bölgede nereye dokunulursa orada belirir; yana sürükle yürü, yukarı sürükle zıpla. Modül düzeyinde (H1: durum korunur). */
+function DokunKol({ kim, ayarla }: { kim: Kim; ayarla: (kim: Kim, b: number) => void }) {
+  // Sürükleme React durumu olmadan izlenir: parmak her kıpırdadığında (telefonda saniyede 60–240 kez) React yeniden çizimi ve
+  // getBoundingClientRect (zorunlu yerleşim hesabı) ana iş parçacığını meşgul edip oyunu takıltıyordu. Artık React yalnız
+  // dokunuş başlayıp bitince çalışır; topuz doğrudan stil ile kayar, kutu konumu dokunuş başında bir kez okunur.
+  const [taban, setTaban] = useState<{ x: number; y: number } | null>(null);
+  const bas = useRef<{ x: number; y: number; sol: number; ust: number; bit: number } | null>(null);
+  const topuz = useRef<HTMLSpanElement>(null);
+  const bitler = (dx: number, dy: number) => (dx > 16 ? SAG : dx < -16 ? SOL : 0) | (dy < -30 ? YUKARI : dy > 30 ? ASAGI : 0);
+  const birak = () => { bas.current = null; setTaban(null); ayarla(kim, 0); };
+  return (
+    <div className={`as-kol is-${kim}`} role="group" aria-label={`${AD[kim]} kolu: sürükle yürü, yukarı çek zıpla`}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        bas.current = { x, y, sol: r.left, ust: r.top, bit: 0 }; setTaban({ x, y });
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* yok */ }
+      }}
+      onPointerMove={(e) => {
+        const b = bas.current; if (!b) return;
+        const dx = e.clientX - b.sol - b.x, dy = e.clientY - b.ust - b.y, n = Math.min(1, 44 / Math.max(1, Math.hypot(dx, dy)));
+        if (topuz.current) topuz.current.style.transform = `translate(${dx * n}px, ${dy * n}px)`;
+        const bit = bitler(dx, dy);
+        if (bit !== b.bit) { b.bit = bit; ayarla(kim, bit); } // yalnız yön değişince
+      }}
+      onPointerUp={birak} onPointerCancel={birak}
+      onContextMenu={(e) => e.preventDefault()}>
+      {taban ? (
+        <span className="as-kol-taban" style={{ left: taban.x, top: taban.y }}><span ref={topuz} className="as-kol-top" /></span>
+      ) : <span className="as-kol-ipucu">{AD[kim]}: dokun ve sürükle</span>}
+    </div>
+  );
+}
+
+/** Tablet/telefon: tuval yoğunluğu 1.25'te tutulur; 2x çizim zayıf GPU'da kareyi ikiye katlıyor, fark gözle seçilmiyor. */
+const DOKUNMATIK_CIHAZ = typeof window !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
 
 export default function AtesSuMasa({ oda }: { oda: OdaGorunum }) {
   const g = useMemo(() => (oda.oyun?.tur === 'atessu' ? gorunumTamamla(oda.oyun as AtesSuGorunum) : null), [oda.oyun]);
@@ -150,15 +200,34 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   const [elmasSay, setElmasSay] = useState(0);
   const [olum, setOlum] = useState<string | null>(null);
   const kok = useRef<HTMLDivElement>(null);
-  const [tam, setTam] = useState(false);
+  // Varsayılan: tam ekran (kullanıcı kapatırsa tercih saklanır). Tarayıcı gerçek tam ekranı yalnız kullanıcı hareketiyle
+  // verdiği için ilk dokunuş/tuşta istenir; iOS Safari gibi desteklemeyenlerde CSS tam ekranı (is-tam) kalır.
+  const [tam, setTam] = useState(() => { try { return localStorage.getItem('atessu-tam') !== '0'; } catch { return true; } });
   const gercekTam = useRef(false);
   useEffect(() => {
-    const f = () => { if (!document.fullscreenElement && gercekTam.current) { gercekTam.current = false; setTam(false); } };
+    const f = () => { if (!document.fullscreenElement && gercekTam.current) { gercekTam.current = false; setTam(false); try { localStorage.setItem('atessu-tam', '0'); } catch { /* yok */ } } };
     document.addEventListener('fullscreenchange', f);
     return () => document.removeEventListener('fullscreenchange', f);
   }, []);
+  useEffect(() => {
+    if (!tam || document.fullscreenElement) return;
+    const iste = () => {
+      kaldir();
+      const el = kok.current;
+      if (!el?.requestFullscreen || document.fullscreenElement) return;
+      el.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+        gercekTam.current = true;
+        return (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape');
+      }).catch(() => undefined);
+    };
+    const kaldir = () => { window.removeEventListener('pointerup', iste, true); window.removeEventListener('keydown', iste, true); };
+    window.addEventListener('pointerup', iste, true);
+    window.addEventListener('keydown', iste, true);
+    return kaldir;
+  }, [tam]);
   /** Tam ekran: oyun her zaman ekranı kaplar (CSS); tarayıcı izin verirse gerçek tam ekrana ve yataya da geçer */
   const tamEkran = () => {
+    try { localStorage.setItem('atessu-tam', tam ? '0' : '1'); } catch { /* yok */ }
     if (tam) {
       setTam(false);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -173,8 +242,8 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       }).catch(() => undefined);
     }
   };
-  const [kontrol, setKontrol] = useState<'tus' | 'kol'>(() => { try { return localStorage.getItem('atessu-kontrol') === 'kol' ? 'kol' : 'tus'; } catch { return 'tus'; } });
-  const kontrolDegis = () => { const y = kontrol === 'kol' ? 'tus' : 'kol'; setKontrol(y); try { localStorage.setItem('atessu-kontrol', y); } catch { /* yok */ } st.current.dokun = { ates: 0, su: 0 }; };
+  const [kontrol, setKontrol] = useState<'tus' | 'kol'>(() => { try { return localStorage.getItem('atessu-kontrol2') === 'tus' ? 'tus' : 'kol'; } catch { return 'kol'; } }); // varsayılan joystick
+  const kontrolDegis = () => { const y = kontrol === 'kol' ? 'tus' : 'kol'; setKontrol(y); try { localStorage.setItem('atessu-kontrol2', y); } catch { /* yok */ } st.current.dokun = { ates: 0, su: 0 }; };
   const [dokunmatik, setDokunmatik] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   // Dokunmatik ekranlı PC/tablet: ilk dokunuşta tuşlar belirir (klavye de çalışmaya devam eder)
   useEffect(() => {
@@ -185,8 +254,9 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   }, [dokunmatik]);
 
   // Değişmeyen çağrılar için güncel değerler
-  const canli = useRef({ g, benimler, evMi, oynuyor });
-  canli.current = { g, benimler, evMi, oynuyor };
+  const arkada = !!(haritaAcik || ekran || bitis || !acilis.bitti);
+  const canli = useRef({ g, benimler, evMi, oynuyor, arkada });
+  canli.current = { g, benimler, evMi, oynuyor, arkada };
 
   const st = useRef<{ h: Hazir; d: Dunya; anahtar: string; klavye: Record<Kim, number>; dokun: Record<Kim, number>; uzak: Paket | null; uzakZaman: number; oldum: boolean; gectim: boolean; elmasUzak: number; kalkan: boolean; guvenli: Partial<Record<Kim, { x: number; y: number }>>; tec: string }>(null!);
   const anahtar = `${g.bolum}:${g.deneme}:${yuklu ? 1 : 0}`;
@@ -291,6 +361,8 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
   // Döngü: sabit adım + çizim + yayın
   useEffect(() => {
     let onceki: Konumlar | null = null;
+    const kOnce = yeniKonum(), kSimdi = yeniKonum(), kAra = yeniKonum();
+    const sonW: Record<string, string> = {}; let sonTamYayin = 0;
     let raf = 0, son = performance.now(), birikim = 0, sonYayin = 0, sonElmas = -1, sonYonca = false, sonCiz = performance.now(), gizliydi = false;
     const anim = { a: yeniAnim(), anahtar: '' };
     const renk = renkOku();
@@ -298,8 +370,10 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     gozlem.observe(document.documentElement, { attributes: true, attributeFilter: ['data-arayuz'] });
     const tur = (simdi: number) => {
       raf = requestAnimationFrame(tur);
-      const s = st.current, { g: gg, benimler: bm, evMi: ev, oynuyor: oy } = canli.current;
-      birikim = Math.min(0.25, birikim + (simdi - son) / 1000); son = simdi;
+      const s = st.current, { g: gg, benimler: bm, evMi: ev, oynuyor: oy, arkada: ark } = canli.current;
+      // Yakalama tavanı: karede en çok 3 fizik adımı (ölüm sarmalı yok); gizliyken hiç adım yok
+      if (document.hidden) { birikim = 0; son = simdi; return; }
+      birikim = Math.min(ADIM * 3, birikim + (simdi - son) / 1000); son = simdi;
       const girdi = (kim: Kim) => {
         const kl = s.klavye[kim];
         return (kl | (kl >> 8) | s.dokun[kim]) & GIRDI_MASKE;
@@ -311,7 +385,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         const giris = { ates: bm.includes('ates') ? girdi('ates') : uzakG, su: bm.includes('su') ? girdi('su') : uzakG };
         if (!bm.length) { giris.ates = 0; giris.su = 0; }
         const onceOlum = s.d.olum;
-        onceki = konumAl(s.d);
+        onceki = konumAl(s.d, kOnce);
         adim(s.h, s.d, giris, bm);
         for (const k of bm) { const c = s.d[k]; if (!c.olu && c.yerde > 0) s.guvenli[k] = { x: c.x, y: c.y }; }
         // Taş Deri: bölümde bir kez ölümü emer; karakter son güvenli yerinde dirilir
@@ -347,17 +421,36 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
         let e = 0;
         s.h.elmaslar.forEach((x, i) => { if (x.renk === kim && s.d.elmas[i]) e |= 1 << i; });
         const p: Paket = { n: gg.deneme, b: gg.bolum, k: [k.x, k.y, k.vx, k.vy].map((v) => Math.round(v * 1000) / 1000), g: girdi(kim), e, kp: k.kapida ? 1 : 0, yo: s.d.yonca ? 1 : 0 };
-        if (ev) p.w = {
-          k: s.d.kutular.map((b) => [b.x, b.y, b.vy].map((v) => Math.round(v * 1000) / 1000)),
-          p: s.d.platformlar.map((b) => [Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000]),
-          l: s.d.kollar.map((v) => (v ? 1 : 0)), a: s.d.anahtar.map((v) => (v ? 1 : 0)), z: s.d.terazi.map((v) => Math.round(v * 1000) / 1000), t: s.d.t,
-          y: s.d.yanik.map((v) => Math.round(v * 100) / 100), bo: s.d.bocek.map((b) => (b.olu ? 1 : 0)), ts: s.d.kutular.map((b) => b.su ?? 0), ...(s.d.ek ? { ek: s.d.ek } : {}),
-          cn: s.d.canavar.map((c) => [c.n, Math.round(c.x * 1000) / 1000, Math.round(c.y * 1000) / 1000, c.yon, Math.round(c.olcek * 100) / 100, c.dost ? 1 : 0, c.can]),
-        };
+        if (ev) {
+          p.w = {
+            k: s.d.kutular.map((b) => [b.x, b.y, b.vy].map((v) => Math.round(v * 1000) / 1000)),
+            p: s.d.platformlar.map((b) => [Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000]),
+            l: s.d.kollar.map((v) => (v ? 1 : 0)), t: s.d.t,
+          };
+          // Seyrek değişen alanlar yalnız değişince (ve tazeleme için ~1 sn'de bir) gönderilir: paket küçülür, alıcı yoksa eskisini tutar
+          const tazele = simdi - sonTamYayin > 1000;
+          if (tazele) sonTamYayin = simdi;
+          const ekle = <A extends 'a' | 'z' | 'y' | 'bo' | 'ts' | 'cn' | 'ek'>(ad: A, v: NonNullable<NonNullable<Paket['w']>[A]> | undefined) => {
+            if (v === undefined) return;
+            const j = JSON.stringify(v);
+            if (tazele || sonW[ad] !== j) { sonW[ad] = j; p.w![ad] = v; }
+          };
+          ekle('a', s.d.anahtar.map((v) => (v ? 1 : 0)));
+          ekle('z', s.d.terazi.map((v) => Math.round(v * 1000) / 1000));
+          ekle('y', s.d.yanik.map((v) => Math.round(v * 100) / 100));
+          ekle('bo', s.d.bocek.map((b) => (b.olu ? 1 : 0)));
+          ekle('ts', s.d.kutular.map((b) => b.su ?? 0));
+          ekle('ek', s.d.ek);
+          ekle('cn', s.d.canavar.map((c) => [c.n, Math.round(c.x * 1000) / 1000, Math.round(c.y * 1000) / 1000, c.yon, Math.round(c.olcek * 100) / 100, c.dost ? 1 : 0, c.can]));
+        }
         masa.akis(p);
       }
+      // Menü/harita/sahne açıkken (oyun durmuşken) sahne örtü altında: ~8 kare/sn çiz, menü tuvallerine yer aç
+      if (ark && !oy && simdi - sonCiz < 125) return;
       if (document.hidden) gizliydi = true;
+      else if (ark && !oy) gizliydi = true; // yavaş çizim çözünürlük ölçümünü bozmasın; dönünce sıfırlanır
       else if (gizliydi) { gizliydi = false; cozunurlukSifirla(); } else cozunurlukAyarla(simdi - sonCiz);
+      if (perf) perfKare(simdi - sonCiz, tuval.current, !oy ? (ark ? 'menü' : 'bekliyor') : 'oynuyor', s.h);
       const dtG = Math.min(0.05, (simdi - sonCiz) / 1000); sonCiz = simdi;
       if (anim.anahtar !== s.anahtar) { anim.a = yeniAnim(); anim.anahtar = s.anahtar; }
       animYurut(anim.a, s.d, dtG, s.h);
@@ -371,7 +464,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       }
       s.d.tuyHafif = !!gg.harita?.hazir?.includes('tuyHafifligi');
       // Ara değer: fizik 60/sn sabit adımlı; ekran daha hızlıysa iki adım arasını karıştırarak çiz (titreme yok)
-      const geri = onceki && oy ? araDeger(s.d, onceki, birikim / ADIM) : null;
+      const geri = onceki && oy ? araDeger(s.d, onceki, birikim / ADIM, kSimdi, kAra) : null;
       ciz(tuval.current, s.h, s.d, renk, simdi / 1000, anim.a, dtG);
       if (geri) konumKoy(s.d, geri);
     };
@@ -384,41 +477,21 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
     s.dokun[kim] = bas ? s.dokun[kim] | bit : s.dokun[kim] & ~bit;
     if (bas) titret(8);
   };
-  const Tus = ({ kim, bit, etiket, ikon }: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode }) => (
-    <button type="button" className={`as-tus is-${kim}`} aria-label={etiket}
-      onPointerDown={(e) => { e.preventDefault(); dokun(kim, bit, true); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* yakalama yoksa bırakınca yine çözülür */ } }}
-      onPointerUp={() => dokun(kim, bit, false)} onPointerCancel={() => dokun(kim, bit, false)} onLostPointerCapture={() => dokun(kim, bit, false)}
-      onContextMenu={(e) => e.preventDefault()}>{ikon}</button>
-  );
-  /** Gizli kol: bölgede nereye dokunulursa orada belirir; yana sürükle yürü, yukarı sürükle zıpla */
-  const Kol = ({ kim }: { kim: Kim }) => {
-    const [top, setTop] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
-    const bitler = (dx: number, dy: number) => (dx > 16 ? SAG : dx < -16 ? SOL : 0) | (dy < -30 ? YUKARI : dy > 30 ? ASAGI : 0);
-    const uygula = (b: number) => { const s = st.current; const eski = s.dokun[kim]; s.dokun[kim] = b; if ((b & ~eski) !== 0) titret(6); };
-    return (
-      <div className={`as-kol is-${kim}`} role="group" aria-label={`${AD[kim]} kolu: sürükle yürü, yukarı çek zıpla`}
-        onPointerDown={(e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setTop({ x: e.clientX - r.left, y: e.clientY - r.top, dx: 0, dy: 0 }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* yok */ } }}
-        onPointerMove={(e) => { if (!top) return; const r = e.currentTarget.getBoundingClientRect(); const dx = e.clientX - r.left - top.x, dy = e.clientY - r.top - top.y; const n = Math.min(1, 44 / Math.max(1, Math.hypot(dx, dy))); setTop({ ...top, dx: dx * n, dy: dy * n }); uygula(bitler(dx, dy)); }}
-        onPointerUp={() => { setTop(null); uygula(0); }} onPointerCancel={() => { setTop(null); uygula(0); }}
-        onContextMenu={(e) => e.preventDefault()}>
-        {top ? (
-          <span className="as-kol-taban" style={{ left: top.x, top: top.y }}><span className="as-kol-top" style={{ transform: `translate(${top.dx}px, ${top.dy}px)` }} /></span>
-        ) : <span className="as-kol-ipucu">{AD[kim]}: dokun ve sürükle</span>}
-      </div>
-    );
-  };
-  const Atis = (kim: Kim) => <Tus kim={kim} bit={AT} etiket={kim === 'ates' ? 'Kor ateş topu at' : 'Damla su topu at'} ikon={kim === 'ates' ? <Flame size={24} /> : <Droplet size={24} />} />;
-  const Kume = ({ kim, tek }: { kim: Kim; tek?: boolean }) => kontrol === 'kol' ? (
-    <div className={`as-kume is-kol${tek ? ' is-tek' : ''}`}><Kol kim={kim} /><Tus kim={kim} bit={YUKARI} etiket={`${AD[kim]} zıpla`} ikon={<ArrowUp size={26} />} />{Atis(kim)}</div>
+  const kolAyarla = (kim: Kim, b: number) => { const s = st.current; const eski = s.dokun[kim]; s.dokun[kim] = b; if ((b & ~eski) !== 0) titret(6); };
+  const Tus = (p: { kim: Kim; bit: number; etiket: string; ikon: React.ReactNode }) => <DokunTus key={`${p.kim}-${p.bit}`} {...p} dokun={dokun} />;
+  const Kol = (kim: Kim) => <DokunKol key={`kol-${kim}`} kim={kim} ayarla={kolAyarla} />;
+  const Atis = (kim: Kim) => Tus({ kim, bit: AT, etiket: kim === 'ates' ? 'Kor ateş topu at' : 'Damla su topu at', ikon: kim === 'ates' ? <Flame size={24} /> : <Droplet size={24} /> });
+  const kume = (kim: Kim, tek?: boolean) => kontrol === 'kol' ? (
+    <div className={`as-kume is-kol${tek ? ' is-tek' : ''}`}>{Kol(kim)}{Tus({ kim, bit: YUKARI, etiket: `${AD[kim]} zıpla`, ikon: <ArrowUp size={26} /> })}{Atis(kim)}</div>
   ) : (
     <div className={`as-kume${tek ? ' is-tek' : ''}`} role="group" aria-label={`${AD[kim]} tuşları`}>
       <div className="as-yon">
-        <Tus kim={kim} bit={SOL} etiket={`${AD[kim]} sola`} ikon={<ArrowLeft size={26} />} />
-        <Tus kim={kim} bit={SAG} etiket={`${AD[kim]} sağa`} ikon={<ArrowRight size={26} />} />
+        {Tus({ kim, bit: SOL, etiket: `${AD[kim]} sola`, ikon: <ArrowLeft size={26} /> })}
+        {Tus({ kim, bit: SAG, etiket: `${AD[kim]} sağa`, ikon: <ArrowRight size={26} /> })}
       </div>
       <div className="as-yon">
-        <Tus kim={kim} bit={ASAGI} etiket={`${AD[kim]} merdivenden in`} ikon={<ArrowDown size={22} />} />
-        <Tus kim={kim} bit={YUKARI} etiket={`${AD[kim]} zıpla ya da tırman`} ikon={<ArrowUp size={26} />} />
+        {Tus({ kim, bit: ASAGI, etiket: `${AD[kim]} merdivenden in`, ikon: <ArrowDown size={22} /> })}
+        {Tus({ kim, bit: YUKARI, etiket: `${AD[kim]} zıpla ya da tırman`, ikon: <ArrowUp size={26} /> })}
       </div>
       {Atis(kim)}
     </div>
@@ -472,7 +545,7 @@ function Sahne({ oda, g }: { oda: OdaGorunum; g: AtesSuGorunum }) {
       </div>
       {dokunmatik && benimler.length > 0 && oynuyor && (
         <div className={`as-tuslar${benimler.length > 1 ? ' is-iki' : ''}${kontrol === 'kol' ? ' is-kol' : ''}`}>
-          {benimler.length > 1 ? (<><Kume kim="ates" /><Kume kim="su" /></>) : <Kume kim={benimler[0]} tek />}
+          {benimler.length > 1 ? (<>{kume('ates')}{kume('su')}</>) : kume(benimler[0], true)}
         </div>
       )}
       {g.harita && <AtesSuOdul g={g} olaylar={olaylar} />}
@@ -511,7 +584,8 @@ function renkOku(): Renk {
 
 type Parca = { x: number; y: number; vx: number; vy: number; om: number; omMax: number; r: number; renk: keyof Renk };
 type GorselK = { y: number; sx: number; sy: number; hava: boolean; ilk: boolean; sivi?: boolean };
-type Anim = { ates: GorselK; su: GorselK; parca: Parca[]; kam?: { x: number; y: number; z: number; hz: number }; dug?: number[]; halka?: { x: number; y: number; t: number; renk: string }[]; /** efekt parçacıkları (atesSuEfekt fiziği) ve canavarların önceki hâli */ ef?: Efekt[]; cn?: Map<number, { x: number; y: number; dost: boolean; adet: number; id: string }> };
+type Anim = { ates: GorselK; su: GorselK; parca: Parca[]; kam?: { x: number; y: number; z: number; hz: number }; dug?: number[]; halka?: { x: number; y: number; t: number; renk: string }[]; /** efekt parçacıkları (atesSuEfekt fiziği) ve canavarların önceki hâli */ ef?: Efekt[]; cn?: Map<number, CnBilgi>; cnYedek?: Map<number, CnBilgi>; cnHavuz?: CnBilgi[] };
+type CnBilgi = { x: number; y: number; dost: boolean; adet: number; id: string };
 const yeniAnim = (): Anim => ({ ates: { y: 0, sx: 1, sy: 1, hava: false, ilk: true }, su: { y: 0, sx: 1, sy: 1, hava: false, ilk: true }, parca: [] });
 
 /** Görsel durum: basamakta konum yumuşar, inişte basılma + toz, zıplamada uzama; Kor kıvılcım, Damla damlacık saçar */
@@ -543,12 +617,17 @@ function animYurut(a: Anim, d: Dunya, dt: number, h?: Hazir) {
     if (kim === 'su' && yuruyor && yerde && Math.random() < 0.35) a.parca.push({ x: k.x + KAR_G / 2 - k.yon * 0.3, y: k.y + KAR_Y - 0.15, vx: -k.yon * (0.5 + Math.random()), vy: -1.5 - Math.random(), om: 0.5, omMax: 0.5, r: 0.045, renk: '--a-su' });
   }
   for (const p of a.parca) { p.om -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.renk === '--a-isik' || p.renk === '--a-lav' ? -0.5 : 6) * dt; }
-  a.parca = a.parca.filter((p) => p.om > 0).slice(-120);
+  { let w = 0; for (const p of a.parca) if (p.om > 0) a.parca[w++] = p; a.parca.length = w; if (w > 120) a.parca.splice(0, w - 120); } // yerinde sıkıştır (ayırmasız)
   // Canavar efektleri: yok olan → patlama (+ sıvıdaysa buhar), arınan → arınma halkası, bölünen → mürekkep; patron/böcek ortam efektleri
-  const ef = a.ef || [], once = a.cn, simdi = new Map<number, { x: number; y: number; dost: boolean; adet: number; id: string }>();
+  // İki Map dönüşümlü kullanılır (her karede yeni Map yok); değer nesneleri de yeniden kullanılır
+  const ef = a.ef || [], once = a.cn, simdi = a.cnYedek || new Map<number, CnBilgi>();
+  const havuz = a.cnHavuz || (a.cnHavuz = []);
+  for (const v of simdi.values()) havuz.push(v);
+  simdi.clear();
   for (const c of d.canavar) {
     const [w, hh] = canavarBoy(c), v = simdi.get(c.n);
-    simdi.set(c.n, { x: c.x + w / 2, y: c.y + hh / 2, dost: c.dost || !!v?.dost, adet: (v?.adet || 0) + 1, id: c.id });
+    if (v) { v.x = c.x + w / 2; v.y = c.y + hh / 2; v.dost = c.dost || v.dost; v.adet++; v.id = c.id; }
+    else { const y = havuz.pop() || { x: 0, y: 0, dost: false, adet: 0, id: '' }; y.x = c.x + w / 2; y.y = c.y + hh / 2; y.dost = !!c.dost; y.adet = 1; y.id = c.id; simdi.set(c.n, y); }
     if (!c.dost && Math.random() < dt * 4) {
       if (c.id === 'kivilcimBocegi' || c.id === 'magmaOrdegi') ef.push(...YAYICI.kivilcim(c.x + w / 2, c.y + 0.1, Math.random, 1));
       if (c.id === 'simyaGolgesi' || c.id === 'kondukturGolem') ef.push(...YAYICI.duman(c.x + w / 2, c.y, Math.random, 1));
@@ -560,42 +639,50 @@ function animYurut(a: Anim, d: Dunya, dt: number, h?: Hazir) {
     else if (y.dost && !o.dost) ef.push(...YAYICI.arinma(y.x, y.y, Math.random));
     else if (y.adet > o.adet) ef.push(...YAYICI.murekkep(y.x, y.y, Math.random));
   }
-  a.cn = simdi;
-  if (ef.length > EFEKT_EN_COK) ef.splice(0, ef.length - EFEKT_EN_COK);
-  a.ef = efektAdim(ef, dt, h ? (ex, ey) => h.hucre[Math.floor(ey)]?.[Math.floor(ex)] === '#' : undefined);
+  a.cnYedek = once; a.cn = simdi;
+  if (ef.length > kalite.efekt) ef.splice(0, ef.length - kalite.efekt); // kademeye göre parçacık tavanı
+  a.ef = efektAdimYerinde(ef, dt, h ? (ex, ey) => h.hucre[Math.floor(ey)]?.[Math.floor(ex)] === '#' : undefined);
 }
 
-/** Ara değer çizimi için hareketli nesnelerin konumları (düz diziler: her adımda ucuz kopya) */
+/** Ara değer çizimi için hareketli nesnelerin konumları (düz diziler). Diziler yeniden kullanılır: kare/adım başına ayırma yok. */
 type Konumlar = { k: number[]; b: number[]; p: number[]; c: number[] };
-function konumAl(d: Dunya): Konumlar {
-  return {
-    k: [d.ates.x, d.ates.y, d.su.x, d.su.y],
-    b: d.kutular.flatMap((o) => [o.x, o.y]),
-    p: d.platformlar.flatMap((o) => [o.x, o.y]),
-    c: d.canavar.flatMap((o) => [o.n, o.x, o.y]),
-  };
+const yeniKonum = (): Konumlar => ({ k: [0, 0, 0, 0], b: [], p: [], c: [] });
+function konumAl(d: Dunya, q: Konumlar = yeniKonum()): Konumlar {
+  q.k[0] = d.ates.x; q.k[1] = d.ates.y; q.k[2] = d.su.x; q.k[3] = d.su.y;
+  q.b.length = 0; for (const o of d.kutular) q.b.push(o.x, o.y);
+  q.p.length = 0; for (const o of d.platformlar) q.p.push(o.x, o.y);
+  q.c.length = 0; for (const o of d.canavar) q.c.push(o.n, o.x, o.y);
+  return q;
 }
 function konumKoy(d: Dunya, q: Konumlar) {
   d.ates.x = q.k[0]; d.ates.y = q.k[1]; d.su.x = q.k[2]; d.su.y = q.k[3];
-  d.kutular.forEach((o, i) => { if (q.b.length > i * 2) { o.x = q.b[i * 2]; o.y = q.b[i * 2 + 1]; } });
-  d.platformlar.forEach((o, i) => { if (q.p.length > i * 2) { o.x = q.p[i * 2]; o.y = q.p[i * 2 + 1]; } });
-  d.canavar.forEach((o, i) => { if (q.c[i * 3] === o.n) { o.x = q.c[i * 3 + 1]; o.y = q.c[i * 3 + 2]; } });
+  for (let i = 0; i < d.kutular.length; i++) { if (q.b.length > i * 2) { const o = d.kutular[i]; o.x = q.b[i * 2]; o.y = q.b[i * 2 + 1]; } }
+  for (let i = 0; i < d.platformlar.length; i++) { if (q.p.length > i * 2) { const o = d.platformlar[i]; o.x = q.p[i * 2]; o.y = q.p[i * 2 + 1]; } }
+  for (let i = 0; i < d.canavar.length; i++) { const o = d.canavar[i]; if (q.c[i * 3] === o.n) { o.x = q.c[i * 3 + 1]; o.y = q.c[i * 3 + 2]; } }
 }
-/** Dünyayı önceki adımla şimdiki arasında `t` (0…1) oranına çeker; geri almak için şimdiki konumları döndürür.
- * Bir kareden uzun sıçramalar (ışınlanma, diriliş) karıştırılmaz. */
-function araDeger(d: Dunya, o: Konumlar, t: number): Konumlar {
-  const simdi = konumAl(d), a = Math.max(0, Math.min(1, t));
-  const k = (x0: number, x1: number, y0: number, y1: number): [number, number] =>
-    Math.abs(x1 - x0) + Math.abs(y1 - y0) > 1 ? [x1, y1] : [x0 + (x1 - x0) * a, y0 + (y1 - y0) * a];
-  const ara: Konumlar = { k: [], b: [], p: [], c: [] };
-  for (let i = 0; i < 4; i += 2) ara.k.push(...k(o.k[i], simdi.k[i], o.k[i + 1], simdi.k[i + 1]));
-  for (const [ad, adimBoy] of [['b', 2], ['p', 2]] as const) {
-    const s0 = o[ad], s1 = simdi[ad];
-    for (let i = 0; i < s1.length; i += adimBoy) ara[ad].push(...(s0.length === s1.length ? k(s0[i], s1[i], s0[i + 1], s1[i + 1]) : [s1[i], s1[i + 1]]));
+/** Tek eksen çifti ara değeri: bir kareden uzun sıçramalar (ışınlanma, diriliş) karıştırılmaz. out[i], out[i+1] yazılır. */
+function araIki(out: number[], i: number, x0: number, x1: number, y0: number, y1: number, a: number) {
+  if (Math.abs(x1 - x0) + Math.abs(y1 - y0) > 1) { out[i] = x1; out[i + 1] = y1; }
+  else { out[i] = x0 + (x1 - x0) * a; out[i + 1] = y0 + (y1 - y0) * a; }
+}
+/** Dünyayı önceki adımla şimdiki arasında `t` (0…1) oranına çeker; geri almak için şimdiki konumları `simdi`ye yazıp döndürür. */
+function araDeger(d: Dunya, o: Konumlar, t: number, simdi: Konumlar = yeniKonum(), ara: Konumlar = yeniKonum()): Konumlar {
+  konumAl(d, simdi);
+  const a = Math.max(0, Math.min(1, t));
+  for (let i = 0; i < 4; i += 2) araIki(ara.k, i, o.k[i], simdi.k[i], o.k[i + 1], simdi.k[i + 1], a);
+  for (const ad of ['b', 'p'] as const) {
+    const s0 = o[ad], s1 = simdi[ad], out = ara[ad];
+    out.length = s1.length;
+    for (let i = 0; i < s1.length; i += 2) {
+      if (s0.length === s1.length) araIki(out, i, s0[i], s1[i], s0[i + 1], s1[i + 1], a); else { out[i] = s1[i]; out[i + 1] = s1[i + 1]; }
+    }
   }
-  for (let i = 0; i < simdi.c.length; i += 3) {
-    const j = o.c.length === simdi.c.length && o.c[i] === simdi.c[i] ? i : -1;
-    ara.c.push(simdi.c[i], ...(j < 0 ? [simdi.c[i + 1], simdi.c[i + 2]] : k(o.c[j + 1], simdi.c[i + 1], o.c[j + 2], simdi.c[i + 2])));
+  const sc = simdi.c, oc = o.c, ac = ara.c;
+  ac.length = sc.length;
+  for (let i = 0; i < sc.length; i += 3) {
+    ac[i] = sc[i];
+    if (oc.length === sc.length && oc[i] === sc[i]) araIki(ac, i + 1, oc[i + 1], sc[i + 1], oc[i + 2], sc[i + 2], a);
+    else { ac[i + 1] = sc[i + 1]; ac[i + 2] = sc[i + 2]; }
   }
   konumKoy(d, ara);
   return simdi;
@@ -610,21 +697,76 @@ const jetonCoz = (j: string) => {
   if (v === undefined) { v = getComputedStyle(document.documentElement).getPropertyValue(j).trim() || '#888'; jetonBellek.set(j, v); }
   return v;
 };
-const EFEKT_EN_COK = 300;
+const hedefBellek = new WeakMap<Hazir, string[]>();
+/** Güvenli çizim: tek bir çizim hatası (ör. eksi yarıçap) karenin geri kalanını — karakterler, sıvılar, mekanizmalar —
+ * her karede silmesin; tuval durumu sıfırlanır, hata bir kez raporlanır. */
+let cizimHatasi = false;
+/** Performans göstergesi (adrese ?perf eklenince): gerçek cihazda kare süresi ve takılmaları görmek için. DOM'a saniyede bir
+ *  yazılır (React'e dokunmaz). Gösterir: fps, kare p95, en uzun kare, takılma (>50 ms) sayısı, tuval çözünürlüğü, kademe. */
+const perf = fpsKayitAcik();
+const perfV = { kareler: [] as number[], son: 0, takilma: 0, snTak: 0, el: null as HTMLDivElement | null };
+function perfKare(ms: number, c: HTMLCanvasElement | null, durum: string, h: Hazir) {
+  perfV.kareler.push(ms); if (ms > 50) { perfV.takilma++; perfV.snTak++; }
+  const simdi = performance.now();
+  if (simdi - perfV.son < 1000) return;
+  perfV.son = simdi;
+  const l = perfV.kareler.sort((a, b) => a - b); perfV.kareler = [];
+  if (!perfV.el) { perfV.el = Object.assign(document.createElement('div'), { style: 'position:fixed;left:4px;top:4px;z-index:99999;font:11px/1.3 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:3px 6px;pointer-events:none;white-space:pre' }); document.body.appendChild(perfV.el); }
+  const p95 = l[Math.floor(l.length * 0.95)] || 0, enUzun = l[l.length - 1] || 0;
+  const mod = document.fullscreenElement ? 'tam ekran' : document.querySelector('.as-kok.is-tam') ? 'sayfa içi tam' : 'normal';
+  fpsOrnek(l.length, p95, enUzun, perfV.snTak, { mod, pencere: `${innerWidth}×${innerHeight}@${devicePixelRatio} ${innerWidth > innerHeight ? 'yatay' : 'dikey'}`, durum, bolum: h.bolum.id, tema: temaBul(h, bolumSira(h.bolum.id)), tuval: c ? `${c.width}×${c.height}` : '', kalite: `${kalite.kademe} k${cozunurluk.k.toFixed(2)}` });
+  perfV.snTak = 0;
+  const oz = fpsRapor().modOzet;
+  perfV.el.textContent = `${l.length} fps · p95 ${p95.toFixed(1)} · en uzun ${enUzun.toFixed(0)} ms · takılma ${perfV.takilma}\n${c ? `${c.width}×${c.height}` : ''} · ${kalite.kademe} · çöz ${cozunurluk.k.toFixed(2)}\n${Object.entries(oz).map(([m, v]) => `${m}: ort ${v.ortFps} fps (${v.sn} sn, ${v.takilmaDk} takılma/dk)`).join('\n')}`;
+}
+/** Tuval boyutu ResizeObserver ile ölçülür, bağlam bir kez alınır: kare içinde zorunlu yerleşim (layout) ve bağlam araması yok.
+ * Dokunmatik cihazda shadowBlur kapatılır (mobilde en pahalı Canvas2D işlemi; tüm çiziciler için tek yerde). */
+const tuvalBellek = new WeakMap<HTMLCanvasElement, { x: CanvasRenderingContext2D; gen: number; yuk: number }>();
+function tuvalBilgi(c: HTMLCanvasElement) {
+  let b = tuvalBellek.get(c);
+  if (!b) {
+    const x = c.getContext('2d', { alpha: false }) /* desynchronized yok: Android'de vsync dışı gösterim düzensiz kare akışı (kasma) yapıyordu */;
+    if (!x) return null;
+    golgeOlcekle(x); // ışıltı yarıçapı kalite kademesiyle ölçeklenir (atesSuKalite)
+    const yeni = { x, gen: c.clientWidth || 1, yuk: c.clientHeight || 1 };
+    b = yeni;
+    tuvalBellek.set(c, yeni);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { yeni.gen = c.clientWidth || 1; yeni.yuk = c.clientHeight || 1; }).observe(c);
+  }
+  return b;
+}
 function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
+  try { cizIc(c, h, d, r, zaman, anim, dt); } catch (e) {
+    const x = c?.getContext('2d');
+    if (x) { x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.globalCompositeOperation = 'source-over'; }
+    if (!cizimHatasi) { cizimHatasi = true; console.error('Ateş ve Su çizim hatası', h.bolum.id, e); }
+  }
+}
+function cizIc(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: number, anim?: Anim, dt = 1 / 60) {
   if (!c) return;
-  const gen = c.clientWidth || 1, yukE = c.clientHeight || 1, dpr = Math.max(0.75, Math.min(2, window.devicePixelRatio || 1) * cozunurluk.k);
+  const tb = tuvalBilgi(c);
+  if (!tb) return;
+  const gen = tb.gen, yukE = tb.yuk;
+  // Toplam piksel tavanı kademeye göre (atesSuKalite): büyük ekranda dpr 2 tuvali milyonlarca piksele çıkıp dolguyu darboğaz yapıyordu
+  const dprTavan = Math.sqrt(kalite.piksel / (gen * yukE)), cihaz = Math.min(kalite.dprUst, dprTavan, window.devicePixelRatio || 1);
+  const dpr = Math.max(Math.min(kalite.dprAlt, cihaz), cihaz * cozunurluk.k); // uyarlanır çözünürlük kademe tabanının altına inmez
   if (c.width !== Math.round(gen * dpr) || c.height !== Math.round(yukE * dpr)) { c.width = Math.round(gen * dpr); c.height = Math.round(yukE * dpr); }
-  const x = c.getContext('2d', { alpha: false, desynchronized: true });
-  if (!x) return;
+  const x = tb.x;
   // Kamera: ekranı haritayla doldur (cover), iki karakter yakınsa en çok %15 yaklaş; orta noktayı izle, kenarlarda dur.
   // Yakınlaşma yavaş ve kare hızından bağımsız süzülür; küçük yayılım değişimleri ölü bölgede yutulur (kamera "nefes almaz").
   const W = c.width, H = c.height;
   const merkez = (k: Kim) => ({ x: d[k].x + KAR_G / 2, y: d[k].y + KAR_Y / 2 });
   const a1 = merkez('ates'), a2 = merkez('su');
-  const temel = Math.max(H / h.y, W / h.g);
+  // Dikey ekran (en < boy): "cover" bölümün ~%70'ini kesiyordu (H5). Dikeyde bölümün tamamı sığar (contain), üstte durur;
+  // altta kalan alan dokunmatik tuşlarındır.
+  // Yatay telefonda (ör. 812×375) da cover üst sıraları — kapıları — HUD'un altında kesiyordu (H4). Cover bölümün %12'sinden
+  // fazlasını gizleyecekse bölüm sığdırılır; yanlarda kalan boşluk dokunmatik tuşlarındır.
+  const dikey = W < H;
+  const kaplaK = Math.max(H / h.y, W / h.g), sigK = Math.min(H / h.y, W / h.g);
+  const sigdir = dikey || kaplaK / sigK > 1.12;
+  const temel = sigdir ? sigK : kaplaK;
   const yayilim = Math.max(Math.abs(a1.x - a2.x) / (W / temel), Math.abs(a1.y - a2.y) / (H / temel));
-  const hamZ = 1 + ZOOM_EK * (1 - Math.min(1, Math.max(0, (yayilim - 0.3) / 0.35)));
+  const hamZ = sigdir ? 1 : 1 + ZOOM_EK * (1 - Math.min(1, Math.max(0, (yayilim - 0.3) / 0.35))); // dikeyde yakınlaşma yok: bölüm hep tam görünür
   const kam = anim?.kam || { x: (a1.x + a2.x) / 2, y: (a1.y + a2.y) / 2, z: 1, hz: 1 };
   if (anim) {
     if (Math.abs(hamZ - kam.hz) > ZOOM_EK * 0.3 || hamZ === 1 || hamZ === 1 + ZOOM_EK) kam.hz = hamZ; // ölü bölge
@@ -632,15 +774,40 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
     kam.z += (kam.hz - kam.z) * az; kam.x += ((a1.x + a2.x) / 2 - kam.x) * ak; kam.y += ((a1.y + a2.y) / 2 - kam.y) * ak;
     kam.z = Math.min(1 + ZOOM_EK, Math.max(1, kam.z)); anim.kam = kam;
   }
-  const K = temel * kam.z, vw = W / K, vh = H / K;
-  const x0 = vw >= h.g ? (h.g - vw) / 2 : Math.max(0, Math.min(h.g - vw, kam.x - vw / 2));
-  const y0 = vh >= h.y ? (h.y - vh) / 2 : Math.max(0, Math.min(h.y - vh, kam.y - vh / 2));
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = r['--a-kaya']; x.fillRect(0, 0, W, H);
-  x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
-  x.lineJoin = 'round';
+  // Yakınlaşma yoksa ölçek tam sayıya (yukarı) yuvarlanır: saklanan arka plan katmanı ekranı her zaman tam kaplar ve
+  // piksel hizalı 1:1 kopyalanır — ayrıca tam ekran dolgu (fillRect) gereksiz kalır.
+  // Dinlenme yakınlaşması (karakterler yakınken, oyunun neredeyse tamamı): bu da tam sayıya yuvarlanır. Ara yakınlaşma
+  // değerlerinde (kamera süzülürken, ~0,3 sn) eski ölçekli yol kullanılır; görüntü bugünküyle aynıdır.
+  const dinlenmeZ = sigdir ? 1 : 1 + ZOOM_EK;
+  if (anim && Math.abs(kam.z - dinlenmeZ) < 0.004) kam.z = dinlenmeZ; // kayan nokta artığı 1:1 yolunu engellemesin
+  const yakin = Math.abs(kam.z - 1) < 1e-9 || Math.abs(kam.z - dinlenmeZ) < 1e-9;
+  const K = yakin ? Math.max(1, Math.round(temel * kam.z)) : temel * kam.z;
+  let vw = W / K, vh = H / K;
+  let x0 = vw >= h.g ? (h.g - vw) / 2 : Math.max(0, Math.min(h.g - vw, kam.x - vw / 2));
+  let y0 = vh >= h.y ? (dikey ? -Math.min((vh - h.y) / 2, 56 * (W / gen) / K) : (h.y - vh) / 2) : Math.max(0, Math.min(h.y - vh, kam.y - vh / 2));
+  // Kamera, cihaz pikseli kafesine oturtulur: dünya dönüşümü tam sayı pikselle ötelenir; böylece saklanan arka plan
+  // katmanı her karede yeniden ölçeklenmeden (bilinear) 1:1 kopyalanabilir — görüntü birebir aynı kalır, dolgu ~7 kat ucuzlar.
+  x0 = Math.round(x0 * K) / K; y0 = Math.round(y0 * K) / K;
+  // Dünya ekranı doldurmuyorsa (dikey/sığdır) kenar rengi gerekir; yakınlaşma yolunda da dolu zemin şart.
+  if (!yakin) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = r['--a-kaya']; x.fillRect(0, 0, W, H); }
+  else if (h.g * K < W || h.y * K < H) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = sigdir ? r['--a-magara'] : r['--a-kaya']; x.fillRect(0, 0, W, H); }
   // Çevre: saklanan durağan katman (gök, silüetler, dokulu kayalar, süsler) + canlı katman
   const tema = temaBul(h, bolumSira(h.bolum.id));
-  duraganCiz(x, h, r, tema, Math.min(160, Math.ceil(temel * 1.25)));
+  // Yakınlaşma yokken (kam.z == 1) katman cihaz çözünürlüğünde bir kez üretilir ve piksel hizalı 1:1 kopyalanır;
+  // yakınlaşma sırasında (iki karakter uzakken, ender) eski ölçekli yol kullanılır.
+  if (yakin) {
+    const kat = duraganKatman(h, r, tema, K);
+    const olcek = K / kat.K; // normalde tam 1 (piksel hizalı, bilinear yok); önbellek sınırı/oynamasında ~1
+    x.setTransform(olcek, 0, 0, olcek, -x0 * K, -y0 * K);
+    x.drawImage(kat.tuval, 0, 0);
+  } else {
+    x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
+    // Aynı önbellekteki katman istenir (dinlenme ölçeği): yakınlaşma sırasında farklı bir çözünürlük istemek katmanı
+    // yeniden ürettirip ~0,3 sn'lik geçişte donmaya yol açıyordu. Burada yalnızca ölçekli kopya yapılır.
+    duraganCiz(x, h, r, tema, Math.max(1, Math.round(temel * dinlenmeZ)));
+  }
+  x.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
+  x.lineJoin = 'round';
   canliCiz(x, h, r, tema, zaman * 1000);
   const etkin = etkinler(h, d);
   merdivenCiz(x, h, r);
@@ -664,7 +831,8 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   }
 
   // Bağlantı rengi: düğme/kol/anahtar ile açtığı geçit ya da asansör aynı renkte
-  const hedefler = [...new Set([...h.bolum.dugmeler, ...h.bolum.kollar, ...(h.bolum.anahtarlar || [])].map((q) => q.hedef))];
+  let hedefler = hedefBellek.get(h); // bölüm başına bir kez
+  if (!hedefler) { hedefler = [...new Set([...h.bolum.dugmeler, ...h.bolum.kollar, ...(h.bolum.anahtarlar || [])].map((q) => q.hedef))]; hedefBellek.set(h, hedefler); }
   const BAG = ['--a-bag-1', '--a-bag-2', '--a-bag-3', '--a-bag-4', '--a-bag-5'] as const;
   const bagRenk = (id?: string) => (id && hedefler.includes(id) ? r[BAG[hedefler.indexOf(id) % BAG.length]] : r['--a-mekanizma']);
 
@@ -806,9 +974,9 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   // Rüzgâr: ızgaralı pervane yuvası, dönen kanatlar ve yukarı akan çizgiler
   for (const f of h.fanlar) {
     const cx = f.x + 0.5, cy = f.y + 0.85, don = zaman * 16;
-    x.save(); x.globalAlpha = 0.16; const gr = x.createLinearGradient(0, f.y + 1, 0, f.y0);
+    x.save(); x.globalAlpha = 0.3; const gr = x.createLinearGradient(0, f.y + 1, 0, f.y0); // 0.16'da ağaçlı arka planda seçilmiyordu
     gr.addColorStop(0, r['--a-bag-3']); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(f.x + 0.05, f.y0, 0.9, f.y + 1 - f.y0); x.restore();
-    x.strokeStyle = r['--a-bag-3']; x.lineWidth = 0.035; x.globalAlpha = 0.55;
+    x.strokeStyle = r['--a-bag-3']; x.lineWidth = 0.055; x.globalAlpha = 0.85;
     for (let k = 0; k < 5; k++) {
       const boy = f.y + 1 - f.y0, o = (zaman * 3 + k * boy / 5) % boy, yy = f.y + 0.7 - o;
       const xx = f.x + 0.2 + ((k * 37) % 6) / 10;
@@ -824,8 +992,9 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
     for (let k = 1; k < 5; k++) { x.beginPath(); x.moveTo(f.x + 0.05 + k * 0.18, f.y + 0.72); x.lineTo(f.x + 0.05 + k * 0.18, f.y + 0.98); x.stroke(); }
   }
   // Işınlayıcılar: taş çerçeveli kemer, içinde dönen renkli girdap
-  h.portallar.forEach((p, i) => {
-    const cx = p.x + 0.5, cy = p.y + 0.5, rk = p.g === 'Q' ? r['--a-bag-2'] : i % 2 ? r['--a-bag-1'] : r['--a-bag-3'];
+  // renk çifte göre (O ↔ O, Q ↔ Q): sıraya göre renk verince aynı çiftin iki ucu farklı renkte çıkıyordu
+  h.portallar.forEach((p) => {
+    const cx = p.x + 0.5, cy = p.y + 0.5, rk = p.g === 'Q' ? r['--a-bag-2'] : r['--a-bag-3'];
     x.fillStyle = r['--a-kaya-2']; x.beginPath(); x.ellipse(cx, cy, 0.46, 0.5, 0, 0, 7); x.fill();
     const g2 = x.createRadialGradient(cx, cy, 0.02, cx, cy, 0.4);
     g2.addColorStop(0, '#FFFFFF'); g2.addColorStop(0.35, rk); g2.addColorStop(1, r['--a-magara']);
@@ -956,7 +1125,11 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
   for (const c of d.canavar) {
     const [w, hh] = canavarBoy(c), t = CANAVARLAR[c.id];
     const boy = t.patron ? t.boy[1] : 2.2; // çizici: 100 birim = 2,2 kare (patron: tam boy)
-    yerlestir(x, (xx, o) => canavarCiz(xx, c.id, o), c.x + w / 2, c.y + hh, boy * c.olcek, { t: zaman + c.n * 0.37, renk: rf, yon: c.yon, dost: c.dost, vurus: Math.max(0, 1 - c.vurus / 0.5), saldiri: c.uyanik && (t.davranis === 'nobet' || (t.davranis === 'kovala' && c.vy < 0)) });
+    const o = { t: zaman + c.n * 0.37, renk: rf, yon: c.yon, dost: c.dost, vurus: Math.max(0, 1 - c.vurus / 0.5), saldiri: c.uyanik && (t.davranis === 'nobet' || (t.davranis === 'kovala' && c.vy < 0)) };
+    const cc = (xx: CanvasRenderingContext2D, oo: typeof o) => canavarCiz(xx, c.id, oo);
+    // Vuruş anı tam hızda; geri kalan zamanda canavar 15 kare/sn hazır görselden (kare başına onlarca yol yerine bir drawImage)
+    if (o.vurus > 0) yerlestir(x, cc, c.x + w / 2, c.y + hh, boy * c.olcek, o);
+    else yerlestirOnbellekli(x, 'cn' + c.n, c.id + (o.dost ? 'd' : '') + (o.saldiri ? 's' : '') + c.olcek.toFixed(2), cc, c.x + w / 2, c.y + hh, boy * c.olcek, o, kalite.canavarHz);
   }
   cizimEklentileri(x, 'on', h, d, rf, zaman);
   if (anim?.ef?.length) efektCiz(x, anim.ef, 1, rf);
@@ -1039,30 +1212,77 @@ function ciz(c: HTMLCanvasElement | null, h: Hazir, d: Dunya, r: Renk, zaman: nu
 /** Mağara karanlığı (ayrı tuvalde, ışıklar oyularak). Kor ateştir: kendi ışığını saçar; Damla az parlar.
  *  Lav, kapılar ve alınmamış elmaslar hafif ışır (hedef hep seçilir). Ateşböceği Feneri ikisinin ışığını büyütür. */
 let karanlikTuval: HTMLCanvasElement | null = null;
+/** Işık lekesi: siyah yumuşak daire ekran pikseli boyutunda önbelleklenir (her ışık için gradient yerine drawImage).
+ *  ÖNEMLİ: leke, çizileceği ekran boyutuna yakın üretilmelidir; tek 128 px görseli 500+ px'e büyütmek bilinear yeniden
+ *  örneklemeyi devreye sokup mobilde tam ekran bir katmandan pahalıya geliyordu (ölçüm: 16 ışık 28 ms → 2,7 ms). */
+const isikBellek = new Map<number, HTMLCanvasElement>();
+function isikLekesi(px: number) {
+  let B = 64; while (B < px && B < 1024) B *= 2; // gereken boyuta en yakın (aşmayan) 2'nin kuvveti: büyütme en çok 2×
+  let c = isikBellek.get(B);
+  if (!c) {
+    c = Object.assign(document.createElement('canvas'), { width: B, height: B });
+    const y = c.getContext('2d');
+    if (y) {
+      const g = y.createRadialGradient(B / 2, B / 2, 0, B / 2, B / 2, B / 2);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      y.fillStyle = g; y.fillRect(0, 0, B, B);
+    }
+    if (isikBellek.size > 8) isikBellek.clear();
+    isikBellek.set(B, c);
+  }
+  return c;
+}
+/** Lav hücreleri bölüm başına bir kez bulunur (her karede tüm ızgara taranmaz) */
+const lavBellek = new WeakMap<Hazir, number[]>();
+function lavHucreleri(h: Hazir) {
+  let l = lavBellek.get(h);
+  if (!l) { l = []; for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L') l.push(i, j); lavBellek.set(h, l); }
+  return l;
+}
+/** Görünür ışıklar ekran pikselinde (WebGL yolu için; ekran dışındakiler ayıklanır) */
+let glIsik = new Float32Array(256);
 function karanlikCiz(x: CanvasRenderingContext2D, h: Hazir, d: Dunya, W: number, H: number, zaman: number) {
-  const o = (karanlikTuval ??= document.createElement('canvas'));
-  if (o.width !== W || o.height !== H) { o.width = W; o.height = H; }
-  const k = o.getContext('2d');
-  if (!k) return;
-  k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, W, H);
-  k.fillStyle = d.fener ? 'rgba(6,4,14,0.62)' : 'rgba(6,4,14,0.86)'; k.fillRect(0, 0, W, H);
-  k.setTransform(x.getTransform());
-  k.globalCompositeOperation = 'destination-out';
-  const isik = (cx: number, cy: number, r: number, guc = 1) => {
-    const g = k.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, `rgba(0,0,0,${guc})`); g.addColorStop(0.55, `rgba(0,0,0,${guc * 0.75})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-    k.fillStyle = g; k.fillRect(cx - r, cy - r, r * 2, r * 2);
-  };
+  const m = x.getTransform();
   const titre = 1 + Math.sin(zaman * 9) * 0.03 + Math.sin(zaman * 23) * 0.02;
   const fen = d.fener ? 2.6 : 0;
-  isik(d.ates.x + KAR_G / 2, d.ates.y + KAR_Y / 2, (3.4 + fen) * titre);
-  isik(d.su.x + KAR_G / 2, d.su.y + KAR_Y / 2, 2.1 + fen);
-  for (let j = 0; j < h.y; j++) for (let i = 0; i < h.g; i++) if (h.hucre[j][i] === 'L' && !sonduMu(h, d, i, j)) isik(i + 0.5, j + 0.6, 1.4 * titre, 0.7);
-  for (const kim of ['ates', 'su'] as Kim[]) { const p = h.kapilar[kim]; if (p) isik(p.x + 0.5, p.y, 1.6, 0.8); }
-  h.elmaslar.forEach((e, i) => { if (!d.elmas[i]) isik(e.x + 0.5, e.y + 0.5, 0.9, 0.6); });
-  for (const l of eklentiIsiklari(h, d)) isik(l.x, l.y, l.r * titre, 0.9); // eklenti ışıkları (ör. fener balığı)
-  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0); x.restore();
+  // Işık listesi bir kez kurulur; WebGL yolu (tek gölgelendirici geçişi) ve Canvas2D yolu aynı listeyi kullanır
+  const liste: number[] = isikListe; liste.length = 0;
+  const ekle = (cx: number, cy: number, r: number, guc = 1) => liste.push(cx, cy, r, guc);
+  ekle(d.ates.x + KAR_G / 2, d.ates.y + KAR_Y / 2, (3.4 + fen) * titre);
+  ekle(d.su.x + KAR_G / 2, d.su.y + KAR_Y / 2, 2.1 + fen);
+  const lav = lavHucreleri(h);
+  for (let n = 0; n < lav.length; n += 2) { const i = lav[n], j = lav[n + 1]; if (!sonduMu(h, d, i, j)) ekle(i + 0.5, j + 0.6, 1.4 * titre, 0.7); }
+  for (const kim of ['ates', 'su'] as Kim[]) { const p = h.kapilar[kim]; if (p) ekle(p.x + 0.5, p.y, 1.6, 0.8); }
+  for (let i = 0; i < h.elmaslar.length; i++) if (!d.elmas[i]) { const e = h.elmaslar[i]; ekle(e.x + 0.5, e.y + 0.5, 0.9, 0.6); }
+  for (const l of eklentiIsiklari(h, d)) ekle(l.x, l.y, l.r * titre, 0.9); // eklenti ışıkları (ör. fener balığı)
+  const alfa = d.fener ? 0.62 : 0.86;
+  // WebGL: ışıklar cihaz pikseline çevrilir, ekranı kesmeyenler atılır
+  const K = Math.hypot(m.a, m.b) || 1;
+  let n = 0;
+  if (glIsik.length < liste.length) glIsik = new Float32Array(liste.length * 2);
+  for (let i = 0; i < liste.length; i += 4) {
+    const px = m.a * liste[i] + m.c * liste[i + 1] + m.e, py = m.b * liste[i] + m.d * liste[i + 1] + m.f, pr = liste[i + 2] * K;
+    if (px + pr < 0 || py + pr < 0 || px - pr > W || py - pr > H) continue;
+    glIsik[n * 4] = px; glIsik[n * 4 + 1] = py; glIsik[n * 4 + 2] = pr; glIsik[n * 4 + 3] = liste[i + 3]; n++;
+  }
+  const gl = karanlikGL(glIsik, n, alfa, W, H, kalite.karanlik);
+  if (gl) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(gl, 0, 0, W, H); x.restore(); return; }
+  // Canvas2D yolu (WebGL yoksa): karanlık katmana her ışık destination-out ile oyulur
+  // (Dengeli/Performans kademede yarım çözünürlükte üretilip ölçekli kopyalanır: oyulan piksel dörtte bire iner)
+  const ko = kalite.karanlik, kw = Math.max(1, Math.round(W * ko)), kh = Math.max(1, Math.round(H * ko));
+  const o = (karanlikTuval ??= document.createElement('canvas'));
+  if (o.width !== kw || o.height !== kh) { o.width = kw; o.height = kh; }
+  const k = o.getContext('2d');
+  if (!k) return;
+  k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, kw, kh);
+  k.fillStyle = `rgba(6,4,14,${alfa})`; k.fillRect(0, 0, kw, kh);
+  k.setTransform(m.a * ko, m.b * ko, m.c * ko, m.d * ko, m.e * ko, m.f * ko);
+  k.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < liste.length; i += 4) { const r = liste[i + 2]; k.globalAlpha = liste[i + 3]; k.drawImage(isikLekesi(r * 2 * K * ko), liste[i] - r, liste[i + 1] - r, r * 2, r * 2); }
+  k.globalAlpha = 1;
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0, W, H); x.restore();
 }
+const isikListe: number[] = [];
 
 /** Ahşap sandık: kalın çerçeve, çapraz destek, tahta damarları, metal köşelikler ve perçinler */
 function sandik(x: CanvasRenderingContext2D, r: Renk, a: number, b: number, zaman: number) {
@@ -1093,7 +1313,9 @@ function sandik(x: CanvasRenderingContext2D, r: Renk, a: number, b: number, zama
 
 /** Yuvarlak köşeli dikdörtgen yolu */
 function yd(x: CanvasRenderingContext2D, a: number, b: number, w: number, h: number, rr: number) {
-  const q = Math.min(rr, w / 2, h / 2);
+  // Yarıçap hiçbir zaman eksi olmaz: eksi en/boy (ör. tam basılmış düğme) arcTo'yu patlatıp karenin geri kalanını siliyordu
+  if (!(w > 0 && h > 0)) { x.beginPath(); return; }
+  const q = Math.max(0, Math.min(rr, w / 2, h / 2));
   x.beginPath(); x.moveTo(a + q, b); x.arcTo(a + w, b, a + w, b + h, q); x.arcTo(a + w, b + h, a, b + h, q); x.arcTo(a, b + h, a, b, q); x.arcTo(a, b, a + w, b, q); x.closePath();
 }
 

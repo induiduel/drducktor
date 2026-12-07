@@ -67,12 +67,19 @@ export type ZeminSor = (x: number, y: number) => boolean;
 
 /** Bir adım: yeni dizi döner, ömrü bitenler düşer; en yeni EFEKT_SINIR kadarı tutulur. */
 export function efektAdim(liste: readonly Efekt[], dt: number, zemin?: ZeminSor, ruzgar = 0): Efekt[] {
-  const y: Efekt[] = [];
-  for (const e0 of liste) {
-    const om = e0.om - dt;
+  const y = liste.map((e) => ({ ...e }));
+  return efektAdimYerinde(y, dt, zemin, ruzgar);
+}
+
+/** efektAdim'in yerinde (ayırmasız) sürümü: diziyi ve nesneleri değiştirir, ölenleri sıkıştırarak atar. Kare döngüsü için. */
+export function efektAdimYerinde(y: Efekt[], dt: number, zemin?: ZeminSor, ruzgar = 0): Efekt[] {
+  let w = 0;
+  for (let i = 0; i < y.length; i++) {
+    const e = y[i];
+    const om = e.om - dt;
     if (om <= 0) continue;
-    const f = EFEKT_FIZIK[e0.tur];
-    const e = { ...e0, om };
+    const f = EFEKT_FIZIK[e.tur];
+    e.om = om;
     const son = Math.exp(-f.surtunme * dt);
     e.vx = e.vx * son + ruzgar * dt;
     e.vy = e.vy * son + f.yercekimi * dt;
@@ -84,9 +91,11 @@ export function efektAdim(liste: readonly Efekt[], dt: number, zemin?: ZeminSor,
       else { e.vy = -e.vy * f.sek; e.vx *= 0.7; e.x = nx; if (Math.abs(e.vy) < 0.6) e.vy = 0; }
     } else { e.x = nx; e.y = ny; }
     e.aci += e.donus * dt;
-    y.push(e);
+    y[w++] = e;
   }
-  return y.length > EFEKT_SINIR ? y.slice(y.length - EFEKT_SINIR) : y;
+  y.length = w;
+  if (w > EFEKT_SINIR) y.splice(0, w - EFEKT_SINIR);
+  return y;
 }
 
 /** Ömür ilerlemesi 0 (yeni) … 1 (bitiyor) */

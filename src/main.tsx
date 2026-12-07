@@ -12,6 +12,8 @@ import './styles/arayuz/masa-parti.css';
 import { arayuzUygula, kayitliArayuz } from './temalar/arayuz';
 import { izlemeBaslat } from './services/izle';
 
+// Ateş ve Su FPS kaydedici: ?perf yönlendirmede kaybolmasın diye kalıcı ayara yazılır (?perf=0 kapatır)
+try { const q = new URLSearchParams(location.search); if (q.has('perf')) localStorage.setItem('atessu-perf', q.get('perf') === '0' ? '0' : '1'); } catch { /* gizli kip */ }
 arayuzUygula(kayitliArayuz());
 izlemeBaslat();
 

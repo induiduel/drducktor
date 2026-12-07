@@ -1,65 +1,157 @@
 {
-  "id": "kor-cicegi",
-  "ad": "Kor Çiçeği",
-  "ipucu": "Bahçenin kalbi: Kor ile Damla ayrı çukurlarda. Kapakları birbirinize açın, sandığı kapağın altına itin. Damla lavı yalnız bulutla aşar; taş kapıların tek basamağı.",
-  "tema": "kuru",
-  "harita": [
-    "########################",
-    "#                      #",
-    "#                      #",
-    "#                      #",
-    "#                   AS #",
-    "#                  #####",
-    "#                  #####",
-    "#             T    #####",
-    "#####  ##LLbLL##  ######",
-    "#      #######         #",
-    "#s k   #######     rka #",
-    "########################",
-    "########################",
-    "########################"
+ "id": "kor-cicegi",
+ "ad": "Kor Çiçeği",
+ "ipucu": "Sandık adacıkta. Damla kıyıdaki düğmede dururken sol köprü kurulur: Kor lavda yürüyüp sandığı kayalığın dibine itsin. Damla bulutla adacığa, oradaki bulutla da kayalığa yetişir.",
+ "tema": "kuru",
+ "harita": [
+  "########################",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#                      #",
+  "#A S                   #",
+  "#####                  #",
+  "#####                  #",
+  "#####   b   k   r   as #",
+  "######LLLLLL#LLLLLL#####",
+  "########################",
+  "########################"
+ ],
+ "dugmeler": [
+  {
+   "x": 20,
+   "y": 10,
+   "hedef": "k"
+  }
+ ],
+ "kollar": [],
+ "gecitler": [
+  {
+   "id": "k",
+   "x": 6,
+   "y": 11,
+   "w": 6,
+   "h": 1,
+   "ters": true
+  }
+ ],
+ "platformlar": [],
+ "bulutlar": [
+  {
+   "x": 19,
+   "y": 10
+  },
+  {
+   "x": 12,
+   "y": 10
+  }
+ ],
+ "suslar": [
+  {
+   "x": 2,
+   "y": 7,
+   "tur": "ot"
+  },
+  {
+   "x": 4,
+   "y": 7,
+   "tur": "kristal"
+  },
+  {
+   "x": 5,
+   "y": 10,
+   "tur": "fener"
+  },
+  {
+   "x": 19,
+   "y": 10,
+   "tur": "kemik"
+  }
+ ],
+ "zorluk": 8,
+ "cozum": [
+  [
+   "su",
+   "git",
+   20.4
   ],
-  "dugmeler": [
-    {"x":4,"y":10,"hedef":"hk"},
-    {"x":18,"y":7,"hedef":"hd"}
+  [
+   "ates",
+   "git",
+   16.4
   ],
-  "kollar": [],
-  "gecitler": [
-    {"id":"hd","x":5,"y":8,"w":2,"h":1},
-    {"id":"hk","x":16,"y":8,"w":2,"h":1}
+  [
+   "ates",
+   "git",
+   13.6
   ],
-  "platformlar": [],
-  "bulutlar": [
-    {"x":8,"y":7}
+  [
+   "ates",
+   "git",
+   6.1
   ],
-  "suslar": [
-    {"x":20,"y":10,"tur":"kemik"}
+  [
+   "ates",
+   "atla",
+   -1,
+   30
   ],
-  "zorluk": 9,
-  "cozum": [
-    ["su","git",4.85],
-    ["ates","git",17.55],
-    ["ates","atla",-1,6],
-    ["ates","git",16.7],
-    ["girdi",4,0,14],
-    ["girdi",6,0,14],
-    ["bekle",20],
-    ["ates","git",18.5],
-    ["su","atla",1,6],
-    ["su","git",5.4],
-    ["girdi",0,4,14],
-    ["girdi",0,5,10],
-    ["bekle",20],
-    ["ates","git",17],
-    ["bekle",40],
-    ["su","git",8.4],
-    ["su","git",14.3],
-    ["su","git",17.65],
-    ["ates","atla",1,10],
-    ["ates","atla",1,30],
-    ["ates","git",20.4],
-    ["su","atla",1,10],
-    ["su","atla",1,30],
-    ["su","git",21.4]
+  [
+   "girdi",
+   4,
+   0,
+   1
+  ],
+  [
+   "girdi",
+   5,
+   0,
+   40
+  ],
+  [
+   "ates",
+   "git",
+   1.4
+  ],
+  [
+   "su",
+   "git",
+   19.3
+  ],
+  [
+   "su",
+   "git",
+   12.4
+  ],
+  [
+   "su",
+   "git",
+   6.2
+  ],
+  [
+   "su",
+   "atla",
+   -1,
+   30
+  ],
+  [
+   "girdi",
+   0,
+   4,
+   1
+  ],
+  [
+   "girdi",
+   0,
+   5,
+   40
+  ],
+  [
+   "su",
+   "git",
+   3.4
   ]
+ ]
 }

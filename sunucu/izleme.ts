@@ -118,6 +118,21 @@ export function izlemeYollari(app: express.Express) {
   const genel = { dk: 0, n: 0 };
   /** IPv6 adresleri /64 öbeğine göre gruplanır: tek kişi öbeğindeki sayısız adresle sınırı aşamaz */
   const ipOnek = (ip: string) => (ip.includes(':') && !ip.startsWith('::ffff:') ? ip.split(':').slice(0, 4).join(':') : ip.replace(/^::ffff:/, ''));
+  /* ---------- Ateş ve Su FPS raporu (?perf açıkken istemci 15 sn'de bir yollar) ---------- */
+  // Yalnız ölçüm sayıları ve oyunun konsol satırları; IP yazılmaz. data/atessu-fps.jsonl, 8 MB'ı aşınca yarısı atılır.
+  const fpsSinir = new Map<string, { n: number; z: number }>();
+  app.post('/api/atessu-fps', (req, res) => {
+    const z = Date.now(), ip = ipOnek(String(req.ip || '')), s = fpsSinir.get(ip);
+    if (!s || z - s.z > DK) { if (fpsSinir.size > 5000) fpsSinir.clear(); fpsSinir.set(ip, { n: 1, z }); } else if (++s.n > 12) return res.status(429).end();
+    const b = req.body;
+    if (!b || typeof b !== 'object' || !Array.isArray(b.kumeler)) return res.status(400).end();
+    try {
+      const dosya = path.join(process.cwd(), 'data', 'atessu-fps.jsonl');
+      try { if (fs.statSync(dosya).size > 8e6) { const satir = fs.readFileSync(dosya, 'utf8').split('\n'); fs.writeFileSync(dosya, satir.slice(Math.floor(satir.length / 2)).join('\n')); } } catch { /* ilk kayıt */ }
+      fs.appendFileSync(dosya, JSON.stringify({ zaman: new Date(z).toISOString(), cihaz: cihaz(String(req.headers['user-agent'] || '')), ...b }).slice(0, 60000) + '\n');
+    } catch { /* disk */ }
+    res.status(204).end();
+  });
   /* ---------- herkese açık işaretçi ---------- */
   app.post('/api/izle', (req, res) => {
     const b = req.body || {};

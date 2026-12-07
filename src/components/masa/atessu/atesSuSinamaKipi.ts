@@ -10,6 +10,7 @@ import { cozumGirdileri } from '../../../services/masa/motor/atesSuOyna';
 
 export function kur(dunya: () => { h: Hazir; d: Dunya }) {
   const w = window as unknown as Record<string, unknown>;
+  w.__atesSuDunya = dunya; // anlık dünya (konum vb. elle değiştirip hata yeniden üretmek için)
   w.__atesSuAc = () => masa.hamle({ t: 'hepsiniAc', gelistirici: true } as unknown as Parameters<typeof masa.hamle>[0]);
   w.__atesSuCoz = () => {
     const s = dunya(), k = cozumGirdileri(s.h.bolum);

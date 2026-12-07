@@ -11,7 +11,7 @@ import { CAN_BAS, DURAKLAR, HIKAYE_SONU_DURAK, SON_DURAK, TECHIZAT } from './ate
 import { MALZEMELER, sandikAc } from './atesSuSimya';
 import { KARAKTER_AD, SAHNELER } from './atesSuSahneler';
 import { BOLGELER } from './atesSuHarita';
-import { adim, AYRI_BAG_ACIK, ASAGI, AT, hazirla, ikisiKapida, SAG, YUKARI, yeniDunya } from './atesSuFizik';
+import { adim, AYRI_BAG_ACIK, IP_UZUN, SOL, ASAGI, AT, hazirla, ikisiKapida, SAG, YUKARI, yeniDunya } from './atesSuFizik';
 import { cozumGirdileri, oynat, type BetikAdim } from './atesSuOyna';
 import { CANAVARLAR } from './atesSuCanavar';
 
@@ -595,4 +595,27 @@ dene('Tüy Hafifliği yavaş düşürür (zıplama aynı); Kaya Eldiveni ağır 
     return k.x - x0;
   };
   assert.ok(itme(true) > itme(false) && itme(false) > 0, `eldiven ${itme(true)} / yok ${itme(false)}`);
+});
+
+dene('ip bağı: uzaklaşan ip boyunu aşamaz; yerdeki çapa düşeni tutar, ölüm yok', () => {
+  // sabit deneme haritası: geniş düz zemin, ortada derin kuyu (gerçek bölümler değişse de sınama bozulmaz)
+  const harita = ['#'.repeat(30), '#a  AS' + ' '.repeat(22) + 's#'];
+  for (let j = 2; j < 6; j++) harita.push('#' + ' '.repeat(28) + '#');
+  for (let j = 6; j < 16; j++) harita.push('#'.repeat(13) + '    ' + '#'.repeat(13)); // 10 kare derin kuyu
+  harita.push('#'.repeat(30));
+  const b = { id: 'ip-sinama', ad: 'ip', ipucu: '', harita, dugmeler: [], kollar: [], gecitler: [], platformlar: [], ayri: { sure: 10 } } as unknown as Parameters<typeof hazirla>[0];
+  const h = hazirla(b), d = yeniDunya(h);
+  d.ates.x = 4; d.ates.y = 6 - 0.95; d.su.x = 8; d.su.y = d.ates.y;
+  const uz = (w = d) => Math.hypot(w.ates.x - w.su.x, w.ates.y - w.su.y);
+  for (let i = 0; i < 60 * 4; i++) { adim(h, d, { ates: SOL, su: SAG }); assert.ok(uz() <= IP_UZUN + 0.3, String(uz())); }
+  assert.equal(d.olum, null);
+  // Kor kuyu kenarında yerde; Damla kuyuya düşer, ipte asılı kalır ve dibe varmaz
+  const y = yeniDunya(h);
+  y.ates.x = 11; y.ates.y = 6 - 0.95; y.su.x = 14.5; y.su.y = y.ates.y;
+  for (let i = 0; i < 20; i++) adim(h, y, { ates: 0, su: 0 });
+  const ax = y.ates.x, ay = y.ates.y;
+  for (let i = 0; i < 60 * 3; i++) adim(h, y, { ates: 0, su: i < 30 ? SAG : 0 });
+  assert.ok(uz(y) <= IP_UZUN + 0.3, String(uz(y)));
+  assert.ok(y.su.y < 14, 'kuyunun dibine varmadı: ipte asılı');
+  assert.ok(Math.abs(y.ates.x - ax) < 0.01 && Math.abs(y.ates.y - ay) < 0.01, 'çapa yerinden oynamaz');
 });

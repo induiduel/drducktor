@@ -1,64 +1,50 @@
 {
   "id": "magma-baligi",
   "ad": "Magma Balığı",
-  "ipucu": "Kor çukurda: Damla düğmede kapağı açsın, Kor sandığa çıkıp fırlasın. Sonra Damla köprüyü tutsun, Kor üstteki sandığı lavın ötesine itsin. Damla lavı obsidyen tahtayla aşar.",
+  "ipucu": "Obsidyen tahta Damla'yı lavın üstünde taşır ama nehrin sonuna yetmez. Kor düğmede kalsın: köprü kurulur, Damla tahtadan inip karşıya çıkar. Sonra Damla Kor'un kapısını tutar.",
   "tema": "kuru",
   "harita": [
     "########################",
+    "#                    # #",
+    "#                    # #",
+    "#                    # #",
+    "#                    # #",
+    "#                    # #",
+    "#                    # #",
+    "#                    # #",
     "#                      #",
     "#                      #",
-    "#                      #",
-    "#                   AS #",
-    "#      r           #####",
-    "#  b               #####",
-    "#s         k       #####",
-    "####  #######LLLLL######",
-    "#     ##################",
-    "#ak   ##################",
-    "######LLLLLLLLLL########",
+    "#as    b      r    S  A#",
+    "#####LLLLLLLLLLLLLL#####",
     "########################",
     "########################"
   ],
   "dugmeler": [
-    {"x":2,"y":7,"hedef":"h"},
-    {"x":10,"y":7,"hedef":"k"}
+    {"x":3,"y":10,"hedef":"k"},
+    {"x":20,"y":10,"hedef":"g"}
   ],
   "kollar": [],
   "gecitler": [
-    {"id":"h","x":4,"y":8,"w":2,"h":1},
-    {"id":"k","x":13,"y":8,"w":5,"h":1,"ters":true}
+    {"id":"k","x":17,"y":11,"w":2,"h":1,"ters":true},
+    {"id":"g","x":21,"y":8,"w":1,"h":3}
   ],
   "platformlar": [],
   "sorf": [
-    {"x":13,"y":7,"w":5,"h":2,"dx":2}
+    {"x":5,"y":9,"w":12,"h":3,"dx":3}
   ],
   "suslar": [
-    {"x":3,"y":10,"tur":"ot"},
-    {"x":12,"y":10,"tur":"kemik"}
+    {"x":1,"y":7,"tur":"kristal"},
+    {"x":10,"y":4,"tur":"zincir"},
+    {"x":22,"y":7,"tur":"kemik"}
   ],
-  "zorluk": 7,
+  "zorluk": 6,
   "cozum": [
-    ["su","git",2.4],
-    ["ates","git",3.4],
-    ["ates","atla",1,8],
-    ["ates","git",4.3],
-    ["girdi",4,0,14],
-    ["girdi",6,0,14],
-    ["bekle",20],
-    ["ates","git",7.2],
-    ["ates","atla",0,20],
-    ["su","git",3.4],
+    ["ates","git",3.5],
+    ["su","git",5.5],
+    ["su","git",9.5],
     ["su","atla",0,20],
-    ["su","git",10.3],
-    ["ates","git",17.4],
-    ["ates","atla",1,30],
-    ["girdi",4,0,1],
-    ["girdi",6,0,40],
-    ["ates","git",20.4],
-    ["su","git",17.3],
-    ["su","atla",1,30],
-    ["girdi",0,4,1],
-    ["girdi",0,6,40],
-    ["su","git",21.4]
+    ["su","git",20.5],
+    ["ates","git",22.5],
+    ["su","git",19.5]
   ]
 }
