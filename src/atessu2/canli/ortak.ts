@@ -19,7 +19,7 @@ export const BIT = { SOL: 1, SAG: 2, ZIP: 4, AT: 8, ZIP_BAS: 16 } as const;
  * kendi ping'imizin yalnız yarısı değil, iki tek yönün toplamıdır. Güvenli tarafta kal.
  */
 export function gecikmeHesapla(pingMs: number): number {
-  return Math.max(3, Math.min(10, Math.ceil(pingMs / (FIXED_DT * 1000)) + 1));
+  return Math.max(3, Math.min(14, Math.ceil(pingMs / (FIXED_DT * 1000)) + 1));
 }
 
 export function bitOku(g: Girdi): number {
@@ -80,7 +80,7 @@ export class Ortak {
   constructor(private readonly ag: Ag, ben: number, pingMs = 0, gecikme = 0) {
     this.ben = ben === 1 ? 1 : 0;
     // sunucu iki oyuncu için TEK gecikme gönderir: iki taraf aynı tamponu kullanır
-    this.gecikme = gecikme > 0 ? Math.max(3, Math.min(12, Math.round(gecikme))) : gecikmeHesapla(pingMs);
+    this.gecikme = gecikme > 0 ? Math.max(3, Math.min(14, Math.round(gecikme))) : gecikmeHesapla(pingMs);
   }
 
   /** sunucudan gelen karşı oyuncu girdisi */

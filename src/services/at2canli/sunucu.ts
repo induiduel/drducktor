@@ -196,7 +196,7 @@ export class At2Canli {
     const ms = oda.oyuncular.map((o) => (o.pingMs > 0 ? o.pingMs : 90));
     const yol = (ms[0] + (ms[1] ?? ms[0])) / 2; // iki tek yönün toplamı ≈ (pingA + pingB) / 2
     const kare = 1000 / 60;
-    return Math.max(3, Math.min(10, Math.ceil(yol / kare) + 1));
+    return Math.max(3, Math.min(14, Math.ceil(yol / kare) + 1));
   }
 
   private karsi(oda: At2Oda, gonderen: At2Oyuncu, veri: Buffer): void {
