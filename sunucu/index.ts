@@ -11,6 +11,7 @@ import http from 'http';
 import express from 'express';
 import compression from 'compression';
 import { masaSunucu } from '../src/services/masa/sunucu';
+import { at2Canli } from '../src/services/at2canli/sunucu';
 import { depo } from './depo';
 import { konuKur, sozlukKur } from '../src/services/masa/motor/kelimeSozluk';
 import fs from 'fs';
@@ -46,7 +47,7 @@ yonetimYollari(app, (a, kaydet) => {
     res.json({ ok: true });
   });
 });
-izlemeKur({ wsSay: () => masaSunucu.yonetimSay() });
+izlemeKur({ wsSay: () => { const a = masaSunucu.yonetimSay(); const b = at2Canli.say(); return { baglanti: a.baglanti + b.baglanti, oda: a.oda + b.oda }; } });
 ebeveynYollari(app);
 hesapYollari(app);
 epostaYollari(app);
@@ -83,6 +84,7 @@ async function basla() {
     // Uygulama içi bildirim (nabızla gelir). Web Push / FCM: docs/YOL_HARITASI.md §Bildirim
     notifyStudent: (h, n) => { if (h.uid) bildirimYaz(h.uid, n); },
   });
+  at2Canli.initialize(sunucu);
   // HOST=127.0.0.1 (sunucuda): yalnız Caddy erişsin, Node dışarıya açılmasın
   sunucu.listen(PORT, process.env.HOST || '::', () => console.log(`🎲 Sunucu: http://localhost:${PORT}  (${uretim ? 'üretim' : 'geliştirme'})`));
 }

@@ -30,12 +30,12 @@ Okunması gereken dosyalar yalnız bunlar. `World.ts`, `Sahne.ts` gibi motor dos
 
 ## 3. Zorluk
 
-| Zorluk   | Puan   | Tipik yapı                                           | Hedef pay (ilk 10 bölüm) |
-|----------|--------|------------------------------------------------------|--------------------------|
-| `kolay`  | 0–4    | 2–3 basit parça (sıvılar, taş, tepe)                 | 0 (yalnız eğitim)        |
-| `orta`   | 4–9    | 3–4 parça; bir ya da iki düzenek bulmacası           | %70                      |
-| `zor`    | 9–14   | 4–5 parça; halat/baca gibi zincirli bulmaca + tepe:3 | %20                      |
-| `cokZor` | 14+    | 6–7 parça; karanlık + uzun yol + bütün düzenekler    | %10                      |
+| Zorluk   | Puan   | Tipik yapı                                           | Hedef pay (50 bölüm) |
+|----------|--------|------------------------------------------------------|----------------------|
+| `kolay`  | 0–8    | 2–4 basit parça (sıvılar, taş, tepe)                 | 0 (kullanılmaz)      |
+| `orta`   | 8–18   | 8–9 parça; iki-üç düzenek bulmacası                  | ~%54                 |
+| `zor`    | 18–30  | 9–10 parça; zincirli bulmacalar, karanlık bölümler   | ~%40                 |
+| `cokZor` | 30+    | 11–12 parça; bölge finali, bütün düzenekler bir arada | ~%6                  |
 
 Parça puanları: `sivilar` 1, `tas` 1, `tepe:n` 1 + (n−1)·0,5, `plaka`/`perde`/`asansor`/`baca`/`kopru`/`canavar` 2, `halat` 3.
 
@@ -45,7 +45,8 @@ Parça puanları: `sivilar` 1, `tas` 1, `tepe:n` 1 + (n−1)·0,5, `plaka`/`perd
 - Her bölümde en az bir **iş birliği anı** olsun: plaka, kopru, asansor, baca ya da halat.
 - Bir bölgenin ilk bölümü bölgenin yeni aracını tanıtır. Örneğin Kuru Vadi'de ilk parça `baca` olur.
 - Zor bölümde bir dinlenme parçası bulunsun (`tepe:1`, `sivilar`).
-- Uzunluk zorlukla artar: orta 45–60, zor 75–85, çok zor 120+ sütun.
+- Uzunluk zorlukla artar: orta 100–150, zor 150–260, çok zor 270–320 sütun (klasik ekranın 2–6 katı).
+- Her bölge 10 bölümdür; 5 bölge × 10 = 50 çok oyunculu eğlence bölümü. Bölümler tek başına ya da çevrimiçi iki kişi oynanır.
 - **Her bölümde iki karakter de etkin olmalı:** bir iş birliği anı (plaka/asansör/kemik köprü/ikiliPlaka) zorunludur. Tek karakterle bitirilebilen bölüm tasarlama.
 
 ## 4. Bölgeler (eski Ateş ve Su'dan)
@@ -59,13 +60,13 @@ Her haritanın bölgeleri vardır. Her bölgenin kendi coğrafyası, aletleri, d
 | Yankı Mağaraları (`magara`)     | magara / karanlik  | zifiri karanlık, kristal, kuyular            | canavar, asansor, kopru, halat, baca, sivilar, isinlanma, boru, dusenKaya, kemikKopru, fenerBaligi, sarmasik | kül akrebi     | Yankı Kristali      |
 | Sisli Bataklık (`bataklik`)     | magara / karanlik  | gelgit havuzları, sis, lav ırmağı           | gelgit, kirilganBulut, lavSurfu, golgeBulutu, havaKabarcigi, bataklik (bileşik) | sis yarasası | Çiy, Yonca          |
 | Demirci Ocağı (`ocak`)          | kuru / karanlik    | maden rayları, mıknatıslar, kemik mezarlığı  | vagon, miknatis, kemikKopru, donenSalon, ocak (bileşik) | maden canavarı | Çatlak Toprak, Yankı Kristali |
-| Profesörün Zirvesi (`zirve`)    | tapinak / karanlik | kuleler, büyü salonları, fırtına, buzul     | kule, buyuSalonu, lavGolu, firtina, buzul (bileşik), bütün mekanizmalar | — | hepsi               |
 
 Tema adları: `orman`, `tapinak`, `kuru`, `magara`, `karanlik`. Karanlık bölümde `karanlik: true` yaz; o zaman meşaleler ve ışıklar önem kazanır.
 
 ## 5. Hikâye temposu
 
-- Hikâye **her bölümde gösterilmez.** Bir bölgeye ilk girişte, bölgenin `giris` metni bir kez gösterilir. Bölgeler 3–5 bölümlük olduğundan hikâye yaklaşık 4–5 bölümde bir gelir.
+- Hikâye **her bölümde gösterilmez.** Bir bölgeye ilk girişte, bölgenin `giris` metni bir kez gösterilir. Bölgeler 10 bölümlük olduğundan hikâye bölge başına bir kez gelir.
+- Çok oyunculu modda hikâye kartı gösterilmez; iki oyuncu doğrudan bölüme girer.
 - Bölüm tarifindeki `ipucu` en çok bir kısa cümledir. Yalnız bölüm ilk kez oynanırken gösterilir; yeni bir aleti tanıtmıyorsa boş bırak.
 - Ana hikâye `docs/atessu-hikaye.md` dosyasındadır: Dr. Ducktor, kaçan Kor ile Damla, harita parçaları. Bölge `giris` metni bu çizgiyi bir adım ilerletir, 2–3 cümleyi geçmez.
 
@@ -99,3 +100,16 @@ Yeni bir bulmaca mekaniği gerekirse `src/atessu2/tasarim/parcalar.ts` dosyasın
 | `betik bölümü bitiremedi`      | Yalnız yeni bir parçada olur: parçanın kendi betiğini ve giriş/çıkış satırlarını düzelt. |
 | `zeminine ulaşılamaz`          | Parçada 3 kareden yüksek, basamaksız çıkıntı var.                                |
 | `sandık sıvıya yakın`          | Sandığı sıvıdan en az 2 sütun uzağa al.                                          |
+
+## 8. Çevrimiçi eşli oynama (kilit adım)
+
+- Sunucu: `src/services/at2canli/sunucu.ts` → `/api/at2/ws` (masa WebSocket altyapısına bağlı, ayrı düşük gecikmeli kanal).
+  Oda 4 karakterlik kodla kurulur; en çok 2 koltuk (0 = Kor, 1 = Damla). Sunucu oyun durumu taşımaz.
+- İstemci: `src/atessu2/canli/ag.ts` (taşıma) + `src/atessu2/canli/ortak.ts` (kilit adım).
+  Her istemci aynı bölüm verisini ve aynı girdileri aynı sırayla uygular; ağdan yalnız 1 baytlık girdi geçer.
+  Girdi bitleri: 1 sol · 2 sağ · 4 zıpla · 8 atış · 16 zıplama kenarı.
+- Gecikme: ping'e göre 2–6 tik ileri gönderim (`gecikmeHesapla`). İki taraf da birebir aynı durumu görür.
+  Her 120 tikte kaba durum özeti karşılaştırılır; fark varsa oda kurucusu "Baştan başla" ile yeniler.
+- Bölüm seçimi ve başlatma oda kurucusundadır; iki oyuncu da hazır olunca başlar.
+  Menü → Çevrimiçi sekmesi; `?oda=KOD` bağlantısı doğrudan odaya sokar.
+- Çevrimiçi modda tüccar/çeşme etkileşimi kapalıdır (yerel duraklatma iki tarafın senkronunu bozar).

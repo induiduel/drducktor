@@ -34,6 +34,6 @@ for (const t of hedef) {
 }
 if (!arg.length) {
   const n = hedef.length, yuzde = (k: string) => Math.round(((say[k] ?? 0) / n) * 100);
-  console.log(`dağılım: orta %${yuzde('orta')} · zor %${yuzde('zor')} · çok zor %${yuzde('cokZor')} · kolay %${yuzde('kolay')} (hedef 70/20/10)`);
+  console.log(`dağılım: orta %${yuzde('orta')} · zor %${yuzde('zor')} · çok zor %${yuzde('cokZor')} · kolay %${yuzde('kolay')} (hedef: orta + zor karışık, az sayıda çok zor)`);
 }
 process.exit(hata ? 1 : 0);

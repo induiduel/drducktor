@@ -6,69 +6,79 @@
  */
 import type { Tema } from './levels';
 
+/** Haritadaki her bölgenin doğa silueti: ada dokusu ve büyük yer işareti bu tipe göre çizilir. */
+export type BolgeGorsel = 'orman' | 'vadi' | 'magara' | 'bataklik' | 'ocak' | 'zirve';
+
 export interface HaritaBolge {
   id: string; ad: string; tema: Tema; aciklama: string;
   /** bölgeye ilk girişte bir kez gösterilen hikâye (yaklaşık 3–5 bölümde bir) */ giris: string;
   /** bu bölgedeki bölümler, oynanış sırasıyla */ bolumler: string[];
   /** haritada bölgeye özel renk (verilmezse temanın rengi) */ renk?: [string, string];
+  /** ada ve yer işareti sanatı (adına uygun doğa biçimi) */
+  gorsel: BolgeGorsel;
+  /** harita üzerindeki vurgu rengi: medalyon halkası, yol ışıması, parçacıklar */
+  vurgu: string;
+  /** bölge adının altında görünen kısa doğa etiketi */
+  tur: string;
 }
 export interface HaritaDurak { bolum: string; bolge: string; x: number; y: number; sira: number }
 export interface BolgeAlan { bolge: HaritaBolge; x0: number; x1: number; ilk: number }
 
-export const HARITA_YUK = 560;
-const DURAK_ARA = 118, BOLGE_PAY = 66;
+export const HARITA_YUK = 760;
+const DURAK_ARA = 126, BOLGE_PAY = 76, BOLGE_ARA = 28;
 
 export const HARITA_BOLGELERI: HaritaBolge[] = [
   {
-    id: 'orman', ad: 'Kıvılcım Ormanı', tema: 'orman', bolumler: ['orman1', 'orman2', 'orman3', 'orman4', 'orman5'],
+    id: 'orman', ad: 'Kıvılcım Ormanı', tema: 'orman', bolumler: ['orman1', 'orman2', 'orman3', 'orman4', 'orman5', 'orman6', 'orman7', 'orman8', 'orman9', 'orman10'],
     aciklama: 'Yosunlu taşlar, sıvı çukurları, kökler arasında kalkan köprüler ve lav gölünün üstünde halatlı sallar.',
     giris: 'Simyacı Dr. Ducktor\'un laboratuvarından kaçan Kor ile Damla, ormanın altındaki eski tapınakta uyanır. Biri ateş, biri su; ayrı düşerlerse sönerler. Profesörün arkasında bıraktığı harita parçalarını izleyerek ormandan çıkmalılar.',
+    gorsel: 'orman', vurgu: '#a8e05a', tur: 'Kadim koru · kıvılcım tohumları',
   },
   {
-    id: 'vadi', ad: 'Kuru Vadi', tema: 'kuru', bolumler: ['vadi1', 'vadi2', 'vadi3', 'vadi4', 'vadi5'],
+    id: 'vadi', ad: 'Kuru Vadi', tema: 'kuru', bolumler: ['vadi1', 'vadi2', 'vadi3', 'vadi4', 'vadi5', 'vadi6', 'vadi7', 'vadi8', 'vadi9', 'vadi10'],
     aciklama: 'Çatlak toprak, buhar bacaları, körükler ve kükürt gölleri; vadiyi kızgın canavarlar korur.',
     giris: 'Orman bitince kızgın bir vadi başlar. Toprağın çatlaklarından buhar fışkırır; profesörün eski makineleri hâlâ çalışıyor. Bacaların akımına binin, körüklerin rüzgârını kollayın.',
+    gorsel: 'vadi', vurgu: '#ff9a4a', tur: 'Kızıl kanyon · buhar bacaları',
   },
   {
-    id: 'magara', ad: 'Yankı Mağaraları', tema: 'karanlik', bolumler: ['magara1', 'magara2', 'magara3', 'magara4', 'magara5'],
+    id: 'magara', ad: 'Yankı Mağaraları', tema: 'karanlik', bolumler: ['magara1', 'magara2', 'magara3', 'magara4', 'magara5', 'magara6', 'magara7', 'magara8', 'magara9', 'magara10'],
     aciklama: 'Zifiri karanlık; yankı kristalleri, ışınlanma çemberleri, borular ve derin kuyular.',
     giris: 'Vadinin sonunda mağaranın ağzı açılır. İçerisi zifiri karanlık: Kor\'un alevi ve Damla\'nın ışıltısı tek ışığınız. Fısıltılar yankılanıyor; laboratuvarın kapısı derinlerde bir yerde.',
+    gorsel: 'magara', vurgu: '#7ce8ff', tur: 'Yankı kristalleri · derin kuyular',
   },
   {
-    id: 'bataklik', ad: 'Sisli Bataklık', tema: 'magara', renk: ['#1f3a2e', '#7fd8a0'], bolumler: ['bataklik1', 'bataklik2', 'bataklik3', 'bataklik4', 'bataklik5'],
+    id: 'bataklik', ad: 'Sisli Bataklık', tema: 'magara', renk: ['#1f3a2e', '#7fd8a0'], bolumler: ['bataklik1', 'bataklik2', 'bataklik3', 'bataklik4', 'bataklik5', 'bataklik6', 'bataklik7', 'bataklik8', 'bataklik9', 'bataklik10'],
     aciklama: 'Gelgit havuzları, kırılgan bulutlar, lav sörfü ve gölge bulutları; her adım bir zamanlama.',
     giris: 'Mağaradan çıkınca sisli bir bataklık uzanır. Su yükselip iner, bulutlar dağılır, lav ırmak gibi akar. Kor ile Damla birbirine kenetlenmeli: biri yanarsa öbürü söner.',
+    gorsel: 'bataklik', vurgu: '#9fe07a', tur: 'Gelgit havuzları · sisli sazlık',
   },
   {
-    id: 'ocak', ad: 'Demirci Ocağı', tema: 'kuru', renk: ['#4a2a1a', '#e8a050'], bolumler: ['ocak1', 'ocak2', 'ocak3', 'ocak4', 'ocak5'],
+    id: 'ocak', ad: 'Demirci Ocağı', tema: 'kuru', renk: ['#4a2a1a', '#e8a050'], bolumler: ['ocak1', 'ocak2', 'ocak3', 'ocak4', 'ocak5', 'ocak6', 'ocak7', 'ocak8', 'ocak9', 'ocak10'],
     aciklama: 'Maden vagonları, mıknatıslar, kemik köprüler ve dönen salonlar; eski makinelerin yuvası.',
     giris: 'Bataklığın ötesinde dumanı tüten bir ocak var. Vagonlar raylarda gıcırdıyor, mıknatıslar kutuları çekiyor. Profesörün izleri burada; madenin kalbine inmek gerek.',
-  },
-  {
-    id: 'zirve', ad: 'Profesörün Zirvesi', tema: 'tapinak', renk: ['#4a2340', '#e08ac0'], bolumler: ['zirve1', 'zirve2', 'zirve3', 'zirve4', 'zirve5', 'zirve6'],
-    aciklama: 'Kuleler, büyü salonları, lav gölleri, fırtınalar ve buzul yarıkları; profesörün kapısı.',
-    giris: 'Ocağın üstünde göğe uzanan bir zirve var. Profesör Ducktor\'un laboratuvarı orada. Yol boyunca her düzenek bir sınav: kuleler, büyü salonları, fırtınalar. Son kapı yalnız iki kalp birlikte açılır.',
+    gorsel: 'ocak', vurgu: '#ff9a3c', tur: 'Kor ocak · lav damarları',
   },
 ];
 
 /** düzeni hesaplar: bölge alanları, duraklar (zikzak), toplam genişlik */
 export function haritaDuzeni(bolgeler = HARITA_BOLGELERI): { gen: number; alanlar: BolgeAlan[]; duraklar: HaritaDurak[] } {
   const alanlar: BolgeAlan[] = [], duraklar: HaritaDurak[] = [];
-  let x = BOLGE_PAY, sira = 0;
+  let x = 40, sira = 0;
   for (const b of bolgeler) {
-    const x0 = x - BOLGE_PAY + 10;
+    const x0 = x;
     alanlar.push({ bolge: b, x0, x1: 0, ilk: sira });
     b.bolumler.forEach((id, j) => {
-      // zikzak: aşağı-yukarı salınır; bölge içinde genlik değişir ki yol tekdüze görünmesin
+      // zikzak: kıyıya değmeden aşağı-yukarı salınır; bölge içinde genlik değişir ki yol tekdüze görünmesin
       const yon = sira % 2 === 0 ? 1 : -1;
-      const genlik = 95 + ((j * 37 + b.id.length * 13) % 50);
-      duraklar.push({ bolum: id, bolge: b.id, x: x + 20, y: HARITA_YUK / 2 + 30 + yon * genlik * 0.9, sira });
-      x += DURAK_ARA; sira++;
+      const genlik = 72 + ((j * 29 + b.id.length * 11) % 44);
+      duraklar.push({ bolum: id, bolge: b.id, x: x0 + BOLGE_PAY + j * DURAK_ARA, y: HARITA_YUK / 2 + 90 + yon * genlik, sira });
+      sira++;
     });
-    x += BOLGE_PAY;
-    alanlar[alanlar.length - 1].x1 = x - BOLGE_PAY + 10;
+    const x1 = x0 + BOLGE_PAY + (b.bolumler.length - 1) * DURAK_ARA + BOLGE_PAY;
+    alanlar[alanlar.length - 1].x1 = x1;
+    x = x1 + BOLGE_ARA;
   }
-  return { gen: x, alanlar, duraklar };
+  return { gen: x - BOLGE_ARA + 40, alanlar, duraklar };
 }
 
 /** duraklar arası yol: yatay teğetli kübik eğriler (x tekdüze arttığından kesişmez) */

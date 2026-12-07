@@ -225,7 +225,7 @@ sina('parçalar: her parça tek başına derlenir, betiğiyle çözülür ve eti
   }
 });
 
-sina('tarifler: beyan edilen zorluk puanla uyumlu, kimlikler eşsiz, dağılım %70 orta / %20 zor / %10 çok zor', () => {
+sina('tarifler: beyan edilen zorluk puanla uyumlu, kimlikler eşsiz, dağılım orta + zor ağırlıklı', () => {
   const ids = new Set<string>();
   const say: Record<string, number> = {};
   // geçici sınama bölümleri dağılım hesabına girmez (yalnız deneme amaçlı eklenir)
@@ -239,7 +239,9 @@ sina('tarifler: beyan edilen zorluk puanla uyumlu, kimlikler eşsiz, dağılım 
   const n = kalici.length;
   const say2: Record<string, number> = {};
   for (const t of kalici) say2[t.zorluk] = (say2[t.zorluk] ?? 0) + 1;
-  assert(Math.abs((say2.orta ?? 0) / n - 0.7) <= 0.1 && Math.abs((say2.zor ?? 0) / n - 0.2) <= 0.1 && Math.abs((say2.cokZor ?? 0) / n - 0.1) <= 0.1, `dağılım ${JSON.stringify(say2)}`);
+  // çok oyunculu eğlence bölümleri: orta ve zor dengeli, çok zor azınlık, kolay yok
+  assert((say2.kolay ?? 0) === 0, `kolay bölüm olmamalı: ${JSON.stringify(say2)}`);
+  assert((say2.orta ?? 0) / n >= 0.35 && (say2.zor ?? 0) / n >= 0.3 && (say2.cokZor ?? 0) / n <= 0.2, `dağılım ${JSON.stringify(say2)}`);
 });
 
 sina('sabit adım: aynı girdi aynı sonucu verir (belirlenimci)', () => {

@@ -4,7 +4,8 @@
  * Tasarım: kart tabanlı koyu kabuk; harita SVG'si harita.ts'te çizilir, burada yalnız yerleşim ve metin var.
  */
 import { BOLUMLER } from '../levels';
-import { bolumBolgesi, haritaCiz, type HaritaDurak } from '../harita';
+import { bolumBolgesi, haritaCiz, haritaDuzeni, type HaritaDurak } from '../harita';
+import { HaritaSahne, type HaritaDurum } from '../render/HaritaSahne';
 import { MALZEMELER, IKSIR_SIMGE, MALZEME_SIMGE, damit, damitilabilir, tezgahTarifleri, type Canta } from '../simya';
 
 export interface MenuKayit { acik: number; sonuc: Record<string, { sure: number; elmas: number }>; canta: Canta }
@@ -16,6 +17,13 @@ const simgeSVG = (id: string, sinif = 'simge') => `<svg class="${sinif}" aria-hi
 
 export class Menu {
   private secili = 0;
+  /** sekme değişince ana girişe haber verir (çevrimiçi lobi tazelemesi) */
+  onSekme: ((ad: string) => void) | null = null;
+
+  private harita: HaritaSahne | null = null;
+  private haritaHazir = false;
+  private haritaYedek = false;
+  private svg: SVGSVGElement | null = null;
 
   constructor(private readonly k: MenuKayit, private readonly o: MenuOlay) {
     document.querySelectorAll<HTMLButtonElement>('.sekmeler [data-sekme]').forEach((b) => b.addEventListener('click', () => this.sekmeAc(b.dataset.sekme!)));
@@ -30,10 +38,11 @@ export class Menu {
 
   private sekmeAc(ad: string): void {
     document.querySelectorAll<HTMLButtonElement>('.sekmeler [data-sekme]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sekme === ad)));
-    for (const p of ['harita', 'canta', 'tezgah', 'ayar']) $('p-' + p).hidden = p !== ad;
+    for (const p of ['harita', 'canta', 'tezgah', 'canli', 'ayar']) $('p-' + p).hidden = p !== ad;
     if (ad === 'harita') this.haritaCiz();
     if (ad === 'canta') this.cantaCiz();
     if (ad === 'tezgah') this.tezgahCiz();
+    this.onSekme?.(ad);
     this.rozetler();
   }
 
@@ -47,8 +56,7 @@ export class Menu {
 
   /* ------------------------------ harita ------------------------------ */
   private haritaCiz(): void {
-    const svg = $('harita') as unknown as SVGSVGElement;
-    const sonuc = haritaCiz(svg, {
+    const durum: HaritaDurum = {
       acik: this.k.acik,
       bitti: new Set(Object.keys(this.k.sonuc)),
       secili: this.secili,
@@ -56,13 +64,63 @@ export class Menu {
       bolumAd: (id) => BOLUMLER.find((b) => b.id === id)?.ad ?? id,
       sec: (i) => { this.secili = i; this.haritaCiz(); },
       oyna: (i) => this.o.oyna(i),
+    };
+
+    if (this.haritaYedek) { this.svgCiz(durum); return; }
+    if (this.harita) {
+      this.harita.guncelle(durum);
+      this.durakBilgi(haritaDuzeni().duraklar);
+      return;
+    }
+    if (this.haritaHazir) return;
+
+    const kap = $('harita-kap');
+    const canvas = $<HTMLCanvasElement>('harita');
+    const kat = $('harita-duraklar');
+    if (!kap || !canvas || !kat) { this.haritaYedek = true; this.svgCiz(durum); return; }
+
+    this.haritaHazir = true;
+    kap.classList.add('harita-pixi');
+    HaritaSahne.kur(kap, canvas, kat, durum)
+      .then((s) => {
+        if (this.haritaYedek) { s.yokEt(); return; }
+        this.harita = s;
+        s.guncelle(durum);
+        this.durakBilgi(haritaDuzeni().duraklar);
+      })
+      .catch((e) => {
+        console.error('Harita sahnesi kurulamadı, çizim yedeğine geçiliyor:', e);
+        this.haritaYedek = true;
+        kap.classList.remove('harita-pixi');
+        canvas.remove();
+        this.svgCiz(durum);
+      });
+  }
+
+  /** WebGL yoksa eski SVG haritası: aynı veri, aynı erişilebilirlik. */
+  private svgCiz(durum: HaritaDurum): void {
+    const kap = $('harita-kap');
+    if (!kap) return;
+    if (!this.svg) {
+      kap.textContent = '';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg') as SVGSVGElement;
+      svg.id = 'harita-svg';
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Dünya haritası');
+      svg.style.height = '100%';
+      svg.style.display = 'block';
+      kap.appendChild(svg);
+      this.svg = svg;
+      kap.classList.add('harita-yedek');
+    }
+    const sonuc = haritaCiz(this.svg, {
+      acik: durum.acik, bitti: durum.bitti, secili: durum.secili,
+      yildiz: durum.yildiz, bolumAd: durum.bolumAd, sec: durum.sec, oyna: durum.oyna,
     });
-    // seçili durağı görünür alana kaydır
     const sec = sonuc.seciliDurak;
-    const kap = svg.parentElement;
-    if (sec && kap) {
+    if (sec) {
       requestAnimationFrame(() => {
-        const oran = kap.clientHeight / 560;
+        const oran = kap.clientHeight / 760;
         kap.scrollTo({ left: Math.max(0, sec.x * oran - kap.clientWidth / 2), behavior: 'smooth' });
       });
     }

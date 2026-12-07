@@ -48,7 +48,7 @@ export function zorlukPuani(parcalar: string[]): number {
   return p;
 }
 /** beyan edilen zorluğun kabul edilen puan aralığı */
-export const ZORLUK_ARALIK: Record<Zorluk, [number, number]> = { kolay: [0, 4], orta: [4, 9], zor: [9, 14], cokZor: [14, 99] };
+export const ZORLUK_ARALIK: Record<Zorluk, [number, number]> = { kolay: [0, 8], orta: [8, 18], zor: [18, 30], cokZor: [30, 999] };
 
 export function derle(t: BolumTarifi): Derlenmis {
   const adlar = ['giris', ...t.parcalar, 'kapilar'];

@@ -21,6 +21,8 @@ export class InputManager {
   /** tek kişi kipinde dokunmatiğin yönettiği karakter */
   etkin = 0;
   dokunmatikVar = false;
+  /** çevrimiçi kipte bu istemcinin yönettiği koltuk (-1 = yerel iki kişi) */
+  rol = -1;
   onDuraklat: (() => void) | null = null;
   onYeniden: (() => void) | null = null;
 
@@ -121,6 +123,23 @@ export class InputManager {
 
   /** klavye + dokunmatik → benzetim girdileri */
   uygula(): void {
+    // çevrimiçi: iki tuş takımı da yerel oyuncunun koltuğuna yazılır; karşı koltuk ağdan gelir
+    if (this.rol >= 0) {
+      const p = this.rol;
+      const g = this.w.girdiler[p];
+      const d = this.w.girdiler[1 - p];
+      let eksen = (this.tus[p * 4 + 1] - this.tus[p * 4]) + (this.tus[(1 - p) * 4 + 1] - this.tus[(1 - p) * 4]) + this.dokEksen[0];
+      eksen = eksen > 1 ? 1 : eksen < -1 ? -1 : eksen;
+      const zip = this.tus[p * 4 + 2] === 1 || this.tus[(1 - p) * 4 + 2] === 1 || this.dokZip[0] === 1;
+      const at = this.tus[p * 4 + 3] === 1 || this.tus[(1 - p) * 4 + 3] === 1 || this.dokAt[0] === 1;
+      g.at = at; g.eksen = eksen;
+      const z = zip ? 1 : 0;
+      if (z && !this.oncekiZip[p]) g.ziplaBasildi = true;
+      this.oncekiZip[p] = z;
+      g.zipla = zip;
+      d.eksen = 0; d.zipla = false; d.at = false;
+      return;
+    }
     for (let p = 0; p < 2; p++) {
       const g = this.w.girdiler[p];
       let eksen = this.tus[p * 4 + 1] - this.tus[p * 4];
@@ -139,6 +158,7 @@ export class InputManager {
   }
 
   sifirla(): void {
+    this.rol = -1;
     this.tus.fill(0); this.dokEksen.fill(0); this.dokZip.fill(0); this.dokAt.fill(0); this.oncekiZip.fill(0);
     this.uygula();
   }

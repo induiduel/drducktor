@@ -8,7 +8,9 @@ import { EventBus, Olay } from './core/EventBus';
 import { GameLoop, type DonguHedef } from './core/GameLoop';
 import { InputManager } from './core/InputManager';
 import { World } from './entities/World';
-import { BOLUMLER } from './levels';
+import { BOLUMLER, type BolumTanim } from './levels';
+import { Atolye } from './editor/Atolye';
+import './editor/editor.css';
 import { COZUMLER } from './cozumler';
 import { gorselleriEkle, tekilleriEkle } from './render/Gorseller';
 import { cevreDokulariEkle } from './render/Cevre';
@@ -22,6 +24,7 @@ import { Diyalog } from './ui/Diyalog';
 import { cesmeKullan, enYakin, yakinMi } from './etkilesim';
 import { Tur } from './entities/Varliklar';
 import { Menu } from './ui/Menu';
+import { Cevrimici } from './ui/Cevrimici';
 import { bolumBolgesi } from './harita';
 import { MALZEMELER, MALZEME_SIMGE, IKSIR_SIMGE, bitisOdulu, cantaDuzelt, ic, sandiktanAl, tohumlu, tezgahTarifleri, type Canta, type Envanter } from './simya';
 
@@ -44,6 +47,7 @@ const bus = new EventBus();
 const world = new World(bus);
 const girdi = new InputManager(world, bus);
 const hud = new HudController(bus);
+const cevrimici = new Cevrimici();
 const cerceve = $('cerceve');
 const tuval = $<HTMLCanvasElement>('tuval');
 const app = new Application();
@@ -51,6 +55,10 @@ let sahne: Sahne | null = null;
 let baker: TextureBaker | null = null;
 let bakerOlcek = 0;
 let bolumNo = -1;
+/** atölyeden gelen geçici bölüm (kayda ve harita ilerlemesine karışmaz) */
+let ozelBolum: BolumTanim | null = null;
+let atolye: Atolye | null = null;
+const aktifBolum = (): BolumTanim | null => ozelBolum ?? (bolumNo >= 0 ? BOLUMLER[bolumNo] : null);
 let betik: BetikOynatici | null = null;
 const dpr = () => window.devicePixelRatio || 1;
 
@@ -63,6 +71,7 @@ let fpsBirikim = 0, fpsSayac = 0;
 
 const hedef: DonguHedef = {
   guncelle(dt) {
+    if (cevrimici.oyunda) { cevrimici.adim(world); return; }
     if (betik) { betik.adim(); if (betik.bitti && world.durum === 0 && OLC) betikYenile(); }
     world.guncelle(dt);
   },
@@ -101,6 +110,22 @@ function olcBitir(): void {
 }
 
 function betikYenile(): void { world.sifirla(); betik = new BetikOynatici(world, COZUMLER[BOLUMLER[bolumNo].id]); }
+/** atölye testi: bölüm doğrudan motora yüklenir; kayıt, ödül ve harita ilerlemesi değişmez */
+function baslatOzel(t: BolumTanim): void {
+  diyalog.gizle();
+  ozelBolum = t;
+  bolumNo = -1;
+  world.iksir = null;
+  world.yukle(t);
+  girdi.sifirla();
+  $('hud-ad').textContent = 'Atölye · ' + t.ad;
+  $('hud-iksir').hidden = true;
+  sahneKur();
+  $('hud-can').hidden = world.canEnCok <= 1;
+  $('hud-can').innerHTML = '';
+  goster(null);
+  dongu.baslat();
+}
 
 /* ---------- sahne / dokular ---------- */
 function gerekenOlcek(): number {
@@ -175,6 +200,12 @@ bus.on(Olay.Yara, (tur, kalan, enCok) => {
 bus.on(Olay.Bitti, (sure, elmas) => {
   sahne?.bitisEfekti();
   if (OLC) { betikYenile(); return; }
+  if (ozelBolum) {
+    ozelBolum = null;
+    dongu.durdur();
+    window.setTimeout(() => atolye?.testBitti(true, sure, elmas), 800);
+    return;
+  }
   const id = BOLUMLER[bolumNo].id;
   const once = kayit.sonuc[id];
   const yeniEn = !once || sure < once.sure;
@@ -198,7 +229,7 @@ let yakinEtkilesim: import('./etkilesim').Etkilesim | null = null;
 let etkilesimZaman = 0;
 function etkilesimGuncelle(): void {
   const ipucu = $('tus-etkilesim');
-  if (bolumNo < 0 || !$('menu').hidden || !$('bitis').hidden || !$('duraklat').hidden || diyalog.gorunur || OLC) { ipucu.hidden = true; yakinEtkilesim = null; return; }
+  if (!aktifBolum() || !$('menu').hidden || !$('bitis').hidden || !$('duraklat').hidden || diyalog.gorunur || OLC) { ipucu.hidden = true; yakinEtkilesim = null; return; }
   // performans: her karede değil, ~10 sn'de bir yakınlık tara
   const simdi = performance.now();
   if (simdi - etkilesimZaman > 90) {
@@ -223,7 +254,7 @@ window.addEventListener('keydown', (e) => {
     const h = e.target as HTMLElement | null;
     if (h && (h instanceof HTMLInputElement || h instanceof HTMLTextAreaElement || h.isContentEditable)) return;
     if (diyalog.gorunur) return;
-    if (bolumNo >= 0 && $('menu').hidden && $('bitis').hidden && $('duraklat').hidden) { e.preventDefault(); etkilesimAc(); }
+    if (aktifBolum() && $('menu').hidden && $('bitis').hidden && $('duraklat').hidden) { e.preventDefault(); etkilesimAc(); }
   }
 });
 
@@ -259,9 +290,22 @@ function kumandaPayi(): void {
 const dokunmatikMi = () => girdi.dokunmatikVar || matchMedia('(pointer: coarse)').matches;
 
 const menu = new Menu(kayit, { oyna: (i) => baslat(i), kaydet });
+menu.onSekme = (ad) => { if (ad === 'canli') cevrimici.ac(); };
+cevrimici.onBasla = (b) => canliBaslat(b);
+cevrimici.onSifirla = (b) => {
+  if (bolumNo !== b || !cevrimici.oyunda) { canliBaslat(b); return; }
+  world.sifirla(); sahne?.yenidenBasla(); cevrimici.oyunKur(world);
+  goster(null); dongu.baslat();
+};
+cevrimici.onAyril = (mesaj) => {
+  if (!cevrimici.oyunda && bolumNo < 0) return;
+  dongu.durdur(); cevrimici.oyunBitir();
+  bildir(mesaj, 2400);
+  menuKur('canli'); goster('menu');
+};
 const diyalog = new Diyalog(() => kayit.canta, {
   basla: () => { dongu.durdur(); girdi.sifirla(); },
-  bitir: () => { if (bolumNo >= 0 && $('menu').hidden && $('bitis').hidden && $('duraklat').hidden) dongu.baslat(); },
+  bitir: () => { if (aktifBolum() && $('menu').hidden && $('bitis').hidden && $('duraklat').hidden) dongu.baslat(); },
   kaydet,
   bildir: (m, ms) => bildir(m, ms),
 });
@@ -309,6 +353,7 @@ function dokunmatikKip(): void {
 
 function baslat(i: number): void {
   diyalog.gizle();
+  ozelBolum = null;
   bolumNo = i;
   const t = BOLUMLER[i];
   world.iksir = OLC ? null : ic(kayit.canta);
@@ -323,6 +368,11 @@ function baslat(i: number): void {
   $('hud-can').hidden = world.canEnCok <= 1;
   $('hud-can').innerHTML = '';
   goster(null);
+  $('tus-sonraki').hidden = false;
+  $('tus-bitis-lobi').hidden = true;
+  $('tus-bitis-bolumler').hidden = false;
+  $('tus-ayril').hidden = true;
+  $('hud-canli').hidden = true;
   const hikaye = OLC ? null : bolgeHikayesi(i);
   if (hikaye) hikayeGoster(bolumBolgesi(t.id)!.ad, hikaye);
   else if (world.iksir) bildir(`${hi.textContent} ${hi.title} içildi`, 1600);
@@ -330,27 +380,85 @@ function baslat(i: number): void {
   dongu.baslat();
 }
 
+/** çevrimiçi bölüm: iki istemci aynı belirlenimci benzetimi yürütür */
+function canliBaslat(bolum: number): void {
+  if (bolum < 0 || bolum >= BOLUMLER.length) return;
+  diyalog.gizle();
+  bolumNo = bolum;
+  const t = BOLUMLER[bolum];
+  world.iksir = null;
+  world.yukle(t);
+  girdi.sifirla();
+  const ben = cevrimici.ag.ben;
+  girdi.rol = ben;
+  girdi.tekKisi = true;
+  girdi.etkin = ben;
+  girdi.uygula();
+  // dokunmatikte tek kumanda: yerel oyuncunun koltuğu
+  const dk = $('dokunmatik'); dk.classList.add('tek'); dk.classList.remove('iki');
+  $('hud-ad').textContent = `${bolum + 1}. ${t.ad}`;
+  $('hud-iksir').hidden = true;
+  sahneKur();
+  $('hud-can').hidden = world.canEnCok <= 1;
+  $('hud-can').innerHTML = '';
+  $('tus-sonraki').hidden = true;
+  $('tus-bitis-lobi').hidden = false;
+  $('tus-bitis-bolumler').hidden = true;
+  $('tus-ayril').hidden = false;
+  const h = $('hud-canli');
+  h.hidden = false;
+  const oda = cevrimici.ag.oda;
+  h.textContent = cevrimici.ag.ping > 0 ? `${cevrimici.ag.ping} ms` : '…';
+  h.title = oda ? `Oda ${oda.kod} · ${oda.oyuncular.map((o) => o.ad).join(' & ')}` : 'Çevrimiçi';
+  goster(null);
+  cevrimici.oyunKur(world);
+  dongu.baslat();
+  const rol = ben === 0 ? 'Kor' : 'Damla';
+  bildir(`Çevrimiçi: sen ${rol}'sın. Arkadaşınla birlikte kapıya ulaşın.`, 2400);
+}
+
 function duraklat(): void {
-  if (bolumNo < 0 || !$('menu').hidden || !$('bitis').hidden) return;
+  if (!aktifBolum() || !$('menu').hidden || !$('bitis').hidden) return;
   if ($('duraklat').hidden) { dongu.durdur(); girdi.sifirla(); goster('duraklat'); }
   else { goster(null); dongu.baslat(); }
 }
 girdi.onDuraklat = duraklat;
-girdi.onYeniden = () => { if (bolumNo >= 0 && $('menu').hidden) { world.sifirla(); sahne?.yenidenBasla(); if (!$('duraklat').hidden || !$('bitis').hidden) { goster(null); dongu.baslat(); } } };
+girdi.onYeniden = () => { if (aktifBolum() && $('menu').hidden) { world.sifirla(); sahne?.yenidenBasla(); if (!$('duraklat').hidden || !$('bitis').hidden) { goster(null); dongu.baslat(); } } };
 $('tus-duraklat').addEventListener('click', duraklat);
 $('tus-devam').addEventListener('click', duraklat);
-$('tus-bastan').addEventListener('click', () => { world.sifirla(); sahne?.yenidenBasla(); goster(null); dongu.baslat(); });
-const menuyeDon = () => { dongu.durdur(); menuKur(); goster('menu'); };
+$('tus-bastan').addEventListener('click', () => {
+  if (cevrimici.oyunda) { cevrimici.yenidenIste(); return; }
+  world.sifirla(); sahne?.yenidenBasla(); goster(null); dongu.baslat();
+});
+const menuyeDon = () => {
+  dongu.durdur();
+  if (ozelBolum) {
+    ozelBolum = null;
+    goster('menu');
+    atolye?.testBitti(false);
+    return;
+  }
+  menuKur(); goster('menu');
+};
 $('tus-bolumler').addEventListener('click', menuyeDon);
 $('tus-bitis-bolumler').addEventListener('click', menuyeDon);
+$('tus-ayril').addEventListener('click', () => { dongu.durdur(); cevrimici.ayril(); menuKur('canli'); goster('menu'); });
+$('tus-bitis-lobi').addEventListener('click', () => { dongu.durdur(); cevrimici.lobiyeDon(); menuKur('canli'); goster('menu'); });
 // Ayarlar sekmesindeki bölüm eylemleri
-$('ayar-yeniden').addEventListener('click', () => { if (bolumNo < 0) return; world.sifirla(); sahne?.yenidenBasla(); baslat(bolumNo); });
-$('ayar-menu').addEventListener('click', () => { if (bolumNo >= 0) menuyeDon(); });
-$('tus-tekrar').addEventListener('click', () => baslat(bolumNo));
+$('ayar-yeniden').addEventListener('click', () => { if (!aktifBolum()) return; const b = ozelBolum; world.sifirla(); sahne?.yenidenBasla(); if (b) baslatOzel(b); else baslat(bolumNo); });
+$('ayar-menu').addEventListener('click', () => { if (aktifBolum()) menuyeDon(); });
+$('tus-tekrar').addEventListener('click', () => { const b = ozelBolum; if (b) baslatOzel(b); else baslat(bolumNo); });
 $('tus-sonraki').addEventListener('click', () => baslat(Math.min(BOLUMLER.length - 1, bolumNo + 1)));
-document.addEventListener('visibilitychange', () => { if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && bolumNo >= 0 && !OLC) duraklat(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && $('duraklat').hidden && $('menu').hidden && $('bitis').hidden && aktifBolum() && !OLC) duraklat(); });
 // dokunmatik ilk dokunuşta kumanda görünür
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !girdi.dokunmatikVar) { girdi.dokunmatikVar = true; if ($('menu').hidden && $('duraklat').hidden && $('bitis').hidden) $('dokunmatik').hidden = false; } }, { passive: true });
+
+/* ---------- bölüm atölyesi ---------- */
+atolye = new Atolye({
+  oyna: (b) => baslatOzel(b),
+  disari: () => { if (!ozelBolum) { menuKur(); goster('menu'); } },
+});
+$('tus-atolye').addEventListener('click', () => { dongu.durdur(); girdi.sifirla(); atolye?.ac(); });
 
 /* ---------- tam ekran ---------- */
 type TamEkranBelge = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
@@ -425,5 +533,7 @@ async function ac(): Promise<void> {
   }
   menuKur();
   goster('menu');
+  // hata ayıklama kancası (yalnız ?debug): çevrimiçi eşleme ve benzetim durumu
+  if (sorgu.has('debug')) (window as unknown as { __at2: unknown }).__at2 = { world, cevrimici, dongu, girdi, get bolumNo() { return bolumNo; } };
 }
 ac().catch((e) => { $('yukleniyor').innerHTML = '<p style="padding:20px;text-align:center">Bu tarayıcıda WebGL / WebGPU açılamadı. Donanım hızlandırmayı açıp yeniden deneyin.</p>'; console.error(e); });
