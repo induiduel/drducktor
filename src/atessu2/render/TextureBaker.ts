@@ -29,8 +29,9 @@ export function tuvalBirak(k: CanvasSource): void {
 export function orneklemeOrani(cerceveGen: number, cerceveYuk: number, dpr: number, dokunmatik: boolean): number {
   // zum 1'de görünen dünya genişliği 832 birim (Camera.GORUS_GEN)
   const taban = Math.min(cerceveGen / 832, cerceveYuk / 468);
-  if (dokunmatik) return Math.min(3.5, Math.max(1.25, taban * dpr * 1.5));
-  return Math.min(6, Math.max(1.5, taban * dpr * 1.5));
+  // 2× üstörnekleme (eskisi 1,5×): ayrıntılı dokular yakınlaşmada da keskin kalır. Mobil tavanı bellek için ayrı tutulur.
+  if (dokunmatik) return Math.min(4, Math.max(1.5, taban * dpr * 2.25));
+  return Math.min(7, Math.max(3, taban * dpr * 3)); // 7: en geniş doku (512 birim) 4096 px atlasa sığar
 }
 
 
