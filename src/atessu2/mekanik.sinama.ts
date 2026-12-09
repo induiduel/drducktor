@@ -44,6 +44,24 @@ sina('yeni mekanizmalar kayıtlı', () => {
   for (const ad of ['diken', 'testere', 'yay', 'bant', 'vantilator', 'musluk', 'taskin', 'isik']) assert(adlar.has(ad), ad);
 });
 
+sina('alçak çıkıntıya zıplamadan çıkılır, yüksek duvar durdurur', () => {
+  const rows = harita(20, 18); koy(rows, 2, 13, 'K'); koy(rows, 15, 13, 'D');
+  const w = dunya(rows, {});
+  adim(w, 10);
+  const k = w.kor; assert(k.yerde);
+  const zemin = k.y + k.h;
+  // 4 px'lik tümsek (ör. hafif yüksek platform kenarı)
+  (w.platformlar as unknown as object[]).push({ x: k.x + k.w + 2, y: zemin - 4, w: 32, h: 4, kapali: false });
+  const x0 = k.x;
+  for (let i = 0; i < 20; i++) w.hareketX(k, 1, true);
+  assert(k.x > x0 + 15, 'tümsek karakteri durdurdu');
+  // 20 px'lik basamak geçilmez
+  (w.platformlar as unknown as object[]).push({ x: k.x + k.w + 1, y: zemin - 24, w: 32, h: 20, kapali: false });
+  const x1 = k.x;
+  for (let i = 0; i < 20; i++) w.hareketX(k, 1, true);
+  assert(k.x < x1 + 2, 'yüksek basamağa tırmandı');
+});
+
 sina('diken değeni öldürür, grubu kapalıyken zararsızdır', () => {
   const rows = harita(20, 18); koy(rows, 2, 13, 'K'); koy(rows, 3, 13, 'D');
   const w = dunya(rows, { dikenler: [{ x: 2, y: 13, yon: 'yukari' }] });

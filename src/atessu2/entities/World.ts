@@ -362,8 +362,34 @@ export class World {
     return -1;
   }
 
-  /** yatay hareket; itebilir ise önündeki cismi iter (taş ağır: yavaş). Gerçek yer değişimini döndürür. */
+  /**
+   * Yatay hareket + basamak: yerdeki gövde (karakter ya da cisim) önündeki
+   * BASAMAK px'e kadar alçak bir çıkıntıya (döşeme ek yeri, hafif yüksek
+   * platform/cisim/düzenek kenarı) takılırsa zıplamadan üstüne çıkar.
+   */
   hareketX(g: Govde, dx: number, itebilir: boolean): number {
+    if (dx === 0) return 0;
+    const d = this.hareketXHam(g, dx, itebilir);
+    const kalan = dx - d;
+    if (!g.yerde || Math.abs(kalan) < 0.01) return d;
+    const BASAMAK = 10;
+    for (const kalk of [0.5, 1, 2, 3, 4, 6, 8, BASAMAK]) {
+      if (!this.govdeBos(g, g.x, g.y - kalk) || !this.govdeBos(g, g.x + kalan, g.y - kalk)) continue;
+      const x0 = g.x, y0 = g.y, vy0 = g.vy;
+      g.y -= kalk;
+      const d2 = this.hareketXHam(g, kalan, itebilir);
+      if (Math.abs(d2) < 0.01) { g.y = y0; continue; }
+      // yeni zemine otur (yukarı kalkmayı geri al)
+      this.hareketY(g, kalk + 0.5);
+      if (!g.yerde) { g.x = x0; g.y = y0; g.yerde = true; g.vy = vy0; continue; }
+      g.vy = vy0 < 0 ? vy0 : 0;
+      return d + d2;
+    }
+    return d;
+  }
+
+  /** yatay hareket; itebilir ise önündeki cismi iter (taş ağır: yavaş). Gerçek yer değişimini döndürür. */
+  private hareketXHam(g: Govde, dx: number, itebilir: boolean): number {
     if (dx === 0) return 0;
     let nx = g.x + dx;
     const ust = g.y + 0.01, alt = g.y + g.h - 0.01;
