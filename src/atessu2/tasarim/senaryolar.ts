@@ -79,6 +79,8 @@ const TEST1: Senaryo = {
     { x: 33, y: 12, uz: 3, yon: 1, grup: 3 },
   ],
   cozum: [
+    { k: git(3.5), d: git(41.5) },                        // ilk elmaslar
+    { k: git(2.5) },                                      // Kor asansör atlayışı için geri çekilir
     { d: git(43.6) },                                     // Damla su havuzunun kıyısına
     { d: atla(47.8) },                                    // havuzu zıplayarak geç (zemine gömülü)
     { d: git(52.5) },                                     // Damla kolu çeker
@@ -98,7 +100,7 @@ const TEST1: Senaryo = {
     { d: git(11.8) },                                     // Damla köprüden sola geçer
     { d: plat(3, 12) },                                   // Damla asansörün inmesini bekler
     { d: git(9.5) },                                      // Damla asansöre biner
-    { k: git(51.5), d: plat(3, 6) },                      // Kor düğmeyi bırakır; Damla yükselir
+    { k: git(50.6), d: plat(3, 6) },                      // Kor düğmeyi bırakıp kapısına yaslanır; Damla yükselir
     { k: git(51.5), d: git(2.5) },                        // iki kapı
   ],
   hedefler: { donusSayisi: 5, bagimlilikDerinligi: 5, isbirligiAni: 2 },
@@ -129,13 +131,16 @@ function aynala(s: Senaryo, id: string, ad: string, ipucu?: string): Senaryo {
     kopruler: (s.kopruler ?? []).map((k) => ({ ...k, x: G - (k.x + k.uz), yon: (k.yon === 1 ? -1 : 1) as 1 | -1 })),
     cozum: s.cozum.map((a) => ({
       ...a,
-      k: a.k ? aynaKomut(a.k, G) : undefined,
-      d: a.d ? aynaKomut(a.d, G) : undefined,
+      k: a.k ? aynaKomut(a.k, G, s) : undefined,
+      d: a.d ? aynaKomut(a.d, G, s) : undefined,
     })),
   };
 }
-function aynaKomut(c: Komut, G: number): Komut {
+function aynaKomut(c: Komut, G: number, s: Senaryo): Komut {
+  if (!c) return c;
   if (c[0] === 'git' || c[0] === 'atla') return [c[0], G - c[1]];
+  // bin(i, x): x platformun SOL kenarıdır; aynada sol kenar G − (x + genişlik) olur
+  if (c[0] === 'bin') return ['bin', c[1], G - (c[2] + (s.platformlar?.[c[1]]?.w ?? 0))];
   if (c[0] === 'bas') return ['bas', c[1], (c[2] === 1 ? -1 : 1) as 1 | -1];
   if (c[0] === 'at') return ['at', (c[1] === 1 ? -1 : 1) as 1 | -1, c[2]];
   return c;
@@ -168,13 +173,15 @@ const TEST3: Senaryo = {
     { x: 3, y: 5, tur: 'r' }, { x: 46, y: 5, tur: 'b' },
   ],
   mesaleler: [{ x: 1, y: 5 }, { x: 48, y: 5 }],
-  // Alt asansör düğmeyle: Damla basılı tutarken Kor yükselir.
-  dugmeler: [{ x: 41, y: 20, grup: 6 }],
+  // Bütün asansörler düğmeyle: biri basılı tutarken öbürü yükselir; bırakınca asansör evine döner (kilit yok).
+  dugmeler: [
+    { x: 41, y: 20, grup: 6 },  // Damla → Kor'un alt asansörü
+    { x: 6, y: 11, grup: 7 },   // Kor → Damla'nın alt asansörü
+    { x: 30, y: 11, grup: 3 },  // Damla → Kor'un zirve asansörü
+    { x: 5, y: 5, grup: 4 },    // Kor → Damla'nın zirve asansörü
+  ],
   kollar: [
-    { x: 6, y: 11, grup: 7, kalici: true },  // Kor → Damla'nın alt asansörü
-    { x: 20, y: 11, grup: 5, kalici: true }, // Kor → Damla'nın orta kapısı
-    { x: 30, y: 11, grup: 3, kalici: true }, // Damla → Kor'un zirve asansörü
-    { x: 5, y: 5, grup: 4, kalici: true },   // Kor → Damla'nın zirve asansörü
+    { x: 20, y: 11, grup: 5, kalici: true }, // Kor → Damla'nın orta köprüsü
   ],
   platformlar: [
     { x: 2, y: 21, w: 3, h: 0.5, bx: 2, by: 12, grup: 6, tur: 'asansor' },
@@ -191,15 +198,16 @@ const TEST3: Senaryo = {
     { k: plat(0, 12) },                           // Kor yükselir; Damla düğmeyi basılı tutar
     { k: git(5.0) },                              // Kor orta sahanlığa geçer, Damla hâlâ basıyor
     { d: git(46.5) },                             // Damla alt asansöre biner
-    { k: git(6.5) },                              // Kor kolu çeker → Damla yükselir
-    { d: plat(1, 12) },                           // Damla orta kata çıkar
-    { k: git(20.5) },                             // Kor, Damla'nın orta kapısını açar
+    { k: git(6.5), d: plat(1, 12) },              // Kor düğmeyi tutar → Damla yükselir
+    { d: git(43.5) },                             // Damla asansörden iner
+    { k: git(20.5) },                             // Kor, Damla'nın orta köprüsünü açar
     { k: git(9.5) },                              // Kor zirve asansörüne biner
-    { d: git(30.5) },                             // Damla kapıdan geçip Kor'un asansörünü açar
-    { k: plat(2, 6), d: dur(240) },               // Kor zirveye çıkar
+    { k: plat(2, 6), d: git(30.5) },              // Damla köprüden geçip düğmeyi tutar → Kor yükselir
+    { k: git(6.6) },                              // Kor asansörden iner (düğmeye basmadan bekler)
     { d: git(40.5) },                             // Damla zirve asansörüne biner
-    { k: git(5.5) },                              // Kor, Damla'nın asansörünü açar
-    { k: git(2.5), d: plat(3, 6) },               // Kor kapıya, Damla zirveye
+    { k: git(5.5), d: plat(3, 6) },               // Kor düğmeyi tutar → Damla yükselir
+    { d: git(43.5) },                             // Damla asansörden iner
+    { k: git(3.4) },                              // Kor kapıya
     { d: git(47.5) },                             // Damla kapıya
   ],
   hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 1 },
@@ -232,12 +240,12 @@ const TEST5: Senaryo = {
   mesaleler: [{ x: 1, y: 5 }, { x: 48, y: 5 }],
   plakalar: [{ x: 37, y: 20, grup: 3 }],
   kutular: [{ x: 38, y: 20, tur: 'B' }],
-  // Alt asansör düğmeyle: Damla basılı tutarken Kor yükselir.
-  dugmeler: [{ x: 48, y: 20, grup: 1 }],
-  kollar: [
-    { x: 33, y: 11, grup: 2, kalici: true }, // Kor → Damla'nın alt asansörü
-    { x: 35, y: 11, grup: 4, kalici: true }, // Damla → Kor'un zirve asansörü
-    { x: 5, y: 5, grup: 5, kalici: true },   // Kor (zirvede) → Damla'nın zirve asansörü
+  // Bütün asansörler düğmeyle; yalnız köprü sandıkla kalıcı açılır.
+  dugmeler: [
+    { x: 48, y: 20, grup: 1 },  // Damla → Kor'un alt asansörü
+    { x: 33, y: 11, grup: 2 },  // Kor → Damla'nın alt asansörü
+    { x: 35, y: 11, grup: 4 },  // Damla → Kor'un zirve asansörü
+    { x: 5, y: 5, grup: 5 },    // Kor → Damla'nın zirve asansörü
   ],
   platformlar: [
     { x: 5, y: 21, w: 3, h: 0.5, bx: 5, by: 12, grup: 1, tur: 'asansor' },
@@ -249,19 +257,25 @@ const TEST5: Senaryo = {
     { x: 22, y: 12, uz: 5, yon: 1, grup: 3 },
   ],
   cozum: [
-    { k: git(6.5), d: git(40.5) },        // Kor asansöre; Damla sandığın sağına
-    { k: dur(90), d: bas(14, -1) },       // Damla sandığı plakaya iter → orta köprü açılır
-    { k: dur(1), d: git(48.4) },          // Damla düğmeye gider
-    { k: plat(0, 12), d: dur(1) },        // Kor yükselir; Damla düğmeyi basılı tutar
-    { k: git(9.5), d: dur(1) },           // Kor sahanlığa geçer, Damla hâlâ basıyor
-    { k: dur(1), d: git(43.5) },          // Damla asansöre biner
-    { k: git(33.5), d: dur(1) },          // Kor köprüyü geçip kolu çeker
-    { k: dur(1), d: plat(1, 12) },        // Damla orta kata çıkar
-    { k: git(9.5), d: dur(60) },          // Kor zirve asansörüne biner
-    { k: dur(1), d: git(35.5) },          // Damla kolu çeker → Kor yükselir
-    { k: plat(2, 6), d: git(40.5) },      // Kor zirveye; Damla asansöre biner
-    { k: git(5.5), d: dur(1) },           // Kor üst kolu çeker → Damla yükselir
-    { k: dur(1), d: plat(3, 6) },         // Damla zirveye
+    { k: git(14.5), d: git(40.5) },       // Kor uzak elması alır; Damla sandığın sağına
+    { k: git(6.5), d: bas(14, -1) },      // Kor asansöre; Damla sandığı plakaya iter → orta köprü açılır
+    { d: atla(35.5) },                    // Damla sandığın üstünden atlayıp elması alır
+    { d: git(35.4) },
+    { d: atla(40.5) },                    // geri atlar
+    { d: git(48.4) },                     // Damla düğmeye gider
+    { k: plat(0, 12) },                   // Kor yükselir; Damla düğmeyi basılı tutar
+    { k: git(9.5) },                      // Kor sahanlığa geçer, Damla hâlâ basıyor
+    { d: git(43.5) },                     // Damla asansöre biner
+    { k: git(33.5), d: plat(1, 12) },     // Kor köprüyü geçip düğmeyi tutar → Damla yükselir
+    { d: git(40.5) },                     // Damla asansörden iner
+    { k: git(9.5) },                      // Kor zirve asansörüne döner
+    { k: plat(2, 6), d: git(35.5) },      // Damla düğmeyi tutar → Kor yükselir
+    { k: git(11.5) },                     // Kor zirve elmasını alır
+    { k: git(6.6) },                      // asansörün üstünden geri geçer, düğmeye basmadan bekler
+    { d: git(40.5) },                     // Damla zirve asansörüne biner
+    { k: git(5.5), d: plat(3, 6) },       // Kor düğmeyi tutar → Damla yükselir
+    { d: git(36.5) },                     // Damla zirve elmasını alır
+    { d: git(43.5) },                     // Damla asansörden iner
     { k: git(2.5), d: git(47.5) },        // kapılar
   ],
   hedefler: { donusSayisi: 5, bagimlilikDerinligi: 5, isbirligiAni: 2 },
@@ -295,12 +309,10 @@ const TEST7: Senaryo = {
   dugmeler: [
     { x: 9, y: 20, grup: 1 },   // sol iskele butonu → sal sağa
     { x: 39, y: 20, grup: 1 },  // sağ iskele butonu → aynı sal sağa
-  ],
-  kollar: [
-    { x: 42, y: 20, grup: 3, kalici: true }, // Damla → Kor'un orta asansörü
-    { x: 44, y: 11, grup: 4, kalici: true }, // Kor → Damla'nın orta asansörü
-    { x: 34, y: 11, grup: 5, kalici: true }, // Damla → Kor'un zirve asansörü
-    { x: 33, y: 5, grup: 6, kalici: true },  // Kor → Damla'nın zirve asansörü
+    { x: 42, y: 20, grup: 3 },  // Damla → Kor'un orta asansörü
+    { x: 44, y: 11, grup: 4 },  // Kor → Damla'nın orta asansörü
+    { x: 34, y: 11, grup: 5 },  // Damla → Kor'un zirve asansörü
+    { x: 33, y: 5, grup: 6 },   // Kor → Damla'nın zirve asansörü
   ],
   platformlar: [
     { x: 14, y: 20, w: 4, h: 0.5, bx: 33, by: 20, grup: 1, tur: 'gecit' },
@@ -320,13 +332,23 @@ const TEST7: Senaryo = {
     { k: atla(16), d: dur(1) },            // Kor sala atlar
     { k: bin(0, 33), d: git(39.5) },       // Damla sağ butonu basar; sal Kor'u taşır
     { k: git(39.5), d: dur(600) },         // Kor sağ iskeleye çıkar; Damla basılı tutar
-    { k: dur(1), d: git(42.5) },           // Damla bırakır ve kolu çeker → Kor yükselir
-    { k: plat(1, 12), d: git(46.5) },      // Kor orta kata çıkar; Damla 2. asansöre biner
-    { k: git(44.5), d: plat(2, 12) },      // Kor kolu çeker; Damla orta kata çıkar
-    { k: git(36.5), d: dur(120) },         // Kor zirve asansörüne biner
-    { k: dur(120), d: git(34.5) },         // Damla kolu çeker → Kor yükselir
-    { k: plat(3, 6), d: git(43.5) },       // Kor zirveye; Damla 2. zirve asansörüne biner
-    { k: git(33.5), d: plat(4, 6) },       // Kor üst kolu çeker → Damla yükselir
+    { k: plat(1, 12), d: git(42.5) },      // Damla düğmeyi tutar → Kor yükselir
+    { k: git(43.4) },                      // Kor iner, düğmeye basmadan bekler
+    { d: git(46.5) },                      // Damla 2. asansöre biner
+    { k: git(44.5), d: plat(2, 12) },      // Kor düğmeyi tutar → Damla yükselir
+    { d: git(43.5) },                      // Damla iner
+    { k: git(41.4) },                      // Kor açık şaftın kıyısına
+    { k: atla(37.2) },                     // şaftı atlar
+    { k: git(36.5) },                      // zirve asansörüne biner
+    { d: git(41.4) },
+    { d: atla(37.2) },                     // Damla da şaftı atlar
+    { k: plat(3, 6), d: git(34.5) },       // Damla düğmeyi tutar → Kor yükselir
+    { k: git(34.4) },                      // Kor iner, düğmeye basmadan bekler
+    { d: git(37.6) },
+    { d: atla(41.8) },                     // Damla şaftı geri atlar
+    { d: git(43.5) },                      // 2. zirve asansörüne biner
+    { k: git(33.5), d: plat(4, 6) },       // Kor düğmeyi tutar → Damla yükselir
+    { d: git(46.4) },                      // Damla iner
     { k: git(2.5), d: git(47.5) },         // kapılar
   ],
   hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 3 },
@@ -381,6 +403,7 @@ function kuleKur(a: KuleAyari): Senaryo {
   const orta = Math.floor(gen / 2) - 2;
   const korKapi = a.kapi?.kor[0] ?? gen - 3;
   const damlaKapi = a.kapi?.damla[0] ?? 2;
+  const e = a.elmaslar.map((m) => m.x);
   return {
     id: a.id, ad: a.ad, tema: a.tema, zorluk: a.zorluk, ipucu: a.ipucu,
     ...(a.karanlik ? { karanlik: true } : {}),
@@ -401,12 +424,12 @@ function kuleKur(a: KuleAyari): Senaryo {
     kapilar: a.kapi ?? { kor: [gen - 3, zT - 1], damla: [2, zT - 1] },
     elmaslar: a.elmaslar,
     mesaleler: [{ x: 1, y: zT - 1 }, { x: gen - 2, y: zT - 1 }],
-    // 1. asansör düğmeyle çalışır: biri basılı tutmadan diğeri binemez.
-    dugmeler: [{ x: a.xA, y: zG - 1, grup: 1 }],
-    kollar: [
-      ...(a.ortaPlaka ? [] : [{ x: xKolB, y: zM - 1, grup: 2, kalici: true }]), // Kor → Damla'nın 1. asansörü
-      { x: a.xC, y: zM - 1, grup: 3, kalici: true }, // Damla → Kor'un 2. asansörü
-      { x: a.xD, y: zT - 1, grup: 4, kalici: true }, // Kor → Damla'nın 2. asansörü
+    // Bütün asansörler düğmeyle çalışır: biri basılı tutmadan öbürü yükselemez; bırakınca asansör evine döner.
+    dugmeler: [
+      { x: a.xA, y: zG - 1, grup: 1 },                                       // Damla → Kor'un 1. asansörü
+      ...(a.ortaPlaka ? [] : [{ x: xKolB, y: zM - 1, grup: 2 }]),            // Kor → Damla'nın 1. asansörü
+      { x: a.xC, y: zM - 1, grup: 3 },                                       // Damla → Kor'un 2. asansörü
+      { x: a.xD, y: zT - 1, grup: 4 },                                       // Kor → Damla'nın 2. asansörü
     ],
     ...(a.ortaPlaka ? {
       plakalar: [{ x: a.xB + 3, y: zM - 1, grup: 2 }],
@@ -418,27 +441,37 @@ function kuleKur(a: KuleAyari): Senaryo {
       { x: xL1, y: zM, w: 3, h: 0.5, bx: xL1, by: zT, grup: 3, tur: 'asansor' },
       { x: xR1, y: zM, w: 3, h: 0.5, bx: xR1, by: zT, grup: 4, tur: 'asansor' },
     ],
+    // elmas sırası: [Kor alt, Damla alt, Kor orta, Damla orta, Kor zirve, Damla zirve]
     cozum: [
-      { k: git(xL0 + 1.5), d: git(xR0 + 1.5) },   // ikisi de 1. asansöre biner
-      { k: dur(1), d: git(a.xA + 0.5) },          // Damla düğmeye gider
-      { k: plat(0, zM), d: dur(1) },              // Kor yükselir; Damla düğmeyi basılı tutar
-      { k: git(xL1 + 1.5), d: dur(1) },           // Kor sahanlığa geçer, Damla hâlâ basıyor
-      { k: dur(1), d: git(xR0 + 1.5) },           // Damla kendi asansörüne döner
+      { k: git(e[0] + 0.5), d: git(e[1] + 0.5) },           // alt elmaslar
+      { k: git(xL0 + 1.5), d: git(a.xA + 0.5) },            // Kor 1. asansöre; Damla düğmeye
+      { k: plat(0, zM) },                                   // Kor yükselir; Damla düğmeyi basılı tutar
+      { k: git(xL1 + 1.5) },                                // Kor sahanlığa geçer, Damla hâlâ basıyor
+      { d: git(xR0 + 1.5) },                                // Damla kendi asansörüne biner
       ...(a.ortaPlaka
         ? [
-          { k: git(a.xB + 0.5), d: dur(1) } as Adim,              // Kor sandığın soluna geçer
-          { k: bas(22, 1), d: plat(1, zM) } as Adim,              // Sandık plakaya; Damla yükselir
-          { k: git(xL1 + 1.5), d: dur(1) } as Adim,               // Kor 2. asansöre biner
+          { k: git(a.xB + 0.5) } as Adim,                   // Kor sandığın soluna geçer
+          { k: bas(22, 1), d: plat(1, zM) } as Adim,        // sandık plakaya; Damla yükselir
+          { d: git(e[3] + 0.5) } as Adim,                   // Damla orta elmasını alır
+          { k: git(xL1 + 1.5) } as Adim,                    // Kor 2. asansöre biner
         ]
         : [
-          { k: git(xKolB + 0.5), d: dur(1) } as Adim,             // Kor kolu çeker
-          { k: git(xL1 + 1.5), d: plat(1, zM) } as Adim,          // Damla yükselirken Kor 2. asansöre
+          { k: git(xKolB + 0.5), d: plat(1, zM) } as Adim,  // Kor düğmeyi tutar → Damla yükselir
+          { d: git(e[3] + 0.5) } as Adim,                   // Damla iner, orta elmasını alır
+          { k: git(e[2] + 0.5) } as Adim,                   // Kor orta elmasını alır
+          { k: git(xL1 + 1.5) } as Adim,                    // Kor 2. asansöre biner
         ]),
-      { k: dur(1), d: git(a.xC + 0.5) },          // Damla kolu çeker → Kor yükselir
-      { k: plat(2, zT), d: git(xR1 + 1.5) },      // Kor zirveye; Damla 2. asansöre biner
-      { k: git(a.xD + 0.5), d: dur(1) },          // Kor üst kolu çeker → Damla yükselir
-      { k: dur(1), d: plat(3, zT) },              // Damla zirveye
-      { k: git(korKapi + 0.5), d: git(damlaKapi + 0.5) }, // çapraz kapılar
+      { k: plat(2, zT), d: git(a.xC + 0.5) },               // Damla düğmeyi tutar → Kor yükselir
+      { k: git(e[4] + 0.5) },                               // Kor zirve elmasını alır
+      { k: git(xL1 + 3.4) },                                // asansörün sağına geçer, düğmeye basmadan bekler
+      { d: git(xR1 + 1.5) },                                // Damla 2. asansöre biner
+      { k: git(a.xD + 0.5), d: plat(3, zT) },               // Kor düğmeyi tutar → Damla yükselir
+      { d: git(e[5] + 0.5) },                               // Damla zirve elmasını alır
+      { d: git(xL1 + 3.4) },                                // Damla açık şaftın kıyısına yürür
+      { d: atla(xL1 - 0.8) },                               // şaftı atlar
+      { k: git(xR1 - 0.4) },                                // Kor düğmeyi bırakır, öbür şaftın kıyısına
+      { k: atla(xR1 + 3.8) },                               // şaftı atlar
+      { k: git(korKapi + 0.5), d: git(damlaKapi + 0.5) },   // çapraz kapılar
     ],
     hedefler: { donusSayisi: 4, bagimlilikDerinligi: 4, isbirligiAni: 2 },
   };
@@ -501,13 +534,10 @@ const TEST12: Senaryo = {
     { x: 4, y: 5, tur: 'r' }, { x: 49, y: 5, tur: 'b' },
   ],
   mesaleler: [{ x: 1, y: 5 }, { x: 50, y: 5 }],
-  dugmeler: [{ x: 44, y: 20, grup: 6 }],
-  kollar: [
-    { x: 7, y: 11, grup: 7, kalici: true },
-    { x: 22, y: 11, grup: 5, kalici: true },
-    { x: 34, y: 11, grup: 3, kalici: true },
-    { x: 6, y: 5, grup: 4, kalici: true },
+  dugmeler: [
+    { x: 44, y: 20, grup: 6 }, { x: 7, y: 11, grup: 7 }, { x: 34, y: 11, grup: 3 }, { x: 6, y: 5, grup: 4 },
   ],
+  kollar: [{ x: 22, y: 11, grup: 5, kalici: true }],
   platformlar: [
     { x: 2, y: 21, w: 3, h: 0.5, bx: 2, by: 12, grup: 6, tur: 'asansor' },
     { x: 49, y: 21, w: 3, h: 0.5, bx: 49, by: 12, grup: 7, tur: 'asansor' },
@@ -518,18 +548,23 @@ const TEST12: Senaryo = {
     { x: 36, y: 12, uz: 4, yon: 1, grup: 5 },
   ],
   cozum: [
-    { k: git(3.5) },
-    { d: git(44.5) },
-    { k: plat(0, 12), d: dur(1) },
-    { k: git(5.0), d: dur(1) },
-    { d: git(50.5) },
-    { k: git(7.5), d: plat(1, 12) },
-    { k: git(22.5), d: dur(1) },
-    { k: git(9.5), d: git(34.5) },
-    { k: plat(2, 6), d: dur(240) },
-    { d: git(44.5) },
-    { k: git(6.5), d: dur(1) },
-    { k: git(2.5), d: plat(3, 6) },
+    { k: git(6.5) },                   // Kor ilk elması alır
+    { k: git(3.5) },                   // alt asansöre biner
+    { d: git(44.5) },                  // Damla düğmeyi tutar
+    { k: plat(0, 12) },
+    { k: git(5.0) },
+    { d: git(50.5) },                  // Damla alt asansöre biner
+    { k: git(7.5), d: plat(1, 12) },   // Kor düğmeyi tutar → Damla yükselir
+    { d: git(47.5) },                  // Damla iner
+    { k: git(22.5) },                  // Kor köprü kolunu çeker
+    { k: git(9.5) },                   // Kor zirve asansörüne biner
+    { d: git(31.5) },                  // Damla köprüden geçip elmasını alır
+    { k: plat(2, 6), d: git(34.5) },   // Damla düğmeyi tutar → Kor yükselir
+    { k: git(7.6) },                   // Kor iner, düğmeye basmadan bekler
+    { d: git(44.5) },                  // Damla zirve asansörüne biner
+    { k: git(6.5), d: plat(3, 6) },    // Kor düğmeyi tutar → Damla yükselir
+    { d: git(47.5) },                  // Damla iner
+    { k: git(3.4) },
     { d: git(51.5) },
   ],
   hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 1 },
@@ -568,14 +603,8 @@ const TEST14: Senaryo = {
   ],
   mesaleler: [{ x: 1, y: 5 }, { x: 50, y: 5 }],
   dugmeler: [
-    { x: 9, y: 20, grup: 1 },
-    { x: 41, y: 20, grup: 1 },
-  ],
-  kollar: [
-    { x: 44, y: 20, grup: 3, kalici: true },
-    { x: 46, y: 11, grup: 4, kalici: true },
-    { x: 36, y: 11, grup: 5, kalici: true },
-    { x: 35, y: 5, grup: 6, kalici: true },
+    { x: 9, y: 20, grup: 1 }, { x: 41, y: 20, grup: 1 },
+    { x: 44, y: 20, grup: 3 }, { x: 46, y: 11, grup: 4 }, { x: 36, y: 11, grup: 5 }, { x: 35, y: 5, grup: 6 },
   ],
   platformlar: [
     { x: 14, y: 20, w: 4, h: 0.5, bx: 35, by: 20, grup: 1, tur: 'gecit' },
@@ -595,13 +624,23 @@ const TEST14: Senaryo = {
     { k: atla(16), d: dur(1) },
     { k: bin(0, 35), d: git(41.5) },
     { k: git(41.5), d: dur(600) },
-    { k: dur(1), d: git(44.5) },
-    { k: plat(1, 12), d: git(48.5) },
+    { k: plat(1, 12), d: git(44.5) },
+    { k: git(44.5) },
+    { d: git(48.5) },
     { k: git(46.5), d: plat(2, 12) },
-    { k: git(38.5), d: dur(1) },
-    { k: dur(1), d: git(36.5) },
-    { k: plat(3, 6), d: git(45.5) },
+    { d: git(45.4) },
+    { k: git(43.4) },
+    { k: atla(39.2) },
+    { k: git(38.5) },
+    { d: git(43.4) },
+    { d: atla(39.2) },
+    { k: plat(3, 6), d: git(36.5) },
+    { k: git(36.4) },
+    { d: git(39.6) },
+    { d: atla(43.8) },
+    { d: git(45.5) },
     { k: git(35.5), d: plat(4, 6) },
+    { d: git(48.5) },
     { k: git(2.5), d: git(51.5) },
   ],
   hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 3 },
@@ -615,7 +654,7 @@ const TEST15 = kuleKur({
   ortaPlaka: true,
   elmaslar: [
     { x: 8, y: 20, tur: 'r' }, { x: 42, y: 20, tur: 'b' },
-    { x: 20, y: 12, tur: 'r' }, { x: 34, y: 12, tur: 'b' },
+    { x: 9, y: 12, tur: 'r' }, { x: 34, y: 12, tur: 'b' },
     { x: 7, y: 5, tur: 'r' }, { x: 44, y: 5, tur: 'b' },
   ],
 });
@@ -627,7 +666,7 @@ const TEST16 = kuleKur({
   ortaPlaka: true,
   elmaslar: [
     { x: 9, y: 21, tur: 'r' }, { x: 45, y: 21, tur: 'b' },
-    { x: 24, y: 12, tur: 'r' }, { x: 33, y: 12, tur: 'b' },
+    { x: 12, y: 12, tur: 'r' }, { x: 33, y: 12, tur: 'b' },
     { x: 7, y: 5, tur: 'r' }, { x: 47, y: 5, tur: 'b' },
   ],
 });
@@ -666,13 +705,10 @@ const TEST18: Senaryo = {
     { x: 4, y: 5, tur: 'r' }, { x: 51, y: 5, tur: 'b' },
   ],
   mesaleler: [{ x: 1, y: 5 }, { x: 52, y: 5 }],
-  dugmeler: [{ x: 46, y: 20, grup: 6 }],
-  kollar: [
-    { x: 7, y: 11, grup: 7, kalici: true },
-    { x: 22, y: 11, grup: 5, kalici: true },
-    { x: 41, y: 11, grup: 3, kalici: true },
-    { x: 6, y: 5, grup: 4, kalici: true },
+  dugmeler: [
+    { x: 46, y: 20, grup: 6 }, { x: 7, y: 11, grup: 7 }, { x: 41, y: 11, grup: 3 }, { x: 6, y: 5, grup: 4 },
   ],
+  kollar: [{ x: 22, y: 11, grup: 5, kalici: true }],
   platformlar: [
     { x: 2, y: 21, w: 3, h: 0.5, bx: 2, by: 12, grup: 6, tur: 'asansor' },
     { x: 51, y: 21, w: 3, h: 0.5, bx: 51, by: 12, grup: 7, tur: 'asansor' },
@@ -683,19 +719,23 @@ const TEST18: Senaryo = {
     { x: 34, y: 12, uz: 6, yon: 1, grup: 5 },
   ],
   cozum: [
+    { k: git(6.5) },
     { k: git(3.5) },
     { d: git(46.5) },
-    { k: plat(0, 12), d: dur(1) },
-    { k: git(5.0), d: dur(1) },
+    { k: plat(0, 12) },
+    { k: git(5.0) },
     { d: git(52.5) },
     { k: git(7.5), d: plat(1, 12) },
-    { k: git(22.5), d: dur(1) },
-    { k: git(9.5), d: dur(1) },
-    { k: dur(1), d: git(41.5) },
-    { k: plat(2, 6), d: dur(240) },
+    { d: git(49.5) },
+    { k: git(22.5) },
+    { k: git(9.5) },
+    { d: git(31.5) },                  // Damla köprüden geçip elmasını alır
+    { k: plat(2, 6), d: git(41.5) },   // geri dönüp düğmeyi tutar → Kor yükselir
+    { k: git(7.6) },
     { d: git(46.5) },
-    { k: git(6.5), d: dur(1) },
-    { k: git(2.5), d: plat(3, 6) },
+    { k: git(6.5), d: plat(3, 6) },
+    { d: git(49.5) },
+    { k: git(3.4) },
     { d: git(53.5) },
   ],
   hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 1 },
@@ -719,7 +759,7 @@ const TEST20: Senaryo = {
   katlar: [{ ad: 'zehir gölü', y: 20, h: 1 }, { ad: 'iskele katı', y: 11, h: 1 }, { ad: 'zirve kapıları', y: 5, h: 1 }],
   katilar: [
     { x: 1, y: 21, w: 56, h: 3 },
-    { x: 37, y: 12, w: 5, h: 1 }, { x: 45, y: 12, w: 5, h: 1 }, { x: 53, y: 12, w: 1, h: 1 },
+    { x: 37, y: 12, w: 6, h: 1 }, { x: 46, y: 12, w: 5, h: 1 },
     { x: 1, y: 6, w: 38, h: 1 }, { x: 42, y: 6, w: 6, h: 1 }, { x: 51, y: 6, w: 5, h: 1 },
   ],
   sivilar: [
@@ -734,14 +774,8 @@ const TEST20: Senaryo = {
   ],
   mesaleler: [{ x: 1, y: 5 }, { x: 54, y: 5 }],
   dugmeler: [
-    { x: 9, y: 20, grup: 1 },
-    { x: 45, y: 20, grup: 1 },
-  ],
-  kollar: [
-    { x: 48, y: 20, grup: 3, kalici: true },
-    { x: 49, y: 11, grup: 4, kalici: true },
-    { x: 38, y: 11, grup: 5, kalici: true },
-    { x: 37, y: 5, grup: 6, kalici: true },
+    { x: 9, y: 20, grup: 1 }, { x: 45, y: 20, grup: 1 },
+    { x: 48, y: 20, grup: 3 }, { x: 49, y: 11, grup: 4 }, { x: 38, y: 11, grup: 5 }, { x: 37, y: 5, grup: 6 },
   ],
   platformlar: [
     { x: 15, y: 20, w: 4, h: 0.5, bx: 38, by: 20, grup: 1, tur: 'gecit' },
@@ -749,10 +783,6 @@ const TEST20: Senaryo = {
     { x: 51, y: 21, w: 3, h: 0.5, bx: 51, by: 12, grup: 4, tur: 'asansor' },
     { x: 39, y: 12, w: 3, h: 0.5, bx: 39, by: 6, grup: 5, tur: 'asansor' },
     { x: 48, y: 12, w: 3, h: 0.5, bx: 48, by: 6, grup: 6, tur: 'asansor' },
-  ],
-  kopruler: [
-    { x: 42, y: 12, uz: 3, yon: 1, grup: 3 },
-    { x: 50, y: 12, uz: 3, yon: 1, grup: 4 },
   ],
   cozum: [
     { k: dur(1), d: git(13.5) },
@@ -765,13 +795,23 @@ const TEST20: Senaryo = {
     { k: atla(17), d: dur(1) },
     { k: bin(0, 38), d: git(45.5) },
     { k: git(45.5), d: dur(600) },
-    { k: dur(1), d: git(48.5) },
-    { k: plat(1, 12), d: git(52.5) },
+    { k: plat(1, 12), d: git(48.5) },
+    { k: git(47.5) },
+    { d: git(52.5) },
     { k: git(49.5), d: plat(2, 12) },
-    { k: git(40.5), d: dur(1) },
-    { k: dur(1), d: git(38.5) },
-    { k: plat(3, 6), d: git(49.5) },
+    { d: git(48.4) },
+    { k: git(46.4) },
+    { k: atla(42.2) },
+    { k: git(40.5) },
+    { d: git(46.4) },
+    { d: atla(42.2) },
+    { k: plat(3, 6), d: git(38.5) },
+    { k: git(38.4) },
+    { d: git(42.6) },
+    { d: atla(46.8) },
+    { d: git(49.5) },
     { k: git(37.5), d: plat(4, 6) },
+    { d: git(52.5) },
     { k: git(2.5), d: git(55.5) },
   ],
   hedefler: { donusSayisi: 4, bagimlilikDerinligi: 5, isbirligiAni: 3 },

@@ -5,7 +5,7 @@
  */
 import { BOLUMLER } from '../levels';
 import { TEST_BILGI, TEST_BOLUMLERI } from '../testBolumleri';
-import { bolumBolgesi, haritaCiz, haritaDuzeni, type HaritaDurak } from '../harita';
+import { HARITA_BOLGELERI, bolumBolgesi, haritaCiz, haritaDuzeni, type HaritaDurak } from '../harita';
 import { HaritaSahne, type HaritaDurum } from '../render/HaritaSahne';
 import { MALZEMELER, damit, damitilabilir, tezgahTarifleri, type Canta } from '../simya';
 
@@ -28,7 +28,7 @@ const SAYFALAR: Record<string, { ad: string; aciklama: string }> = {
   canta: { ad: 'Çanta', aciklama: 'Topladığın malzemeler ve damıttığın iksirler.' },
   tezgah: { ad: 'Simya', aciklama: 'Malzemeleri iksire dönüştür; bir sonraki bölüme güçlü başla.' },
   canli: { ad: 'Çevrimiçi', aciklama: 'Oda kur ya da kodla katıl; aynı bölümü iki kişi oynayın.' },
-  test: { ad: 'Test bölümleri', aciklama: 'Mekanikleri serbestçe dene. Bu bölümler ilerlemeye sayılmaz.' },
+  test: { ad: 'Bulmaca odaları', aciklama: 'İki kişilik akıl oyunları. Hepsi açık; ilerlemeye sayılmaz.' },
   ayar: { ad: 'Ayarlar', aciklama: 'Kontroller, görünüm ve nasıl oynanır.' },
 };
 
@@ -120,7 +120,7 @@ export class Menu {
       return `${m} malzeme · ${i} iksir`;
     }
     if (ad === 'tezgah') return `${tezgahTarifleri().filter((t) => damitilabilir(this.k.canta, t)).length} tarif hazır`;
-    if (ad === 'test') return `${TEST_BOLUMLERI.length} bölüm`;
+    if (ad === 'test') return `${TEST_BOLUMLERI.length} oda`;
     return '';
   }
 
@@ -136,14 +136,15 @@ export class Menu {
       ? 'Tüm bölümler tamam'
       : `Bölüm ${i + 1}${bolge ? ` · ${bolge.ad}` : ''}`;
     $('ana-harita-yan').textContent = `${tam} / ${BOLUMLER.length}`;
-    $('ana-ilerleme-yazi').textContent = `${tam} / ${BOLUMLER.length}`;
-    $('ana-ilerleme-alt').textContent = hepsi
-      ? 'Harita tamamlandı'
-      : `${Math.round((tam / BOLUMLER.length) * 100)}% tamamlandı${bolge ? ` · ${bolge.ad}` : ''}`;
-    $('ana-ilerleme-cubuk').style.width = `${(tam / BOLUMLER.length) * 100}%`;
-    $('ana-ilerleme-kap').setAttribute('aria-valuemax', String(BOLUMLER.length));
-    $('ana-ilerleme-kap').setAttribute('aria-valuenow', String(tam));
-    $('ana-test-yan').textContent = String(TEST_BOLUMLERI.length);
+    $('ana-test-yan').textContent = `${TEST_BOLUMLERI.length} oda`;
+    $('ana-harita-alt').textContent = hepsi ? 'Bütün bölgeler tamam' : bolge ? `Sıradaki: ${bolge.ad}` : '5 bölge · 50 durak';
+    // bölge şeridi: her bölge bir dilim, tamamlanan pay bölgenin kendi rengiyle dolar
+    const bitti = new Set(Object.keys(this.k.sonuc));
+    $('ana-bolgeler').innerHTML = HARITA_BOLGELERI.map((bg) => {
+      const n = bg.bolumler.filter((id) => bitti.has(id)).length;
+      const etkin = bolge?.id === bg.id && !hepsi;
+      return `<i class="${etkin ? 'etkin' : ''}" style="--renk:${bg.vurgu};--pay:${(n / bg.bolumler.length) * 100}%" title="${bg.ad}: ${n}/${bg.bolumler.length}"><u></u></i>`;
+    }).join('');
   }
 
   private rozetler(): void {
@@ -238,24 +239,64 @@ export class Menu {
   private testCiz(): void {
     const kap = $('test-izgara');
     if (!kap || kap.childElementCount) return;
-    const temaAd: Record<string, string> = { orman: 'Orman', magara: 'Mağara', kuru: 'Kuru', tapinak: 'Tapınak', karanlik: 'Karanlık' };
-    const zorlukAd: Record<string, string> = { orta: 'Orta', zor: 'Zor', cokZor: 'Çok zor' };
+    const temaAd: Record<string, string> = { orman: 'Orman', magara: 'Mağara', kuru: 'Kuru vadi', tapinak: 'Tapınak', karanlik: 'Karanlık' };
+    const zorluklar: { id: string; ad: string; seviye: number }[] = [
+      { id: 'orta', ad: 'Orta', seviye: 1 }, { id: 'zor', ad: 'Zor', seviye: 2 }, { id: 'cokZor', ad: 'Çok zor', seviye: 3 },
+    ];
+    const zor = (id: string) => zorluklar.find((z) => z.id === id) ?? { id, ad: id, seviye: 1 };
+
     TEST_BOLUMLERI.forEach((b, i) => {
       const elmas = (b.harita.join('').match(/[rb]/g) ?? []).length;
       const bilgi = TEST_BILGI[i];
-      const kart = document.createElement('article');
+      const z = zor(bilgi.zorluk);
+      // bütün kart tek düğmedir: geniş dokunma hedefi, klavyeyle Enter
+      const kart = document.createElement('button');
+      kart.type = 'button';
       kart.className = 'test-kart';
+      kart.dataset.zorluk = z.id;
+      kart.dataset.tema = b.tema;
+      kart.setAttribute('aria-label', `${i + 1}. ${b.ad}, ${z.ad}, ${temaAd[b.tema] ?? b.tema}: oyna`);
       kart.innerHTML = `
-        <span class="test-no">${String(i + 1).padStart(2, '0')}</span>
-        <div class="test-metin">
-          <b>${b.ad}</b>
-          <small>${temaAd[b.tema] ?? b.tema} · ${zorlukAd[bilgi.zorluk] ?? bilgi.zorluk} · ${elmas} elmas</small>
-          <p>${b.hikaye || ''}</p>
-        </div>
-        <button class="dugme test-oyna" type="button" aria-label="${b.ad} bölümünü oyna"><span>Oyna</span><svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg></button>`;
-      kart.querySelector<HTMLButtonElement>('.test-oyna')!.addEventListener('click', () => this.o.oynaTest(i));
+        <span class="test-ust">
+          <span class="test-no">${String(i + 1).padStart(2, '0')}</span>
+          <span class="test-zorluk" data-seviye="${z.seviye}"><i></i><i></i><i></i><em>${z.ad}</em></span>
+        </span>
+        <b class="test-ad"></b>
+        <span class="test-ipucu"></span>
+        <span class="test-alt">
+          <span class="test-tema"><i></i>${temaAd[b.tema] ?? b.tema}</span>
+          <span class="test-elmas">${simgeSVG('i-elmas')}${elmas}</span>
+          <span class="test-git">Oyna${simgeSVG('i-basla')}</span>
+        </span>`;
+      kart.querySelector('.test-ad')!.textContent = b.ad;
+      kart.querySelector('.test-ipucu')!.textContent = b.hikaye || '';
+      kart.addEventListener('click', () => this.o.oynaTest(i));
       kap.appendChild(kart);
     });
+
+    // zorluk süzgeci: tek satır çip; seçim kartları gizler, sıra numaraları değişmez
+    const suz = $('test-suzgec');
+    const sec = (id: string): void => {
+      suz.querySelectorAll<HTMLButtonElement>('button').forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.z === id)));
+      kap.querySelectorAll<HTMLElement>('.test-kart').forEach((k) => { k.hidden = id !== 'hepsi' && k.dataset.zorluk !== id; });
+      kap.scrollTop = 0;
+    };
+    const cip = (id: string, ad: string, n: number): void => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'cip';
+      d.dataset.z = id;
+      d.innerHTML = `<span></span><b>${n}</b>`;
+      d.querySelector('span')!.textContent = ad;
+      d.addEventListener('click', () => sec(id));
+      suz.appendChild(d);
+    };
+    cip('hepsi', 'Hepsi', TEST_BOLUMLERI.length);
+    for (const z of zorluklar) {
+      const n = TEST_BILGI.filter((t) => t.zorluk === z.id).length;
+      if (n) cip(z.id, z.ad, n);
+    }
+    sec('hepsi');
   }
 
   /** yıldız: bitirme 1, elmasların yarısı 2, hepsi 3 */
@@ -332,9 +373,9 @@ export class Menu {
     const m = $('canta-malzeme'); m.textContent = '';
     const ayr = $('canta-ayrinti');
     ayr.textContent = 'Bir yuvaya dokun: ne işe yaradığını gör.';
-    ayr.hidden = false;
+    ayr.hidden = !Object.keys(c.malzeme).length && !Object.keys(c.iksir).length;
     const ids = Object.keys(c.malzeme);
-    if (!ids.length) m.innerHTML = '<p class="bos">Çanta boş. Sandıkları açın ve bölümleri bitirin.</p>';
+    if (!ids.length) m.innerHTML = `<div class="bos">${simgeSVG('i-sandik')}<b>Çanta boş</b><span>Bölümlerdeki sandıkları açın; her bölüm sonu da malzeme verir.</span></div>`;
     for (const id of ids) {
       const mz = MALZEMELER[id];
       if (!mz) continue;
@@ -344,7 +385,7 @@ export class Menu {
     }
     const ik = $('canta-iksir'); ik.textContent = '';
     const iksirler = Object.keys(c.iksir);
-    if (!iksirler.length) ik.innerHTML = '<p class="bos">Henüz iksir yok. Simya tezgâhında damıtın.</p>';
+    if (!iksirler.length) ik.innerHTML = `<div class="bos">${simgeSVG('i-iksir')}<b>Henüz iksir yok</b><span>Malzeme toplayınca simya tezgâhında damıtabilirsin.</span></div>`;
     for (const id of iksirler) {
       const t = tezgahTarifleri().find((x) => x.id === id);
       const y = this.yuva(esyaIkon(id, true), c.iksir[id], t?.ad ?? id, c.secili === id);

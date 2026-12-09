@@ -187,7 +187,7 @@ export const SENARYO_SEMASI = {
       properties: { kor: { $ref: '#/$defs/nokta' }, damla: { $ref: '#/$defs/nokta' } },
     },
     plakalar: { type: 'array', items: { type: 'object', required: ['x', 'y', 'grup'], properties: { x: { type: 'integer' }, y: { type: 'integer' }, grup: { type: 'integer', minimum: 1, maximum: 8 } } } },
-    dugmeler: { type: 'array', items: { type: 'object', required: ['x', 'y', 'grup'], properties: { x: { type: 'integer' }, y: { type: 'integer' }, grup: { type: 'integer', minimum: 1, maximum: 4 } } } },
+    dugmeler: { type: 'array', items: { type: 'object', required: ['x', 'y', 'grup'], properties: { x: { type: 'integer' }, y: { type: 'integer' }, grup: { type: 'integer', minimum: 1, maximum: 8 } } } },
     kollar: { type: 'array', items: { type: 'object', required: ['x', 'y', 'grup'], properties: { x: { type: 'integer' }, y: { type: 'integer' }, grup: { type: 'integer', minimum: 1, maximum: 8 }, kalici: { type: 'boolean' } } } },
     platformlar: {
       type: 'array',

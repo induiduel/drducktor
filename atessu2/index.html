@@ -59,6 +59,8 @@
       <symbol id="i-toprak" viewBox="0 0 24 24"><path d="m4 18 2.5-7 5-3.5 5.5 2.2L20 16l-3.2 4H7z"/><path d="m8.5 12 2.5 2 3-3 2.5 2.5"/></symbol>
       <symbol id="i-kristal" viewBox="0 0 24 24"><path d="M12 3 6 8l2.5 10.5L12 21l3.5-2.5L18 8z"/><path d="M6 8h12M9.5 8 12 21M14.5 8 12 21"/></symbol>
       <symbol id="i-canli" viewBox="0 0 24 24"><circle cx="8.4" cy="8.6" r="2.8"/><circle cx="16.2" cy="9.4" r="2.2"/><path d="M3.4 19.2c0-2.9 2.2-4.8 5-4.8s5 1.9 5 4.8M13.6 18.8c.1-2.2 1.4-3.8 3.4-3.8 1.9 0 3.4 1.5 3.4 3.8"/></symbol>
+      <symbol id="i-tik" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.4"/></symbol>
+      <symbol id="i-bulmaca" viewBox="0 0 24 24"><path d="M4.5 9.2h3.1a2 2 0 1 1 3.8 0h3.1v3.2a2 2 0 1 1 0 3.8v3.3h-10z"/><path d="M14.5 9.2V5.4h5v10.8h-2.2"/></symbol>
       <symbol id="i-baglanti" viewBox="0 0 24 24"><path d="M9.4 14.6a3.6 3.6 0 0 1 0-5.1l2.5-2.5a3.6 3.6 0 0 1 5.1 5.1l-1.3 1.3M14.6 9.4a3.6 3.6 0 0 1 0 5.1l-2.5 2.5a3.6 3.6 0 0 1-5.1-5.1l1.3-1.3"/></symbol>
     </defs>
   </svg>
@@ -164,62 +166,52 @@
                       <span>Çevrimiçi oyna</span>
                     </button>
                   </div>
-                  <div class="ana-ilerleme">
-                    <div class="ana-ilerleme-ust">
-                      <span id="ana-ilerleme-alt">Harita ilerlemesi</span>
-                      <b id="ana-ilerleme-yazi">0 / 50</b>
-                    </div>
-                    <div class="ilerleme-cubuk" id="ana-ilerleme-kap" role="progressbar" aria-label="Harita ilerlemesi" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
-                      <i id="ana-ilerleme-cubuk"></i>
-                    </div>
-                  </div>
                 </section>
 
                 <nav class="ana-menu" aria-label="Menü">
-                  <button class="ana-satir" type="button" data-sekme="harita">
-                    <span class="ana-satir-ikon"><svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg></span>
-                    <span class="ana-satir-yazi"><b>Harita</b><small>5 bölge · 50 durak</small></span>
-                    <span class="ana-satir-yan" id="ana-harita-yan">1 / 50</span>
-                    <svg class="simge ana-satir-ok" aria-hidden="true"><use href="#i-ileri" /></svg>
+                  <button class="ana-kart ana-kart-harita" type="button" data-sekme="harita">
+                    <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg></span>
+                    <span class="ana-kart-yazi"><b>Harita</b><small id="ana-harita-alt">5 bölge · 50 durak</small></span>
+                    <span class="ana-kart-yan" id="ana-harita-yan">0 / 50</span>
+                    <span class="ana-bolgeler" id="ana-bolgeler" aria-hidden="true"></span>
                   </button>
-                  <button class="ana-satir" type="button" data-sekme="canli">
-                    <span class="ana-satir-ikon"><svg class="simge" aria-hidden="true"><use href="#i-canli" /></svg></span>
-                    <span class="ana-satir-yazi"><b>Çevrimiçi</b><small>Arkadaşınla aynı anda oyna</small></span>
-                    <span class="ana-satir-yan">Oda kodu</span>
-                    <svg class="simge ana-satir-ok" aria-hidden="true"><use href="#i-ileri" /></svg>
-                  </button>
-                  <button class="ana-satir" type="button" data-sekme="canta">
-                    <span class="ana-satir-ikon"><svg class="simge" aria-hidden="true"><use href="#i-canta" /></svg></span>
-                    <span class="ana-satir-yazi"><b>Çanta</b><small>Malzemeler ve iksirler</small></span>
-                    <span class="ana-satir-yan" id="ana-canta-yan">Boş</span>
-                    <svg class="simge ana-satir-ok" aria-hidden="true"><use href="#i-ileri" /></svg>
-                  </button>
-                  <button class="ana-satir" type="button" data-sekme="tezgah">
-                    <span class="ana-satir-ikon"><svg class="simge" aria-hidden="true"><use href="#i-simya" /></svg></span>
-                    <span class="ana-satir-yazi"><b>Simya</b><small>Malzemeleri iksire dönüştür</small></span>
-                    <span class="ana-satir-yan" id="ana-tezgah-yan">Tarifler</span>
-                    <svg class="simge ana-satir-ok" aria-hidden="true"><use href="#i-ileri" /></svg>
-                  </button>
-                  <button class="ana-satir" type="button" data-sekme="test">
-                    <span class="ana-satir-ikon"><svg class="simge" aria-hidden="true"><use href="#i-bayrak" /></svg></span>
-                    <span class="ana-satir-yazi"><b>Test bölümleri</b><small>Mekanikleri serbestçe dene</small></span>
-                    <span class="ana-satir-yan" id="ana-test-yan">20</span>
-                    <svg class="simge ana-satir-ok" aria-hidden="true"><use href="#i-ileri" /></svg>
-                  </button>
-                  <button class="ana-satir" type="button" data-sekme="ayar">
-                    <span class="ana-satir-ikon"><svg class="simge" aria-hidden="true"><use href="#i-ayar" /></svg></span>
-                    <span class="ana-satir-yazi"><b>Ayarlar</b><small>Kontroller ve yardım</small></span>
-                    <span class="ana-satir-yan" aria-hidden="true"></span>
-                    <svg class="simge ana-satir-ok" aria-hidden="true"><use href="#i-ileri" /></svg>
-                  </button>
-                  <div class="ana-baglar">
-                    <button class="ana-bag" id="ana-atolye" type="button">
-                      <svg class="simge" aria-hidden="true"><use href="#i-atolye" /></svg><span>Bölüm atölyesi</span>
+                  <div class="ana-izgara">
+                    <button class="ana-kart" type="button" data-sekme="canli" data-ton="damla">
+                      <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-canli" /></svg></span>
+                      <span class="ana-kart-yan">Oda kodu</span>
+                      <span class="ana-kart-yazi"><b>Çevrimiçi</b><small>Arkadaşınla aynı anda oyna</small></span>
                     </button>
+                    <button class="ana-kart" type="button" data-sekme="test">
+                      <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-bulmaca" /></svg></span>
+                      <span class="ana-kart-yan" id="ana-test-yan">20</span>
+                      <span class="ana-kart-yazi"><b>Bulmaca odaları</b><small>İki kişilik akıl oyunları</small></span>
+                    </button>
+                    <button class="ana-kart" type="button" data-sekme="canta" data-ton="kor">
+                      <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-canta" /></svg></span>
+                      <span class="ana-kart-yan" id="ana-canta-yan">Boş</span>
+                      <span class="ana-kart-yazi"><b>Çanta</b><small>Malzemeler ve iksirler</small></span>
+                    </button>
+                    <button class="ana-kart" type="button" data-sekme="tezgah" data-ton="ok">
+                      <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-simya" /></svg></span>
+                      <span class="ana-kart-yan" id="ana-tezgah-yan">Tarifler</span>
+                      <span class="ana-kart-yazi"><b>Simya</b><small>Malzemeyi iksire dönüştür</small></span>
+                    </button>
+                    <button class="ana-kart" type="button" data-sekme="ayar">
+                      <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-ayar" /></svg></span>
+                      <span class="ana-kart-yan" aria-hidden="true"></span>
+                      <span class="ana-kart-yazi"><b>Ayarlar</b><small>Kontroller ve yardım</small></span>
+                    </button>
+                    <button class="ana-kart" type="button" id="ana-atolye">
+                      <span class="ana-kart-ikon"><svg class="simge" aria-hidden="true"><use href="#i-atolye" /></svg></span>
+                      <span class="ana-kart-yan" aria-hidden="true"></span>
+                      <span class="ana-kart-yazi"><b>Atölye</b><small>Kendi bölümünü çiz, paylaş</small></span>
+                    </button>
+                  </div>
+                  <div class="ana-baglar">
                     <button class="ana-bag" id="ana-yardim" type="button">
                       <svg class="simge" aria-hidden="true"><use href="#i-konus" /></svg><span>Nasıl oynanır</span>
                     </button>
-                    <a class="ana-bag" href="/"><span>Ana sayfa</span></a>
+                    <a class="ana-bag" href="/"><svg class="simge" aria-hidden="true"><use href="#i-ana" /></svg><span>Ana sayfa</span></a>
                   </div>
                 </nav>
               </div>
@@ -290,11 +282,17 @@
           </div>
 
           <div class="panel" id="p-test" hidden>
+            <div class="test-suzgec" id="test-suzgec" role="group" aria-label="Zorluğa göre süz"></div>
             <div class="test-izgara" id="test-izgara"></div>
           </div>
 
           <div class="panel" id="p-canli" hidden>
             <div class="canli-kart" id="cv-giris">
+              <div class="canli-sahne" aria-hidden="true">
+                <span class="canli-koltuk kor"><svg class="simge"><use href="#i-alev" /></svg><b>Kor</b><small>Oda kurucusu</small></span>
+                <span class="canli-bag"><i></i><i></i><i></i></span>
+                <span class="canli-koltuk damla"><svg class="simge"><use href="#i-damla" /></svg><b>Damla</b><small>Kodla katılan</small></span>
+              </div>
               <label class="ayar-satir canli-ad">
                 <span class="ayar-metin"><b>Adın</b><small>Arkadaşın odada seni bu adla görür.</small></span>
                 <input id="cv-ad" maxlength="20" placeholder="Oyuncu" autocomplete="nickname" />
@@ -369,9 +367,28 @@
 
             <div class="ayar-kart bilgi">
               <h3>Nasıl oynanır</h3>
-              <p>Kor lavda, Damla suda yüzer; yeşil zehir ikisini de söndürür. Kor ateş topu, Damla su balonu atar: tuşu basılı tut, güçlensin. Sandıklardan ve bölüm sonlarından malzeme toplayın, simya tezgâhında iksir damıtın.</p>
-              <p class="ipucu">Klavye: Kor <kbd>A</kbd><kbd>D</kbd> + <kbd>W</kbd>, <kbd>S</kbd> atış · Damla <kbd>←</kbd><kbd>→</kbd> + <kbd>↑</kbd>, <kbd>↓</kbd> atış · <kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan</p>
-              <a class="geri" href="/"><svg class="simge" aria-hidden="true"><use href="#i-geri" /></svg> Ana sayfa</a>
+              <div class="kontrol-izgara">
+                <div class="kontrol kor">
+                  <p class="kontrol-ad"><svg class="simge" aria-hidden="true"><use href="#i-alev" /></svg><b>Kor</b><small>Lavda yürür, suda söner</small></p>
+                  <div class="tuslar" aria-label="Kor tuşları: A ve D yürü, W zıpla, S ateş topu">
+                    <kbd class="ust">W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                  </div>
+                  <p class="kontrol-not"><b>W</b> zıpla · <b>S</b> ateş topu (basılı tut: güçlü)</p>
+                </div>
+                <div class="kontrol damla">
+                  <p class="kontrol-ad"><svg class="simge" aria-hidden="true"><use href="#i-damla" /></svg><b>Damla</b><small>Suda yürür, lavda söner</small></p>
+                  <div class="tuslar" aria-label="Damla tuşları: sol ve sağ ok yürü, yukarı ok zıpla, aşağı ok su balonu">
+                    <kbd class="ust">↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+                  </div>
+                  <p class="kontrol-not"><b>↑</b> zıpla · <b>↓</b> su balonu (basılı tut: güçlü)</p>
+                </div>
+              </div>
+              <ul class="kural-liste">
+                <li><i class="nokta zehir"></i>Yeşil zehir ikisini de söndürür.</li>
+                <li><i class="nokta vurgu"></i>Düğme basılı tutuldukça çalışır; kol bir kez çekilir.</li>
+                <li><i class="nokta ok"></i>Bölüm, ikiniz de kendi kapınızda durunca biter.</li>
+              </ul>
+              <p class="ipucu"><kbd>Esc</kbd> duraklat · <kbd>R</kbd> baştan başlat · <kbd>F</kbd> tam ekran · <kbd>E</kbd> etkileşim</p>
             </div>
           </div>
 
@@ -384,10 +401,12 @@
           <p class="kart-etiket">Mola</p>
           <h2>Duraklatıldı</h2>
           <p class="kart-aciklama" id="duraklat-aciklama">Kor ile Damla seni bekliyor.</p>
+          <div class="kart-eylem">
           <button class="dugme dugme-ana" id="tus-devam"><svg class="simge" aria-hidden="true"><use href="#i-basla" /></svg><span>Devam et</span></button>
           <button class="dugme" id="tus-bastan"><svg class="simge" aria-hidden="true"><use href="#i-degistir" /></svg><span>Baştan başla</span></button>
           <button class="dugme" id="tus-bolumler"><svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg><span>Haritaya dön</span></button>
           <button class="dugme" id="tus-ayril" hidden><svg class="simge" aria-hidden="true"><use href="#i-canli" /></svg><span>Odadan ayrıl</span></button>
+          </div>
         </div>
       </section>
 
@@ -399,12 +418,19 @@
           </div>
           <p class="kart-etiket">Bölüm tamam</p>
           <h2>Harita parçası bulundu!</h2>
+          <div class="bitis-yildiz" id="bitis-yildiz"></div>
+          <div class="bitis-istat">
+            <div><small>Süre</small><b id="bitis-sure">0:00</b></div>
+            <div><small>Elmas</small><b id="bitis-elmas">0/0</b></div>
+          </div>
           <p class="bitis-ozet" id="bitis-ozet"></p>
           <div class="ganimet" id="bitis-ganimet"></div>
+          <div class="kart-eylem">
           <button class="dugme dugme-ana" id="tus-sonraki"><span>Sonraki bölüm</span><svg class="simge" aria-hidden="true"><use href="#i-ileri" /></svg></button>
           <button class="dugme" id="tus-tekrar"><svg class="simge" aria-hidden="true"><use href="#i-degistir" /></svg><span>Yeniden oyna</span></button>
           <button class="dugme" id="tus-bitis-bolumler"><svg class="simge" aria-hidden="true"><use href="#i-harita" /></svg><span>Haritaya dön</span></button>
           <button class="dugme" id="tus-bitis-lobi" hidden><svg class="simge" aria-hidden="true"><use href="#i-canli" /></svg><span>Lobiye dön</span></button>
+          </div>
         </div>
       </section>
 

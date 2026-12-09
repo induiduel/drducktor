@@ -145,14 +145,14 @@ function baslatTest(i: number): void {
   world.iksir = null;
   world.yukle(t);
   girdi.sifirla();
-  $('hud-ad').textContent = `Test ${i + 1}. ${t.ad}`;
+  $('hud-ad').textContent = `Oda ${i + 1} · ${t.ad}`;
   $('hud-iksir').hidden = true;
   sahneKur();
   $('hud-can').hidden = world.canEnCok <= 1;
   canCiz(world.canEnCok);
   goster(null);
-  document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Test bölümü tamamlandı!';
-  document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Test listesine dön';
+  document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Oda çözüldü!';
+  document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Odalara dön';
   $('tus-bitis-lobi').hidden = true;
   $('tus-bitis-bolumler').hidden = false;
   $('tus-sonraki').hidden = false;
@@ -239,10 +239,10 @@ bus.on(Olay.Bitti, (sure, elmas) => {
     const top = world.korElmasTop + world.damlaElmasTop;
     setTimeout(() => {
       dongu.durdur();
-      $('bitis-ozet').textContent = `Süre ${sureYaz(sure)} · Elmas ${elmas}/${top}`;
+      bitisYaz(sure, elmas, top, '');
       $('bitis-ganimet').textContent = '';
-      document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Test bölümü tamamlandı!';
-      document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Test listesine dön';
+      document.querySelector<HTMLElement>('#bitis h2')!.textContent = 'Oda çözüldü!';
+      document.querySelector<HTMLElement>('#tus-bitis-bolumler span')!.textContent = 'Odalara dön';
       $('tus-sonraki').hidden = biten + 1 >= TEST_BOLUMLERI.length;
       $('tus-bitis-lobi').hidden = true;
       $('tus-bitis-bolumler').hidden = false;
@@ -267,7 +267,7 @@ bus.on(Olay.Bitti, (sure, elmas) => {
   kaydet();
   setTimeout(() => {
     dongu.durdur();
-    $('bitis-ozet').textContent = `Süre ${sureYaz(sure)}${yeniEn && once ? ' — yeni rekor!' : ''} · Elmas ${elmas}/${top}`;
+    bitisYaz(sure, elmas, top, yeniEn && once ? 'Yeni rekor!' : !once ? 'İlk bitiriş' : `En iyi süren ${sureYaz(once.sure)}`);
     $('tus-sonraki').hidden = bolumNo + 1 >= BOLUMLER.length;
     $('bitis-ganimet').textContent = Object.keys(odul).length ? 'Çantaya eklendi: ' + ganimetYaz(odul) : '';
     goster('bitis');
@@ -317,6 +317,20 @@ function bildir(metin: string, ms: number): void {
   clearTimeout(bildirimZaman);
   bildirimZaman = window.setTimeout(() => { b.hidden = true; }, ms);
 }
+/** bitiş kartı: yıldız (bitirme 1 · elmasların yarısı 2 · hepsi 3), süre ve elmas kutuları, kısa not */
+function bitisYaz(sure: number, elmas: number, top: number, not: string): void {
+  const y = top === 0 || elmas >= top ? 3 : elmas * 2 >= top ? 2 : 1;
+  const kap = $('bitis-yildiz');
+  kap.innerHTML = [0, 1, 2].map((i) => `<svg class="simge${i < y ? ' dolu' : ''}" style="--i:${i}" aria-hidden="true"><use href="#i-yildiz" /></svg>`).join('');
+  kap.setAttribute('role', 'img');
+  kap.setAttribute('aria-label', `${y} / 3 yıldız`);
+  $('bitis-sure').textContent = sureYaz(sure);
+  $('bitis-elmas').textContent = `${elmas}/${top}`;
+  $('bitis-elmas').classList.toggle('tam', top > 0 && elmas >= top);
+  $('bitis-ozet').textContent = not;
+  $('bitis-ozet').hidden = !not;
+}
+
 const sureYaz = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.floor((s % 1) * 10))}`;
 
 function goster(ad: 'menu' | 'duraklat' | 'bitis' | null): void {

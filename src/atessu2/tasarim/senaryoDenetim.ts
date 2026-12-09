@@ -14,6 +14,8 @@ export interface SenaryoDenetim {
   id: string;
   tamam: boolean;
   hatalar: string[];
+  /** tasarım kalitesi uyarıları: eski bölümlerde bilgi, yeni bölümlerde (katı kip) hata sayılır */
+  uyarilar: string[];
   gen: number;
   yuk: number;
   sure: number;
@@ -21,12 +23,48 @@ export interface SenaryoDenetim {
   olcum: { donus: number; isbirligi: number; gercek: number; grup: number };
 }
 
-export function denetleSenaryo(s: Senaryo): SenaryoDenetim {
+/**
+ * Betik çalıştırmadan görülebilen tasarım kusurları (docs/atessu2-bolum-tasarim-kurallari.md §6 ve §8).
+ * Bunlar bölümü "çözülemez" yapmaz; oyuncuyu kilitler ya da bulmacayı ucuzlatır.
+ */
+export function tasarimUyarilari(s: Senaryo): string[] {
+  const u: string[] = [];
+  const anlik = new Set([...(s.dugmeler ?? []), ...(s.plakalar ?? [])].map((t) => t.grup));
+  const kalici = new Set((s.kollar ?? []).filter((k) => k.kalici).map((k) => k.grup));
+  // MANDAL KİLİDİ: yalnız kalıcı kolla sürülen binek platform, kol binilmeden çekilirse hedefte kalır
+  // ve bir daha binilemez. Binek platformu düğme/plaka (bırakınca döner) ya da salınım sürmeli.
+  (s.platformlar ?? []).forEach((p, i) => {
+    if (p.salinim || (p.x === p.bx && p.y === p.by)) return;
+    if (kalici.has(p.grup) && !anlik.has(p.grup)) {
+      u.push(`mandal kilidi: platform ${i} (grup ${p.grup}) yalnız kalıcı kolla sürülüyor; kol binilmeden çekilirse geri gelmez`);
+    }
+  });
+  // çapraz akış: iki karakter zıt yönde ilerlemeli
+  const ky = Math.sign(s.kapilar.kor[0] - s.baslangic.kor[0]), dy = Math.sign(s.kapilar.damla[0] - s.baslangic.damla[0]);
+  if (ky === 0 || dy === 0 || ky === dy) u.push('doğuş/kapı çapraz değil: Kor ile Damla zıt yönlere ilerlemeli');
+  // elmas dengesi
+  const r = (s.elmaslar ?? []).filter((e) => e.tur === 'r').length, b = (s.elmaslar ?? []).filter((e) => e.tur === 'b').length;
+  if (r !== b || r < 3) u.push(`elmas dengesi: Kor ${r}, Damla ${b} (ikisi eşit ve en az 3 olmalı)`);
+  // tek ekran: oyuncu bütün düzeneği görüp plan yapabilmeli
+  if (s.gen > 60 || s.yuk > 30) u.push(`harita ${s.gen}×${s.yuk}: tek ekran sınırı 60×30`);
+  // bir grubun tek işi olur: aynı grubu hem kol hem düğme/plaka sürerse davranışı okunmaz
+  for (const g of kalici) if (anlik.has(g)) u.push(`grup ${g} hem kalıcı kol hem düğme/plaka ile sürülüyor: kol çekilince düğmenin anlamı kalmaz`);
+  return u;
+}
+
+const komutYaz = (k: unknown): string => (Array.isArray(k) ? `${k[0]}(${k.slice(1).join(',')})` : '—');
+
+/**
+ * @param iz verilirse çözüm betiğinin her adımı tek satır olarak yazılır (adım no, komutlar, harcanan kare,
+ *           iki karakterin vardığı konum). Betik hatasının hangi adımda başladığını gösterir.
+ */
+export function denetleSenaryo(s: Senaryo, iz?: (satir: string) => void): SenaryoDenetim {
   const sema = senaryoSemasiDogrula(s);
   const d = senaryoDerle(s);
   const hatalar = [...sema, ...d.hatalar];
+  const uyarilar = tasarimUyarilari(s);
   const bos: SenaryoDenetim = {
-    id: s.id, tamam: false, hatalar, gen: s.gen, yuk: s.yuk, sure: 0, elmas: 0,
+    id: s.id, tamam: false, hatalar, uyarilar, gen: s.gen, yuk: s.yuk, sure: 0, elmas: 0,
     olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, gercek: 0, grup: d.olcum.grupSayisi },
   };
   if (hatalar.length) return bos;
@@ -95,9 +133,29 @@ export function denetleSenaryo(s: Senaryo): SenaryoDenetim {
       }
     }
   };
-  oynat(w, d.cozum, undefined, true, gozlem);
-  if (olum) hatalar.push(`betik ${olum} kez öldü`);
+  // Adım izleme: süresi dolan adım sessizce atlanmaz. Bir `git` duvara takıldıysa ya da bir `plat`
+  // hiç gelmeyecek bir asansörü bekliyorsa betik orada bozulmuştur; hata o adımı adıyla gösterir.
+  let kare = 0, ilkOlum = -1;
+  const konum = (): string => `Kor ${((w.kor.x + w.kor.w / 2) / TILE).toFixed(1)},${(w.kor.y / TILE).toFixed(1)} · Damla ${((w.damla.x + w.damla.w / 2) / TILE).toFixed(1)},${(w.damla.y / TILE).toFixed(1)}`;
+  oynat(w, d.cozum, (i) => {
+    const a = d.cozum[i];
+    const asti = kare >= (a.en ?? 600);
+    const yazi = `k:${komutYaz(a.k)} d:${komutYaz(a.d)}`;
+    if (olum && ilkOlum < 0) { ilkOlum = i; hatalar.push(`adım ${i} [${yazi}] sırasında ölüm (${konum()})`); }
+    else if (asti && w.durum === 0) hatalar.push(`adım ${i} [${yazi}] ${kare} karede bitmedi: hedefe varılamadı (${konum()})`);
+    iz?.(`${String(i).padStart(3)} ${asti ? '⏱' : olum ? '☠' : '·'} ${yazi.padEnd(34)} ${String(kare).padStart(4)} kare → ${konum()}`);
+    kare = 0;
+  }, true, () => { kare++; gozlem(); });
+  if (olum && ilkOlum < 0) hatalar.push(`betik ${olum} kez öldü`);
   if (w.durum !== 2) hatalar.push(`betik bölümü bitiremedi (Kor ${(w.kor.x / TILE).toFixed(1)},${(w.kor.y / TILE).toFixed(1)} · Damla ${(w.damla.x / TILE).toFixed(1)},${(w.damla.y / TILE).toFixed(1)})`);
 
-  return { id: s.id, tamam: hatalar.length === 0, hatalar, gen: w.gen, yuk: w.yuk, sure: Math.round(w.sure), elmas: w.korElmasTop + w.damlaElmasTop, olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, gercek: anlar.size, grup: d.olcum.grupSayisi } };
+  // Kanıt, iyimser erişim çözümleyicisinden güçlüdür: betik her elması gerçekten toplamalı.
+  const toplanan = w.korElmas + w.damlaElmas, top = w.korElmasTop + w.damlaElmasTop;
+  if (w.durum === 2 && toplanan < top) uyarilar.push(`betik ${top} elmastan ${toplanan} tanesini topluyor: her elmasın alınabildiğini çözüm kanıtlamalı`);
+  if (anlar.size < 1) uyarilar.push('gerçek eşzamanlı iş birliği yok: biri DÜĞMEYİ basılı tutarken diğeri o grubun platformunda taşınmalı');
+  if (d.olcum.grupSayisi < 4) uyarilar.push(`hedef grup sayısı ${d.olcum.grupSayisi} < 4`);
+  if (d.olcum.donus < 4) uyarilar.push(`oyun kurucu ${d.olcum.donus} kez el değiştiriyor (< 4)`);
+  if (w.durum === 2 && (w.sure < 18 || w.sure > 95)) uyarilar.push(`betik süresi ${Math.round(w.sure)} sn: hedef aralık 18–95 sn`);
+
+  return { id: s.id, tamam: hatalar.length === 0, hatalar, uyarilar, gen: w.gen, yuk: w.yuk, sure: Math.round(w.sure), elmas: w.korElmasTop + w.damlaElmasTop, olcum: { donus: d.olcum.donus, isbirligi: d.olcum.isbirligi, gercek: anlar.size, grup: d.olcum.grupSayisi } };
 }
